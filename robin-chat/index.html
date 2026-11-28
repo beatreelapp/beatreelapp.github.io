@@ -1,0 +1,576 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>محادثات روبن</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#151719;color:#f5f2ee;font:16px/1.65 system-ui,sans-serif}main{max-width:800px;height:100dvh;margin:auto;display:flex;flex-direction:column}header,footer{padding:14px;display:flex;align-items:center;gap:10px}header{border-bottom:1px solid #363a3c}strong{flex:1}button,select,input,textarea{font:inherit;color:inherit;background:#292d30;border:1px solid #43494b;border-radius:14px;padding:7px 12px}button,select{cursor:pointer}button:disabled{opacity:.45}#log{padding:18px;flex:1;overflow:auto}article{margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}article.mine{background:#303639;padding:10px 16px;border-radius:18px;width:fit-content;max-width:88%;margin-inline-end:auto}article img{display:block;max-width:min(100%,440px);border-radius:12px}a{color:#91dbcb}footer{background:#25292b;margin:8px;border-radius:22px}textarea{flex:1;min-width:0;background:none;border:0;resize:none}#send{background:#9ae3c9;color:#122821}#files,#info{padding-inline:18px;color:#b8d4cd}dialog{background:#25292b;color:white;border:1px solid #555;border-radius:16px;max-width:90vw}dialog input{width:100%;direction:ltr}#geminiModels select,#groqModels select{width:100%;margin:8px 0}
+#serverButtons{display:flex;flex-wrap:wrap;gap:6px;padding-inline:14px}
+#serverButtons:empty{display:none}
+#serverButtons button[aria-pressed=true]{border-color:#9ae3c9}
+#serverButtons button{max-width:100%;overflow-wrap:anywhere}
+#worker{max-width:45%;min-width:0}
+header{flex-wrap:wrap}
+#serverForm{display:grid;gap:8px}
+#serverForm label:not(.check){display:grid;gap:3px}
+#serverForm input,#serverForm select,#serverForm textarea,#customModel{width:100%}
+#serverForm .check input{width:auto}
+#serverForm textarea,#customModel{direction:ltr}
+#serverSettings,#customModels{width:min(440px,90vw)}
+#serverFormStatus,#customModelStatus{overflow-wrap:anywhere}
+#routerPicker{width:min(510px,92vw);max-height:85dvh}
+#routerPicker h3{margin-top:0}
+#routerRows{display:grid;gap:7px;padding:0;list-style:none}
+.router-model{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start}
+.router-model span:first-child{overflow-wrap:anywhere}
+.router-model bdi{display:block;font-size:.875rem}
+.router-model small{flex-shrink:0;font-size:.875rem}
+.router-model[data-tone="error"],#openRouter[data-tone="error"]{background:#613137;border-color:#eb8e97;color:#fff4f4}
+.router-model[data-tone="ok"] small{color:#a3ebcb}
+.router-model[aria-pressed="true"],#openRouter[aria-pressed="true"]{outline:1px solid #9ae3c9}
+#routerEditor label{display:block;margin-block:8px}
+#routerPicker footer{flex-wrap:wrap;margin:0;padding:0;background:none}
+#routerCheckStatus{margin-block:10px;color:#d4e4e0}
+</style>
+<main><header><strong>استوديو روبن</strong><select id="worker" aria-label="تغيير العامل"><option value="blender">عامل Blender</option><option value="gemini">Gemini للمراجعة</option><option value="groq">Groq للمراجعة والعمل</option><option value="openrouter">OpenRouter</option></select><button id="geminiModelButton" type="button" aria-label="اختيار نموذج Gemini" title="اختيار نموذج Gemini" hidden>⚙</button><button id="groqModelButton" type="button" aria-label="اختيار نموذج Groq" title="اختيار نموذج Groq" hidden>⚙</button><button id="openRouter" type="button" aria-haspopup="dialog">OpenRouter</button><button id="addServer" type="button" aria-label="Add Server">+ خادم</button><button id="tokenButton" type="button" aria-label="مفتاح GitHub">🔑</button></header><div id="serverButtons"></div><section id="log" aria-live="polite"></section><div id="info" role="status"></div><div id="files"></div><footer><button id="plus" type="button" aria-label="إرفاق صورة">＋</button><input type="file" id="pick" accept="image/*" multiple hidden><textarea id="msg" rows="1" placeholder="اكتبي للعامل…" aria-label="الرسالة"></textarea><button id="send">إرسال</button></footer></main>
+<dialog id="tokenDialog"><h3>مفتاح GitHub</h3><p>يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى api.github.com.</p><input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_..."><p id="tokenStatus" role="status"></p><p><button id="saveToken" type="button">حفظ وفحص</button> <button id="clearToken" type="button">حذف المفتاح</button> <button id="closeToken" type="button">إغلاق</button></p></dialog>
+<dialog id="geminiModels"><h3>اختاري نموذج Gemini</h3><p>سيُحفظ اختيارك لهذا الجهاز ويُستخدم مع محادثة Gemini الحالية.</p><select id="geminiModel"><option value="gemini-3.8-flash">Gemini 3.8 Flash</option><option value="gemini-3.7-flash">Gemini 3.7 Flash</option><option value="gemini-3.6-flash">Gemini 3.6 Flash</option><option value="gemini-3.5-flash">Gemini 3.5 Flash</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option><option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option></select><p><button id="saveGeminiModel" type="button">حفظ الاختيار</button> <button id="closeGeminiModels" type="button">إغلاق</button></p></dialog>
+<dialog id="groqModels"><h3>اختاري نموذج Groq</h3><p>سيُحفظ اختيارك لهذا الجهاز ويُستخدم مع محادثة Groq الحالية.</p><select id="groqModel"><option value="qwen/qwen3.8-27b">Qwen 3.8 27B — الصور (معاينة)</option><option value="openai/gpt-oss-120b">GPT-OSS 120B — نص وأدوات</option><option value="openai/gpt-oss-20b">GPT-OSS 20B — نص وأدوات</option></select><p><button id="saveGroqModel" type="button">حفظ الاختيار</button> <button id="closeGroqModels" type="button">إغلاق</button></p></dialog>
+<dialog id="routerPicker" aria-labelledby="routerTitle">
+  <h3 id="routerTitle">نماذج OpenRouter</h3>
+  <ul id="routerRows"></ul>
+  <form id="routerEditor" hidden>
+    <div id="routerIDs"></div>
+    <button type="submit">حفظ المعرّفات</button>
+  </form>
+  <p id="routerCheckStatus" role="status"></p>
+  <footer>
+    <button id="routerCheck" type="button">إعادة تعيين الحالة / فحص</button>
+    <button id="routerEdit" type="button" aria-expanded="false">تعديل المعرّفات</button>
+    <button id="routerClose" type="button">إغلاق</button>
+  </footer>
+</dialog>
+<dialog id="serverSettings" aria-labelledby="serverFormTitle">
+  <h3 id="serverFormTitle">إضافة خادم</h3>
+  <form id="serverForm">
+    <label>اسم الخادم<input id="serverName" placeholder="OpenRouter" maxlength="50" required></label>
+    <label>نوع API<select id="serverType">
+      <option value="openai">OpenAI-Compatible</option><option value="gemini">Gemini</option><option value="groq">Groq</option>
+    </select></label>
+    <label>عنوان API الأساسي<input id="serverBase" type="url" maxlength="500" required></label>
+    <label>معرفات النماذج<textarea id="serverIDs" rows="3" placeholder="model-one, model-two"></textarea></label>
+    <label class="check"><input id="serverImages" type="checkbox"> إرسال الصور إذا كان النموذج يدعمها</label>
+    <div id="serverFormStatus" role="status"></div>
+    <div><button type="submit">حفظ الخادم</button> <button id="cancelServer" type="button">إلغاء</button></div>
+  </form>
+</dialog>
+<dialog id="customModels" aria-labelledby="customModelTitle">
+  <h3 id="customModelTitle"></h3>
+  <form id="customModelForm">
+    <label>النموذج<select id="customModel" required></select></label>
+    <p id="customModelStatus" role="status"></p>
+    <p><button type="submit">حفظ الاختيار</button> <button id="editCustomServer" type="button">تعديل الخادم</button> <button id="closeCustomModels" type="button">إغلاق</button></p>
+  </form>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), repo='beatreelapp/----', api='https://api.github.com/repos/'+repo;
+const legacyTokenKey='robin-chat-github-token';
+let busy=false,epoch=0,attachments=[],cache={};
+const geminiModelKey='robin-gemini-model', defaultGeminiModel='gemini-3.8-flash';
+let geminiModel=localStorage.getItem(geminiModelKey)||defaultGeminiModel;
+const groqModelKey='robin-groq-model', defaultGroqModel='qwen/qwen3.8-27b';
+let groqModel=localStorage.getItem(groqModelKey)||defaultGroqModel;
+const active=()=>$('worker').value, tell=s=>$('info').textContent=s;
+$('geminiModel').value=geminiModel;
+function updateModelButtons(){$('geminiModelButton').hidden=active()!=='gemini';$('groqModelButton').hidden=active()!=='groq'}
+function openGeminiModelPicker(){$('geminiModel').value=geminiModel;$('geminiModels').showModal()}
+function openGroqModelPicker(){$('groqModel').value=groqModel;$('groqModels').showModal()}
+$('groqModel').value=groqModel;
+updateModelButtons();
+const isJson = response => (response.headers.get('Content-Type') || '').includes('application/json');
+async function gh(path, method='GET', data) {
+  const token = localStorage.getItem(legacyTokenKey);
+  if (!token) { $('tokenDialog').showModal(); throw Error('ضعي مفتاح GitHub أولًا (زر 🔑). لم يُرسل الطلب.'); }
+  let response;
+  try {
+    response = await fetch(api + path, { method, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: data ? JSON.stringify(data) : undefined });
+  } catch { throw Error('لا يوجد اتصال بالإنترنت أو GitHub لا يرد. لم يتأكد الإرسال.'); }
+  const result = isJson(response) ? await response.json() : {};
+  if (response.status === 401) throw Error('GitHub 401 — المفتاح غير صالح أو انتهت صلاحيته. افتحي 🔑 وضعي مفتاحًا جديدًا.');
+  if (response.status === 403 || response.status === 404) throw Error('GitHub ' + response.status + ' — المفتاح لا يملك صلاحية على المستودع (Issues: Read and write، Contents: Read and write).');
+  if (!response.ok) throw Error('GitHub ' + response.status + ' — ' + (result.message || 'تعذّر الاتصال بالمستودع'));
+  return result;
+}
+$('tokenButton').onclick = () => { $('tokenInput').value = ''; $('tokenStatus').textContent = localStorage.getItem(legacyTokenKey) ? 'يوجد مفتاح محفوظ.' : 'لا يوجد مفتاح.'; $('tokenDialog').showModal(); };
+$('closeToken').onclick = () => $('tokenDialog').close();
+$('clearToken').onclick = () => { localStorage.removeItem(legacyTokenKey); $('tokenStatus').textContent = 'حُذف المفتاح من هذا المتصفح.'; };
+$('saveToken').onclick = async () => {
+  const value = $('tokenInput').value.trim();
+  if (value) localStorage.setItem(legacyTokenKey, value);
+  $('tokenStatus').textContent = 'جارٍ الفحص…';
+  try { const r = await gh(''); $('tokenStatus').textContent = '✅ يعمل: ' + r.full_name; tell(''); refresh().catch(e => tell(e.message)); }
+  catch (e) { $('tokenStatus').textContent = '🔴 ' + e.message; }
+};
+function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
+async function upload(bytes){return (await gh('/git/blobs','POST',{encoding:'base64',content:encode(bytes)})).sha}
+async function blob(sha,type){if(!/^[a-f0-9]{40}$/.test(sha))throw Error('ملف غير صالح');if(!cache[sha]){const d=await gh('/git/blobs/'+sha);cache[sha]=URL.createObjectURL(new Blob([Uint8Array.from(atob(d.content),c=>c.charCodeAt(0))],{type}))}return cache[sha]}
+function say(s,mine=false){let a=document.createElement('article');a.className=mine?'mine':'';a.textContent=s;$('log').append(a);return a}
+function threadWorker() {
+  return ['groq', 'openrouter'].includes(active()) || active().startsWith('custom-') ? 'gemini' : active();
+}
+function thread(){return localStorage.getItem('robin-chat-v1-'+threadWorker())}
+async function findThread(channel){let id=localStorage.getItem('robin-chat-v1-'+channel);if(id)return id;const list=await gh('/issues?state=open&sort=updated&per_page=100');const hit=list.find(i=>!i.pull_request&&i.title==='Robin Chat · '+channel);if(hit){id=String(hit.number);localStorage.setItem('robin-chat-v1-'+channel,id)}return id}
+async function readComments(id) {
+  const comments = [];
+  for (let page = 1; ; page++) {
+    const batch = await gh('/issues/' + id + '/comments?per_page=100&page=' + page);
+    comments.push(...batch);
+    if (batch.length < 100) return comments;
+  }
+}
+async function postChatRequest(message, channel) {
+  let issue = await findThread(channel);
+  if (!issue) {
+    issue = (await gh('/issues', 'POST', {
+      title: 'Robin Chat · ' + channel, body: 'Private studio conversation',
+    })).number;
+    localStorage.setItem('robin-chat-v1-' + channel, issue);
+  }
+  return gh('/issues/' + issue + '/comments', 'POST', { body: JSON.stringify(message) });
+}
+async function refresh(){const e=++epoch, id=await findThread(threadWorker());if(!id){$('log').replaceChildren();return}const comments=await readComments(id);observeRouterResults(comments);if(e!==epoch)return;$('log').replaceChildren();let pending=false;for(const c of comments){let v;try{v=JSON.parse(c.body)}catch{continue}if(!['robin-request','robin-result'].includes(v.kind)||v.openrouter_check)continue;const mine=v.kind==='robin-request';pending=mine;const a=say(mine?v.text:formatStudioReply(v.text),mine);for(const f of v.files||[]){const link=document.createElement('a');link.textContent='📎 '+f.name;link.download=f.name;link.href='#';link.onclick=async ev=>{if(link.href.startsWith('blob:'))return;ev.preventDefault();try{link.href=await blob(f.sha,f.type);link.click()}catch(err){tell(err.message)}};a.append(document.createElement('br'),link);if(['image/png','image/jpeg','image/webp'].includes(f.type)){const img=new Image();a.append(img);blob(f.sha,f.type).then(u=>img.src=u).catch(err=>tell(err.message))}}}tell(pending?'أُرسلت الرسالة، بانتظار رد العامل':'');$('log').scrollTop=$('log').scrollHeight}
+$('worker').onchange=()=>{attachments=[];showFiles();updateModelButtons();if(active()==='openrouter')openRouterPicker();else renderRouterModels();if(active()==='gemini')openGeminiModelPicker();if(active()==='groq')openGroqModelPicker();markActiveServer();if(selectedServer())openCustomModels();refresh().catch(e=>tell(e.message))};$('geminiModelButton').onclick=openGeminiModelPicker;$('closeGeminiModels').onclick=()=>$('geminiModels').close();$('saveGeminiModel').onclick=()=>{geminiModel=$('geminiModel').value;localStorage.setItem(geminiModelKey,geminiModel);$('geminiModels').close();tell('تم حفظ نموذج '+$('geminiModel').selectedOptions[0].text)};$('groqModelButton').onclick=openGroqModelPicker;$('closeGroqModels').onclick=()=>$('groqModels').close();$('saveGroqModel').onclick=()=>{groqModel=$('groqModel').value;localStorage.setItem(groqModelKey,groqModel);$('groqModels').close();tell('تم حفظ نموذج '+$('groqModel').selectedOptions[0].text)};$('plus').onclick=()=>$('pick').click();function showFiles(){$('files').replaceChildren();attachments.forEach((f,i)=>{let b=document.createElement('button');b.type='button';b.textContent=f.name+' ×';b.setAttribute('aria-label','إزالة الصورة '+f.name);b.onclick=()=>{attachments.splice(i,1);showFiles()};$('files').append(b)})}
+$('pick').onchange=()=>{const selected=Array.from($('pick').files||[]);const allowed=f=>(active()==='openrouter' ? ['image/png','image/jpeg','image/webp'].includes(f.type) : f.type.startsWith('image/'))||Boolean(selectedServer()&&/\.(blend|txt|json|pdf)$/i.test(f.name)||active()==='openrouter'&&/\.(blend|txt|json)$/i.test(f.name));attachments.push(...selected.filter(allowed));if(selected.some(f=>!allowed(f)))tell('نوع المرفق غير مدعوم');$('pick').value='';showFiles()};
+$('send').onclick = async () => {
+  if (busy) return;
+  const text = $('msg').value.trim();
+  if (!text && !attachments.length) return;
+  if (active() === 'openrouter' && attachments.some(file => !/\.blend$/i.test(file.name) && file.size > 13_500_000)) {
+    routerLocalError('size', 413);
+    tell('OpenRouter (413) — المرفق أكبر من الحد المسموح.');
+    return;
+  }
+  if (text.length > 12000 || attachments.length > 5 || attachments.some(file => file.size > 20 * 1024 * 1024)) {
+    tell('الحد ٥ ملفات، و٢٠ ميغابايت للملف، و١٢٠٠٠ حرف للرسالة');
+    return;
+  }
+  busy = true;
+  const controls = ['send', 'worker', 'plus', 'msg', 'addServer', 'openRouter'];
+  const worker = active();
+  let posted = false;
+  for (const id of controls) $(id).disabled = true;
+  try {
+    const server = selectedServer();
+    const message = { kind: 'robin-request', worker, text, files: [] };
+    for (const file of [...attachments]) {
+      tell('رفع ' + file.name);
+      message.files.push({
+        name: file.name, type: file.type,
+        sha: await upload(new Uint8Array(await file.arrayBuffer())),
+      });
+    }
+    if (server) {
+      message.worker = 'custom';
+      const {type, base, model, images} = server;
+      message.provider = {type, base, model, images};
+    } else if (worker === 'gemini') message.gemini_model = geminiModel;
+    else if (worker === 'groq') message.groq_model = groqModel;
+    else if (worker === 'openrouter') message.openrouter_model = routerModel;
+    await postChatRequest(message, threadWorker());
+    posted = true;
+    attachments = [];
+    showFiles();
+    $('msg').value = '';
+    await refresh();
+  } catch (error) {
+    if (worker === 'openrouter' && !posted) routerLocalError('dispatch');
+    tell(error.message);
+  } finally {
+    busy = false;
+    for (const id of controls) $(id).disabled = false;
+  }
+};
+function formatStudioReply(text) {
+  return String(text || '').replace(/(?:Groq|Gemini) API key is missing[^\n]*/g, 'المزوّد غير مهيأ في الخلفية.');
+}
+refresh().catch(e=>tell(e.message));
+let pollTick = 0;
+let pollInFlight = false;
+setInterval(async () => {
+  pollTick++;
+  if (pollInFlight || busy || document.hidden || !thread()) return;
+  if (active() !== 'openrouter' && pollTick % 4 !== 0) return;
+  pollInFlight = true;
+  try { await refresh(); }
+  catch (error) { tell(error.message); }
+  finally { pollInFlight = false; }
+}, 3000);
+</script><script>
+const serverStorage = 'robin-custom-servers-v1';
+let customServers;
+try { customServers = JSON.parse(localStorage.getItem(serverStorage) || '[]'); }
+catch { customServers = []; }
+if (!Array.isArray(customServers)) customServers = [];
+if (customServers.some(server => Object.hasOwn(server, 'key'))) {
+  customServers = customServers.map(({ key, ...server }) => server);
+  localStorage.setItem(serverStorage, JSON.stringify(customServers));
+}
+
+const selectedServer = () => customServers.find(server => server.id === active());
+const saveServers = () => localStorage.setItem(serverStorage, JSON.stringify(customServers));
+const defaults = {
+  openai: 'https://openrouter.ai/api/v1',
+  gemini: 'https://generativelanguage.googleapis.com/v1beta',
+  groq: 'https://api.groq.com/openai/v1',
+};
+const serverForm = $('serverForm');
+let editingServer = null;
+
+function renderServers() {
+  const worker = $('worker');
+  const selected = active();
+  worker.querySelectorAll('[data-custom]').forEach(option => option.remove());
+  $('serverButtons').replaceChildren();
+  for (const server of customServers) {
+    const option = new Option(server.name, server.id);
+    option.dataset.custom = '';
+    worker.append(option);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = server.name;
+    button.dataset.server = server.id;
+    button.onclick = () => {
+      if (busy) return;
+      if (active() === server.id) openCustomModels();
+      else {
+        worker.value = server.id;
+        worker.onchange();
+      }
+    };
+    $('serverButtons').append(button);
+  }
+  worker.value = [...worker.options].some(option => option.value === selected) ? selected : 'gemini';
+  markActiveServer();
+}
+
+function markActiveServer() {
+  $('serverButtons').querySelectorAll('button').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.server === active())));
+  $('pick').accept = selectedServer()
+    ? 'image/*,.blend,.txt,.json,.pdf' : active() === 'openrouter'
+      ? 'image/png,image/jpeg,image/webp,.blend,.txt,.json' : 'image/*';
+}
+
+function openCustomModels() {
+  const server = selectedServer();
+  markActiveServer();
+  if (!server) return;
+  $('customModelTitle').textContent = server.name;
+  $('customModelStatus').textContent = '';
+  $('customModel').replaceChildren(...server.models.map(id => new Option(id, id)));
+  $('customModel').value = server.model;
+  $('customModels').showModal();
+}
+
+function openServerForm(server = null) {
+  editingServer = server;
+  serverForm.reset();
+  $('serverFormTitle').textContent = server ? 'تعديل الخادم' : 'إضافة خادم';
+  $('serverName').value = server?.name || '';
+  $('serverType').value = server?.type || 'openai';
+  $('serverBase').placeholder = defaults[$('serverType').value];
+  $('serverBase').value = server?.base || '';
+  $('serverIDs').value = server?.models.join(', ') || '';
+  $('serverImages').checked = server?.images || false;
+  $('serverFormStatus').textContent = '';
+  $('serverSettings').showModal();
+}
+
+function serverFields() {
+  const type = $('serverType').value;
+  return {
+    name: $('serverName').value.trim(),
+    type,
+    base: $('serverBase').value.trim(),
+    images: type === 'gemini' || $('serverImages').checked,
+  };
+}
+
+$('addServer').onclick = () => openServerForm();
+$('cancelServer').onclick = () => $('serverSettings').close();
+$('serverType').onchange = () => { $('serverBase').placeholder = defaults[$('serverType').value]; };
+
+serverForm.onsubmit = event => {
+  event.preventDefault();
+  const fields = serverFields();
+  const models = [...new Set($('serverIDs').value.split(/[,\n]/).map(id => id.trim()).filter(Boolean))];
+  const status = $('serverFormStatus');
+  let url;
+  try { url = new URL(fields.base); } catch {}
+  if (!fields.name || url?.protocol !== 'https:' ||
+      url.username || url.password || url.search || url.hash ||
+      !models.length || models.some(id => !/^[\w.][\w./:@+-]{0,199}$/.test(id))) {
+    status.textContent = 'أدخلي اسمًا ورابط HTTPS ومعرّف نموذج صالحًا.';
+    return;
+  }
+  const server = {
+    ...fields, models, id: editingServer?.id || 'custom-' + crypto.randomUUID(),
+    model: models.includes(editingServer?.model) ? editingServer.model : models[0],
+  };
+  const previous = customServers;
+  customServers = editingServer
+    ? previous.map(item => item.id === server.id ? server : item) : [...previous, server];
+  try { saveServers(); }
+  catch {
+    customServers = previous;
+    status.textContent = 'تعذّر حفظ الخادم في هذا المتصفح.';
+    return;
+  }
+  $('serverSettings').close();
+  renderServers();
+  $('worker').value = server.id;
+  $('worker').onchange();
+};
+
+$('customModelForm').onsubmit = event => {
+  event.preventDefault();
+  const server = selectedServer();
+  if (!server) return;
+  const previous = server.model;
+  server.model = $('customModel').value;
+  try { saveServers(); }
+  catch {
+    server.model = previous;
+    $('customModelStatus').textContent = 'تعذّر حفظ النموذج في هذا المتصفح.';
+    return;
+  }
+  $('customModels').close();
+};
+$('closeCustomModels').onclick = () => $('customModels').close();
+$('editCustomServer').onclick = () => {
+  $('customModels').close();
+  openServerForm(selectedServer());
+};
+
+renderServers();
+</script><script>
+const routerDefaults = [
+  'google/gemini-2.5-flash',
+  'anthropic/claude-sonnet-4.6',
+  'openai/gpt-4o',
+  'deepseek/deepseek-v3.2',
+  'qwen/qwen-2.5-coder-32b-instruct',
+  'meta-llama/llama-3.3-70b-instruct',
+  'google/gemma-2-27b-it',
+];
+const retiredRouterIDs = new Map([
+  ['anthropic/claude-3.5-sonnet', 'anthropic/claude-sonnet-4.6'],
+  ['deepseek/deepseek-r1', 'deepseek/deepseek-v3.2'],
+]);
+const routerID = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_./:@+~-]{1,175}$/;
+const routerLabels = {
+  ok: 'استجاب', listed: 'في الكتالوج', credits: 'نفد الرصيد أو الحصة',
+  rate: 'حد الاستخدام', access: 'رفض الوصول', size: 'طلب كبير',
+  vision: 'الصورة غير مدعومة', unavailable: 'غير متاح', unconfigured: 'الاتصال غير مهيأ',
+  network: 'خطأ اتصال', response: 'رد غير صالح', error: 'خطأ', dispatch: 'تعذّر الإرسال',
+};
+const routerStorage = 'robin-openrouter-v1';
+let routerSaved;
+try { routerSaved = JSON.parse(localStorage.getItem(routerStorage)) || {}; }
+catch { routerSaved = {}; }
+let routerModels = Array.isArray(routerSaved.models) && routerSaved.models.length === 7 &&
+  routerSaved.models.every(id => typeof id === 'string' && routerID.test(id)) &&
+  new Set(routerSaved.models).size === 7 ? routerSaved.models : [...routerDefaults];
+// Upgrade the two retired defaults once, preserving other custom IDs and avoiding duplicates.
+let savedRouterModel = routerSaved.model;
+if (routerSaved.defaultsVersion !== 2) {
+  routerModels = routerModels.map(id => {
+    const replacement = retiredRouterIDs.get(id);
+    if (!replacement || routerModels.includes(replacement)) return id;
+    if (savedRouterModel === id) savedRouterModel = replacement;
+    return replacement;
+  });
+}
+let routerModel = routerModels.includes(savedRouterModel) ? savedRouterModel : routerModels[0];
+let routerStatuses = new Map(Object.entries(routerSaved.statuses || {}));
+let routerCheckId = Number(routerSaved.checkId) || 0;
+let routerCheckPosting = false;
+
+function saveRouter() {
+  try {
+    localStorage.setItem(routerStorage, JSON.stringify({
+      models: routerModels, model: routerModel, defaultsVersion: 2,
+      statuses: Object.fromEntries(routerStatuses), checkId: routerCheckId,
+    }));
+    return true;
+  } catch { return false; }
+}
+
+function routerTone(health) {
+  if (!health?.state || health.state === 'listed') return '';
+  return health.state === 'ok' ? 'ok' : 'error';
+}
+
+function renderRouterModels() {
+  const button = $('openRouter');
+  const modelHealth = routerStatuses.get(routerModel);
+  button.dataset.tone = routerTone(modelHealth);
+  button.setAttribute('aria-pressed', String(active() === 'openrouter'));
+  button.textContent = button.dataset.tone === 'error' ? 'OpenRouter ⚠' : 'OpenRouter';
+  button.title = modelHealth ? routerLabels[modelHealth.state] || '' : '';
+  const rows = routerModels.map(id => {
+    const health = routerStatuses.get(id);
+    const row = document.createElement('li');
+    const select = document.createElement('button');
+    select.type = 'button';
+    select.className = 'router-model';
+    select.setAttribute('aria-pressed', String(id === routerModel));
+    select.dataset.tone = routerTone(health);
+    const label = document.createElement('span');
+    const ident = document.createElement('bdi');
+    ident.textContent = id;
+    label.append(ident);
+    const status = document.createElement('small');
+    status.textContent = (routerLabels[health?.state] || 'لم يُختبر') + (health?.code ? ' (' + health.code + ')' : '');
+    select.append(label, status);
+    select.onclick = () => {
+      if (busy) return;
+      routerModel = id;
+      const changed = active() !== 'openrouter';
+      $('worker').value = 'openrouter';
+      if (changed) { updateModelButtons(); markActiveServer(); }
+      saveRouter();
+      renderRouterModels();
+      $('routerPicker').close();
+      if (changed) refresh().catch(error => tell(error.message));
+    };
+    row.append(select);
+    return row;
+  });
+  $('routerRows').replaceChildren(...rows);
+}
+
+function applyRouterHealth(id, health, requestId) {
+  if (!routerModels.includes(id) || !Object.hasOwn(routerLabels, health?.state)) return false;
+  if ((routerStatuses.get(id)?.requestId || 0) >= requestId) return false;
+  routerStatuses.set(id, { state: health.state, code: health.code, requestId });
+  return true;
+}
+
+// Actions posts structured results. Match each result to its own issue comment so
+// switching models or receiving parallel replies cannot color the wrong row.
+function observeRouterResults(comments) {
+  const entries = [];
+  const requests = new Map();
+  for (const comment of comments) {
+    try {
+      const value = JSON.parse(comment.body);
+      if (comment.user?.login === "github-actions[bot]") entries.push(value);
+      if (value?.kind === 'robin-request' && value.worker === 'openrouter') requests.set(comment.id, value);
+    } catch {}
+  }
+  let updated = false;
+  for (const value of entries) {
+    const health = value?.openrouter_health;
+    const original = requests.get(value?.reply_to);
+    if (value?.kind !== 'robin-result' || !health || !original) continue;
+    if (original.openrouter_check) {
+      for (const id of Array.isArray(original.openrouter_models) ? original.openrouter_models : []) {
+        updated = applyRouterHealth(id, health.models?.[id] || health, value.reply_to) || updated;
+      }
+      if (value.reply_to === routerCheckId) {
+        routerCheckId = 0;
+        updated = true;
+        $('routerCheckStatus').textContent = health.models
+          ? 'اكتمل فحص المفتاح والكتالوج. يؤكّد إرسال رسالة قدرة النموذج على الرد والرصيد المطلوب.'
+          : routerLabels[health.state] || 'تعذّر فحص OpenRouter.';
+      }
+    } else {
+      updated = applyRouterHealth(original.openrouter_model, health, value.reply_to) || updated;
+    }
+  }
+  if (updated) { saveRouter(); renderRouterModels(); }
+}
+
+function routerLocalError(state, code) {
+  const rank = routerStatuses.get(routerModel)?.requestId || 0;
+  routerStatuses.set(routerModel, { state, code, requestId: rank });
+  saveRouter();
+  renderRouterModels();
+}
+
+async function refreshRouterStatuses() {
+  const id = localStorage.getItem('robin-chat-v1-gemini');
+  if (id) observeRouterResults(await readComments(id));
+}
+
+function openRouterPicker() {
+  renderRouterModels();
+  if (!$('routerPicker').open) $('routerPicker').showModal();
+  refreshRouterStatuses().catch(error => $('routerCheckStatus').textContent = error.message);
+}
+
+$('openRouter').onclick = openRouterPicker;
+$('routerClose').onclick = () => $('routerPicker').close();
+$('routerEdit').onclick = () => {
+  const editor = $('routerEditor');
+  editor.hidden = !editor.hidden;
+  $('routerEdit').setAttribute('aria-expanded', String(!editor.hidden));
+  if (editor.hidden) return;
+  $('routerIDs').replaceChildren(...routerModels.map((id, index) => {
+    const label = document.createElement('label');
+    label.append('معرّف النموذج ' + (index + 1));
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.required = true;
+    input.maxLength = 200;
+    input.value = id;
+    label.append(input);
+    return label;
+  }));
+};
+$('routerEditor').onsubmit = event => {
+  event.preventDefault();
+  const models = [...$('routerIDs').querySelectorAll('input')].map(input => input.value.trim());
+  if (new Set(models).size !== 7 || models.some(id => !routerID.test(id))) {
+    $('routerCheckStatus').textContent = 'اكتبي سبعة معرّفات مختلفة بصيغة المزوّد/النموذج.';
+    return;
+  }
+  routerModel = models[routerModels.indexOf(routerModel)];
+  routerModels = models;
+  routerStatuses = new Map([...routerStatuses].filter(([id]) => models.includes(id)));
+  $('routerCheckStatus').textContent = saveRouter() ? 'حُفظت معرّفات النماذج.' : 'تعذّر حفظ المعرّفات في المتصفح.';
+  $('routerEdit').click();
+  renderRouterModels();
+};
+
+$('routerCheck').onclick = async () => {
+  if (busy || routerCheckPosting) return;
+  routerCheckPosting = true;
+  busy = true;
+  $('routerCheck').disabled = true;
+  try {
+    // Reset visible errors immediately, retaining request order until the check returns.
+    for (const [id, health] of routerStatuses) routerStatuses.set(id, { requestId: health.requestId });
+    saveRouter();
+    renderRouterModels();
+    $('routerCheckStatus').textContent = 'جارٍ فحص الاتصال والكتالوج…';
+    const comment = await postChatRequest({
+      kind: 'robin-request', worker: 'openrouter', openrouter_check: true, openrouter_models: routerModels,
+    }, 'gemini');
+    routerCheckId = comment.id;
+    saveRouter();
+    await refreshRouterStatuses();
+  } catch (error) {
+    $('routerCheckStatus').textContent = error.message;
+  } finally {
+    routerCheckPosting = false;
+    busy = false;
+    $('routerCheck').disabled = false;
+  }
+};
+
+if (routerSaved.defaultsVersion !== 2) saveRouter();
+renderRouterModels();
+if (routerCheckId) $('routerCheckStatus').textContent = 'بانتظار نتيجة الفحص…';
+setInterval(() => {
+  if (!busy && !document.hidden && threadWorker() !== 'gemini' && ($('routerPicker').open || routerCheckId)) {
+    refreshRouterStatuses().catch(error => $('routerCheckStatus').textContent = error.message);
+  }
+}, 4000);
+</script></html>
