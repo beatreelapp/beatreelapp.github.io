@@ -70,7 +70,7 @@ header{flex-wrap:wrap}
 <script>
 const $=id=>document.getElementById(id), repo='beatreelapp/----', api='https://api.github.com/repos/'+repo;
 const legacyTokenKey='robin-chat-github-token';
-let busy=false,epoch=0,attachments=[],cache={};
+let busy=false,epoch=0,attachments=[],cache={},waiting=false;
 const geminiModelKey='robin-gemini-model', defaultGeminiModel='gemini-3.6-flash';
 let geminiModel=localStorage.getItem(geminiModelKey)||defaultGeminiModel;
 if(/^gemini-2\.5/.test(geminiModel)){geminiModel=defaultGeminiModel;localStorage.setItem(geminiModelKey,geminiModel)}
@@ -136,7 +136,7 @@ async function postChatRequest(message, channel) {
   }
   return gh('/issues/' + issue + '/comments', 'POST', { body: JSON.stringify(message) });
 }
-async function refresh(){const e=++epoch, id=await findThread(threadWorker());if(!id){$('log').replaceChildren();return}const comments=await readComments(id);observeRouterResults(comments);if(e!==epoch)return;$('log').replaceChildren();let pending=false;for(const c of comments){let v;try{v=JSON.parse(c.body)}catch{continue}if(!['robin-request','robin-result'].includes(v.kind)||v.openrouter_check)continue;const mine=v.kind==='robin-request';pending=mine;const a=say(mine?v.text:formatStudioReply(v.text),mine);for(const f of v.files||[]){const link=document.createElement('a');link.textContent='📎 '+f.name;link.download=f.name;link.href='#';link.onclick=async ev=>{if(link.href.startsWith('blob:'))return;ev.preventDefault();try{link.href=await blob(f.sha,f.type);link.click()}catch(err){tell(err.message)}};a.append(document.createElement('br'),link);if(['image/png','image/jpeg','image/webp'].includes(f.type)){const img=new Image();a.append(img);blob(f.sha,f.type).then(u=>img.src=u).catch(err=>tell(err.message))}}}tell(pending?'أُرسلت الرسالة، بانتظار رد العامل':'');$('log').scrollTop=$('log').scrollHeight}
+async function refresh(){const e=++epoch, id=await findThread(threadWorker());if(!id){$('log').replaceChildren();return}const comments=await readComments(id);observeRouterResults(comments);if(e!==epoch)return;$('log').replaceChildren();let pending=false;for(const c of comments){let v;try{v=JSON.parse(c.body)}catch{continue}if(!['robin-request','robin-result'].includes(v.kind)||v.openrouter_check)continue;const mine=v.kind==='robin-request';pending=mine||v.status&&v.status!=='done'&&v.status!=='failed'&&v.status!=='error';const a=say(mine?v.text:formatStudioReply(v.text),mine);for(const f of v.files||[]){const link=document.createElement('a');link.textContent='📎 '+f.name;link.download=f.name;link.href='#';link.onclick=async ev=>{if(link.href.startsWith('blob:'))return;ev.preventDefault();try{link.href=await blob(f.sha,f.type);link.click()}catch(err){tell(err.message)}};a.append(document.createElement('br'),link);if(['image/png','image/jpeg','image/webp'].includes(f.type)){const img=new Image();a.append(img);blob(f.sha,f.type).then(u=>img.src=u).catch(err=>tell(err.message))}}}waiting=pending;tell(pending?'أُرسلت الرسالة، بانتظار رد العامل…':'');$('log').scrollTop=$('log').scrollHeight}
 $('worker').onchange=()=>{try{localStorage.setItem(workerKey,active())}catch{};attachments=[];showFiles();updateModelButtons();if(active()==='openrouter')openRouterPicker();else renderRouterModels();if(active()==='gemini')openGeminiModelPicker();if(active()==='groq')openGroqModelPicker();markActiveServer();if(selectedServer())openCustomModels();refresh().catch(e=>tell(e.message))};$('geminiModelButton').onclick=openGeminiModelPicker;$('closeGeminiModels').onclick=()=>$('geminiModels').close();$('saveGeminiModel').onclick=()=>{geminiModel=$('geminiModel').value;localStorage.setItem(geminiModelKey,geminiModel);$('geminiModels').close();tell('تم حفظ نموذج '+$('geminiModel').selectedOptions[0].text)};$('groqModelButton').onclick=openGroqModelPicker;$('closeGroqModels').onclick=()=>$('groqModels').close();$('saveGroqModel').onclick=()=>{groqModel=$('groqModel').value;localStorage.setItem(groqModelKey,groqModel);$('groqModels').close();tell('تم حفظ نموذج '+$('groqModel').selectedOptions[0].text)};$('plus').onclick=()=>$('pick').click();function showFiles(){$('files').replaceChildren();attachments.forEach((f,i)=>{let b=document.createElement('button');b.type='button';b.textContent=f.name+' ×';b.setAttribute('aria-label','إزالة الصورة '+f.name);b.onclick=()=>{attachments.splice(i,1);showFiles()};$('files').append(b)})}
 $('pick').onchange=()=>{const selected=Array.from($('pick').files||[]);const allowed=f=>(active()==='openrouter' ? ['image/png','image/jpeg','image/webp'].includes(f.type) : f.type.startsWith('image/'))||Boolean(selectedServer()&&/\.(blend|txt|json|pdf)$/i.test(f.name)||active()==='openrouter'&&/\.(blend|txt|json)$/i.test(f.name));attachments.push(...selected.filter(allowed));if(selected.some(f=>!allowed(f)))tell('نوع المرفق غير مدعوم');$('pick').value='';showFiles()};
 $('send').onclick = async () => {
@@ -197,12 +197,12 @@ let pollInFlight = false;
 setInterval(async () => {
   pollTick++;
   if (pollInFlight || busy || document.hidden || !thread()) return;
-  if (active() !== 'openrouter' && pollTick % 4 !== 0) return;
+  if (!waiting && pollTick % 8 !== 0) return;
   pollInFlight = true;
   try { await refresh(); }
   catch (error) { tell(error.message); }
   finally { pollInFlight = false; }
-}, 3000);
+}, 2000);
 </script><script>
 const serverStorage = 'robin-custom-servers-v1';
 let customServers;
