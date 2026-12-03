@@ -1,0 +1,74 @@
+name: Analyze a BeatReel trend on Kaggle
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: Private Kaggle dataset containing reference.mp4 and optional slot videos
+        required: false
+        type: string
+  push:
+    paths:
+      - .github/workflows/beat-trend.yml
+permissions:
+  contents: read
+concurrency:
+  group: beatreel-trend-gpu
+  cancel-in-progress: false
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      DATASET: ${{ inputs.dataset }}
+      KERNEL: sahnouneothmane/beatreel-trend-analysis
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check GPU access
+        run: test -n "$KAGGLE_API_TOKEN" || { echo "::error::BeatReel lacks KAGGLE_API_TOKEN"; exit 1; }
+      - run: pip install 'kaggle>=1.8,<2'
+      - name: Prepare private notebook
+        shell: python
+        run: |
+          import json, os, re
+          from pathlib import Path
+          dataset = os.getenv('DATASET','')
+          if dataset and not re.fullmatch(r'[\w-]+/[\w-]+', dataset):
+              raise SystemExit('Expected owner/dataset')
+          folder=Path('gpu-job')
+          folder.mkdir()
+          nb=json.loads(Path('trend/kaggle.ipynb').read_text())
+          setup=nb['cells'][0]['source']
+          clone=next(i for i,s in enumerate(setup) if "'clone'" in s)
+          setup[clone]="if not repo.exists(): run('git','init',str(repo))\n"
+          setup.insert(clone+1, f"run('git','fetch','--depth','1','https://github.com/beatreelapp/beatreelapp.github.io.git','{os.environ['GITHUB_SHA']}',cwd=repo)\nrun('git','checkout','FETCH_HEAD',cwd=repo)\n")
+          if not dataset:
+              nb['cells'][1]['source']=[
+                "demo=work/'trend-demo'\ndemo.mkdir(exist_ok=True)\n",
+                "reference=demo/'reference.mp4'\n",
+                "run('ffmpeg','-y','-loglevel','error','-f','lavfi','-i','testsrc2=s=240x160:r=25:d=1','-f','lavfi','-i','smptebars=s=240x160:r=25:d=1','-filter_complex','[0][1]concat=n=2:v=1:a=0',str(reference))\n",
+                "template=work/'trend.json'\nrun(sys.executable,str(repo/'trend/analyze.py'),str(reference),'Demo',str(template))\n",
+                "import json,shutil\nassert len(json.loads(template.read_text())['clips'])==2\nfor i in (1,2): shutil.copy(reference,demo/f'slot{i:02}.mp4')\n"]
+          (folder/'trend.ipynb').write_text(json.dumps(nb))
+          (folder/'kernel-metadata.json').write_text(json.dumps(dict(id=os.environ['KERNEL'],
+              title='beatreel-trend-analysis',code_file='trend.ipynb',language='python',kernel_type='notebook',
+              is_private=True,enable_gpu=True,enable_internet=True,dataset_sources=[dataset] if dataset else [])))
+      - run: kaggle kernels push -p gpu-job
+      - name: Wait for results
+        run: |
+          for i in $(seq 1 155); do
+            status=$(timeout 25s kaggle kernels status "$KERNEL" || true)
+            case "${status,,}" in
+              *complete*) kaggle kernels output "$KERNEL" -p output -o && test -s output/trend.json && exit 0 ;;
+              *error*|*failed*|*cancel*) echo "$status"; exit 1 ;;
+            esac
+            sleep 30
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: inputs.dataset == ''
+        with:
+          name: synthetic-trend-test
+          path: |
+            output/trend.json
+            output/preview.mp4
