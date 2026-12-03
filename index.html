@@ -1189,66 +1189,19 @@ function tplPost(bv){if(!TPL||!bv.src)return;const R=OF;c.save();c.beginPath();c
  q.onchange=()=>{TPL=+q.value;try{localStorage.setItem('br_tpl',TPL)}catch(_){}if(TPL==2)beatScan();const bv=$('bgv');if(TPL!=2&&bv.playbackRate!==1)bv.playbackRate=1;try{TPL&&hit('tpl_'+TPL)}catch(_){}
   if(SJ==10)msg.textContent=TPL?'Template "'+TPLS[TPL]+'" ✓ Press play to see it.':'No template.'}})();
 function songName(){if(!curFile||curVid)return'';const n_=curFile.name.replace(/\.[^.]+$/,'');if(/^(shared|audio|video|\d+|[0-9a-f-]{16,})$/i.test(n_))return(typeof PLT!=='undefined'&&PLT)||'';return curFile.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s*[\(\[][^\)\]]*(official|lyrics?|audio|video|visuali[sz]er|hd|4k)[^\)\]]*[\)\]]/ig,'').replace(/\s+/g,' ').trim()}
-function sceneUI(){document.body.classList.toggle('ed',SJ==10);if(SJ==10){const b_=$('bgv');ofFit(b_.src?b_.videoWidth:1,b_.src?b_.videoHeight:1)}etBtn();if(SJ!=10)etClose();else if($('bgv').src&&SHK!==$('bgv').src)shotScan();if(SJ==10)msg.textContent=$('bgv').src?'Edit ✨ PRO: tap a shot below, then choose the words in "Text".':'Edit ✨ PRO: choose your song, then tap "＋ Add your video" in the middle of the picture.';softUI()}
+function sceneUI(){document.body.classList.toggle('ed',SJ==10);if(SJ==10){const b_=$('bgv');ofFit(b_.src?b_.videoWidth:1,b_.src?b_.videoHeight:1)}etBtn();if(SJ!=10)etClose();else if($('bgv').src&&SHK!==$('bgv').src)initEditClip($('bgv'));if(SJ==10)msg.textContent=$('bgv').src?'Edit ✨ PRO: choose the words in "Text".':'Edit ✨ PRO: choose your song, then tap "＋ Add your video" in the middle of the picture.';softUI()}
 var EDIT=false,OH={x:.5,y:.3,r:.13},OHT=0,SH=[],SHK='',SHBUSY=false,SHSEL=0,ETOPEN=false,SHAUTO='';
 /* ---- shots: the video is cut into shots where the picture changes at once; each shot keeps its own text place ---- */
 function shotDef(){return{part:'shape',x:OH.x,y:OH.y,r:OH.r,f:'head',k:-100,a:0,c:false,sz:1,dx:0,dy:0,nx:.5,ny:.5}}
 function shotNow(){if(SJ==10&&EDSN>0&&SRCS[EDSN])return SRCS[EDSN].sh;if(!SH.length)return shotDef();const t=vCT();for(const q of SH)if(t>=q.s&&t<q.e)return q;return SH[SH.length-1]}
 function coverDraw(x,v,S){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const g=vidGeom(v,OF.w,OF.h),k=S/OF.w;const ox=(OF.w-g.dw)/2+VPX*g.mx,oy=(OF.h-g.dh)/2+VPY*g.my;x.drawImage(v,ox*k,oy*k,g.dw*k,g.dh*k)}
 var SST=0;
-async function shotScan(){const v=$('bgv');if(!v.src||SHBUSY)return;if(SHK===v.src&&SH.length)return;SHBUSY=true;const key=v.src;SST=performance.now();
- /* the preview video itself is used (phones like the P20 cannot decode two videos at once) */
- let out=null,why='';const wasLoop=v.loop;
- try{if(!(v.readyState>=2))await new Promise((res,rej)=>{const ok=()=>{v.removeEventListener('loadeddata',ok);res()};v.addEventListener('loadeddata',ok);setTimeout(()=>rej(new Error('load timeout')),20000)});
-  const dur=Math.min(isFinite(v.duration)?v.duration:0,180);if(!(dur>0))throw new Error('duration '+v.duration);
-  if(SJ==10){scanVeil(v);SCP=0;SCL='Finding the shots…'}
-  /* Edit: ONE pass finds the shots AND the person (it used to be two passes). The body finder loads while the video is read. */
-  const body=false/* person finder removed: minutes on weak phones; the user places the shapes */,BT=[],bStep=dur>90?1:dur>45?.8:.6,berr={n:0};let M=null,mpE='';
-  if(body){Promise.race([mpLoad(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout 30s')),30000))]).then(m=>{M=m}).catch(e=>{mpE=String((e&&e.message)||e)})}
-  const sm=document.createElement('canvas');sm.width=sm.height=32;const x=sm.getContext('2d',{willReadFrequently:true}),S=[];
-  const grab=t=>{x.drawImage(v,0,0,32,32);const d=x.getImageData(0,0,32,32).data,h=new Float32Array(48);let br=0;for(let i=0;i<d.length;i+=4){h[d[i]>>4]++;h[16+(d[i+1]>>4)]++;h[32+(d[i+2]>>4)]++;br+=d[i]+d[i+1]+d[i+2]}const o={t:t,h:h,br:br/(1024*765)};if(S.length%4===0){const th=document.createElement('canvas');th.width=th.height=80;try{coverDraw(th.getContext('2d'),v,80);o.th=th}catch(_){}}S.push(o)};
-  const pc=t=>{SCP=Math.min(.99,t/dur)*(body?.9:.3);if(SJ==10)msg.textContent=(body?'Finding the shots and the person… ':'Finding the shots in your video… ')+Math.min(99,Math.round(t/dur*100))+'%'};
-  v.pause();v.loop=false;await seekTo(v,0);
-  if('requestVideoFrameCallback' in v){await new Promise(res=>{let last=-1,fin=false,nb=.05,cutT=-1,bDone=-1,prevH=null,hist=[],lp=performance.now();
-    const end=()=>{if(!fin){fin=true;try{v.pause()}catch(_){}v.removeEventListener('ended',end);clearInterval(wd);res()}};
-    const wd=setInterval(()=>{if($('bgv').src!==key)end();else if(document.visibilityState==='visible'&&performance.now()-lp>8000){why+=' stall '+last.toFixed(1);end()}},1000);
-    const cb=(now,md)=>{if(fin)return;lp=performance.now();const t=md.mediaTime;
-     if(t-last>=.095){last=t;try{grab(t)}catch(e){why=String(e)}pc(t);
-      const q=S[S.length-1];if(q&&q.br<=.92&&q.br>=.025){if(prevH){let d=0;for(let i=0;i<48;i++)d+=Math.abs(q.h[i]-prevH[i]);d/=6144;const avg=hist.length?hist.reduce((a,b)=>a+b,0)/hist.length:0;if(d>.25&&d>avg*2.5)cutT=t;if(d<=.25){hist.push(d);if(hist.length>5)hist.shift()}}prevH=q.h}}
-     /* the person: a picture every bStep seconds and just after every cut, while the video is paused for it */
-     if(body&&M&&(t>=nb||(cutT>bDone&&t-cutT>.12))){try{v.pause()}catch(_){}try{BT.push(bodyAt(M,v,t,berr))}catch(_){}bDone=t;nb=t+bStep;lp=performance.now();
-      if(t>=dur-.06){end();return}setTimeout(()=>{if(!fin){v.requestVideoFrameCallback(cb);v.play().catch(e=>{why+=' play2 '+e;end()})}},0);return}
-     if(t>=dur-.06||v.ended){end();return}v.requestVideoFrameCallback(cb)};
-    v.requestVideoFrameCallback(cb);v.addEventListener('ended',end);v.playbackRate=3;v.play().catch(e=>{why='play '+e;end()})})}
-  v.playbackRate=1;
-  if(S.length<dur*3){why+=' rvfc '+S.length;S.length=0;BT.length=0;for(let t=.05;t<dur;t+=.1){await seekTo(v,t);grab(t);pc(t)}}
-  const cuts=[0];let prev=null,hist=[];
-  for(const q of S){if(q.br>.92||q.br<.025)continue;if(prev){let d=0;for(let i=0;i<48;i++)d+=Math.abs(q.h[i]-prev.h[i]);d/=6144;const avg=hist.length?hist.reduce((a,b)=>a+b,0)/hist.length:0;
-    if(d>.25&&d>avg*2.5&&q.t-cuts[cuts.length-1]>.15)cuts.push((q.t+prev.t)/2);if(d<=.25){hist.push(d);if(hist.length>5)hist.shift()}}prev=q}
-  let sh=cuts.map((t,k)=>({s:k?t:0,e:k+1<cuts.length?cuts[k+1]:1e9}));
-  for(let k=sh.length-1;k>0;k--)if(Math.min(sh[k].e,dur)-sh[k].s<.5){sh[k-1].e=sh[k].e;sh.splice(k,1)}
-  if(sh.length>1&&sh[0].e-sh[0].s<.5){sh[1].s=0;sh.shift()}
-  while(sh.length>12){let m=1;for(let k=1;k<sh.length;k++)if(Math.min(sh[k].e,dur)-sh[k].s<Math.min(sh[m].e,dur)-sh[m].s)m=k;sh[m-1].e=sh[m].e;sh.splice(m,1)}
-  for(const q of sh){Object.assign(q,shotDef());const th=document.createElement('canvas');th.width=th.height=160;const tx=th.getContext('2d');tx.fillStyle='#000';tx.fillRect(0,0,160,160);
-   const mid=(q.s+Math.min(q.e,dur))/2;let bt=mid,bd=1e9,bz=null;for(const z of S)if(z.t>=q.s&&z.t<Math.min(q.e,dur)&&z.br<=.92&&z.br>=.025&&Math.abs(z.t-mid)<bd){bd=Math.abs(z.t-mid);bt=z.t}q.mt=bt;
-   bd=1e9;for(const z of S)if(z.th&&z.t>=q.s&&z.t<Math.min(q.e,dur)&&Math.abs(z.t-bt)<bd){bd=Math.abs(z.t-bt);bz=z}
-   if(bz)tx.drawImage(bz.th,0,0,160,160);else{await seekTo(v,Math.min(dur-.05,bt));coverDraw(tx,v,160)}q.th=th}
-  /* person pictures missing (body finder still loading at the start, or no in-order read): fill them with seeks */
-  if(body){if(!M&&!mpE){SCL='Loading the body finder…';const t0=performance.now();while(!M&&!mpE&&performance.now()-t0<30000)await new Promise(r=>setTimeout(r,200))}
-   if(M){SCL='Finding the person…';const upto=BT.length?BT[0].t-bStep*.5:dur,fill=[];for(let t=.05;t<upto;t+=bStep){if($('bgv').src!==key)break;await seekTo(v,Math.min(dur-.05,t));fill.push(bodyAt(M,v,t,berr));SCP=.9+.1*Math.min(1,t/Math.max(.1,upto));msg.textContent='Finding the person in your video… '+Math.round(100*Math.min(1,t/Math.max(.1,upto)))+'%';await new Promise(r=>setTimeout(r,0))}
-    TRK=fill.concat(BT).sort((a,b)=>a.t-b.t);TRKK=key;mpFree()}else{try{bug('body','load '+(mpE||'slow'))}catch(_){}TRK=[];TRKK=key}}
-  out=sh}
- catch(e){why+=' '+((e&&e.message)||e);out=[Object.assign({s:0,e:1e9},shotDef())]}
- finally{try{v.playbackRate=1;v.loop=wasLoop}catch(_){}SHBUSY=false}
- if(why.trim())try{bug('shots',why.trim())}catch(_){}
- if($('bgv').src!==key){SCV=null;return}SH=out;SHK=key;SHSEL=0;
- if(SJ==10){TRK=[];TRKK=key;shotAuto()}
- try{const v_=$('bgv');perf('shots','s='+((performance.now()-SST)/1000).toFixed(1)+' dur='+(v_.duration||0).toFixed(1)+' res='+v_.videoWidth+'x'+v_.videoHeight+' n='+SH.length+(why.trim()?' why='+why.trim().slice(0,60):''))}catch(_){}
- SCV=null;
- try{v.loop=wasLoop;v.playbackRate=1;v.currentTime=0;if(!ETOPEN&&SJ!=10)v.play().catch(()=>{})}catch(_){}
- if(SJ==10){const na=SH.filter(q=>q.trk).length;msg.textContent=na?'Words placed automatically ✨ on the person'+(SH.length>1?' in '+na+' of '+SH.length+' shots (normal text in the others)':'')+'. Change it in "Text".':SH.length>1?'Found '+SH.length+' shots ✓ Slide the strip to a shot, then choose the words in "Text".':'Ready ✓ Choose the words in "Text", then press ▶.';
-  if(SHAUTO!==key){SHAUTO=key;etOpen()}}
- etUI()}
+function initEditClip(v){
+ if(!v.src||(SHK===v.src&&SH.length))return;
+ SH=[Object.assign({s:0,e:1e9,mt:0},shotDef())];
+ SHK=v.src;SHSEL=0;TRK=[];TRKK=v.src;
+ etUI();
+}
 /* ---- Edit: some phones (P20) lose the video picture after heavy seeking; reload it at the same time instead of showing a black square ---- */
 var VWB=0,VWL=0,VWN=0;
 function vWatch(v){if(!v.src||SHBUSY||!VOK){VWB=0;return}const now=performance.now(),bad=!!v.error||(v.readyState<2&&!v.seeking);if(!bad){VWB=0;return}if(!VWB){VWB=now;return}
@@ -1992,7 +1945,7 @@ $('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('bgv');VOK
 
  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.removeAttribute('src');v.src=URL.createObjectURL(f);v.load();
  if(SJ!=10)v.play().catch(()=>{});$('vx').hidden=false;msg.textContent='Loading video...';
- v.onloadeddata=()=>{VOK=true;if(SJ==10)ofFit(v.videoWidth,v.videoHeight);$('vadj').hidden=false;etBtn();if(SJ!=10)openVA();else{SH=[];SHK='';etClose();shotScan()}if(SJ!=10&&isFinite(v.duration)&&v.duration>1&&DUR&&v.duration<CE-CS-.5){CE=CS+v.duration;clipUI();msg.textContent='Your clip was shortened to '+Math.round(v.duration)+'s to match your video. Drag the pink edges to change it.';return}msg.textContent=curVid?"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words.":'Video added at the bottom, behind the bars.'};
+ v.onloadeddata=()=>{VOK=true;if(SJ==10)ofFit(v.videoWidth,v.videoHeight);$('vadj').hidden=false;etBtn();if(SJ!=10)openVA();else{SH=[];SHK='';etClose();initEditClip(v)}if(SJ!=10&&isFinite(v.duration)&&v.duration>1&&DUR&&v.duration<CE-CS-.5){CE=CS+v.duration;clipUI();msg.textContent='Your clip was shortened to '+Math.round(v.duration)+'s to match your video. Drag the pink edges to change it.';return}msg.textContent=curVid?"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words.":'Video added at the bottom, behind the bars.'};
  v.onerror=()=>{bug('video_load',(v.error?v.error.code:'?')+' '+(f.type||'')+' '+Math.round(f.size/1048576)+'MB');msg.textContent="This video can't be played here. Try an MP4 (H.264) file, ideally 1080p or smaller."};
  setTimeout(()=>{if(v.src&&!VOK&&!v.error)msg.textContent='The video is not showing yet. Tap the screen once to start it, or try an MP4 (H.264) file.'},4000)};
 cv.addEventListener('click',()=>{const v=$('bgv');if(SJ!=10&&v.src&&v.paused)v.play().catch(()=>{})});
