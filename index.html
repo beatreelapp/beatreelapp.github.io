@@ -3251,6 +3251,69 @@ const EDSHP=[['arc','Arc','<svg viewBox="0 0 30 20"><path d="M3 17 Q15 -5 27 17"
  ['low','Bottom','<svg viewBox="0 0 30 20"><rect x="2" y="2" width="26" height="16" rx="2" stroke-width="1.6"/><path d="M7 14 H23"/></svg>']];
 function edMove(el,dest){if(!el||!dest)return;const ph=document.createComment('ed');el.parentNode.insertBefore(ph,el);dest.appendChild(el);EDMV.push([el,ph]);if(el.id==='cvw'&&EDFIT)setTimeout(EDFIT,0)}
 function edRestore(){while(EDMV.length){const[el,ph]=EDMV.pop();try{ph.parentNode.replaceChild(el,ph)}catch(_){}if(el.id==='cvw'){el.style.width='';el.style.height=''}}}
+function trendPanel(panel) {
+ const heading=document.createElement('div');
+ heading.className='lb';heading.textContent='TREND TEMPLATES';panel.append(heading);
+ const row=document.createElement('div');row.className='r';panel.append(row);
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;row.append(file);
+ const status=document.createElement('div');status.setAttribute('role','status');panel.append(status);
+ const button=(name,action)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=action;row.append(b);};
+ const key='beatreel.trends.v1';
+ let templates=[];
+ try {templates=JSON.parse(localStorage.getItem(key)||'[]').filter(valid);} catch {}
+ function valid(t){return t?.version===1&&typeof t.name==='string'&&t.name.trim()&&t.name.length<=80&&Array.isArray(t.clips)&&t.clips.length>0&&t.clips.length<=500&&t.clips.every(c=>Number.isFinite(c?.duration)&&c.duration>0&&TRS.some(([id])=>id===c.transition));}
+ function apply(t){
+   const source=clList(),total=source.reduce((n,q)=>n+cW(q),0),needed=t.clips.reduce((n,c)=>n+c.duration,0);
+   if(total+0.001<needed){status.textContent='Add at least '+needed.toFixed(1)+' seconds of footage.';return;}
+   const gap=t.clips.length>1?Math.max(0,total-needed)/(t.clips.length-1):0;
+   let start=0;const edits=[];
+   for(const c of t.clips){
+     let pos=0,first=true;
+     for(const q of source){
+       const end=pos+cW(q),a=Math.max(start,pos),b=Math.min(start+c.duration,end);
+       if(b-a>0.00001){edits.push({...q,a:q.a+(a-pos)*q.sp,b:q.a+(b-pos)*q.sp,tx:first?c.transition:q.tx});first=false;}
+       pos=end;
+     }
+     start+=c.duration+gap;
+   }
+   au.pause();edSnap();CLSEL=-1;edSet(edits);edGo(0);status.textContent='Applied '+t.name+' · Undo is available.';
+ }
+ function show(t){button(t.name,()=>apply(t));}
+ button('Import trend',()=>file.click());templates.forEach(show);
+ function save(t){
+   if(!valid(t))throw Error('Invalid BeatReel template');
+   const previous=templates.find(x=>x.name===t.name);
+   if(previous)Object.assign(previous,t);else{templates.push(t);show(t);}
+   localStorage.setItem(key,JSON.stringify(templates));status.textContent='Tap '+t.name+' to apply.';
+ }
+ // The private authoring server serves this editor on its own origin.
+ if(location.protocol.startsWith('http') && !location.hostname.endsWith('github.io')){
+   fetch('/trend/status').then(r=>r.ok?r.json():null).then(info=>{
+     if(info?.service!=='beatreel-trend'||!panel.isConnected)return;
+     const ref=document.createElement('input');ref.type='file';ref.accept='video/*';ref.hidden=true;row.append(ref);
+     button('Analyze trend',()=>ref.click());
+     ref.onchange=async()=>{
+       const f=ref.files[0];if(!f)return;
+       try{
+         status.textContent='Analyzing the first 60 seconds…';
+         const data=new FormData();data.append('file',f);data.append('name',f.name.replace(/\.[^.]+$/,'').slice(0,80)||'Trend');
+         const r=await fetch('/trend/analyze',{method:'POST',body:data});
+         if(!r.ok)throw Error('Trend analysis failed ('+r.status+')');
+         const t=await r.json();save(t);
+         button('Export '+t.name,()=>{
+           const url=URL.createObjectURL(new Blob([JSON.stringify(t)],{type:'application/json'}));
+           const link=document.createElement('a');link.href=url;link.download=t.name+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+         });
+       }catch(e){status.textContent=e.message;}finally{ref.value='';}
+     };
+   }).catch(()=>{});
+ }
+ file.onchange=async()=>{try{
+   const f=file.files[0];if(!f)return;if(f.size>100000)throw Error('Template too large');
+   save(JSON.parse(await f.text()));
+ }catch(e){status.textContent=e.message;}finally{file.value='';}};
+}
+
 function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id='edx';d.hidden=true;
  d.innerHTML='<div class="ext"><button id="edb" aria-label="Back">‹</button><span id="edtm">0:00</span><button id="edd">Download</button></div>'+
  '<div id="eds"></div><div class="exp"><button id="edpl" aria-label="Play">▶</button><div id="edtl"><div id="edph"></div></div></div><div id="edmsg"></div><div id="edpn" hidden></div>'+
@@ -3312,6 +3375,7 @@ function edPanel(p){const pn=$('edpn');edRestore();edMove($('cvw'),$('eds'));pn.
   $('edbg').innerHTML=OBGS.map((o,i)=>'<button type="button" data-b="'+i+'" aria-label="'+o[0]+'" style="background:'+(o[1]?'rgb('+o[1].join(',')+')':'#000')+'"></button>').join('');
   $('edbg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;$('obg').value=b.getAttribute('data-b');$('obg').dispatchEvent(new Event('change'));edUI()};
   $('edw0').onclick=()=>{$('obw').value='0';$('obw').dispatchEvent(new Event('change'));edUI()};$('edw1').onclick=()=>{$('obw').value='1';$('obw').dispatchEvent(new Event('change'));edUI()};
+  trendPanel(pn);
   $('edcv').addEventListener('click',()=>{try{$('vf').value=''}catch(_){}});$('edzm').onclick=()=>{if($('bgv').src)openVA()}}
  edUI()}
 function edShow(p,keep){if(!keep&&p&&p===EDP&&!$('edpn').hidden)p=null;EDP=p;ETOPEN=p==='tx'&&EDON;document.querySelectorAll('#edbar [data-p]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-p')===p));
