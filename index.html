@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v101';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v102';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3849,21 +3849,47 @@ function agOrigOut(O,p){const k=p._o;if(typeof k!=='number'||k<0||!O[k])return -
 function edSnapAg(){EDREDO=[];const s=edUState(1);EDUNDO.push(s);if(EDUNDO.length>40)EDUNDO.shift();return s}
 /* ---- the helper: a blue ball with a sound wave inside and four legs that walk ---- */
 const AGL=[{r:-22,h:-8},{r:-9,h:-4},{r:9,h:4},{r:22,h:8}];
-function agOrb(x,cx,cy,r,now,sp){x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=AGB;x.fill();x.fillStyle=AGK;
- for(let i=-1;i<=1;i++){const h=r*.35+r*.4*Math.abs(Math.sin(now/1000*sp+i*1.3));x.fillRect(cx+i*r*.38-r*.11,cy-h/2,r*.22,h)}}
-function agLeg(x,hx,hy,fx,fy,k,s){const L1=15*k,L2=17*k;let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy);d=Math.max(4*k,Math.min(d,L1+L2-.5));
- const a=Math.atan2(dy,dx),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),g=a+s*c;
- x.beginPath();x.moveTo(hx,hy);x.lineTo(hx+Math.cos(g)*L1,hy+Math.sin(g)*L1);x.lineTo(hx+Math.cos(a)*d,hy+Math.sin(a)*d);x.stroke()}
+/* ---- the helper (v102, chosen by the user): a robot with a screen head (eyes, smile, antenna), a hexagon body with the sound
+   wave inside, and four robot legs. Standing and walking: the legs keep a right angle and each pair lifts and is set down again
+   (like old games, no knee bending); in the air the legs hold a right angle too. It stands right on the clips: no floating. ---- */
+const AGSY=16.1,AGAN0=-.17,AGDK='#0b2236';
+var AGW={wp:0,wa:0,px:null,sl:null,dir:1,lt:0,mv:0},AGBL={t:0,n:1500};
 function agK(){return AGS?AGS.r/12:1}
-function agRest(i){const A=AGS,k=agK(),j=i?2:1;return A.surf!=null?{x:A.x+AGL[j].r*k,y:A.surf}:{x:A.x+AGL[j].r*.55*k,y:A.y+13*k}}
-/* the feet stay on the ground; when the ground (the timeline) slides under the helper, they step to keep up */
-function agFeet(now){const A=AGS,k=agK();if(!A.F)A.F=AGL.map(l=>({x:A.x+l.r*k,y:A.surf!=null?A.surf:A.y+13*k,st:-1,sx:0,tx:0}));
- const sc=$('edsc');if(A.onTL&&sc){const sl=sc.scrollLeft;if(A.sl!=null&&Math.abs(sl-A.sl)<500){const d=sl-A.sl;A.F.forEach(f=>{f.x-=d;f.sx-=d;f.tx-=d})}A.sl=sl}else A.sl=null;
- A.F.forEach((f,i)=>{const id=A.x+AGL[i].r*k;if(A.surf==null){f.x=A.x+AGL[i].r*.55*k;f.y=A.y+13*k;f.st=-1;return}
-  if(f.st>=0){const p=(now-f.st)/130;if(p>=1){f.x=f.tx;f.y=A.surf;f.st=-1;agStepSnd(now)}else{f.x=f.sx+(f.tx-f.sx)*p;f.y=A.surf-Math.sin(Math.PI*p)*8*k}}
-  else{f.y=A.surf;if(Math.abs(f.x-id)>9*k){const g=(i===0||i===2)?0:1;if(!A.F.some((o,j)=>o.st>=0&&((j===0||j===2)?0:1)!==g)){f.sx=f.x;f.tx=id+Math.sign(id-f.x)*5*k;f.st=now}}}});
- const D=A.F.map(f=>({x:f.x,y:f.y}));if(A.hands[0])D[1]=A.hands[0];if(A.hands[1])D[2]=A.hands[1];
- if(A.carry){D[0]={x:A.x-28*k,y:A.y+10*k};D[3]={x:A.x+28*k,y:A.y+10*k}}return D}
+function agRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function agBlink(now){if(!AGBL.t&&now>AGBL.n)AGBL.t=now;if(AGBL.t&&now-AGBL.t>150){AGBL.t=0;AGBL.n=now+1800+Math.random()*2600}return AGBL.t?Math.max(.1,Math.abs(1-2*Math.min(1,(now-AGBL.t)/150))):1}
+/* the screen head; R = body size, cx/cy = centre of the head; used for the helper, the button and the chat */
+function agHead(x,cx,cy,R,now,o){o=o||{};const hw=1.72*R,hh=1.18*R,ol=R/11.3,think=!!o.think,dir=o.dir||1,lk=o.look||0,ly=o.lookY||0;
+ const ax=cx+.18*R,ay=cy-hh/2,tx=ax+.12*R*dir,ty=ay-.5*R;x.lineCap='round';x.strokeStyle=AGDK;x.lineWidth=.108*R+2*ol;x.beginPath();x.moveTo(ax,ay);x.lineTo(tx,ty);x.stroke();x.strokeStyle='#aab6c2';x.lineWidth=.108*R;x.stroke();
+ const pu=think?.5+.5*Math.sin(now/120):0;if(pu){x.beginPath();x.arc(tx,ty,.14*R+.14*R*pu,0,7);x.fillStyle='rgba(159,224,255,'+(.35*pu).toFixed(2)+')';x.fill()}
+ x.beginPath();x.arc(tx,ty,.13*R,0,7);x.fillStyle=think?'#bfe9ff':AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=ol;x.stroke();
+ agRR(x,cx-hw/2,cy-hh/2,hw,hh,.36*R);x.fillStyle=AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=1.3*ol;x.stroke();
+ agRR(x,cx-hw/2+.13*R,cy-hh/2+.13*R,hw-.26*R,hh-.26*R,.24*R);x.fillStyle='#0a1f33';x.fill();
+ x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=.07*R;x.beginPath();x.moveTo(cx-hw/2+.3*R,cy-hh/2+.07*R);x.lineTo(cx-hw/2+.62*R,cy-hh/2+.07*R);x.stroke();
+ const bl=agBlink(now),ex=lk*.1*R,ey=ly*.08*R-.04*R;
+ [-1,1].forEach(s=>{const ex_=cx+s*.33*R+ex,ey_=cy+ey,w=.24*R,h=.4*R*bl;agRR(x,ex_-w/2-.06*R,ey_-h/2-.06*R,w+.12*R,h+.12*R,(w+.12*R)/2);x.fillStyle='rgba(90,180,240,.32)';x.fill();agRR(x,ex_-w/2,ey_-h/2,w,h,w/2);x.fillStyle='#c8ecff';x.fill()});
+ x.strokeStyle='#c8ecff';x.lineWidth=.062*R;x.beginPath();x.arc(cx+ex*.6,cy+.24*R+ey*.5,.1*R,.2*Math.PI,.8*Math.PI);x.stroke()}
+/* small icon (button, chat, pill): the head alone; r = old ball radius */
+function agOrb(x,cx,cy,r,now,sp){agHead(x,cx,cy+r*.18,r*.92,now,{think:sp>=10})}
+function agSegL(x,ax,ay,bx,by,w,col,ol){x.lineCap='round';x.strokeStyle=AGDK;x.lineWidth=w+2*ol;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();x.strokeStyle=col;x.lineWidth=w;x.stroke()}
+function agTaper(x,ax,ay,bx,by,w0,w1,col,ol){const d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d;x.beginPath();x.moveTo(ax+nx*w0/2,ay+ny*w0/2);x.lineTo(bx+nx*w1/2,by+ny*w1/2);x.lineTo(bx-nx*w1/2,by-ny*w1/2);x.lineTo(ax-nx*w0/2,ay-ny*w0/2);x.closePath();
+ x.lineJoin='round';x.strokeStyle=AGDK;x.lineWidth=2*ol;x.stroke();x.fillStyle=col;x.fill()}
+function agIK(hx,hy,fx,fy,k,s){const L1=15*k,L2=17*k;let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy);d=Math.max(3*k,Math.min(d,L1+L2-.5));const a=Math.atan2(dy,dx),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),g=a+s*c;
+ return{kx:hx+Math.cos(g)*L1,ky:hy+Math.sin(g)*L1,fx:hx+Math.cos(a)*d,fy:hy+Math.sin(a)*d}}
+function agHip(i,bx,by,k){return{x:bx+AGL[i].h*1.9*k,y:by+2*k}}
+function agRig(i,hx,hy,an,k){const sd=AGL[i].r<0?-1:1,kx=hx+Math.cos(an)*sd*15*k,ky=hy+Math.sin(an)*15*k;return{kx:kx,ky:ky,fx:kx-Math.sin(an)*sd*17*k,fy:ky+Math.cos(an)*17*k}}
+function agAir(i,hx,hy,k){return agRig(i,hx,hy,(i===0||i===3)?-.44:0,k)}
+/* where a foot stands when the helper stands still on the ground */
+function agPlant(i){const A=AGS,k=agK(),h=agHip(i,A.x,A.surf-AGSY*k,k),q=agRig(i,h.x,h.y,AGAN0,k);return{x:q.fx,y:A.surf}}
+function agRest(i){const A=AGS,k=agK(),j=i?2:1;if(A.surf!=null)return agPlant(j);const h=agHip(j,A.x,A.y,k),q=agAir(j,h.x,h.y,k);return{x:q.fx,y:q.fy}}
+/* walking: a phase that moves with the helper (or with the timeline sliding under it); one step sound per pair */
+function agWalk(now){const A=AGS,k=agK(),dt=Math.min(.05,Math.max(0,(now-(AGW.lt||now))/1000));AGW.lt=now;
+ if(A.surf==null){AGW.px=A.x;AGW.sl=null;AGW.wa=0;AGW.wp=0;return}
+ let d=AGW.px==null?0:A.x-AGW.px;AGW.px=A.x;const sc=$('edsc');if(A.onTL&&sc){const sl=sc.scrollLeft;if(AGW.sl!=null&&Math.abs(sl-AGW.sl)<500)d+=sl-AGW.sl;AGW.sl=sl}else AGW.sl=null;
+ if(Math.abs(d)>.05&&!A.carry&&!A.hands[0]&&!A.hands[1]){AGW.dir=d>0?1:-1;AGW.mv=now}
+ AGW.wa=Math.max(0,Math.min(1,AGW.wa+(now-AGW.mv<90?1:-1)*dt*7));
+ if(AGW.wa>0){const h0=Math.floor(AGW.wp*2);AGW.wp+=Math.abs(d)/(16*k);if(Math.floor(AGW.wp*2)!==h0)agStepSnd(now)}else AGW.wp=0}
+function agWl(i,k){const p=((AGW.wp+((i===0||i===2)?0:.5))%1+1)%1;let off,lift;if(p<.5){off=1-4*p;lift=0}else{const q=(p-.5)/.5;off=-1+2*q;lift=Math.sin(Math.PI*q)}return{off:off*4*k*AGW.wa,lift:lift*AGW.wa}}
+function agHexP(x,cx,cy,hw,hh,t,r){const P=[[cx-t,cy-hh],[cx+t,cy-hh],[cx+hw,cy],[cx+t,cy+hh],[cx-t,cy+hh],[cx-hw,cy]];x.beginPath();x.moveTo((P[0][0]+P[1][0])/2,P[0][1]);for(let i=1;i<=6;i++){const a=P[i%6],b=P[(i+1)%6];x.arcTo(a[0],a[1],b[0],b[1],r)}x.closePath()}
 /* ---- v101: sounds, light effects, shattering (approved design: lab/helper-preview.html) ---- */
 var AGSOUND=true,AGLST=0,AGA=null;
 function agAud(){if(!AGSOUND||!AG.user)return null;try{if(!AGA)AGA=new(window.AudioContext||window.webkitAudioContext)();if(AGA.state==='suspended')AGA.resume();return AGA}catch(_){return null}}
@@ -3932,11 +3958,29 @@ function agExtra(x,now,dt){const A=AGS;if(!A)return;
   x.restore()}}
 async function agStrike(G,act){const k=agK();await agHands(null,{x:G.px+10*k,y:AGS.y-14*k},150);await agHands(null,{x:G.px+1,y:G.top+18},90);
  AGS.bl={x:G.px,y0:G.top-8,y1:G.bot+8,t:performance.now()};agS('swish');act();agS('snap');AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:performance.now()};agSpark(G.px,G.top+10,6,70);await agFree(180)}
-function agFly(x,y,ms){const x0=AGS.x,y0=AGS.y,arc=Math.min(70,30+Math.hypot(x-x0,y-y0)*.2);AGS.surf=null;AGS.onTL=false;AGS.F=null;agS('hop');
- return agTween(ms,p=>{const e=agE(p);AGS.x=x0+(x-x0)*e;AGS.y=y0+(y-y0)*e-Math.sin(Math.PI*p)*arc}).then(()=>agS('land'))}
-function agDraw(x,now){const A=AGS,k=agK(),by=A.y+(A.surf!=null&&!A.carry?Math.sin(now/260)*1.2*k:0),D=agFeet(now);
- x.strokeStyle='#c9d3dd';x.lineWidth=2*k;x.lineCap='round';x.lineJoin='round';
- AGL.forEach((l,i)=>agLeg(x,A.x+l.h*k,by+4*k,D[i].x,D[i].y,k,l.r<0?1:-1));agOrb(x,A.x,by,A.r,now,A.spd||(A.surf==null?3:6))}
+async function agFly(x,y,ms,air){const k=agK(),dn=5*k;
+ if(AGS.surf!=null&&!AG.fast){const y0=AGS.y;AGS.onTL=false;await agTween(150,p=>{AGS.y=y0+dn*agE(p)})}
+ const x0=AGS.x,y0=AGS.y,arc=Math.min(70,30+Math.hypot(x-x0,y-y0)*.2);AGS.surf=null;AGS.onTL=false;AGS.F=null;agS('hop');
+ await agTween(ms,p=>{const e=agE(p);AGS.x=x0+(x-x0)*e;AGS.y=y0+(y-y0)*e-Math.sin(Math.PI*p)*arc});
+ agS('land');if(air||AG.fast){AGS.x=x;AGS.y=y;return}AGS.surf=y+AGSY*k;AGS.y=y+dn;await agTween(200,p=>{AGS.y=y+dn*(1-agE(p))});AGS.y=y}
+function agDraw(x,now){const A=AGS,k=agK(),R=13*k,ol=1.15*k,by=A.y;agWalk(now);
+ const walking=AGW.wa>.05&&A.surf!=null;
+ [0,3,1,2].forEach(i=>{const h=agHip(i,A.x,by,k),back=i===0||i===3,s=AGL[i].r<0?1:-1,hand=(i===1&&A.hands[0])||(i===2&&A.hands[1]);let q;
+  if(hand)q=agIK(h.x,h.y,hand.x,hand.y,k,s);
+  else if(A.surf==null||A.carry)q=agAir(i,h.x,h.y,k);
+  else if(walking){const w=agWl(i,k);h.x+=w.off*AGW.dir;q=agRig(i,h.x,h.y,AGAN0-.42*w.lift,k)}
+  else{const f=agPlant(i);q=agIK(h.x,h.y,f.x,f.y,k,s)}
+  agSegL(x,h.x,h.y,q.kx,q.ky,3*k,back?'#93a1ae':'#d3dce4',ol);agTaper(x,q.kx,q.ky,q.fx,q.fy,2.6*k,.6*k,back?'#7f8c99':'#b3bfca',ol);
+  x.beginPath();x.arc(q.kx,q.ky,1.7*k,0,7);x.fillStyle=AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=ol;x.stroke()});
+ agHexP(x,A.x,by,.98*R,.86*R,.48*R,.2*R);x.fillStyle=AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=1.3*ol;x.lineJoin='round';x.stroke();
+ x.save();x.translate(A.x-.4*R,by-.5*R);x.rotate(-.35);x.beginPath();x.ellipse(0,0,.3*R,.12*R,0,0,7);x.fillStyle='rgba(255,255,255,.45)';x.fill();x.restore();
+ const sp=A.spd||(A.surf==null?3:walking?7:3);x.fillStyle=AGK;for(let i=-1;i<=1;i++){const h=R*.36+R*.36*Math.abs(Math.sin(now/1000*sp+i*1.3));agRR(x,A.x+i*R*.38-R*.11,by+.08*R-h/2,R*.22,h,R*.07);x.fill()}
+ agRR(x,A.x-.17*R,by-.86*R-.3*R,.34*R,.4*R,.08*R);x.fillStyle='#aab6c2';x.fill();x.strokeStyle=AGDK;x.lineWidth=ol;x.stroke();
+ const think=A.dots||A.spd>=12,hh=1.18*R,hy=by-.86*R-.14*R-hh/2,tilt=walking?.05*AGW.dir*Math.sin(now/140):0;
+ x.save();x.translate(A.x,hy+hh/2);x.rotate(tilt);x.translate(-A.x,-(hy+hh/2));
+ agHead(x,A.x,hy,R,now,{think:think,dir:AGW.dir,look:walking?AGW.dir:(think?Math.sin(now/420):0),lookY:think?-1:0});x.restore()}
+/* top of the helper (for the label above it) */
+function agTop(){return AGS.y-2.85*13*agK()}
 function agLayer(){const ex=$('edx');if(!ex)return null;let cv_=$('agcv');if(!cv_){cv_=document.createElement('canvas');cv_.id='agcv';cv_.onclick=()=>{AG.fast=true};ex.appendChild(cv_)}
  const R=ex.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.round(R.width*dp),H_=Math.round(R.height*dp);
  if(cv_.width!==W_||cv_.height!==H_){cv_.width=W_;cv_.height=H_}const x=cv_.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x:x,w:R.width,h:R.height,R:R}}
@@ -3949,7 +3993,7 @@ function agPaint(now){const G=agLayer();if(!G)return;const x=G.x;x.clearRect(0,0
   x.strokeStyle='rgba(207,233,251,'+a+')';x.lineWidth=1.6;x.beginPath();x.moveTo(s.x-z,s.y);x.lineTo(s.x+z,s.y);x.moveTo(s.x,s.y-z);x.lineTo(s.x,s.y+z);x.stroke()});
  if(AGS.st){x.strokeStyle='rgba(207,233,251,.5)';x.lineWidth=1.5;for(let i=0;i<3;i++){const y_=AGS.y-AGS.r*.5+i*AGS.r*.5,o_=((now/90+i*7)%12);x.beginPath();x.moveTo(AGS.x-AGS.r*1.6-o_,y_);x.lineTo(AGS.x-AGS.r*2.6-o_,y_);x.stroke()}}
  agExtra(x,now,dt);agDraw(x,now);
- if(AGS.label){x.font='600 12px system-ui,sans-serif';const t_=AGS.label+(AGS.dots?'.'.repeat(1+Math.floor(now/350)%3):''),w_=Math.min(G.w-16,x.measureText(AGS.label+'...').width+20),lx=Math.max(8+w_/2,Math.min(G.w-8-w_/2,AGS.x)),ly=AGS.y-AGS.r-28;
+ if(AGS.label){x.font='600 12px system-ui,sans-serif';const t_=AGS.label+(AGS.dots?'.'.repeat(1+Math.floor(now/350)%3):''),w_=Math.min(G.w-16,x.measureText(AGS.label+'...').width+20),lx=Math.max(8+w_/2,Math.min(G.w-8-w_/2,AGS.x)),ly=agTop()-26;
   x.fillStyle='rgba(17,19,21,.92)';x.beginPath();if(x.roundRect)x.roundRect(lx-w_/2,ly,w_,22,11);else x.rect(lx-w_/2,ly,w_,22);x.fill();x.strokeStyle='#30343b';x.lineWidth=1;x.stroke();
   x.fillStyle='#e8ecf0';x.textAlign='center';x.direction=/[֐-ࣿ]/.test(t_)?'rtl':'ltr';x.fillText(t_,lx,ly+15,w_-12);x.direction='ltr'}}
 function agSpark(px,py,n,sp){if(!AGS||AG.fast)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*(sp||60);AGS.sp.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:.5+Math.random()*.4,z:2+Math.random()*2.5})}}
@@ -3960,7 +4004,7 @@ function agTween(ms,fn){if(AG.fast){try{fn(1)}catch(_){}return Promise.resolve()
  const f=now=>{const p=Math.min(1,(now-t0)/ms);try{fn(AG.fast?1:p)}catch(_){}agPaint(now);if(p<1&&!AG.fast)requestAnimationFrame(f);else res()};requestAnimationFrame(f)})}
 function agGeo(){const ex=$('edx').getBoundingClientRect(),tl=$('edtl').getBoundingClientRect(),c0=document.querySelector('#edtl .ecl'),cr=c0?c0.getBoundingClientRect():{top:tl.top+5,bottom:tl.top+53};
  return{px:tl.left+tl.width/2-ex.left,top:cr.top-ex.top,bot:cr.bottom-ex.top,l:tl.left-ex.left,r:tl.right-ex.left,ex:ex}}
-function agHome(){const G=agGeo();return{x:G.px,y:G.top-17*agK()}}
+function agHome(){const G=agGeo();return{x:G.px,y:G.top-AGSY*agK()}}
 function agLerp(a,b,p){return{x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}
 function agLand(surf,onTL){AGS.surf=surf;AGS.onTL=!!onTL;AGS.F=null;AGS.sl=null}
 /* a jump: legs tucked in the air, an arc between two places */
@@ -3983,7 +4027,7 @@ function agLift(ms){const g=AGS.gh,k=agK(),y0=AGS.y,y1=agHome().y-36*k;AGS.carry
 async function agPaintGesture(x0,y0,act){let done=false;const k=agK();AGS.spd=12;await agTween(700,p=>{const w=Math.sin(p*Math.PI*4);AGS.hands=[{x:AGS.x-(14+w*6)*k,y:AGS.y-(12+Math.abs(w)*6)*k},{x:AGS.x+(14-w*6)*k,y:AGS.y-(12+Math.abs(w)*6)*k}];
   if(Math.random()<.35)agSpark(x0+(Math.random()-.5)*120,y0-Math.random()*160,1,30);if(!done&&p>=.45){done=true;act()}});if(!done)act();AGS.spd=0;await agFree(200)}
 /* stand on the bottom edge of the picture to change it */
-async function agToPreview(){const c_=$('cvw').getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),k=agK(),surf=Math.min(c_.bottom-ex.top-6,agGeo().top-90),x=c_.left+c_.width/2-ex.left,y=surf-17*k;
+async function agToPreview(){const c_=$('cvw').getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),k=agK(),surf=Math.min(c_.bottom-ex.top-6,agGeo().top-90),x=c_.left+c_.width/2-ex.left,y=surf-AGSY*k;
  if(Math.hypot(AGS.x-x,AGS.y-y)>3)await agFly(x,y,480);agLand(surf,false);return{x:x,y:y}}
 /* ---- one run: every step is shown, then applied at the right moment ---- */
 /* one step of a run: the helper walks, does it, and the change lands at the right moment */
@@ -3994,7 +4038,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
  const ex_=()=>$('edx').getBoundingClientRect();
  const elOf=i=>document.querySelector('#edtl .ecl[data-k="'+i+'"]');
  const musicRow=()=>{const m=document.querySelector('#edtl .emu');if(!m)return null;const e=ex_(),r=m.getBoundingClientRect();return{x0:r.left-e.left,x1:r.right-e.left,y0:r.top-e.top,y1:r.bottom-e.top}};
- const toMusic=async()=>{const m=musicRow();if(!m)return null;const G=agGeo(),k=agK();await agToTL();await agFly(G.px,m.y0-17*k,420);agLand(m.y0,false);return{m:m,G:G}};
+ const toMusic=async()=>{const m=musicRow();if(!m)return null;const G=agGeo(),k=agK();await agToTL();await agFly(G.px,m.y0-AGSY*k,420);agLand(m.y0,false);return{m:m,G:G}};
  if(s.t==='cut'){const c=agCutAt(W,O,s.o);if(!c)return 0;await agToTL();await agScroll(c.o,420);await agStrike(agGeo(),()=>{agCut(W,c);set()});return 1}
  if(s.t==='beats'){if(!au.src||curVid){R.note.push('beats');return 0}try{await beatScan()}catch(_){}if(!BEAT.t||!BEAT.t.length||BEAT.key!==au.src){R.note.push('beats');return 0}
   const n=agAt(W,W.length),a=s.a!=null?s.a:.2,e=s.e!=null?s.e:n-.2,T=[];BEAT.t.forEach((t,i)=>{if(i%s.ev)return;const o=t-(CS||0);if(o>a&&o<e)T.push(o)});
@@ -4025,7 +4069,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
    const drop=new Set(ids.filter(i=>keep.indexOf(i)<0));W=W.filter((p,i)=>!drop.has(i));R.W=W}set()};
   const e0=elOf(ids[0]),e1=elOf(ids[ids.length-1]),ex=ex_(),k=agK(),G=agGeo();
   if(s.t==='speed'&&e0&&e1){/* the helper runs along the clip: fast for x > 1, slowly for slow motion */
-   const xa=e0.getBoundingClientRect().left-ex.left+10,xb=e1.getBoundingClientRect().right-ex.left-10,y=G.top-17*k,a0=AGS.x,a1=AGS.y;
+   const xa=e0.getBoundingClientRect().left-ex.left+10,xb=e1.getBoundingClientRect().right-ex.left-10,y=G.top-AGSY*k,a0=AGS.x,a1=AGS.y;
    await agTween(320,p=>{AGS.x=a0+(xa-a0)*agE(p);AGS.y=a1+(y-a1)*agE(p)});
    AGS.hands=[null,null];AGS.spd=s.x>1?14:3;AGS.st=s.x>1;let done=false;const dur=Math.max(500,Math.min(1600,Math.abs(xb-xa)/(s.x>1?.9:.35)));
    await agTween(dur,p=>{AGS.x=xa+(xb-xa)*p;if(!done&&p>=.5){done=true;act();agS('pop')}});if(!done)act();AGS.st=false;AGS.spd=0;agSpark(xb,G.top,6,60);await agFree(180);return 1}
@@ -4039,7 +4083,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
   await agTween(560,p=>{if(!done&&p>=.5){done=true;act()}});if(!done)act();AGS.st=false;AGS.spd=0;agSpark(G2.px,G2.top,6,60);await agFree(180);return 1}
  if(s.t==='trans'){const ids=s.k==='all'?W.map((p,i)=>i).filter(i=>i>0):agGrp(W,s.k).slice(0,1).filter(i=>i>0);if(!ids.length){R.note.push('trans');return 0}
   await agToTL();await agScroll(agAt(W,ids[0]),420);const e=elOf(ids[0]),ex3=ex_(),G=agGeo(),k=agK();
-  const sx=e?e.getBoundingClientRect().left-ex3.left:G.px,a0=AGS.x,y=G.top-17*k;
+  const sx=e?e.getBoundingClientRect().left-ex3.left:G.px,a0=AGS.x,y=G.top-AGSY*k;
   await agTween(300,p=>{AGS.x=a0+(sx-a0)*agE(p);AGS.y=AGS.y+(y-AGS.y)*agE(p)});
   await agHands({x:sx-6,y:G.top-6},{x:sx+6,y:G.top-6},160);
   AGS.thr={x:sx,y:G.top-6,t:performance.now()};agS('ping');
@@ -4050,7 +4094,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
   await Promise.all([agToPreview(),agScroll(a+.1,480)]);
   await agFx(FXL[s.f]?FXL[s.f][0]:'Effect',()=>{EFX.push({f:s.f,o0:a,o1:e,k:s.kk});edTL()});return 1}
  if(s.t==='look'){await agToPreview();await agFx('يصنع اللون',()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
- if(s.t==='vol'){const th=$('edth');let P;if(th&&th.offsetParent){const b=th.getBoundingClientRect(),k=agK(),surf=b.top-ex_().top;P={x:b.left+b.width/2-ex_().left+6,y:surf-17*k};await agFly(P.x,P.y,420);agLand(surf,false)}else P=await agToPreview();
+ if(s.t==='vol'){const th=$('edth');let P;if(th&&th.offsetParent){const b=th.getBoundingClientRect(),k=agK(),surf=b.top-ex_().top;P={x:b.left+b.width/2-ex_().left+6,y:surf-AGSY*k};await agFly(P.x,P.y,420);agLand(surf,false)}else P=await agToPreview();
   await agPaintGesture(P.x,P.y+40,()=>{if(s.m!=null)EDMUV=s.m;if(s.v!=null)EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}});return 1}
  if(s.t==='add'){/* the helper opens the phone picker (only the user can choose a file), then pulls the new clip out of + */
   await agToTL();if(!document.querySelector('#edtl .eadd')){R.note.push('add');return 0}
@@ -4087,7 +4131,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
   await agFree(200);await agToTL();return 1}
  if(s.t==='vsnd'){/* the helper presses the Sound button of the tool row */
   const btn=Array.from(document.querySelectorAll('#edct button')).find(b=>/Sound/.test(b.textContent||''));
-  if(btn){const e=ex_(),b=btn.getBoundingClientRect(),k=agK(),cx=b.left+b.width/2-e.left,surf=b.top-e.top;await agFly(cx,surf-17*k,420);agLand(surf,false);await agHands({x:cx-8,y:surf+4},{x:cx+8,y:surf+4},140)}
+  if(btn){const e=ex_(),b=btn.getBoundingClientRect(),k=agK(),cx=b.left+b.width/2-e.left,surf=b.top-e.top;await agFly(cx,surf-AGSY*k,420);agLand(surf,false);await agHands({x:cx-8,y:surf+4},{x:cx+8,y:surf+4},140)}
   else await agToPreview();
   EDVV=s.on?1:0;try{edMute($('bgv'));edTH()}catch(_){}agS('pop');await agFree(180);await agToTL();return 1}
  if(s.t==='best'){/* the song bar lights up: the best part is what the bar now shows */
@@ -4107,13 +4151,13 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
 async function agRun(plan){if(AG.busy||!EDON)return{done:0,note:[]};AG.busy=true;AG.fast=false;const ex=$('edx');ex.classList.add('agrun');au.pause();CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';
  if(!$('edpn').hidden)try{edShow(null)}catch(_){}const t0=performance.now();let done=0,snap=null,P=null;const R={W:null,O:null,note:[],gone:[]};
  const b=$('agb').getBoundingClientRect(),eR=ex.getBoundingClientRect();AGS={x:b.left+b.width/2-eR.left,y:b.top+b.height/2-eR.top,r:13,hands:[null,null],label:'',gh:null,sp:[],fl:null,surf:null,F:null,carry:false,spd:0,dots:false};
- $('agb').classList.add('out');
+ AGW={wp:0,wa:0,px:null,sl:null,dir:1,lt:0,mv:0};$('agb').classList.add('out');
  try{let got=false;const pr=Promise.resolve(typeof plan==='function'?plan():plan).then(x=>{P=x},()=>{P=null}).then(()=>{got=true});
   await agToTL(560);if(!got){AGS.label='Thinking';AGS.dots=true;AGS.spd=12;while(!got)await new Promise(res=>requestAnimationFrame(now=>{agPaint(now);res()}));AGS.label='';AGS.dots=false;AGS.spd=0}
   if(P&&P.steps&&P.steps.length){msg.textContent='';snap=edSnapAg();R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));
    for(const s of P.steps){if(!EDON)AG.fast=true;let ok=0;try{ok=await agStep(s,R)}catch(e){try{bug('agent_step',s.t+' '+String((e&&e.message)||e).slice(0,140))}catch(_){}}if(ok)done++}}}
  finally{if(snap){try{edSet(R.W&&R.W.length?R.W:agW0())}catch(_){}try{edTL()}catch(_){}}AGS.label='';AGS.gh=null;AGS.carry=false;AGS.hands=[null,null];
-  try{if(EDON&&!AG.fast){const b2=$('agb').getBoundingClientRect(),e2=ex.getBoundingClientRect();await agFly(b2.left+b2.width/2-e2.left,b2.top+b2.height/2-e2.top,460)}}catch(_){}
+  try{if(EDON&&!AG.fast){const b2=$('agb').getBoundingClientRect(),e2=ex.getBoundingClientRect();await agFly(b2.left+b2.width/2-e2.left,b2.top+b2.height/2-e2.top,460,1)}}catch(_){}
   AGS=null;agPaint(performance.now());$('agb').classList.remove('out');ex.classList.remove('agrun');AG.busy=false;AG.fast=false}
  if(snap&&!done&&EDUNDO[EDUNDO.length-1]===snap)EDUNDO.pop();
  if(snap){msg.textContent=done?'Assistant: done ✓ Undo brings it all back.':'Nothing was changed.';try{perf('agent','steps='+P.steps.length+' done='+done+' ms='+Math.round(performance.now()-t0))}catch(_){}}
