@@ -842,12 +842,14 @@ const AGENT_RULES =
   '{"do":"clear","what":"effects"}  what = effects, look, title or transitions\n' +
   "EXAMPLE: user 'cut at 2 s, remove the second clip and make it warm' -> " +
   '{"say":"Done: cut at 2 s, clip 2 removed, warm colours.","cmds":[{"do":"split","at":2,"label":"Cut at 2 s"},{"do":"delete","clip":2,"label":"Remove clip 2"},{"do":"look","name":"Warm film","k":0.8,"label":"Warm colours"}]}\n' +
+  "EXAMPLE with 3 clips: 'remove the second clip and put the last one first' -> cmds [{\"do\":\"delete\",\"clip\":2},{\"do\":\"move\",\"clip\":3,\"to\":1}] " +
+  "(clip 3 keeps its number from PROJECT NOW even after the delete).\n" +
   "RULES: use only clips, times and names that exist in PROJECT NOW and its menus; never invent clip numbers; every clip command needs its \"clip\" number. " +
   "Do exactly what was asked, nothing extra. Keep at least one clip. At most 40 commands. If the request needs to SEE or HEAR the content (for example " +
   "'delete the dark part', 'find the goal', 'remove the silences', 'cut when he smiles'), or is unclear or impossible, give \"cmds\":[] and say in one " +
   "short sentence what the user can ask instead (a clip number, a time, or 'on the beat'). 'On the beat' = split_beats every 1 or 2. Slow = speed 0.5-0.8, " +
   "fast = 1.5-2. Warm, cinematic, vintage, dark, black and white map to the closest look name. If the user only greets or asks what you can do, give " +
-  "\"cmds\":[] and answer in one or two sentences with examples. \"say\" must be in the user's language.";
+  "\"cmds\":[] and answer in one or two sentences with examples. \"say\" and every \"label\" must be in the language of the USER line (English if it is written in English, Darija if Darija).";
 // a command written as {"do":"split_beats {\"every\":2}"} is turned into {"do":"split_beats","every":2}
 function agentFix(c) {
   if (!c || typeof c !== "object" || typeof c.do !== "string") return null;

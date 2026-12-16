@@ -20,7 +20,7 @@ jobs:
                   "delete the dark part where he falls",
                   "salam, what can you do?"]
           for a in asks:
-              body = json.dumps({"did": "agenttest-0000-0000-0002", "msg": a, "state": st, "hist": []}).encode()
+              body = json.dumps({"did": "agenttest-0000-0000-0003", "msg": a, "state": st, "hist": []}).encode()
               req = urllib.request.Request("https://beatreel-api.renardkatty8.workers.dev/agent", data=body, method="POST",
                     headers={"Content-Type": "application/json", "Origin": "https://beatreelapp.github.io", "User-Agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"})
               t0 = time.time()
