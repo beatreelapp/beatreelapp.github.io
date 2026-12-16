@@ -17,6 +17,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.database.Cursor;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.graphics.Rect;
+import android.media.Image;
+import android.media.MediaExtractor;
+import android.media.MediaMetadataRetriever;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
@@ -57,6 +62,7 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -661,6 +667,237 @@ public class BeatReelPlugin extends Plugin {
         try { if (encSurf != null) encSurf.release(); } catch (Exception ignored) { }
         encSurf = null;
         encBmp = null;
+    }
+
+    // ---- ✂️ Auto split: the phone's own decoder reads every picture of the video (no web player, no seeking) ----
+    // Per picture it keeps a tiny 64x36 colour sample and returns numbers; the page decides where the cuts are.
+    private final AtomicBoolean shotStop = new AtomicBoolean(false);
+    private final ArrayList<int[]> shotTh = new ArrayList<>();
+    private final ArrayList<Long> shotThT = new ArrayList<>();
+    private int shotThW = 96, shotThH = 54, shotRot = 0;
+    private static final int GW = 64, GH = 36, RING = 10;
+
+    @PluginMethod
+    public void shotScan(PluginCall call) {
+        final String path = call.getString("path", "");
+        shotStop.set(false);
+        new Thread(() -> {
+            try { call.resolve(shotRun(path)); }
+            catch (Throwable e) { call.reject("shots " + e); }
+        }).start();
+    }
+
+    @PluginMethod
+    public void shotCancel(PluginCall call) { shotStop.set(true); call.resolve(); }
+
+    /** Small JPEG pictures for the given times (seconds), taken from the last scan. */
+    @PluginMethod
+    public void shotThumbs(PluginCall call) {
+        JSArray out = new JSArray();
+        try {
+            JSArray ts = call.getArray("times");
+            for (int k = 0; ts != null && k < ts.length() && k < 120; k++) {
+                long want = Math.round(ts.getDouble(k) * 1e6);
+                int best = -1; long bd = Long.MAX_VALUE;
+                for (int i = 0; i < shotThT.size(); i++) { long d = Math.abs(shotThT.get(i) - want); if (d < bd) { bd = d; best = i; } }
+                if (best < 0) { out.put(""); continue; }
+                Bitmap b = Bitmap.createBitmap(shotTh.get(best), shotThW, shotThH, Bitmap.Config.ARGB_8888);
+                if (shotRot != 0) { Matrix m = new Matrix(); m.postRotate(shotRot); b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true); }
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                b.compress(Bitmap.CompressFormat.JPEG, 82, bo);
+                out.put(Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+            }
+            JSObject r = new JSObject();
+            r.put("th", out);
+            call.resolve(r);
+        } catch (Throwable e) { call.reject("thumbs " + e); }
+    }
+
+    private static int clamp8(int v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
+
+    private JSObject shotRun(String path) throws Exception {
+        long t0 = System.currentTimeMillis();
+        if (path == null || path.length() == 0 || !new File(path).exists()) throw new RuntimeException("no file");
+        shotTh.clear(); shotThT.clear(); shotRot = 0;
+        long durUs = 0;
+        try {
+            MediaMetadataRetriever mr = new MediaMetadataRetriever();
+            mr.setDataSource(path);
+            String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            if (r != null) shotRot = ((Integer.parseInt(r) % 360) + 360) % 360;
+            String d = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if (d != null) durUs = Long.parseLong(d) * 1000L;
+            mr.release();
+        } catch (Exception ignored) { }
+        MediaExtractor ex = new MediaExtractor();
+        MediaCodec dec = null;
+        String decName = "";
+        int fps = 0, vw = 0, vh = 0;
+        // numbers per kept picture
+        ArrayList<Double> T = new ArrayList<>(), Yl = new ArrayList<>(), SDl = new ArrayList<>(), D1 = new ArrayList<>();
+        ArrayList<double[]> SP = new ArrayList<>();
+        byte[][] ring = new byte[RING][];
+        try {
+            ex.setDataSource(path);
+            int tr = -1; MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                String m = f.getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("video/")) { tr = i; fmt = f; break; }
+            }
+            if (tr < 0) throw new RuntimeException("no video track");
+            ex.selectTrack(tr);
+            String mime = fmt.getString(MediaFormat.KEY_MIME);
+            if (durUs <= 0 && fmt.containsKey(MediaFormat.KEY_DURATION)) durUs = fmt.getLong(MediaFormat.KEY_DURATION);
+            if (fmt.containsKey(MediaFormat.KEY_FRAME_RATE)) { try { fps = fmt.getInteger(MediaFormat.KEY_FRAME_RATE); } catch (Exception e2) { try { fps = Math.round(fmt.getFloat(MediaFormat.KEY_FRAME_RATE)); } catch (Exception ignored) { } } }
+            vw = fmt.getInteger(MediaFormat.KEY_WIDTH); vh = fmt.getInteger(MediaFormat.KEY_HEIGHT);
+            // ask the decoder to go as fast as it can (not real time); some phones refuse these keys, then plain settings
+            dec = MediaCodec.createDecoderByType(mime);
+            try {
+                MediaFormat f1 = ex.getTrackFormat(tr);
+                f1.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
+                f1.setInteger(MediaFormat.KEY_PRIORITY, 1);
+                f1.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE);
+                dec.configure(f1, null, null, 0);
+            } catch (Exception e) {
+                try { dec.release(); } catch (Exception ignored) { }
+                dec = MediaCodec.createDecoderByType(mime);
+                MediaFormat f2 = ex.getTrackFormat(tr);
+                f2.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
+                dec.configure(f2, null, null, 0);
+            }
+            decName = dec.getName();
+            dec.start();
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            boolean inEnd = false, outEnd = false;
+            long nextKeep = Long.MIN_VALUE, nextTh = Long.MIN_VALUE;
+            int lastPct = -1, n = 0;
+            byte[] hsv = new byte[GW * GH * 3];
+            int[] rgb = new int[GW * GH * 3];
+            while (!outEnd) {
+                if (shotStop.get()) throw new RuntimeException("cancelled");
+                while (!inEnd) {
+                    int ii = dec.dequeueInputBuffer(0);
+                    if (ii < 0) break;
+                    ByteBuffer ib = dec.getInputBuffer(ii);
+                    int sz = ib == null ? -1 : ex.readSampleData(ib, 0);
+                    if (sz < 0) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+                    else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                int oi = dec.dequeueOutputBuffer(info, 3000);
+                if (oi < 0) continue;
+                boolean eos = (info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                long pt = info.presentationTimeUs;
+                // keep about 30 pictures a second (a 60 fps video: every second picture), like the tested settings
+                boolean keep = info.size > 0 && pt >= nextKeep;
+                boolean wantTh = keep && pt >= nextTh;
+                if (keep) {
+                    Image im = null;
+                    try { im = dec.getOutputImage(oi); } catch (Exception ignored) { }
+                    if (im == null) throw new RuntimeException("no picture access (" + decName + ")");
+                    int[] thOut = sampleImage(im, rgb, wantTh);
+                    im.close();
+                    // colour sample -> HSV like OpenCV (H 0..180) + brightness
+                    double ys = 0, ysq = 0, yc = 0;
+                    for (int p = 0; p < GW * GH; p++) {
+                        int r = rgb[p * 3], g = rgb[p * 3 + 1], b = rgb[p * 3 + 2];
+                        int mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b)), df = mx - mn;
+                        int h = 0;
+                        if (df > 0) {
+                            double hh;
+                            if (mx == r) hh = 60.0 * (g - b) / df; else if (mx == g) hh = 120 + 60.0 * (b - r) / df; else hh = 240 + 60.0 * (r - g) / df;
+                            if (hh < 0) hh += 360;
+                            h = (int) Math.round(hh / 2) % 180;
+                        }
+                        int sv = mx == 0 ? 0 : (int) Math.round(255.0 * df / mx);
+                        hsv[p * 3] = (byte) h; hsv[p * 3 + 1] = (byte) sv; hsv[p * 3 + 2] = (byte) mx;
+                        double gy = 0.299 * r + 0.587 * g + 0.114 * b;
+                        ys += gy;
+                        int px = p % GW, py = p / GW;
+                        if (py >= 7 && py < 29 && px >= 13 && px < 51) { yc += gy; ysq += gy * gy; }
+                    }
+                    double cn = 22 * 38, cm = yc / cn;
+                    byte[] cur = hsv.clone();
+                    ring[n % RING] = cur;
+                    T.add(pt / 1e6); Yl.add(ys / (GW * GH)); SDl.add(Math.sqrt(Math.max(0, ysq / cn - cm * cm)));
+                    D1.add(n > 0 ? hsvDist(ring[(n - 1) % RING], cur) : 0.0);
+                    SP.add(new double[8]);
+                    // change from picture i-1 to this one, for i = n-1 .. n-8 (needed for one-picture mixes and flashes)
+                    for (int L = 1; L <= 8; L++) { int i = n - L; if (i >= 1) SP.get(i)[L - 1] = hsvDist(ring[(i - 1) % RING], cur); }
+                    if (wantTh && thOut != null) { shotTh.add(thOut); shotThT.add(pt); nextTh = pt + 250000; }
+                    nextKeep = pt + 30000; // 1/33 s
+                    n++;
+                    if (durUs > 0) { int pc = (int) Math.min(99, pt * 100 / durUs); if (pc >= lastPct + 4) { lastPct = pc; JSObject pr = new JSObject(); pr.put("p", pc); notifyListeners("shotprog", pr, false); } }
+                }
+                dec.releaseOutputBuffer(oi, false);
+                if (eos) outEnd = true;
+            }
+        } finally {
+            try { if (dec != null) { try { dec.stop(); } catch (Exception ignored) { } dec.release(); } } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+        }
+        JSObject r = new JSObject();
+        JSArray jt = new JSArray(), jd = new JSArray(), jy = new JSArray(), js = new JSArray(), jsp = new JSArray();
+        for (int i = 0; i < T.size(); i++) {
+            jt.put(Math.round(T.get(i) * 10000) / 10000.0);
+            jd.put(Math.round(D1.get(i) * 100) / 100.0);
+            jy.put(Math.round(Yl.get(i) * 100) / 100.0);
+            js.put(Math.round(SDl.get(i) * 100) / 100.0);
+            JSArray a = new JSArray();
+            for (double v : SP.get(i)) a.put(Math.round(v * 100) / 100.0);
+            jsp.put(a);
+        }
+        r.put("t", jt); r.put("d1", jd); r.put("Y", jy); r.put("SD", js); r.put("sp", jsp);
+        r.put("ms", System.currentTimeMillis() - t0);
+        r.put("dec", decName); r.put("w", vw); r.put("h", vh); r.put("fps", fps); r.put("rot", shotRot);
+        return r;
+    }
+
+    private static double hsvDist(byte[] a, byte[] b) {
+        long s = 0;
+        for (int i = 0; i < a.length; i++) s += Math.abs((a[i] & 0xFF) - (b[i] & 0xFF));
+        return s / (double) a.length;
+    }
+
+    /** Reads a 128x72 grid of the picture, averages 2x2 into 64x36 RGB; optionally also a small thumbnail (ARGB). */
+    private int[] sampleImage(Image im, int[] rgb, boolean wantTh) {
+        Image.Plane[] pl = im.getPlanes();
+        Rect cr = im.getCropRect();
+        int cw = cr.width(), ch = cr.height(), x0 = cr.left, y0 = cr.top;
+        int hi = im.getFormat() == 0x36 ? 1 : 0; // 10-bit (P010): take the high byte
+        ByteBuffer yb = pl[0].getBuffer(), ub = pl[1].getBuffer(), vb = pl[2].getBuffer();
+        int yr = pl[0].getRowStride(), yp = pl[0].getPixelStride(), ur = pl[1].getRowStride(), up = pl[1].getPixelStride(), vr = pl[2].getRowStride(), vp = pl[2].getPixelStride();
+        int ylim = yb.limit(), ulim = ub.limit(), vlim = vb.limit();
+        java.util.Arrays.fill(rgb, 0);
+        for (int gy = 0; gy < 72; gy++) {
+            int y = y0 + (int) ((gy + 0.5) * ch / 72);
+            for (int gx = 0; gx < 128; gx++) {
+                int x = x0 + (int) ((gx + 0.5) * cw / 128);
+                int yi = y * yr + x * yp + hi, ui = (y / 2) * ur + (x / 2) * up + hi, vi = (y / 2) * vr + (x / 2) * vp + hi;
+                int Y = yi < ylim ? (yb.get(yi) & 0xFF) : 0, U = ui < ulim ? (ub.get(ui) & 0xFF) : 128, V = vi < vlim ? (vb.get(vi) & 0xFF) : 128;
+                int c = 298 * (Y - 16), d = U - 128, e = V - 128;
+                int R = clamp8((c + 409 * e + 128) >> 8), G = clamp8((c - 100 * d - 208 * e + 128) >> 8), B = clamp8((c + 516 * d + 128) >> 8);
+                int p = ((gy >> 1) * GW + (gx >> 1)) * 3;
+                rgb[p] += R; rgb[p + 1] += G; rgb[p + 2] += B;
+            }
+        }
+        for (int i = 0; i < rgb.length; i++) rgb[i] = (rgb[i] + 2) >> 2;
+        if (!wantTh) return null;
+        boolean port = ch > cw;
+        int tw = port ? 54 : 96, th = port ? 96 : 54;
+        shotThW = tw; shotThH = th;
+        int[] out = new int[tw * th];
+        for (int ty = 0; ty < th; ty++) {
+            int y = y0 + (int) ((ty + 0.5) * ch / th);
+            for (int tx = 0; tx < tw; tx++) {
+                int x = x0 + (int) ((tx + 0.5) * cw / tw);
+                int yi = y * yr + x * yp + hi, ui = (y / 2) * ur + (x / 2) * up + hi, vi = (y / 2) * vr + (x / 2) * vp + hi;
+                int Y = yi < ylim ? (yb.get(yi) & 0xFF) : 0, U = ui < ulim ? (ub.get(ui) & 0xFF) : 128, V = vi < vlim ? (vb.get(vi) & 0xFF) : 128;
+                int c = 298 * (Y - 16), d = U - 128, e = V - 128;
+                out[ty * tw + tx] = 0xFF000000 | (clamp8((c + 409 * e + 128) >> 8) << 16) | (clamp8((c - 100 * d - 208 * e + 128) >> 8) << 8) | clamp8((c + 516 * d + 128) >> 8);
+            }
+        }
+        return out;
     }
 
     // ---- notification ----

@@ -1196,6 +1196,89 @@ function shotDef(){return{part:'shape',x:OH.x,y:OH.y,r:OH.r,f:'head',k:-100,a:0,
 function shotNow(){if(SJ==10&&EDSN>0&&SRCS[EDSN])return SRCS[EDSN].sh;if(!SH.length)return shotDef();const t=vCT();for(const q of SH)if(t>=q.s&&t<q.e)return q;return SH[SH.length-1]}
 function coverDraw(x,v,S){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const g=vidGeom(v,OF.w,OF.h),k=S/OF.w;const ox=(OF.w-g.dw)/2+VPX*g.mx,oy=(OF.h-g.dh)/2+VPY*g.my;x.drawImage(v,ox*k,oy*k,g.dw*k,g.dh*k)}
 var SST=0;
+/* ---- ✂️ Auto split (button in Edit): finds the shots of the main video and splits the timeline there.
+   In the Android app the phone's own decoder reads every picture (fast, no seeking); in the browser the preview video
+   plays quickly once (never the old minute-long seeking). Both give the same numbers to shotFind (cuts, one-frame mixes, flashes). ---- */
+var VNP='',VNPK='',ASBUSY=false;
+/* Finds cuts and flashes from per-frame numbers (same for the phone's decoder and the web player):
+   M.t[i] time of frame i, M.d1[i] change from frame i-1, M.sp[i][L-1] change from frame i-1 to frame i+L (L=1..8),
+   M.Y[i] brightness, M.SD[i] how flat the middle of the picture is. Returns {cuts:[frame], flashes:[[frame,kind,len]]}. */
+function shotFind(M){const n=M.t.length,d1=M.d1,Y=M.Y,SD=M.SD,sp=M.sp,ev=[],fl=new Map(),skip=new Set();
+ const across=(i,L)=>(sp[i]&&sp[i][L-1])||0;
+ const base=(i,ex)=>{const v=[];for(let j=Math.max(1,i-3);j<=Math.min(n-1,i+3);j++)if(!ex.includes(j))v.push(d1[j]);v.sort((a,b)=>a-b);return v.length>1?v[1]:(v[0]||0)};
+ /* flashes: one or two frames much brighter or darker than both sides, the sides alike */
+ for(let i=1;i<n-1;i++){for(const L of[1,2]){if(i+L>=n)continue;const a=Y[i-1],b=Y[i+L];let ok=Math.abs(a-b)<15;for(let k=0;k<L&&ok;k++)if(Math.abs(Y[i+k]-(a+b)/2)<=28)ok=false;
+   if(ok){let m=0;for(let k=0;k<L;k++)m+=Y[i+k];fl.set(i,[m/L>(a+b)/2?'white':'black',L]);break}}}
+ /* a flash that fades back: a flat frame jumps to very bright (or very dark), then returns slowly */
+ for(let i=1;i<n-1;i++){if(fl.has(i)||fl.has(i-1))continue;
+  if(SD[i]<10&&((Y[i]-Y[i-1]>50&&Y[i]>150)||(Y[i-1]-Y[i]>40&&Y[i]<10))){let L=1;while(i+L<n&&L<8&&Math.abs(Y[i+L]-Y[i-1])>.35*Math.abs(Y[i]-Y[i-1]))L++;if(L<8)fl.set(i,[Y[i]>Y[i-1]?'white':'black',L])}}
+ const flashes=[];for(const[i,[k,L]]of fl){for(let j=i;j<=i+L;j++)skip.add(j);flashes.push([i,k,L]);const ac=across(i,L);if(ac>=22)ev.push([i,ac])}
+ /* hard cuts: a big change next to quiet frames */
+ for(let i=1;i<n;i++){if(skip.has(i))continue;if(d1[i]>=20&&d1[i]>=2.2*(base(i,[i])+1))ev.push([i,d1[i]])}
+ /* one mixed frame between two shots */
+ for(let i=1;i<n-1;i++){if(skip.has(i)||skip.has(i+1))continue;const s=across(i,1);
+  if(d1[i]>=8&&d1[i+1]>=8&&s>=24&&s>=2.4*(base(i,[i,i+1])+1)&&s>Math.max(d1[i],d1[i+1])*1.15)ev.push([i,s])}
+ ev.sort((a,b)=>a[0]-b[0]);const cuts=[];
+ for(const e of ev){const p=cuts[cuts.length-1];if(p&&e[0]-p[0]<2){if(e[1]>p[1])cuts[cuts.length-1]=e;continue}cuts.push(e)}
+ return{cuts:cuts.map(e=>e[0]),flashes:flashes.sort((a,b)=>a[0]-b[0])}}
+
+async function shotMetricsNative(onp){let h=null;try{h=await BRN.addListener('shotprog',d=>{try{onp((d.p||0)/100)}catch(_){}})}catch(_){}
+ try{return await BRN.shotScan({path:VNP})}finally{try{h&&h.remove()}catch(_){}}}
+async function shotMetricsWeb(v,onp){const dur=Math.min(isFinite(v.duration)?v.duration:0,600);if(!(dur>0))throw new Error('duration '+v.duration);
+ const cn=document.createElement('canvas');cn.width=64;cn.height=36;const x=cn.getContext('2d',{willReadFrequently:true});
+ const dist=(a,b)=>{let s_=0;for(let i=0;i<a.length;i++)s_+=Math.abs(a[i]-b[i]);return s_/a.length};
+ let M,ring,TH,n;
+ const grab=t=>{x.drawImage(v,0,0,64,36);const d=x.getImageData(0,0,64,36).data,h=new Uint8Array(6912);let ys=0,yc=0,yq=0;
+  for(let p=0,q=0;p<2304;p++,q+=4){const r=d[q],g=d[q+1],b=d[q+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;let hh=0;
+   if(df>0){hh=mx===r?60*(g-b)/df:mx===g?120+60*(b-r)/df:240+60*(r-g)/df;if(hh<0)hh+=360;hh=Math.round(hh/2)%180}
+   h[p*3]=hh;h[p*3+1]=mx?Math.round(255*df/mx):0;h[p*3+2]=mx;const gy=.299*r+.587*g+.114*b;ys+=gy;const px=p%64,py=(p/64)|0;if(py>=7&&py<29&&px>=13&&px<51){yc+=gy;yq+=gy*gy}}
+  ring[n%10]=h;M.t.push(t);M.Y.push(ys/2304);const cm=yc/836;M.SD.push(Math.sqrt(Math.max(0,yq/836-cm*cm)));M.d1.push(n?dist(ring[(n-1)%10],h):0);M.sp.push([0,0,0,0,0,0,0,0]);
+  for(let L=1;L<=8;L++){const i=n-L;if(i>=1)M.sp[i][L-1]=dist(ring[(i-1)%10],h)}
+  if(!TH.length||t-TH[TH.length-1].t>=.25){const th=document.createElement('canvas');th.width=th.height=80;try{coverDraw(th.getContext('2d'),v,80)}catch(_){}TH.push({t:t,th:th})}
+  n++;onp(Math.min(.99,t/dur))};
+ const pass=async rate=>{M={t:[],d1:[],sp:[],Y:[],SD:[]};ring=[];TH=[];n=0;v.pause();v.loop=false;await seekTo(v,0);
+  await new Promise(res=>{let fin=false,last=-1,lp=performance.now();const key=v.src;
+   const end=()=>{if(fin)return;fin=true;clearInterval(wd);try{v.pause()}catch(_){}v.removeEventListener('ended',end);res()};
+   const wd=setInterval(()=>{if(v.src!==key||(document.visibilityState==='visible'&&performance.now()-lp>8000))end()},1000);
+   const step=t=>{lp=performance.now();if(t-last>=.03){last=t;try{grab(t)}catch(_){}}if(t>=dur-.06||v.ended)end()};
+   if('requestVideoFrameCallback' in v){const cb=(now,md)=>{if(fin)return;step(md.mediaTime);if(!fin)v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}
+   else{const lo=()=>{if(fin)return;step(v.currentTime);requestAnimationFrame(lo)};requestAnimationFrame(lo)}
+   v.addEventListener('ended',end);v.playbackRate=rate;v.play().catch(()=>end())})};
+ await pass(3);
+ if(M.t.length<dur*4)await pass(1); /* the phone could not keep up at triple speed: one pass at normal speed (never seeking) */
+ M.th=TH;return M}
+/* shots from cut times: each shot at least 0.3 s, at most 60 shots */
+function shotCutsClean(cuts,dur){const MIN=.3;let out=[];for(const t of cuts){const p=out.length?out[out.length-1]:0;if(t-p>=MIN&&dur-t>=MIN)out.push(t)}
+ while(out.length>59){let m=0,mw=1e9;for(let k=0;k<out.length;k++){const w=Math.min(out[k]-(k?out[k-1]:0),(k+1<out.length?out[k+1]:dur)-out[k]);if(w<mw){mw=w;m=k}}out.splice(m,1)}return out}
+async function edAutoSplit(){if(ASBUSY)return;const v=$('bgv'),dur=clDur();if(!v.src||!dur){msg.textContent='Add your video first.';return}
+ ASBUSY=true;au.pause();try{v.pause()}catch(_){}const key=v.src,t0=performance.now();let M=null,how='web',why='';
+ try{scanVeil(v)}catch(_){}SCP=0;SCL='Finding the shots…';edBar();
+ const onp=p=>{SCP=Math.min(.99,p);msg.textContent='✂️ Finding the shots… '+Math.min(99,Math.round(p*100))+'%'};onp(0);
+ if(NAT&&BRN&&VNP&&VNPK===key){try{M=await shotMetricsNative(onp);how='app'}catch(e){why=String((e&&e.message)||e).slice(0,90);M=null}}
+ if(!M&&v.src===key){const wl=v.loop;SHBUSY=true;try{M=await shotMetricsWeb(v,onp)}catch(e){why+=' web '+String((e&&e.message)||e).slice(0,60)}
+  finally{SHBUSY=false;try{v.playbackRate=1;v.loop=wl;v.pause();await seekTo(v,0)}catch(_){}}}
+ const fin=m=>{SCV=null;ASBUSY=false;if(m)msg.textContent=m;edBar()};
+ if($('bgv').src!==key){fin();return}
+ if(!M||!M.t||M.t.length<3){fin('Could not read this video. Try an MP4 file.');try{bug('autosplit',why||'no frames')}catch(_){}return}
+ const R=shotFind(M),cuts=shotCutsClean(R.cuts.map(i=>how==='web'&&i>0&&M.t[i]-M.t[i-1]>.05?(M.t[i-1]+M.t[i])/2:M.t[i]).filter(t=>t>.05&&t<dur-.05),dur),b=[0].concat(cuts,[dur]);
+ const sh=[];for(let k=0;k+1<b.length;k++)sh.push(Object.assign({s:k?b[k]:0,e:k+2<b.length?b[k+1]:1e9,mt:(b[k]+b[k+1])/2},shotDef()));
+ /* a small picture per shot */
+ try{if(how==='app'){const r=await BRN.shotThumbs({times:sh.map(q=>q.mt)}),L_=(r&&r.th)||[];
+   await Promise.all(sh.map((q,k)=>new Promise(res=>{const s_=L_[k];if(!s_){res();return}const im=new Image();im.onload=()=>{const th=document.createElement('canvas');th.width=th.height=80;const x=th.getContext('2d'),sc=Math.max(80/im.width,80/im.height);
+    x.drawImage(im,(80-im.width*sc)/2,(80-im.height*sc)/2,im.width*sc,im.height*sc);q.th=th;res()};im.onerror=()=>res();im.src='data:image/jpeg;base64,'+s_})))}
+  else if(M.th&&M.th.length)sh.forEach(q=>{let bd=1e9;for(const z of M.th){const d=Math.abs(z.t-q.mt);if(d<bd){bd=d;q.th=z.th}}})}catch(e){why+=' th '+String((e&&e.message)||e).slice(0,40)}
+ if($('bgv').src!==key){fin();return}
+ SH=sh;SHK=key;SHSEL=0;
+ /* split every clip of the main video at the cuts (photos and extra videos stay as they are) */
+ const L=edCopyL(),N=[];for(const q of L){if(q.src){N.push(q);continue}let a=q.a,first=true;
+  for(const t of cuts){if(t<=a+.25||t>=q.b-.25)continue;N.push({a:a,b:t,sp:q.sp,src:0,tx:first?q.tx:undefined});first=false;a=t}
+  N.push({a:a,b:q.b,sp:q.sp,src:0,tx:first?q.tx:undefined})}
+ const sec=((performance.now()-t0)/1000).toFixed(1);
+ if(N.length>L.length){edSnap();CLSEL=-1;EDMSEL=false;EDOSEL=-1;edSet(N);fin('✂️ '+sh.length+' shots ✓ found in '+sec+' s. Undo to go back.')}
+ else{edTL();fin(cuts.length?'✂️ The shots are already split ✓':'✂️ No cut found: this video is one shot ('+sec+' s).')}
+ window.ASLAST={how:how,why:why.trim(),secs:+sec,n:sh.length,frames:M.t.length,ms:M.ms,dec:M.dec||''};
+ try{perf('autosplit','how='+how+' s='+sec+' dur='+dur.toFixed(1)+' res='+(M.w?M.w+'x'+M.h:v.videoWidth+'x'+v.videoHeight)+' fr='+M.t.length+' n='+sh.length+' cuts='+R.cuts.length+(M.ms!=null?' nat='+M.ms+'ms':'')+(M.dec?' dec='+M.dec:'')+(M.fps?' fps='+M.fps:'')+(why.trim()?' why='+why.trim():''))}catch(_){}
+ try{hit('ed_autosplit')}catch(_){}}
 function initEditClip(v){
  if(!v.src||(SHK===v.src&&SH.length))return;
  SH=[Object.assign({s:0,e:1e9,mt:0},shotDef())];
@@ -1943,7 +2026,7 @@ $('f').onchange=e=>{const f=e.target.files[0];if(!f)return;loadAudio(f)};
 $('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('bgv');VOK=false;vidFile=f;VZ=1;VPX=0;VPY=0;const vm=MODE==='video';if(vm){L=[];RNG=null;S=[];EVK='';$('lyt').value=''}const noSongBefore=vm||!curFile||curVid;if(vm||!curFile||curVid)loadAudio(f,"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words."),curVid=true;
  if(SJ!=10&&noSongBefore&&!L.length&&$('acauto')&&$('acauto').checked){$('sj').value='4';SJ=4;try{$('cs').style.display='none'}catch(_){}AUTOCAP=true}
 
- v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.removeAttribute('src');v.src=URL.createObjectURL(f);v.load();
+ v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.removeAttribute('src');v.src=URL.createObjectURL(f);v.load();VNP=f._np||'';VNPK=v.src;
  if(SJ!=10)v.play().catch(()=>{});$('vx').hidden=false;msg.textContent='Loading video...';
  v.onloadeddata=()=>{VOK=true;if(SJ==10)ofFit(v.videoWidth,v.videoHeight);$('vadj').hidden=false;etBtn();if(SJ!=10)openVA();else{SH=[];SHK='';etClose();initEditClip(v)}if(SJ!=10&&isFinite(v.duration)&&v.duration>1&&DUR&&v.duration<CE-CS-.5){CE=CS+v.duration;clipUI();msg.textContent='Your clip was shortened to '+Math.round(v.duration)+'s to match your video. Drag the pink edges to change it.';return}msg.textContent=curVid?"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words.":'Video added at the bottom, behind the bars.'};
  v.onerror=()=>{bug('video_load',(v.error?v.error.code:'?')+' '+(f.type||'')+' '+Math.round(f.size/1048576)+'MB');msg.textContent="This video can't be played here. Try an MP4 (H.264) file, ideally 1080p or smaller."};
@@ -2034,7 +2117,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v92';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v93';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2327,7 +2410,7 @@ if(NAT&&BRN){
  const onPrep=d=>{try{if(d&&!d.error){shMode(shKind(d));msg.textContent='Opening the file...'}}catch(e){bug('share',String(e&&e.message||e))}};
  const onShared=async d=>{try{if(!d||d.error||!d.path){if(d&&d.error)bug('share',d.error);natHide();return}
   msg.textContent='Opening the file...';const r=await fetch(Capacitor.convertFileSrc(d.path));const b=await r.blob();
-  const ty=d.mime||b.type||'',f=new File([b],d.name||'shared',{type:ty});const h=document.getElementById('home');if(h&&!h.classList.contains('off'))document.querySelector('#home .pill').click();
+  const ty=d.mime||b.type||'',f=new File([b],d.name||'shared',{type:ty});f._np=d.path;const h=document.getElementById('home');if(h&&!h.classList.contains('off'))document.querySelector('#home .pill').click();
   const k=shKind({want:d.want,mime:ty,name:f.name});shMode(k);
   /* hide the start screen once the file shows in the editor (or after 2.5 s at most) */
   const el=k==='video'?$('bgv'):au;let dn=0;const go=()=>{if(dn)return;dn=1;natHide()};
@@ -2344,7 +2427,7 @@ if(NAT&&BRN){
   e.preventDefault();e.stopPropagation();const g=GAL[t.id];try{BRN.gallery({kind:g[0],multi:!!g[1]&&!t._rep,target:t.id})}catch(err){bug('gallery',String(err))}},true);
  try{BRN.addListener('pickprep',d=>{try{msg.textContent=d.n>1?'Opening '+d.n+' files…':'Opening the file…'}catch(_){}})}catch(_){}
  try{BRN.addListener('picked',async d=>{try{if(d&&d.error)bug('picked',String(d.error).slice(0,200));const el=$(d&&d.target);const L=(d&&d.files)||[];if(!el||!L.length){if(d&&d.error)msg.textContent='Could not open the file.';return}
-  const fs=[];for(const x of L){const r=await fetch(Capacitor.convertFileSrc(x.path));const b=await r.blob();fs.push(new File([b],x.name||'file',{type:x.mime||b.type||''}))}
+  const fs=[];for(const x of L){const r=await fetch(Capacitor.convertFileSrc(x.path));const b=await r.blob();{const fo=new File([b],x.name||'file',{type:x.mime||b.type||''});fo._np=x.path;fs.push(fo)}}
   if(d.target==='edaf'&&fs.length>1){let k=0;const nx=()=>{if(k>=fs.length){msg.textContent='Added ✓ '+fs.length+' clips.';return}const f=fs[k++];edAddMedia(f,false,undefined,()=>setTimeout(nx,50))};nx()}
   else if(el.onchange)el.onchange({target:{files:fs,value:''}});
   hit('gal_'+d.target)}catch(e){bug('picked',String(e&&e.message||e));msg.textContent='Could not open the file.'}})}catch(e){bug('gallery',String(e))}}
@@ -3598,7 +3681,7 @@ function edBar(){let r=$('edct');const has=$('bgv').src&&clDur()>0;if(!r){r=docu
   bt('edsp','⏩ Speed '+(L[CLSEL].sp||1)+'x',()=>{EDSUB=EDSUB==='sp'?'':'sp';edBar()},SRCS[L[CLSEL].src||0]&&SRCS[L[CLSEL].src].t==='i');
   if(CLSEL>0)bt('edml',n+' → '+(n-1),()=>edMoveC(-1));if(CLSEL<L.length-1)bt('edmr2',n+' → '+(n+1),()=>edMoveC(1));
   bt('edrp','🔄 Replace',()=>edPickMedia(true));bt('edvs','🔊 Sound '+Math.round(edVV()*100)+'%',()=>{EDSUB=EDSUB==='vv'?'':'vv';edBar()});bt('edund','↩ Undo',edUndo,!EDUNDO.length)}
- else{bt('edspl','✂️ Split',edSplit);bt('edadd','＋ Video / photo',()=>edPickMedia(false));bt('edim','🖼 Image on top',()=>edPickOvl(false));bt('edvs','🔊 Sound '+Math.round(edVV()*100)+'%',()=>{EDSUB=EDSUB==='vv'?'':'vv';edBar()});bt('edund','↩ Undo',edUndo,!EDUNDO.length)}
+ else{bt('edspl','✂️ Split',edSplit);bt('edauto',ASBUSY?'✂️ Finding…':'✂️ Auto split',edAutoSplit,ASBUSY);bt('edadd','＋ Video / photo',()=>edPickMedia(false));bt('edim','🖼 Image on top',()=>edPickOvl(false));bt('edvs','🔊 Sound '+Math.round(edVV()*100)+'%',()=>{EDSUB=EDSUB==='vv'?'':'vv';edBar()});bt('edund','↩ Undo',edUndo,!EDUNDO.length)}
  r.innerHTML='';B.forEach(x=>{const b=document.createElement('button');b.type='button';b.id=x[0];b.textContent=x[1];b.disabled=!!x[3];b.onclick=x[2];r.appendChild(b)});
  sb.hidden=!EDSUB;sb.innerHTML='';
  if(EDSUB==='sp'&&CLSEL>=0&&L[CLSEL]){[.5,1,1.5,2,3].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v+'x';b.className=(L[CLSEL].sp||1)===v?'on':'';b.onclick=()=>{edSpeed(v)};sb.appendChild(b)})}

@@ -180,3 +180,15 @@ log("EDIT EXPORT", ev("""(async()=>{const t0=performance.now();let r;try{r=await
  try{const v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(blob);await new Promise((a,b)=>{v.onloadeddata=a;v.onerror=b;setTimeout(b,15000)});o.dur=+v.duration.toFixed(2);
   const st=clStart(CL.findIndex(q=>q.src>0))+1;v.currentTime=st;await new Promise(a=>{v.onseeked=a;setTimeout(a,5000)});const c2=document.createElement('canvas');c2.width=72;c2.height=128;const x=c2.getContext('2d');x.drawImage(v,0,0,72,128);const p=x.getImageData(36,64,1,1).data;o.photoPx=[p[0],p[1],p[2]];o.at=+st.toFixed(2)}catch(e){o.err=String(e)}
  return JSON.stringify(o)})()""", 600))
+
+# 6) Auto split (v93): the phone's own decoder reads every picture; expected cuts near 2.0, 4.5, 6.0 s and no cut at the flash (3.0 s)
+for name in ["as_h264.mp4", "as_hevc.mp4"]:
+    p = "/data/user/0/io.github.beatreelapp.twa.test/cache/" + name
+    log("AUTOSPLIT " + name, ev("""(async()=>{try{const P='%s';const r=await fetch(Capacitor.convertFileSrc(P));if(!r.ok)return 'no file '+r.status;const b=await r.blob();const f=new File([b],'%s',{type:'video/mp4'});f._np=P;
+ EDIT=true;setMode('music');SJ=10;sceneUI();$('vf').onchange({target:{files:[f],value:''}});
+ for(let i=0;i<60&&!(clDur()>0&&$('bgv').readyState>=2);i++)await new Promise(r=>setTimeout(r,500));
+ const o={np:VNP===P,dur:+clDur().toFixed(2)};await edAutoSplit();o.last=window.ASLAST;o.msg=msg.textContent;o.cl=(CL||[]).map(q=>+q.a.toFixed(2)+'-'+(+q.b.toFixed(2)));o.th=SH.filter(q=>q.th).map(q=>q.th.width);
+ const m=await BRN.shotScan({path:P});const R=shotFind(m);o.nat={ms:m.ms,dec:m.dec,frames:m.t.length,w:m.w,h:m.h,fps:m.fps,rot:m.rot,cuts:R.cuts.map(i=>+m.t[i].toFixed(3)),flashes:R.flashes.map(x=>+m.t[x[0]].toFixed(3))};
+ const th=await BRN.shotThumbs({times:[1,3.2,5,7]});o.thumbs=(th.th||[]).map(x=>x.length);
+ return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % (p, name), 300))
+    shot("7_autosplit_" + name.split(".")[0])
