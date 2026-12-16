@@ -157,7 +157,7 @@ select.pks{display:none}
 <div id="storesnote" style="color:#8a9098;font-size:13px;margin-top:12px;line-height:1.6;text-align:center"></div></section>
 <section class="final"><h3>Ready to make yours?</h3><button data-go>Start creating</button></section>
 </div>
-<footer><div style="margin-bottom:12px"><a href="/privacy.html" id="lg1" style="color:#8fcaf3">Privacy</a> &nbsp;&middot;&nbsp; <a href="/terms.html" id="lg2" style="color:#8fcaf3">Terms</a> &nbsp;&middot;&nbsp; <a href="mailto:beatreel.app@gmail.com" style="color:#8fcaf3">Contact</a> &nbsp;&middot;&nbsp; <a href="https://github.com/googlefonts/noto-emoji" style="color:#8fcaf3" rel="noopener">Emoji: Noto by Google (Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="https://tabler.io/icons" style="color:#8fcaf3" rel="noopener">Icons: Tabler (MIT)</a> &nbsp;&middot;&nbsp; <a href="https://googlefonts.github.io/noto-emoji-animation/" style="color:#8fcaf3" rel="noopener">Animated emoji: Noto by Google (CC BY 4.0)</a> &nbsp;&middot;&nbsp; <a href="https://fonts.google.com/" style="color:#8fcaf3" rel="noopener">Fonts: Google Fonts (SIL OFL / Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSE-gl-transitions.txt" style="color:#8fcaf3" rel="noopener">Transitions: gl-transitions (MIT)</a></div><div style="margin-bottom:12px"><a href="/lyric-video-maker/" style="color:#8fcaf3">Lyric video maker</a> &nbsp;&middot;&nbsp; <a href="/song-to-music-video/" style="color:#8fcaf3">Song to music video</a> &nbsp;&middot;&nbsp; <a href="/auto-captions/" style="color:#8fcaf3">Auto captions</a> &nbsp;&middot;&nbsp; <a href="/fr/clip-video-musique/" style="color:#8fcaf3">Français</a> &nbsp;&middot;&nbsp; <a href="/ar/music-video/" style="color:#8fcaf3">العربية</a></div><div style="max-width:420px;margin:0 auto;line-height:1.6">Your videos are made on your device. Only the Auto (AI) features send audio to our server, which does not keep it.<br>Please only use music you have the right to use.</div><div style="margin-top:10px">&copy; BeatReel</div></footer>
+<footer><div style="margin-bottom:12px"><a href="/privacy.html" id="lg1" style="color:#8fcaf3">Privacy</a> &nbsp;&middot;&nbsp; <a href="/terms.html" id="lg2" style="color:#8fcaf3">Terms</a> &nbsp;&middot;&nbsp; <a href="mailto:beatreel.app@gmail.com" style="color:#8fcaf3">Contact</a> &nbsp;&middot;&nbsp; <a href="https://github.com/googlefonts/noto-emoji" style="color:#8fcaf3" rel="noopener">Emoji: Noto by Google (Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="https://tabler.io/icons" style="color:#8fcaf3" rel="noopener">Icons: Tabler (MIT)</a> &nbsp;&middot;&nbsp; <a href="https://googlefonts.github.io/noto-emoji-animation/" style="color:#8fcaf3" rel="noopener">Animated emoji: Noto by Google (CC BY 4.0)</a> &nbsp;&middot;&nbsp; <a href="https://fonts.google.com/" style="color:#8fcaf3" rel="noopener">Fonts: Google Fonts (SIL OFL / Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSE-gl-transitions.txt" style="color:#8fcaf3" rel="noopener">Transitions: gl-transitions (MIT)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSES-effects.txt" style="color:#8fcaf3" rel="noopener">Effects: partly from PixiJS Filters, three.js, glfx.js (MIT)</a></div><div style="margin-bottom:12px"><a href="/lyric-video-maker/" style="color:#8fcaf3">Lyric video maker</a> &nbsp;&middot;&nbsp; <a href="/song-to-music-video/" style="color:#8fcaf3">Song to music video</a> &nbsp;&middot;&nbsp; <a href="/auto-captions/" style="color:#8fcaf3">Auto captions</a> &nbsp;&middot;&nbsp; <a href="/fr/clip-video-musique/" style="color:#8fcaf3">Français</a> &nbsp;&middot;&nbsp; <a href="/ar/music-video/" style="color:#8fcaf3">العربية</a></div><div style="max-width:420px;margin:0 auto;line-height:1.6">Your videos are made on your device. Only the Auto (AI) features send audio to our server, which does not keep it.<br>Please only use music you have the right to use.</div><div style="margin-top:10px">&copy; BeatReel</div></footer>
 </div>
 
 <button id="hb" hidden>&larr; Home</button>
@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v103';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v104';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3721,9 +3721,12 @@ const FXL=[['Soft glow',0,'glow',[.6,8,.6,0]],['Strong glow',0,'glow',[.5,12,1.2
  ['Motion blur',4,'mblur',[40,0,0,0]],['Zoom blur',4,'zblur',[.12,0,0,0]],['Dreamy',4,'dreamy',[10,.55,0,0]],['Tilt shift',4,'tilt',[10,0,0,0]]];
 const LKVS='attribute vec2 p;varying vec2 u;void main(){u=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}';
 /* tex(): sample inside the video area; px(): 720-wide pixels to picture units */
-const FXH='precision highp float;varying vec2 u;uniform sampler2D t;uniform vec4 r,A;uniform vec2 res;uniform float P,T,S,Q,k;\n'+
+const FXH='precision highp float;varying vec2 u;uniform sampler2D t;uniform vec4 r,A;uniform vec2 res;uniform float P,T,S,Q,k,B;\n'+
  'vec4 tex(vec2 c){return texture2D(t,r.xy+clamp(c,0.,1.)*r.zw);}\nvec2 px(vec2 v){return vec2(v.x,v.y*res.x/res.y)/720.;}\n'+
- 'float h1(float n){return fract(sin(n)*43758.5453);}\nfloat rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}\n';
+ 'float h1(float n){return fract(sin(n)*43758.5453);}\nfloat rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}\n'+
+ 'float lum3(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}\nvec2 rot2(vec2 p,float a){float s=sin(a),c=cos(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}\n'+
+ 'vec3 hueRot(vec3 c,float a){vec3 K=vec3(.57735);float ca=cos(a);return c*ca+cross(K,c)*sin(a)+K*dot(K,c)*(1.-ca);}\n'+
+ 'float vnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+vec2(1.,0.)),f.x),mix(rnd(i+vec2(0.,1.)),rnd(i+1.),f.x),f.y);}\n';
 const FXPERLIN=`vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}vec4 taylorInvSqrt(vec4 r_){return 1.79284291400159-0.85373472095314*r_;}vec3 fade(vec3 t_){return t_*t_*t_*(t_*(t_*6.0-15.0)+10.0);}
 float pnoise(vec3 Pp,vec3 rep){vec3 Pi0=mod(floor(Pp),rep);vec3 Pi1=mod(Pi0+vec3(1.0),rep);Pi0=mod289(Pi0);Pi1=mod289(Pi1);vec3 Pf0=fract(Pp);vec3 Pf1=Pf0-vec3(1.0);vec4 ix=vec4(Pi0.x,Pi1.x,Pi0.x,Pi1.x);vec4 iy=vec4(Pi0.yy,Pi1.yy);vec4 iz0=Pi0.zzzz;vec4 iz1=Pi1.zzzz;vec4 ixy=permute(permute(ix)+iy);vec4 ixy0=permute(ixy+iz0);vec4 ixy1=permute(ixy+iz1);vec4 gx0=ixy0*(1.0/7.0);vec4 gy0=fract(floor(gx0)*(1.0/7.0))-0.5;gx0=fract(gx0);vec4 gz0=vec4(0.5)-abs(gx0)-abs(gy0);vec4 sz0=step(gz0,vec4(0.0));gx0-=sz0*(step(0.0,gx0)-0.5);gy0-=sz0*(step(0.0,gy0)-0.5);vec4 gx1=ixy1*(1.0/7.0);vec4 gy1=fract(floor(gx1)*(1.0/7.0))-0.5;gx1=fract(gx1);vec4 gz1=vec4(0.5)-abs(gx1)-abs(gy1);vec4 sz1=step(gz1,vec4(0.0));gx1-=sz1*(step(0.0,gx1)-0.5);gy1-=sz1*(step(0.0,gy1)-0.5);
 vec3 g000=vec3(gx0.x,gy0.x,gz0.x);vec3 g100=vec3(gx0.y,gy0.y,gz0.y);vec3 g010=vec3(gx0.z,gy0.z,gz0.z);vec3 g110=vec3(gx0.w,gy0.w,gz0.w);vec3 g001=vec3(gx1.x,gy1.x,gz1.x);vec3 g101=vec3(gx1.y,gy1.y,gz1.y);vec3 g011=vec3(gx1.z,gy1.z,gz1.z);vec3 g111=vec3(gx1.w,gy1.w,gz1.w);vec4 norm0=taylorInvSqrt(vec4(dot(g000,g000),dot(g010,g010),dot(g100,g100),dot(g110,g110)));g000*=norm0.x;g010*=norm0.y;g100*=norm0.z;g110*=norm0.w;vec4 norm1=taylorInvSqrt(vec4(dot(g001,g001),dot(g011,g011),dot(g101,g101),dot(g111,g111)));g001*=norm1.x;g011*=norm1.y;g101*=norm1.z;g111*=norm1.w;
@@ -3760,23 +3763,164 @@ const FXSH={
  zblur:`void main(){vec2 dir=vec2(.5)-u;float off=rnd(u);vec4 c=vec4(0.);float tot=0.;float s_=A.x*(.4+.6*P)*k;for(int i=0;i<16;i++){float pc=(float(i)+off)/16.;float w=4.*(pc-pc*pc);c+=tex(u+dir*pc*s_)*w;tot+=w;}gl_FragColor=c/tot;}`,
  dreamy:`void main(){vec3 c=tex(u).rgb;vec3 b=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;vec2 d=vec2(cos(an),sin(an));b+=tex(u+px(d*A.x)).rgb;b+=tex(u+px(d*A.x*2.)).rgb;}b/=24.;vec3 o=1.-(1.-c)*(1.-b*A.y);gl_FragColor=vec4(mix(c,o*.96+.02,k),1.);}`,
  tilt:`void main(){float m=smoothstep(.16,.42,abs(u.y-.5));vec3 c=tex(u).rgb;vec3 b=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;b+=tex(u+px(vec2(cos(an),sin(an))*A.x*m*2.)).rgb;}b/=12.;vec3 o=mix(c,b,m*k);float l=dot(o,vec3(.2126,.7152,.0722));gl_FragColor=vec4(mix(vec3(l),o,1.+.15*k),1.);}`};
+/* ===== v104 effects library: 10 tabs (Trending, Beat, Light, Retro, Glitch, Motion, Frame, Blur, Color, Art), about 110 effects.
+   Some are adapted from PixiJS Filters, three.js shaders and glfx.js (all MIT); the others are BeatReel's own. Beat effects follow
+   the song's beats (P = pulse on the beat, Q = seconds since it, B = beat number). Thumbnails are drawn from the user's own video. ===== */
+FXT.length=0;FXT.push('Trending','Beat','Light','Retro','Glitch','Motion','Frame','Blur','Color','Art');
+[2,2,2,2,2,2,1,3,3,3,3,4,4,4,4,1,1,1,1,7,7,7,7].forEach((t,i)=>{if(FXL[i])FXL[i][1]=t});
+FXL.push(
+ ['Strong zoom punch',1,'zpunch',[.16,.35,0,0]],['Zoom out punch',1,'zout',[.12,0,0,0]],['Camera kick',1,'kick',[.1,.06,0,0]],['Hard shake',1,'shake',[30,0,0,0]],
+ ['Black flash',1,'bflash',[.9,0,0,0]],['Strobe',1,'strobe',[.9,0,0,0]],['Invert flash',1,'invf',[.45,0,0,0]],['Beat blur',1,'bblur',[.22,0,0,0]],
+ ['Beat RGB',1,'brgb',[.05,0,0,0]],['Heartbeat',1,'heart',[.07,0,0,0]],['Jolt',1,'jolt',[.03,0,0,0]],['Squash',1,'squash',[.12,0,0,0]],
+ ['Color burst',1,'burst',[.8,.45,0,0]],['B&W flash',1,'bmono',[0,0,0,0]],['Beat pixel',1,'bpix',[28,0,0,0]],['Beat wobble',1,'wobble',[.025,0,0,0]],
+ ['Anamorphic streak',2,'streak',[170,.8,0,0]],['Star glints',2,'star',[46,.86,0,0]],['Halation',2,'halat',[9,.55,0,0]],['Shine sweep',2,'shine',[2.4,0,0,0]],
+ ['Bokeh lights',2,'bokeh',[0,0,0,0]],['Floating dust',2,'dust',[0,0,0,0]],['Lens flare',2,'flare',[0,0,0,0]],['Neon edges',2,'neon',[0,0,0,0]],
+ ['Golden haze',2,'golden',[0,0,0,0]],['Sparkles',2,'sparkle',[0,0,0,0]],
+ ['CRT',3,'crt',[.18,0,0,0]],['Scanlines',3,'scan',[0,0,0,0]],['8mm film',3,'eight',[0,0,0,0]],['Bleach bypass',3,'bleach',[1,0,0,0]],
+ ['Technicolor',3,'techni',[0,0,0,0]],['Cross process',3,'xpro',[0,0,0,0]],['Faded 90s',3,'faded',[0,0,0,0]],['Noir',3,'noir',[0,0,0,0]],
+ ['Dot screen',3,'dots',[1.2,0,0,0]],['Color halftone',3,'halft',[7,0,0,0]],['Polaroid',3,'polar',[0,0,0,0]],['Film burn',3,'burn',[0,0,0,0]],
+ ['Digital glitch',4,'dglitch',[6,22,0,0]],['Scan tear',4,'tear',[0,0,0,0]],['Chromatic',4,'chroma',[.012,0,0,0]],['Signal noise',4,'noiseb',[0,0,0,0]],
+ ['Datamosh',4,'mosh',[0,0,0,0]],['Interlace',4,'interl',[6,0,0,0]],['Bit crush',4,'bits',[4,0,0,0]],['ASCII',4,'ascii',[12,0,0,0]],
+ ['Hologram',4,'holo',[0,0,0,0]],['VHS tracking',4,'vtrack',[0,0,0,0]],
+ ['Twist',5,'twist',[.55,2.2,0,0]],['Bulge',5,'bulge',[.45,.9,0,0]],['Pinch',5,'bulge',[.45,-.9,0,0]],['Swirl',5,'swirl',[.6,3.,0,0]],
+ ['Ripple',5,'ripple',[38,.012,0,0]],['Wave',5,'wave',[14,.012,0,0]],['Heat haze',5,'haze',[0,0,0,0]],['Fisheye',5,'fish',[.9,0,0,0]],
+ ['Spin blur',5,'spinb',[.09,0,0,0]],['Vertical blur',5,'vblur',[46,0,0,0]],
+ ['Mirror',6,'mirh',[0,0,0,0]],['Mirror up-down',6,'mirv',[0,0,0,0]],['Kaleidoscope',6,'kal',[6,0,0,0]],['Split 2',6,'splitv',[2,0,0,0]],
+ ['Split 3',6,'splitv',[3,0,0,0]],['Side by side',6,'splith',[2,0,0,0]],['Grid 4',6,'grid',[2,0,0,0]],['Grid 9',6,'grid',[3,0,0,0]],['Beat grid',6,'bgrid',[0,0,0,0]],
+ ['Soft blur',7,'soft',[10,0,0,0]],['Lens blur',7,'lensb',[16,0,0,0]],['Edge blur',7,'vigb',[14,0,0,0]],['Focus pull',7,'focus',[12,0,0,0]],
+ ['Hue shift',8,'hue',[.7,0,0,0]],['Rainbow',8,'rainb',[0,0,0,0]],['Blue & orange',8,'duo',[.05,.12,.3,0]],['Red & cream',8,'duo',[.25,.02,.04,1]],
+ ['Black & gold',8,'duo',[.06,.05,.04,2]],['Invert',8,'invert',[0,0,0,0]],['Black & white',8,'bw',[0,0,0,0]],['Vivid',8,'vivid',[0,0,0,0]],
+ ['Cold',8,'tint',[-1,0,0,0]],['Warm',8,'tint',[1,0,0,0]],['Thermal',8,'thermal',[0,0,0,0]],['Night vision',8,'nightv',[0,0,0,0]],
+ ['Posterize',8,'poster',[5,0,0,0]],['Red pop',8,'redpop',[0,0,0,0]],
+ ['Emboss',9,'emboss',[2.2,0,0,0]],['Sketch',9,'sketch',[0,0,0,0]],['Cartoon',9,'toon',[0,0,0,0]],['Oil paint',9,'oil',[2.5,0,0,0]],
+ ['Cross hatch',9,'hatch',[0,0,0,0]],['Edges',9,'edges',[0,0,0,0]],['Hexagons',9,'hexp',[16,0,0,0]],['Ink',9,'ink',[0,0,0,0]]);
+const FXTR=['Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+Object.assign(FXSH,{
+ zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
+ kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
+ bflash:`void main(){vec3 c=tex(u).rgb;gl_FragColor=vec4(mix(c,vec3(0.),P*P*A.x*k),1.);}`,
+ strobe:`void main(){vec3 c=tex(u).rgb;float s=mod(B,2.)<1.?1.:0.;gl_FragColor=vec4(mix(c,vec3(s),P*P*A.x*k),1.);}`,
+ invf:`void main(){vec3 c=tex(u).rgb;gl_FragColor=vec4(mix(c,1.-c,step(A.x,P)*k),1.);}`,
+ bblur:`void main(){vec2 dir=vec2(.5)-u;float off=rnd(u);vec4 c=vec4(0.);float tot=0.;float s_=A.x*P*k;for(int i=0;i<16;i++){float pc=(float(i)+off)/16.;float w=4.*(pc-pc*pc);c+=tex(u+dir*pc*s_)*w;tot+=w;}gl_FragColor=c/tot;}`,
+ brgb:`void main(){vec2 d=(u-.5)*A.x*(.15+P)*k;gl_FragColor=vec4(tex(u-d).r,tex(u).g,tex(u+d).b,1.);}`,
+ heart:`void main(){float p2=exp(-Q*12.)+.7*exp(-max(0.,Q-.18)*12.)*step(.18,Q);gl_FragColor=tex(.5+(u-.5)/(1.+A.x*p2*k));}`,
+ jolt:`void main(){float sg=mod(B,2.)<1.?1.:-1.;vec2 c=.5+(u-.5)/(1.+2.*A.x*k);gl_FragColor=tex(c+vec2(0.,sg*A.x*P*k));}`,
+ squash:`void main(){float s=A.x*P*k;vec2 o=vec2(.5,1.);vec2 d=u-o;d.x/=1.+s;d.y/=1.-s*.7;gl_FragColor=tex(o+d);}`,
+ burst:`void main(){vec3 c=tex(u).rgb;float l=lum3(c);vec3 s=mix(vec3(l),c,1.+A.x*P*k);s=hueRot(s,A.y*P*k);gl_FragColor=vec4(s*(1.+.15*P*k),1.);}`,
+ bmono:`void main(){vec3 c=tex(u).rgb;float l=smoothstep(.08,.92,lum3(c));gl_FragColor=vec4(mix(c,vec3(l),clamp(P*1.4,0.,1.)*k),1.);}`,
+ bpix:`void main(){float bs=A.x*P*k*res.x/720.;if(bs<1.5){gl_FragColor=tex(u);return;}vec2 g=bs/res;gl_FragColor=vec4(tex((floor(u/g)+.5)*g).rgb,1.);}`,
+ wobble:`void main(){float a=A.x*(.15+P)*k;vec2 c=u+vec2(sin(u.y*11.+T*17.),sin(u.x*9.+T*13.))*a;gl_FragColor=tex(c);}`,
+ streak:`void main(){vec3 c=tex(u).rgb;vec3 s=vec3(0.);for(int i=-12;i<=12;i++){float x=float(i)/12.;vec3 q=tex(u+px(vec2(x*A.x,0.))).rgb;s+=q*smoothstep(A.y,1.,lum3(q))*(1.-abs(x));}gl_FragColor=vec4(c+s*vec3(.45,.75,1.)*.17*k*(1.+.6*P),1.);}`,
+ star:`vec3 br(vec2 c){vec3 q=tex(c).rgb;return q*smoothstep(A.y,1.,lum3(q));}
+  void main(){vec3 c=tex(u).rgb;vec3 s=vec3(0.);for(int i=1;i<=10;i++){float f=float(i)/10.;float w=(1.-f)*(1.-f);vec2 a=px(vec2(A.x*f,0.)),b=px(vec2(0.,A.x*f)),e=px(vec2(A.x*f,A.x*f)*.6),g=px(vec2(A.x*f,-A.x*f)*.6);
+  s+=(br(u+a)+br(u-a)+br(u+b)+br(u-b))*w+(br(u+e)+br(u-e)+br(u+g)+br(u-g))*w*.45;}gl_FragColor=vec4(c+s*.32*k*(1.+.5*P),1.);}`,
+ halat:`void main(){vec3 c=tex(u).rgb;vec3 g=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;vec2 d=vec2(cos(an),sin(an));for(int j=1;j<=2;j++){vec3 q=tex(u+px(d*float(j)*A.x)).rgb;g+=q*smoothstep(A.y,1.,lum3(q));}}g/=24.;gl_FragColor=vec4(c+g*vec3(1.,.38,.16)*k*2.,1.);}`,
+ shine:`void main(){vec3 c=tex(u).rgb;float x=u.x+u.y*.55;float p=fract(T/A.x)*2.6-.6;float b=exp(-pow((x-p)*8.,2.))+.5*exp(-pow((x-p+.09)*22.,2.));gl_FragColor=vec4(c+vec3(1.,.97,.9)*b*.45*k,1.);}`,
+ bokeh:`void main(){vec3 c=tex(u).rgb;vec3 o=vec3(0.);float as_=res.y/res.x;for(int i=0;i<3;i++){float fi=float(i);float sc=4.+fi*3.;vec2 q=u*vec2(sc,sc*as_)+vec2(T*.04*(fi+1.),-T*.07*(fi+1.));vec2 id=floor(q);vec2 f=fract(q)-.5;float h=h1(dot(id,vec2(12.9,78.2))+fi*7.);
+  if(h>.55){vec2 o2=vec2(h1(h*7.)-.5,h1(h*13.)-.5)*.5;float r=.12+.2*h1(h*3.);float d=length(f-o2);float a=smoothstep(r,r*.75,d)*(.45+.35*sin(T*1.3+h*40.))*(.7+.3*smoothstep(r*.6,r,d));o+=mix(vec3(1.,.72,.4),vec3(.55,.8,1.),h1(h*5.))*a;}}gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(o,0.,1.)*.75*k),1.);}`,
+ dust:`void main(){vec3 c=tex(u).rgb;float o=0.;float as_=res.y/res.x;for(int i=0;i<3;i++){float fi=float(i);float sc=14.+fi*10.;vec2 q=u*vec2(sc,sc*as_)+vec2(sin(T*.3+fi)*.6,T*(.12+fi*.05));vec2 id=floor(q);vec2 f=fract(q)-.5;float h=h1(dot(id,vec2(41.3,17.7))+fi*3.);
+  if(h>.72){vec2 o2=vec2(h1(h*9.)-.5,h1(h*17.)-.5)*.6;float d=length(f-o2);o+=smoothstep(.09,.0,d)*(.5+.5*sin(T*2.+h*50.));}}float l=lum3(c);gl_FragColor=vec4(c+vec3(1.,.95,.85)*o*(.35+.65*l)*.9*k,1.);}`,
+ flare:`void main(){vec3 c=tex(u).rgb;float as_=res.y/res.x;vec2 L=vec2(.8+.03*sin(T*.5),.16);vec2 p=u-L;p.y*=as_;float d=length(p);vec3 f=vec3(1.,.88,.7)*(.012/(d*d+.012))*.5;
+  f+=vec3(1.,.62,.32)*exp(-abs(p.y)*90.)*exp(-abs(p.x)*2.2)*.7;vec2 g=vec2(.5)-L;for(int i=1;i<=4;i++){float fi=float(i);vec2 gp=u-(L+g*fi*.55);gp.y*=as_;float gd=length(gp);float rr=.025+.02*fi;f+=mix(vec3(.4,.8,1.),vec3(1.,.6,.3),fract(fi*.37))*smoothstep(rr,rr*.6,gd)*.16;}
+  gl_FragColor=vec4(c+f*k*(.8+.4*P),1.);}`,
+ neon:`void main(){vec2 e=px(vec2(1.6));float a=lum3(tex(u+vec2(-e.x,-e.y)).rgb),b=lum3(tex(u+vec2(0.,-e.y)).rgb),c_=lum3(tex(u+vec2(e.x,-e.y)).rgb),d=lum3(tex(u+vec2(-e.x,0.)).rgb),f=lum3(tex(u+vec2(e.x,0.)).rgb),g=lum3(tex(u+vec2(-e.x,e.y)).rgb),h=lum3(tex(u+vec2(0.,e.y)).rgb),i=lum3(tex(u+e).rgb);
+  float gx=-a-2.*d-g+c_+2.*f+i,gy=-a-2.*b-c_+g+2.*h+i;float m=smoothstep(.12,.55,length(vec2(gx,gy)));vec3 col=mix(vec3(0.,.85,1.),vec3(1.,.78,.2),u.y);vec3 o=tex(u).rgb*mix(1.,.3,k);gl_FragColor=vec4(o+col*m*k*(1.2+.8*P),1.);}`,
+ golden:`void main(){vec3 c=tex(u).rgb;vec2 d=(u-vec2(.85,.05))*vec2(1.,.65);float g=exp(-dot(d,d)*3.);vec3 o=c*mix(vec3(1.),vec3(1.08,.98,.82),k)+vec3(1.,.66,.3)*g*.4*k;gl_FragColor=vec4(1.-(1.-o)*(1.-vec3(1.,.8,.5)*g*.25*k),1.);}`,
+ sparkle:`void main(){vec3 c=tex(u).rgb;float as_=res.y/res.x;vec2 q=u*vec2(28.,28.*as_);vec2 id=floor(q);vec2 f=fract(q)-.5;float h=h1(dot(id,vec2(7.7,31.1)));vec3 s=tex((id+.5)/vec2(28.,28.*as_)).rgb;float on=step(.55,h)*smoothstep(.45,.85,lum3(s));
+  float tw=pow(max(0.,sin(T*3.+h*60.)),6.);float st=max(0.,1.-abs(f.x)*14.)*max(0.,1.-abs(f.y)*2.2)+max(0.,1.-abs(f.y)*14.)*max(0.,1.-abs(f.x)*2.2);gl_FragColor=vec4(c+vec3(1.,.97,.9)*st*on*tw*1.4*k,1.);}`,
+ crt:`void main(){vec2 q=u-.5;float r2=dot(q,q);vec2 c=.5+q*(1.+A.x*r2*k);if(c.x<0.||c.x>1.||c.y<0.||c.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}vec2 o=px(vec2(1.4,0.))*k;vec3 col=vec3(tex(c+o).r,tex(c).g,tex(c-o).b);
+  col*=mix(1.,.72+.28*sin(c.y*res.y*1.5708),k);float m=mod(floor(c.x*res.x),3.);vec3 mk=m<1.?vec3(1.,.82,.82):m<2.?vec3(.82,1.,.82):vec3(.82,.82,1.);col*=mix(vec3(1.),mk,.6*k);col*=1.-r2*1.3*k;col*=1.+.035*sin(T*55.)*k;gl_FragColor=vec4(col*(1.+.18*k),1.);}`,
+ scan:`void main(){vec3 c=tex(u).rgb;float n=rnd(u*res+fract(T)*91.)-.5;vec3 r=c+c*clamp(.1+n,0.,1.)*.35*k;float s=sin(u.y*res.y*1.1);r+=c*vec3(s,cos(u.y*res.y*1.1),s)*.1*k;gl_FragColor=vec4(r,1.);}`,
+ eight:`void main(){float f=floor(T*18.);vec2 j=vec2(h1(f)-.5,h1(f+3.)-.5)*.007*k;vec3 c=tex(u+j).rgb;float l=lum3(c);c=mix(c,vec3(l)*vec3(1.12,.96,.74),.5*k);c*=1.+(h1(f*1.7)-.5)*.14*k;vec2 d=u-.5;d.y*=res.y/res.x;c*=mix(1.,smoothstep(.85,.22,length(d)),.85*k);
+  c+=(rnd(floor(u*res/2.)+f)-.5)*.14*k;float sp=step(.9975,rnd(floor(u*res/3.)+f*1.31));c=mix(c,vec3(.04),sp*k);float hr=step(.996,h1(floor(u.x*res.x/2.)+f*.7))*step(.4,h1(f*2.3));c=mix(c,vec3(.85),hr*k*.6);gl_FragColor=vec4(c,1.);}`,
+ bleach:`void main(){vec3 b=tex(u).rgb;float l=dot(b,vec3(.25,.65,.1));vec3 bl=vec3(l);float L=clamp(10.*(l-.45),0.,1.);vec3 n=mix(2.*b*bl,1.-2.*(1.-bl)*(1.-b),L);gl_FragColor=vec4(mix(b,n,A.x*k),1.);}`,
+ techni:`void main(){vec3 t=tex(u).rgb;vec3 n=vec3(t.r,(t.g+t.b)*.5,(t.g+t.b)*.5);gl_FragColor=vec4(mix(t,n*vec3(1.05,1.,1.),k),1.);}`,
+ xpro:`void main(){vec3 c=tex(u).rgb;vec3 o=vec3(smoothstep(-.02,1.,c.r),smoothstep(-.06,1.06,c.g),c.b*.8+.06);o+=vec3(0.,.04,.03)*(1.-lum3(c));o=mix(vec3(lum3(o)),o,1.15);gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ faded:`void main(){vec3 c=tex(u).rgb;vec3 o=c*.82+.1;o=mix(vec3(lum3(o)),o,.72);o*=vec3(1.05,1.,.92);gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ noir:`void main(){vec3 c=tex(u).rgb;float l=lum3(c);l=smoothstep(.12,.88,l);l=l*l*(3.-2.*l);vec2 d=u-.5;d.y*=res.y/res.x;l*=smoothstep(.95,.3,length(d));l+=(rnd(floor(u*res/1.5)+floor(T*24.))-.5)*.08;gl_FragColor=vec4(mix(c,vec3(l),k),1.);}`,
+ dots:`void main(){vec3 c=tex(u).rgb;float l=lum3(c);vec2 p=u*res;vec2 pt=vec2(.7071*p.x-.7071*p.y,.7071*p.x+.7071*p.y)*A.x*720./res.x;float pat=sin(pt.x)*sin(pt.y)*4.;gl_FragColor=vec4(mix(c,vec3(clamp(l*10.-5.+pat,0.,1.)),k),1.);}`,
+ halft:`float dp(float an,float v,vec2 p){float s=sin(an),c_=cos(an);vec2 q=vec2(c_*p.x-s*p.y,s*p.x+c_*p.y)/A.x;vec2 f=fract(q)-.5;return step(length(f),sqrt(clamp(v,0.,1.))*.62);}
+  void main(){vec3 c=tex(u).rgb;vec2 p=u*res*720./res.x;vec3 cm=1.-c;float kk=min(cm.r,min(cm.g,cm.b));cm=(cm-kk)/(1.-kk+1e-4);vec3 o=vec3(1.);o.r-=dp(.26,cm.r,p);o.g-=dp(1.31,cm.g,p);o.b-=dp(.79,cm.b,p);o-=dp(.785,kk,p);gl_FragColor=vec4(mix(c,clamp(o,0.,1.)*vec3(.98,.97,.94),k),1.);}`,
+ polar:`void main(){vec3 c=tex(u).rgb;float l=lum3(c);vec3 o=mix(vec3(l),c,.82);o=o*vec3(1.06,1.01,.86)+vec3(.05,.04,.02);o+=vec3(-.02,.03,.04)*(1.-l)*(1.-l);o=o*.9+.06;gl_FragColor=vec4(mix(c,clamp(o,0.,1.),k),1.);}`,
+ burn:`void main(){vec3 c=tex(u).rgb;float t=T*.6;vec2 p=u*vec2(3.,5.);float n=vnz(p+vec2(t,-t*.7))*.6+vnz(p*2.3-vec2(t*1.3,0.))*.4;float edge=max(smoothstep(.55,.95,u.x+n*.35),smoothstep(.6,1.,1.-u.y+n*.3));float fl=.75+.25*sin(T*9.)*sin(T*5.3);
+  vec3 b=vec3(1.,.42,.12)*edge*fl+vec3(1.,.85,.5)*pow(edge,3.)*fl;gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b,0.,1.)*.9*k),1.);}`,
+ dglitch:`void main(){float t=floor(T*12.);float as_=res.y/res.x;vec2 bid=floor(u*vec2(A.x,A.y));float h=h1(dot(bid,vec2(7.1,3.3))+t);float on=step(1.-.22*k*(.35+.65*P),h);vec2 c=u;c.x+=(h1(h*9.)-.5)*.25*on;float sh=.012*on;
+  vec3 col=vec3(tex(c+vec2(sh,0.)).r,tex(c).g,tex(c-vec2(sh,0.)).b);col=mix(col,vec3(step(.5,h1(h*3.)),step(.5,h1(h*5.)),step(.5,h1(h*7.))),on*step(.9,h1(h*11.))*.7);gl_FragColor=vec4(col,1.);}`,
+ tear:`void main(){float t=T*.7;float y=fract(u.y-t*.35);float band=step(.86,fract(y*3.+sin(t*3.)*.2))*(.45+.55*P);float off=(h1(floor(u.y*res.y/4.)+floor(T*20.))-.5)*.08*band*k;vec2 c=u+vec2(off,0.);float d=.006*band*k;gl_FragColor=vec4(tex(c+vec2(d,0.)).r,tex(c).g,tex(c-vec2(d,0.)).b,1.);}`,
+ chroma:`void main(){vec2 d=u-.5;float r=dot(d,d);vec2 o=d*r*A.x*20.*(1.+.6*P)*k;gl_FragColor=vec4(tex(u-o).r,tex(u-o*.5).g,tex(u).b,1.);}`,
+ noiseb:`void main(){vec3 c=tex(u).rgb;float y=u.y+T*.25;float b=smoothstep(.0,.06,fract(y*1.7))*smoothstep(.2,.1,fract(y*1.7));float n=rnd(floor(u*res/2.)+floor(T*30.));vec2 cc=u+vec2((n-.5)*.03*b*k,0.);vec3 o=tex(cc).rgb;o=mix(o,vec3(n),b*.55*k);o+=(n-.5)*.06*k;gl_FragColor=vec4(o,1.);}`,
+ mosh:`void main(){float as_=res.y/res.x;vec2 g=vec2(18.,18.*as_);vec2 id=floor(u*g);float t=floor(T*6.);float h=h1(dot(id,vec2(3.7,9.1))+t);vec2 dir=vec2(vnz(id*.3+t)-.5,vnz(id*.3+t+9.)-.5);float on=step(1.-.5*k*(.4+.6*P),h);vec2 c=u+dir*.09*on*(fract(T*6.)+.2);gl_FragColor=tex(c);}`,
+ interl:`void main(){float l=floor(u.y*res.y/A.x*720./res.x);float o=mod(l,2.)<1.?1.:-1.;vec2 c=u+vec2(o*.012*k*(.4+.6*P),0.);vec3 col=tex(c).rgb;col*=mix(1.,mod(l,2.)<1.?1.:.82,k);gl_FragColor=vec4(col,1.);}`,
+ bits:`void main(){vec3 c=tex(u).rgb;vec2 p=floor(u*res/2.);float d=mod(p.x+p.y*2.,4.)/4.-.375;float n=A.x;vec3 o=floor(c*n+d*.9)/n;gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ ascii:`float ch(float n,vec2 p){p=floor(p*vec2(4.,-4.)+2.5);if(clamp(p.x,0.,4.)==p.x&&clamp(p.y,0.,4.)==p.y){if(mod(floor(n/exp2(p.x+5.*p.y)),2.)>.5)return 1.;}return 0.;}
+  void main(){vec2 sz=px(vec2(A.x));vec2 c=(floor(u/sz)+.5)*sz;vec3 col=tex(c).rgb;float g=.3*col.r+.59*col.g+.11*col.b;float n=65536.;if(g>.2)n=65600.;if(g>.3)n=332772.;if(g>.4)n=15255086.;if(g>.5)n=23385164.;if(g>.6)n=15252014.;if(g>.7)n=13199452.;if(g>.8)n=11512810.;
+  vec2 p=mod(u/sz,1.)*2.-1.;vec3 o=col*ch(n,p)*1.35;gl_FragColor=vec4(mix(tex(u).rgb,o,k),1.);}`,
+ holo:`void main(){float f=floor(T*24.);vec2 j=vec2((h1(f)-.5)*.004,0.);vec3 c=tex(u+j).rgb;float l=lum3(c);vec3 o=vec3(.25,.85,1.)*l*1.25;o+=vec3(.2,.7,1.)*tex(u+vec2(.012,0.)).g*.25;o*=.78+.22*sin(u.y*res.y*.9-T*8.);o*=.92+.08*h1(f*1.3);gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ vtrack:`void main(){float y=u.y;float band=smoothstep(.86,.9,y)*smoothstep(1.,.95,y)+smoothstep(.0,.03,fract(y+T*.13))*smoothstep(.07,.04,fract(y+T*.13));float n=rnd(vec2(floor(y*res.y/2.),floor(T*30.)));vec2 c=u+vec2((n-.5)*.05*band*k+sin(y*30.+T*4.)*.0015*k,0.);
+  float d=.004*k;vec3 o=vec3(tex(c+vec2(d,0.)).r,tex(c).g,tex(c-vec2(d,0.)).b);o=mix(o,vec3(n),band*.6*k);gl_FragColor=vec4(o,1.);}`,
+ twist:`void main(){float as_=res.y/res.x;vec2 p=u-.5;p.y*=as_;float d=length(p);float R=A.x;if(d<R){float pc=(R-d)/R;p=rot2(p,pc*pc*A.y*(.45+.55*P)*k);}p.y/=as_;gl_FragColor=tex(p+.5);}`,
+ bulge:`void main(){float as_=res.y/res.x;vec2 p=u-.5;p.y*=as_;float d=length(p);float R=A.x;float st=A.y*k*(.65+.35*P);if(d<R&&d>0.){float pc=d/R;if(st>0.)p*=mix(1.,smoothstep(0.,R/d,pc),st*.75);else p*=mix(1.,pow(pc,1.+st*.75)*R/d,1.-pc);}p.y/=as_;gl_FragColor=tex(p+.5);}`,
+ swirl:`void main(){float as_=res.y/res.x;vec2 p=u-.5;p.y*=as_;float d=length(p);float R=A.x;if(d<R){float pc=(R-d)/R;p=rot2(p,pc*pc*A.y*sin(T*.8)*k);}p.y/=as_;gl_FragColor=tex(p+.5);}`,
+ ripple:`void main(){float as_=res.y/res.x;vec2 p=u-.5;p.y*=as_;float d=length(p)+1e-5;float w=sin(d*A.x-T*5.)*A.y*k*exp(-d*1.6)*(.55+.45*P);vec2 n=p/d;gl_FragColor=tex(u+vec2(n.x,n.y/as_)*w);}`,
+ wave:`void main(){vec2 c=u+vec2(sin(u.y*A.x+T*3.)*A.y,sin(u.x*A.x*.6+T*2.2)*A.y*.5)*k*(.6+.4*P);gl_FragColor=tex(c);}`,
+ haze:`void main(){vec2 q=u*vec2(10.,22.)+vec2(0.,-T*1.2);vec2 o=vec2(vnz(q)-.5,vnz(q+7.3)-.5)*.012*k;gl_FragColor=tex(u+o);}`,
+ fish:`void main(){vec2 p=u-.5;float r=length(p*vec2(1.,res.y/res.x));float s=1.+A.x*.5*k*(.8+.2*P);vec2 c=.5+p*(1.-A.x*.35*k+A.x*.35*k*r*r*s);gl_FragColor=tex(c);}`,
+ spinb:`void main(){float as_=res.y/res.x;vec4 c=vec4(0.);float a=A.x*(.4+.6*P)*k;for(int i=0;i<15;i++){float f=float(i)/14.-.5;vec2 p=u-.5;p.y*=as_;p=rot2(p,a*f);p.y/=as_;c+=tex(p+.5);}gl_FragColor=c/15.;}`,
+ vblur:`void main(){vec2 v=px(vec2(0.,A.x*(.3+.7*P)*k+1.));vec4 c=vec4(0.);for(int i=0;i<15;i++){c+=tex(u+v*(float(i)/14.-.5));}gl_FragColor=c/15.;}`,
+ mirh:`void main(){vec2 c=u;if(c.x>.5&&k>.02)c.x=1.-c.x;gl_FragColor=tex(c);}`,
+ mirv:`void main(){vec2 c=u;if(c.y>.5&&k>.02)c.y=1.-c.y;gl_FragColor=tex(c);}`,
+ kal:`void main(){float as_=res.y/res.x;vec2 p=u-.5;p.y*=as_;float r=length(p);float a=atan(p.y,p.x)+T*.15;float s=6.2831853/A.x;a=mod(a,s);a=abs(a-s*.5);p=r*vec2(cos(a),sin(a));p.y/=as_;gl_FragColor=k>.02?tex(p+.5):tex(u);}`,
+ splitv:`void main(){float n=A.x;vec2 c=vec2(u.x,.5+(fract(u.y*n)-.5)/n);float ln=smoothstep(.0,.004*n,abs(fract(u.y*n+.5)-.5)-.0);gl_FragColor=k>.02?tex(c):tex(u);}`,
+ splith:`void main(){float n=A.x;vec2 c=vec2(.5+(fract(u.x*n)-.5)/n,u.y);gl_FragColor=k>.02?tex(c):tex(u);}`,
+ grid:`void main(){gl_FragColor=k>.02?tex(fract(u*A.x)):tex(u);}`,
+ bgrid:`void main(){float n=1.+mod(B,3.);gl_FragColor=k>.02?tex(fract(u*n)):tex(u);}`,
+ soft:`void main(){vec3 b=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;vec2 d=vec2(cos(an),sin(an));b+=tex(u+px(d*A.x*.5)).rgb+tex(u+px(d*A.x)).rgb;}b/=24.;gl_FragColor=vec4(mix(tex(u).rgb,b,k),1.);}`,
+ lensb:`void main(){vec3 s=vec3(0.);float tw=0.;for(int i=0;i<28;i++){float fi=float(i);float r=sqrt((fi+.5)/28.);float an=fi*2.39996;vec2 o=px(vec2(cos(an),sin(an))*r*A.x*k);vec3 q=tex(u+o).rgb;float w=1.+pow(lum3(q),3.)*5.;s+=q*w;tw+=w;}gl_FragColor=vec4(s/tw,1.);}`,
+ vigb:`void main(){vec2 d=u-.5;d.y*=res.y/res.x;float m=smoothstep(.22,.75,length(d));vec3 b=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;b+=tex(u+px(vec2(cos(an),sin(an))*A.x*m)).rgb;}b/=12.;gl_FragColor=vec4(mix(tex(u).rgb,b,k),1.);}`,
+ focus:`void main(){float m=.5+.5*sin(T*1.6);vec3 b=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;vec2 d=vec2(cos(an),sin(an));b+=tex(u+px(d*A.x*m)).rgb+tex(u+px(d*A.x*m*.5)).rgb;}b/=24.;gl_FragColor=vec4(mix(tex(u).rgb,b,k),1.);}`,
+ hue:`void main(){vec3 c=tex(u).rgb;gl_FragColor=vec4(mix(c,hueRot(c,T*A.x*3.),k),1.);}`,
+ rainb:`void main(){vec3 c=tex(u).rgb;float x=u.x*.7+u.y*.5-T*.12;vec3 r=.5+.5*cos(6.2831*(x+vec3(0.,.33,.67)));vec3 o=c*mix(vec3(1.),r*1.25,.55);gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ duo:`void main(){vec3 c=tex(u).rgb;float l=smoothstep(.04,.96,lum3(c));vec3 a=A.xyz;vec3 b=A.w<.5?vec3(1.,.62,.22):A.w<1.5?vec3(.98,.95,.86):vec3(1.,.84,.4);gl_FragColor=vec4(mix(c,mix(a,b,l),k),1.);}`,
+ invert:`void main(){vec3 c=tex(u).rgb;gl_FragColor=vec4(mix(c,1.-c,k),1.);}`,
+ bw:`void main(){vec3 c=tex(u).rgb;gl_FragColor=vec4(mix(c,vec3(lum3(c)),k),1.);}`,
+ vivid:`void main(){vec3 c=tex(u).rgb;float l=lum3(c);float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));vec3 o=mix(vec3(l),c,1.+.6*(1.-(mx-mn)));o=(o-.5)*1.12+.5;gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ tint:`void main(){vec3 c=tex(u).rgb;vec3 o=A.x>0.?c*vec3(1.1,1.,.82)+vec3(.03,.01,0.):c*vec3(.85,.97,1.12)+vec3(0.,.01,.03);gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ thermal:`void main(){vec3 c=tex(u).rgb;float l=lum3(c);vec3 a=vec3(0.,0.,.5),b=vec3(0.,.8,1.),d=vec3(.1,1.,.2),e=vec3(1.,.95,0.),f=vec3(1.,.15,0.);vec3 o=l<.25?mix(a,b,l*4.):l<.5?mix(b,d,(l-.25)*4.):l<.75?mix(d,e,(l-.5)*4.):mix(e,f,(l-.75)*4.);gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ nightv:`void main(){vec3 c=tex(u).rgb;float l=lum3(c)*1.6;vec3 o=vec3(.1,1.,.25)*l;o+=(rnd(floor(u*res/1.5)+floor(T*24.))-.5)*.18;o*=.85+.15*sin(u.y*res.y*1.4);vec2 d=u-.5;d.y*=res.y/res.x;o*=smoothstep(.75,.3,length(d));gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ poster:`void main(){vec3 c=tex(u).rgb;vec3 o=floor(c*A.x+.5)/A.x;gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ redpop:`void main(){vec3 c=tex(u).rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float s=(mx-mn)/(mx+1e-4);float red=step(.0,c.r-max(c.g,c.b))*smoothstep(.25,.5,s)*smoothstep(.08,.2,c.r-c.g);gl_FragColor=vec4(mix(c,mix(vec3(lum3(c)),c,red),k),1.);}`,
+ emboss:`void main(){vec2 o=px(vec2(1.5));vec3 c=vec3(.5)-tex(u-o).rgb*A.x+tex(u+o).rgb*A.x;float g=(c.r+c.g+c.b)/3.;gl_FragColor=vec4(mix(tex(u).rgb,vec3(g),k),1.);}`,
+ sketch:`void main(){vec2 e=px(vec2(1.3));float a=lum3(tex(u+vec2(-e.x,-e.y)).rgb),b=lum3(tex(u+vec2(0.,-e.y)).rgb),c_=lum3(tex(u+vec2(e.x,-e.y)).rgb),d=lum3(tex(u+vec2(-e.x,0.)).rgb),f=lum3(tex(u+vec2(e.x,0.)).rgb),g=lum3(tex(u+vec2(-e.x,e.y)).rgb),h=lum3(tex(u+vec2(0.,e.y)).rgb),i=lum3(tex(u+e).rgb);
+  float s=length(vec2(-a-2.*d-g+c_+2.*f+i,-a-2.*b-c_+g+2.*h+i));float v=1.-smoothstep(.05,.45,s);v*=.92+.08*rnd(floor(u*res));gl_FragColor=vec4(mix(tex(u).rgb,vec3(v)*vec3(1.,.98,.94),k),1.);}`,
+ toon:`void main(){vec2 e=px(vec2(1.2));vec3 c=tex(u).rgb;float a=lum3(tex(u+vec2(e.x,0.)).rgb)-lum3(tex(u-vec2(e.x,0.)).rgb),b=lum3(tex(u+vec2(0.,e.y)).rgb)-lum3(tex(u-vec2(0.,e.y)).rgb);float ed=smoothstep(.08,.22,length(vec2(a,b)));vec3 o=floor(c*5.+.5)/5.;o=mix(vec3(lum3(o)),o,1.25);o*=1.-ed*.9;gl_FragColor=vec4(mix(c,o,k),1.);}`,
+ oil:`void main(){vec3 m0=vec3(0.),m1=vec3(0.),m2=vec3(0.),m3=vec3(0.),s0=vec3(0.),s1=vec3(0.),s2=vec3(0.),s3=vec3(0.);for(int j=0;j<=2;j++)for(int i=0;i<=2;i++){vec2 o=px(vec2(float(i),float(j))*A.x);vec3 a=tex(u+vec2(-o.x,-o.y)).rgb,b=tex(u+vec2(o.x,-o.y)).rgb,c=tex(u+vec2(-o.x,o.y)).rgb,d=tex(u+o).rgb;
+  m0+=a;s0+=a*a;m1+=b;s1+=b*b;m2+=c;s2+=c*c;m3+=d;s3+=d*d;}m0/=9.;m1/=9.;m2/=9.;m3/=9.;float v0=dot(abs(s0/9.-m0*m0),vec3(1.)),v1=dot(abs(s1/9.-m1*m1),vec3(1.)),v2=dot(abs(s2/9.-m2*m2),vec3(1.)),v3=dot(abs(s3/9.-m3*m3),vec3(1.));
+  vec3 o=m0;float mv=v0;if(v1<mv){mv=v1;o=m1;}if(v2<mv){mv=v2;o=m2;}if(v3<mv){o=m3;}gl_FragColor=vec4(mix(tex(u).rgb,o,k),1.);}`,
+ hatch:`void main(){vec3 c=tex(u).rgb;float l=length(c)/1.732;vec2 p=u*res*720./res.x;float o=1.;if(l<.9&&mod(p.x+p.y,10.)<1.2)o=0.;if(l<.7&&mod(p.x-p.y,10.)<1.2)o=0.;if(l<.5&&mod(p.x+p.y-5.,10.)<1.2)o=0.;if(l<.3&&mod(p.x-p.y-5.,10.)<1.2)o=0.;gl_FragColor=vec4(mix(c,vec3(o)*vec3(.98,.97,.93),k),1.);}`,
+ edges:`void main(){vec2 e=px(vec2(1.3));vec3 a=tex(u+vec2(e.x,0.)).rgb-tex(u-vec2(e.x,0.)).rgb,b=tex(u+vec2(0.,e.y)).rgb-tex(u-vec2(0.,e.y)).rgb;vec3 o=sqrt(a*a+b*b)*2.2;gl_FragColor=vec4(mix(tex(u).rgb,o,k),1.);}`,
+ hexp:`void main(){float sc=A.x*res.x/720.;vec2 t=u*res/sc;t.y/=.866025404;t.x-=t.y*.5;vec2 a;if(t.x+t.y-floor(t.x)-floor(t.y)<1.)a=vec2(floor(t.x),floor(t.y));else a=vec2(ceil(t.x),ceil(t.y));vec2 b=vec2(ceil(t.x),floor(t.y)),c=vec2(floor(t.x),ceil(t.y));
+  vec3 T3=vec3(t.x,t.y,1.-t.x-t.y),A3=vec3(a.x,a.y,1.-a.x-a.y),B3=vec3(b.x,b.y,1.-b.x-b.y),C3=vec3(c.x,c.y,1.-c.x-c.y);float al=length(T3-A3),bl=length(T3-B3),cl=length(T3-C3);vec2 ch=al<bl?(al<cl?a:c):(bl<cl?b:c);ch.x+=ch.y*.5;ch.y*=.866025404;ch*=sc/res;gl_FragColor=vec4(mix(tex(u).rgb,tex(ch).rgb,k),1.);}`,
+
+ ink:`void main(){vec3 c=tex(u).rgb;vec3 bl=vec3(0.);for(int i=0;i<8;i++){float an=float(i)*.7854;bl+=tex(u+px(vec2(cos(an),sin(an))*2.)).rgb;}bl/=8.;vec3 d=c-bl;float s=length(d);vec3 o=c-s*1.8*vec3(1.);o=mix(vec3(lum3(o)),o,.6);gl_FragColor=vec4(mix(c,clamp(o,0.,1.),k),1.);}`});
 function fxProg(g,id){g.fx=g.fx||{};if(g.fx[id]!==undefined)return g.fx[id];const gl=g.gl;let p=null;
  try{const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o)||'shader');return o};
   p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,LKVS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FXH+(id==='rays'?FXPERLIN:'')+FXSH[id]));gl.bindAttribLocation(p,g.ap,'p');gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link');const U={};'t r A res P T S Q k'.split(' ').forEach(n=>U[n]=gl.getUniformLocation(p,n));p._U=U}
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link');const U={};'t r A res P T S Q k B'.split(' ').forEach(n=>U[n]=gl.getUniformLocation(p,n));p._U=U}
  catch(e){p=null;try{bug('fx_gl',id+' '+String((e&&e.message)||e).slice(0,100))}catch(_){}}g.fx[id]=p;return p}
-function fxDraw(g,src,ux,uy,uw,uh,ow,oh,E,P,T,S,Q){const p=fxProg(g,E.sh);if(!p)return null;const gl=g.gl,U=p._U;if(g.cv.width!==ow)g.cv.width=ow;if(g.cv.height!==oh)g.cv.height=oh;gl.viewport(0,0,ow,oh);gl.useProgram(p);
+function fxDraw(g,src,ux,uy,uw,uh,ow,oh,E,P,T,S,Q,Bn){const p=fxProg(g,E.sh);if(!p)return null;const gl=g.gl,U=p._U;if(g.cv.width!==ow)g.cv.width=ow;if(g.cv.height!==oh)g.cv.height=oh;gl.viewport(0,0,ow,oh);gl.useProgram(p);
  gl.bindTexture(gl.TEXTURE_2D,g.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);gl.uniform1i(U.t,0);gl.uniform4f(U.r,ux,uy,uw,uh);gl.uniform4fv(U.A,E.A);gl.uniform2f(U.res,ow,oh);
- gl.uniform1f(U.P,P);gl.uniform1f(U.T,T);gl.uniform1f(U.S,S);gl.uniform1f(U.Q,Q);gl.uniform1f(U.k,E.k);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return g.cv}
+ gl.uniform1f(U.P,P);gl.uniform1f(U.T,T);gl.uniform1f(U.S,S);gl.uniform1f(U.Q,Q);gl.uniform1f(U.k,E.k);gl.uniform1f(U.B,Bn||0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return g.cv}
 /* beat pulse at song time st: P = 1 on the beat, fading; Q = seconds since the beat (120 BPM when there is no song) */
-function fxBeat(st){let since;if(BEAT&&BEAT.t&&BEAT.t.length&&BEAT.key===au.src){const i=beatIdx(st);if(i<0)return{P:0,Q:9};since=st-BEAT.t[i]}else since=((st%.5)+.5)%.5;return{P:Math.exp(-since*7),Q:since}}
+function fxBeat(st){let since,bi;if(BEAT&&BEAT.t&&BEAT.t.length&&BEAT.key===au.src){const i=beatIdx(st);if(i<0)return{P:0,Q:9,i:0};since=st-BEAT.t[i];bi=i}else{since=((st%.5)+.5)%.5;bi=Math.floor(st/.5)}return{P:Math.exp(-since*7),Q:since,i:bi}}
 function fxApply(R){if(SJ!=10||!EFX.length||!EDON&&!OFFX)return;const n=clLen();if(!n)return;const st=OFFX?XT:edT(),o=((Math.max(0,st-(CS||0))%n)+n)%n,act=EFX.filter(e=>o>=e.o0&&o<e.o1);if(!act.length)return;
  const P_=lkPx(R);if(!P_)return;const g=lkGL();if(!g)return;const t0=performance.now(),cvs=c.canvas,W_=cvs.width,H_=cvs.height,bt=fxBeat(st),S=(Math.floor(st*15)*.7548776)%1,Sf=(Math.floor(st*12)*.618034)%1;
- act.forEach(e=>{const D=FXL[e.f];if(!D)return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:e.k==null?.8:e.k},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q);
+ act.forEach(e=>{const D=FXL[e.f];if(!D)return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:e.k==null?.8:e.k},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
   if(out){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(out,P_[0],P_[1],P_[2],P_[3]);c.restore()}});
  if(!OFFX&&!FXPF.sent){FXPF.n++;FXPF.t+=performance.now()-t0;if(FXPF.n>=90){FXPF.sent=true;try{perf('fx',(FXPF.t/FXPF.n).toFixed(1)+' ms/frame '+act.map(e=>FXL[e.f]?FXL[e.f][2]:'?').join('+')+' '+P_[2]+'x'+P_[3])}catch(_){}}}}
-function fxThumbs(){const box=$('fxg');if(!box||!LKRAW)return;const g=lkGL();if(!g)return;
- box.querySelectorAll('canvas[data-x]').forEach(cn=>{const D=FXL[+cn.getAttribute('data-x')];if(!D)return;try{const out=fxDraw(g,LKRAW,0,0,1,1,90,160,{sh:D[2],A:D[3],k:1},.6,1.3,.37,.12);if(out)cn.getContext('2d').drawImage(out,0,45,90,69,0,0,cn.width,cn.height)}catch(_){}})}
+var FXTHN=0;
+function fxThumbs(){const box=$('fxg');if(!box||!LKRAW)return;const g=lkGL();if(!g)return;const L=[...box.querySelectorAll('canvas[data-x]')],id=++FXTHN;let i=0;
+ const step=()=>{if(id!==FXTHN||!$('fxg'))return;const t0=performance.now();while(i<L.length&&performance.now()-t0<22){const cn=L[i++],D=FXL[+cn.getAttribute('data-x')];if(!D)continue;
+  try{const pk=D[1]===1,out=fxDraw(g,LKRAW,0,0,1,1,90,160,{sh:D[2],A:D[3],k:1},pk?.95:.6,1.3,.37,pk?.01:.12,1);if(out)cn.getContext('2d').drawImage(out,0,45,90,69,0,0,cn.width,cn.height)}catch(_){}}if(i<L.length)requestAnimationFrame(step)};step()}
 function fxPanel(H_){if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  H_('<div id="fxtb"></div><div id="fxg"></div><div class="sl" id="fxkr"><span>Strength</span><input type="range" id="fxk" min="0" max="100" step="1"><b class="pc" id="fxkp"></b></div><div class="lb" id="fxhint" style="text-transform:none;letter-spacing:0"></div>');
  $('fxtb').innerHTML=FXT.map((n,i)=>'<button type="button" data-t="'+i+'">'+n+'</button>').join('');
@@ -3784,7 +3928,7 @@ function fxPanel(H_){if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  $('fxk').oninput=e=>{const E=EFX[EDFSEL];if(!E)return;E.k=(+e.target.value)/100;$('fxkp').textContent=e.target.value+'%'};
  if(EDFSEL>=0&&EFX[EDFSEL]&&FXL[EFX[EDFSEL].f])FXTAB=FXL[EFX[EDFSEL].f][1];LKRAW=null;LKRT=0;fxUI(1);setTimeout(fxThumbs,180);setTimeout(fxThumbs,700)}
 function fxUI(grid){if(!$('fxtb'))return;const E=EDFSEL>=0?EFX[EDFSEL]:null;$('fxtb').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.getAttribute('data-t')===FXTAB));
- if(grid){$('fxg').innerHTML=FXL.map((x,i)=>x[1]===FXTAB?'<button type="button" data-x="'+i+'"><canvas data-x="'+i+'" width="104" height="80"></canvas><span>'+x[0]+'</span></button>':'').join('');$('fxg').onclick=e=>{const b=e.target.closest('[data-x]');if(b)fxPick(+b.getAttribute('data-x'))};fxThumbs()}
+ if(grid){const ix=FXTAB===0?FXTR.map(n=>FXL.findIndex(x=>x[0]===n)).filter(i=>i>=0):FXL.map((x,i)=>x[1]===FXTAB?i:-1).filter(i=>i>=0);$('fxg').innerHTML=ix.map(i=>'<button type="button" data-x="'+i+'"><canvas data-x="'+i+'" width="104" height="80"></canvas><span>'+FXL[i][0]+'</span></button>').join('');$('fxg').onclick=e=>{const b=e.target.closest('[data-x]');if(b)fxPick(+b.getAttribute('data-x'))};fxThumbs()}
  $('fxg').querySelectorAll('[data-x]').forEach(b=>b.classList.toggle('on',!!E&&+b.getAttribute('data-x')===E.f));
  $('fxkr').style.display=E?'':'none';if(E){const v=Math.round((E.k==null?.8:E.k)*100);$('fxk').value=v;$('fxkp').textContent=v+'%'}
  $('fxhint').textContent=E?(FXL[E.f]?FXL[E.f][0]:'Effect')+': '+edFmt(E.o0)+' → '+edFmt(E.o1)+'. Drag its white edges on the timeline to change it.':'Tap an effect to add it at the red line.'}

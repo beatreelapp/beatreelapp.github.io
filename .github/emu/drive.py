@@ -207,3 +207,8 @@ log("TRANS", ev("""(async()=>{const b0=bug;try{await gltLoad();const g=trGL();if
  bug=b0;return JSON.stringify({n:N.length,ok:ok,bad:bad.slice(0,40),ms:Math.round(performance.now()-t0)})}catch(e){bug=b0;return 'ERR '+(e&&e.stack||e)}})()""", 900))
 log("TRANS PANEL", ev("""(()=>{try{if(TRGL)TRGL.bad={};edSet([{a:0,b:2,sp:1,src:0},{a:2,b:clDur(),sp:1,src:0,tx:'g:WhipPan',td:.5}]);ETRC=1;TRTAB=-1;edShow('tr',1);return $('trg').querySelectorAll('[data-x]').length+' tiles, tabs '+$('trtb').children.length}catch(e){return 'ERR '+e}})()"""))
 time.sleep(3); shot("9_transitions")
+
+# 9) Effects library (v104): every effect shader compiles in the phone's WebView
+log("FX", ev("""(()=>{const b0=bug;try{const g=lkGL();if(!g)return 'no GL';bug=()=>{};const t0=performance.now();const ids=[...new Set(FXL.map(x=>x[2]))];const bad=ids.filter(id=>!fxProg(g,id));bug=b0;return JSON.stringify({effects:FXL.length,shaders:ids.length,bad:bad,ms:Math.round(performance.now()-t0)})}catch(e){bug=b0;return 'ERR '+(e&&e.stack||e)}})()"""))
+log("FX PANEL", ev("""(()=>{try{edShow('fx',1);return $('fxtb').children.length+' tabs, '+$('fxg').children.length+' in Trending'}catch(e){return 'ERR '+e}})()"""))
+time.sleep(3); shot("10_effects")
