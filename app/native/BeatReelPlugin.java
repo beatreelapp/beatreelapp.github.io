@@ -530,6 +530,39 @@ public class BeatReelPlugin extends Plugin {
         }
     }
 
+    // Which picture sizes the phone's H.264 encoder can make at 30 fps (the export quality panel greys out the others).
+    // Same encoder as encStart (createEncoderByType), so the answer matches what the export will use.
+    @PluginMethod
+    public void encCaps(PluginCall call) {
+        MediaCodec m = null;
+        try {
+            m = MediaCodec.createEncoderByType("video/avc");
+            MediaCodecInfo.VideoCapabilities vc = m.getCodecInfo().getCapabilitiesForType("video/avc").getVideoCapabilities();
+            JSArray sizes = call.getArray("sizes");
+            JSArray ok = new JSArray();
+            if (sizes != null) {
+                for (int i = 0; i < sizes.length(); i++) {
+                    boolean y;
+                    try {
+                        org.json.JSONArray s = sizes.getJSONArray(i);
+                        y = vc.areSizeAndRateSupported(s.getInt(0), s.getInt(1), 30);
+                    } catch (Throwable t) { y = false; }
+                    ok.put(y);
+                }
+            }
+            JSObject r = new JSObject();
+            r.put("ok", ok);
+            r.put("name", m.getName());
+            r.put("maxW", vc.getSupportedWidths().getUpper());
+            r.put("maxH", vc.getSupportedHeights().getUpper());
+            call.resolve(r);
+        } catch (Throwable e) {
+            call.reject("encCaps " + e);
+        } finally {
+            if (m != null) { try { m.release(); } catch (Throwable t) { } }
+        }
+    }
+
     private static int shader(int type, String src) {
         int s = GLES20.glCreateShader(type);
         GLES20.glShaderSource(s, src);

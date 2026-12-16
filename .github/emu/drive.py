@@ -118,7 +118,9 @@ while time.time() - t0 < 180:
 shot("2_auto_done")
 log("STATE", ev("JSON.stringify({SJ,CS:+CS.toFixed(1),CE:+CE.toFixed(1),lines:L.length,lyrics:L.slice(0,4),gemini:GMOOD?{mood:GMOOD.mood,model:GMOOD.model,why:GMOOD.why,scene:GMOOD.scene}:null,look:LSTY[MLOOK]&&LSTY[MLOOK].n,player:PLON(),title:PLT,artist:PLA})"))
 ev("au.pause();CE=Math.min(CE,CS+6);clipUI();true")
-log("DOWNLOAD", ev("$('rec').click();'clicked'"))
+log("XQCAPS", ev("xqCaps().then(o=>JSON.stringify({ok:o,nat:XQNAT}))"))
+# v105: Download opens the quality panel; tap 1080p (the default row)
+log("DOWNLOAD", ev("$('rec').click();setTimeout(()=>{const b=document.querySelector('#xql .xqr[data-w=\"1080\"]');if(b)b.click()},500);'clicked'"))
 t0 = time.time(); last = ""
 while time.time() - t0 < 600:
     m = ev("msg.textContent") or ""
@@ -176,7 +178,7 @@ log("EDIT", ev("""(async()=>{try{const vf=new File([blob],'made.mp4',{type:'vide
  edAddOvl(new File([pb],'o.png',{type:'image/png'}));await new Promise(r=>setTimeout(r,1000));o.ovl=OVL.length;
  au.pause();CE=Math.min(DUR||CE,CS+9);clipUI();o.len=+clLen().toFixed(2);o.ce=+(CE-CS).toFixed(2);return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 200))
 shot("6_edit_timeline")
-log("EDIT EXPORT", ev("""(async()=>{const t0=performance.now();let r;try{r=await offlineExport()}catch(e){r='ERR '+e}const o={r:r,secs:Math.round((performance.now()-t0)/1000),enc:LASTENC,size:blob&&blob.size};
+log("EDIT EXPORT", ev("""(async()=>{XQW=720;const t0=performance.now();let r;try{r=await offlineExport()}catch(e){r='ERR '+e}const o={r:r,secs:Math.round((performance.now()-t0)/1000),enc:LASTENC,size:blob&&blob.size};
  try{const v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(blob);await new Promise((a,b)=>{v.onloadeddata=a;v.onerror=b;setTimeout(b,15000)});o.dur=+v.duration.toFixed(2);
   const st=clStart(CL.findIndex(q=>q.src>0))+1;v.currentTime=st;await new Promise(a=>{v.onseeked=a;setTimeout(a,5000)});const c2=document.createElement('canvas');c2.width=72;c2.height=128;const x=c2.getContext('2d');x.drawImage(v,0,0,72,128);const p=x.getImageData(36,64,1,1).data;o.photoPx=[p[0],p[1],p[2]];o.at=+st.toFixed(2)}catch(e){o.err=String(e)}
  return JSON.stringify(o)})()""", 600))

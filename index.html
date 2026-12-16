@@ -151,7 +151,7 @@ select.pks{display:none}
 <div class="steps"><div><b>1</b>Add your song or your video</div><div><b>2</b>The AI writes the words on time</div><div><b>3</b>Download, ready for TikTok and Reels</div></div></section>
 <section class="sec"><h3>Free or Pro.</h3>
 <div class="plans"><div><h4>Free</h4>All scenes<br>All lyric styles<br>3 AI runs a day<br>Up to 720p<br>BeatReel watermark</div>
-<div class="pro"><h4>Pro <small>€4.99/month</small></h4>No watermark<br>Full HD 1080p<br>Unlimited AI<br>Longer clips<br>Cancel anytime</div></div></section>
+<div class="pro"><h4>Pro <small>€4.99/month</small></h4>No watermark<br>2K and 4K<br>Unlimited AI<br>Longer clips<br>Cancel anytime</div></div></section>
 <section class="sec" id="getapp"><h3>Get the app.</h3><p>Install BeatReel on your phone. It is free to start.</p>
 <div id="stores" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"></div>
 <div id="storesnote" style="color:#8a9098;font-size:13px;margin-top:12px;line-height:1.6;text-align:center"></div></section>
@@ -391,7 +391,7 @@ function segment(env,dt,Ls){
  const R=[];let st=vs*dt;
  for(let j=0;j<N;j++){const en=j<K?cuts[j].lo:ve*dt;R.push({s:st,e:Math.max(en,st+.3)});if(j<K)st=cuts[j].hi}
  return R}
-var HV=false,VOK=false,VT=0,QI=1,QL=0,FD=[],isRec=false;function setQ(i){QI=i;const w=[720,540,360,1080][i];cv.width=w;cv.height=Math.round(w*16/9);const q=document.getElementById('qs');if(q)q.value=i}
+var HV=false,VOK=false,VT=0,QI=1,QL=0,FD=[],isRec=false;function setQ(i){QI=i;const w=[720,540,360,1080,1440,2160][i];cv.width=w;cv.height=Math.round(w*16/9);const q=document.getElementById('qs');if(q&&i<4)q.value=i}
 var BI=2;const BOOM=[['Off',0],['Soft',.02],['Medium',.045],['Strong',.08]];
 const FONTS=[
  {n:'Clean bold',f:z=>'bold '+z+'px system-ui,sans-serif',k:1},
@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v104';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v105';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2172,7 +2172,7 @@ async function openPro(){
  if(CPRO){const a=await modal('<div class="coin big">B</div><h3>You are Pro ✓</h3><p>Your Pro code (keep it to use Pro on up to 3 devices):</p><div class="code">'+(CCODE||'')+'</div>'+
    '<button data-a="manage">Manage or cancel subscription</button><button data-a="ok">OK</button><div class="err" id="pme"></div>');
   if(a==='manage'){try{const j=await acct('/portal');if(j.url){location.href=j.url;return}}catch(_){}modal('<h3>Not available</h3><p>Could not open the subscription page. Please try again later.</p><button data-a="ok">OK</button>')}return}
- const html='<h3>BeatReel Pro</h3><p>'+PRICE_TXT+' · cancel anytime</p><ul><li>Unlimited online AI captions and lyrics</li><li>No watermark</li><li>Full HD 1080p export</li><li>No 30-second clip limit</li></ul>'+
+ const html='<h3>BeatReel Pro</h3><p>'+PRICE_TXT+' · cancel anytime</p><ul><li>Unlimited online AI captions and lyrics</li><li>No watermark</li><li>2K and 4K export</li><li>No 30-second clip limit</li></ul>'+
   (PAYON?'<button class="pri" data-a="_buy" id="pmb">Subscribe</button>':'<button class="pri" disabled>Coming soon</button>')+
   '<p class="sm">Already Pro on another device? Enter your code:</p><input id="pmi" placeholder="BR-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button data-a="_restore">Restore Pro</button><button data-a="close">Not now</button><div class="err" id="pme"></div>';
  const p=modal(html),c=document.getElementById('pmc'),er=()=>document.getElementById('pme');
@@ -2956,7 +2956,7 @@ AACEnc.CB=null;
 AACEnc.CB=AAC_CB;
 return {AACEnc};})();
 
-let LASTENC='',LASTSECS=0,FORCESOFT=false,OFFWK=null,WRES=[],WPEND=0,WNEXT=0,WWAIT=null,WERR=null,WMUX=null,WFPS=30,WKB=6500;
+let LASTENC='',LASTQ='',LASTSECS=0,FORCESOFT=false,OFFWK=null,WRES=[],WPEND=0,WNEXT=0,WWAIT=null,WERR=null,WMUX=null,WFPS=30,WKB=6500;
 function WDRAIN(){while(WRES[WNEXT]){const d=WRES[WNEXT];WRES[WNEXT]=0;WMUX.addVideo(d.data,Math.round(WNEXT*1e6/WFPS),d.key);WNEXT++}}
 const WWAITP=ms=>new Promise((res,rej)=>{const t=setTimeout(()=>{WWAIT=null;rej(new Error('encoder timeout'))},ms);WWAIT=()=>{clearTimeout(t);res()}});
 const offSupport=(()=>{let c=null;return async()=>{
@@ -3033,19 +3033,21 @@ async function offlineExport(){
   for(let f=0;f<N;f++)if(!spec[f])spec[f]=f?spec[f-1]:new Uint8Array(1024);
   if(OFFCAN)throw {cancel:1};
   // ---- encoders
-  const Wq=QI===3?1080:720,Hq=Math.round(Wq*16/9);setQ(QI===3?3:0);
+  const Wq=XQS.includes(XQW)?XQW:1080,Hq=Math.round(Wq*16/9),BIG=Wq>1080,KB=XQKB[Wq]||7000,vcod=BIG?await xqCodec(Wq,Hq):(sup.v==='soft'?null:sup.v);setQ(xqIdx(Wq));LASTQ=xqName(Wq);
   const mux=new BRMp4.Mux({width:Wq,height:Hq,fps:FPS,avcC:null,audio:null});let verr=null,aerr=null,gotKey=false;
-  const softV=sup.v==='soft'||FORCESOFT||window.BR_SOFT===1,softA=sup.a==='soft'||FORCESOFT||window.BR_SOFT===1;
+  const softV=!vcod||FORCESOFT||window.BR_SOFT===1,softA=sup.a==='soft'||FORCESOFT||window.BR_SOFT===1;
   let venc=null,aenc=null,softE=null;
   /* Android app: the phone's own H.264 chip (MediaCodec). Any problem -> the old encoders below. */
-  if(NAT&&BRN&&!NATBAD&&window.BR_NONAT!==1){try{const r=await Promise.race([BRN.encStart({w:Wq,h:Hq,fps:FPS,kbps:Wq>=1080?12000:7000}),new Promise((_,j)=>setTimeout(()=>j(new Error('encStart timeout')),8000))]);natE={pend:0,n:0,wake:null,name:r&&r.name||'',tj:0,
+  XQNTRY=0;if(NAT&&BRN&&!NATBAD&&window.BR_NONAT!==1&&(Wq===720||Wq===1080||XQNAT[Wq])){XQNTRY=Wq;try{const r=await Promise.race([BRN.encStart({w:Wq,h:Hq,fps:FPS,kbps:KB}),new Promise((_,j)=>setTimeout(()=>j(new Error('encStart timeout')),8000))]);natE={pend:0,n:0,wake:null,name:r&&r.name||'',tj:0,
     take(r){if(r&&r.cfg&&!mux.o.avcC){let sps=null,pps=null;annexNals(b64u(r.cfg)).forEach(n=>{const ty=n[0]&31;if(ty===7&&!sps)sps=n;if(ty===8&&!pps)pps=n});if(sps&&pps){const a=new Uint8Array(11+sps.length+pps.length);a.set([1,sps[1],sps[2],sps[3],255,225,sps.length>>8,sps.length&255]);a.set(sps,8);a.set([1,pps.length>>8,pps.length&255],8+sps.length);a.set(pps,11+sps.length);mux.o.avcC=a}}
      (r&&r.out||[]).forEach(o=>{const nl=annexNals(b64u(o.d)).filter(n=>{const ty=n[0]&31;return ty!==7&&ty!==8&&ty!==9});let len=0;nl.forEach(n=>len+=4+n.length);const d=new Uint8Array(len);let q=0;nl.forEach(n=>{d[q]=n.length>>>24;d[q+1]=(n.length>>16)&255;d[q+2]=(n.length>>8)&255;d[q+3]=n.length&255;d.set(n,q+4);q+=4+n.length});
-      mux.addVideo(d,Math.round(this.n*1e6/FPS),!!o.k);this.n++})}}}catch(e){natE=null;NATBAD=true;try{bug('natenc','start '+String(e&&e.message||e).slice(0,150))}catch(_){}}}
+      mux.addVideo(d,Math.round(this.n*1e6/FPS),!!o.k);this.n++})}}}catch(e){natE=null;if(Wq===720||Wq===1080)NATBAD=true;else XQNAT[Wq]=false;try{bug('natenc','start '+Wq+' '+String(e&&e.message||e).slice(0,140))}catch(_){}}}
+  /* 2K/4K only with the phone's video chip or the browser's encoder: the built-in software encoder would take far too long */
+  if(!natE&&BIG&&softV)throw new Error('bigsize');
   if(natE){}
   else if(!softV){venc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!mux.o.avcC)mux.o.avcC=new Uint8Array(meta.decoderConfig.description.buffer?meta.decoderConfig.description.buffer.slice(meta.decoderConfig.description.byteOffset,meta.decoderConfig.description.byteOffset+meta.decoderConfig.description.byteLength):meta.decoderConfig.description);try{mux.addVideo(d,ch.timestamp,ch.type==='key')}catch(e){verr=e}},error:e=>{verr=e}});
-  venc.configure({codec:sup.v,width:Wq,height:Hq,bitrate:Wq>=1080?12e6:7e6,framerate:FPS,avc:{format:'avc'}})}
-  else{const kb_=Wq>=1080?12000:6500;softE=new BRH264.Enc(Wq,Hq,FPS,kb_);mux.o.avcC=softE.avcC;
+  venc.configure({codec:vcod,width:Wq,height:Hq,bitrate:KB*1000,framerate:FPS,avc:{format:'avc'}})}
+  else{const kb_=Wq>=1080?12000:Wq<720?2000:6500;softE=new BRH264.Enc(Wq,Hq,FPS,kb_);mux.o.avcC=softE.avcC;
    try{
     const P=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-1));
     const wsrc='const BRH264=('+BRH264F.toString()+')();const encs=new Map();onmessage=e=>{const m=e.data;let en=encs.get(m.gop);if(!en){en=new BRH264.Enc(m.W,m.H,m.fps,m.kbps);en.idrId=m.gop;encs.set(m.gop,en)}const r=en.encode(new Uint8ClampedArray(m.buf),m.first,1e9);if(m.last)encs.delete(m.gop);postMessage({idx:m.idx,data:r.data,key:r.key},[r.data.buffer])};';
@@ -3102,11 +3104,11 @@ async function offlineExport(){
   if(!mux.o.avcC)throw new Error('no video header');
   const hasAudio=!!mux.o.audio;
   const out=mux.finish();
-  blob=new Blob([out],{type:'video/mp4'});ext='mp4';LASTH264=true;LASTENC=natE?'phone video chip':softV?'built-in encoder':'fast phone encoder';LASTSECS=Math.round((oldPN()-t0)/1000);try{perf('export','s='+LASTSECS+' clip='+((Math.min(CE,DUR||CE)-CS)||0).toFixed(1)+' mode='+SJ+' enc='+LASTENC+' q='+QI+(SJ==10?' shots='+SH.length+' tr='+SH.filter(q=>q.tx&&q.tx!=='none').length:'')+(SJ==4?' fx='+FXP.length:'')+' draw='+Math.round(TRND/N)+'ms'+(natE?' jpg='+Math.round(natE.tj/N)+'ms chip='+natE.name:''))}catch(_){}
+  blob=new Blob([out],{type:'video/mp4'});ext='mp4';LASTH264=true;LASTENC=natE?'phone video chip':softV?'built-in encoder':'fast phone encoder';LASTSECS=Math.round((oldPN()-t0)/1000);try{perf('export','s='+LASTSECS+' clip='+((Math.min(CE,DUR||CE)-CS)||0).toFixed(1)+' mode='+SJ+' enc='+LASTENC+' q='+Wq+(SJ==10?' shots='+SH.length+' tr='+SH.filter(q=>q.tx&&q.tx!=='none').length:'')+(SJ==4?' fx='+FXP.length:'')+' draw='+Math.round(TRND/N)+'ms'+(natE?' jpg='+Math.round(natE.tj/N)+'ms chip='+natE.name:''))}catch(_){}
   return await (async()=>{ if(blob.size<20000)throw new Error('empty');ui_(100,'Done. Saving...');return 'ok'})();
  }catch(e){
   if(e&&e.cancel){msg.textContent='Cancelled.';return 'cancel'}
-  if(natE)NATBAD=true;
+  if(natE){if(XQW===720||XQW===1080)NATBAD=true;else XQNAT[XQW]=false}
   console.warn('fast export failed',e);return 'error:'+((e&&e.message)||e)
  }finally{
   if(natE&&!natE.done){try{BRN.encAbort().catch(()=>{})}catch(_){}}
@@ -3121,12 +3123,65 @@ async function offlineExport(){
   try{if(hasV){bv.currentTime=0;if(vWas)bv.play().catch(()=>{})}}catch(_){}
  }}
 
-$('rec').onclick=async()=>{
- if(recording){if(OFFRUN){OFFCAN=true;CAN=true;return}return legacyRec()}
- if(!au.src){msg.textContent='Choose a song first.';return}
- if(SJ==10&&!(CPRO||PRO)){openPro();return}
+/* ===== v105 export quality: Download opens a panel (4K and 2K for Pro, 1080p, 720p, 360p, highest on top); tapping one saves the video at that size.
+   Same panel in Music, Video captions and Edit. 2K/4K need the phone's video chip (or the browser's encoder) at that size: the phone is asked once, rows it cannot make are greyed out. */
+const XQS=[2160,1440,1080,720,360],XQKB={360:2000,720:7000,1080:12000,1440:20000,2160:35000};
+var XQW=1080,XQNTRY=0,XQNAT={},XQWC={},XQCK=null,XQLAST=null,XQBAD={};try{const s_=+localStorage.getItem('br_xq');if(XQS.includes(s_))XQW=s_}catch(_){}
+function xqIdx(w){return {720:0,540:1,360:2,1080:3,1440:4,2160:5}[w]}
+function xqName(w){return w===2160?'4K':w===1440?'2K':w+'p'}
+/* WebCodecs codec for this size (2K/4K need H.264 level 5.1), null if the browser cannot */
+async function xqCodec(w,h){if(XQWC[w]!==undefined)return XQWC[w];let v=null;
+ if(window.VideoEncoder&&window.VideoFrame&&window.isSecureContext){const L=w>1080?['avc1.640033','avc1.4d0033','avc1.420033','avc1.640034']:['avc1.4d0028','avc1.640028','avc1.42E028','avc1.42001f'];
+  for(const k of L){try{const r=await VideoEncoder.isConfigSupported({codec:k,width:w,height:h,bitrate:XQKB[w]*1000,framerate:30,avc:{format:'avc'}});if(r&&r.supported){v=k;break}}catch(_){}}}
+ return XQWC[w]=v}
+function xqCaps(){if(XQCK)return XQCK;XQCK=(async()=>{const ok={360:true,720:true,1080:true,1440:false,2160:false};
+  if(NAT&&BRN&&!NATBAD&&window.BR_NONAT!==1){try{const r=await Promise.race([BRN.encCaps({sizes:[[360,640],[1440,2560],[2160,3840]]}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),4000))]);const a=(r&&r.ok)||[];
+    XQNAT={360:!!a[0],1440:!!a[1],2160:!!a[2]};try{perf('xqcaps',(r&&r.name||'?')+' max '+(r&&r.maxW)+'x'+(r&&r.maxH)+' 360:'+!!a[0]+' 2K:'+!!a[1]+' 4K:'+!!a[2])}catch(_){}}catch(e){XQNAT={};try{bug('xqcaps',String(e&&e.message||e).slice(0,120))}catch(_){}}}
+  for(const w of [1440,2160])ok[w]=!XQBAD[w]&&(!!XQNAT[w]||!!(await xqCodec(w,Math.round(w*16/9))));
+  return XQLAST=ok})();return XQCK}
+const XQIL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M8 11v-4a4 4 0 0 1 8 0v4"/></svg>',
+ XQIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>';
+document.head.insertAdjacentHTML('beforeend','<style>#qs{display:none!important}'+
+ '#xqo{position:fixed;inset:0;z-index:96;background:rgba(5,6,8,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}#xqo[hidden]{display:none}#xqo.on{background:rgba(5,6,8,.62)}'+
+ '#xqs{width:100%;max-width:440px;box-sizing:border-box;background:#16191d;border:1px solid #30343b;border-bottom:0;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease-out}#xqo.on #xqs{transform:none}'+
+ '#xqs .xqh{display:block;width:40px;height:4px;border-radius:2px;background:#3a3f47;margin:2px auto 14px}#xql{display:flex;flex-direction:column;gap:9px}'+
+ '#xql .xqr{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:0 18px;border-radius:14px;background:#1c1f24;border:1px solid #30343b;color:#e8ecf1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .1s}'+
+ '#xql .xqr:active{transform:scale(.985)}#xql .xqr b{font:600 19px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2px}#xql .xqi{display:flex;align-items:center;font:500 13px system-ui,sans-serif;color:#9aa3ad}'+
+ '#xql .xqi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'+
+ '#xql .xqr.xql{border-style:dashed;border-color:#e9c46a;color:#e9c46a}#xql .xqr.xql .xqi{color:#e9c46a}'+
+ '#xql .xqr.xqc{background:#5ab4f0;border-color:#5ab4f0;color:#06233a}#xql .xqr.xqc .xqi{color:#06233a}'+
+ '#xql .xqr.xqw{opacity:.6}#xql .xqr.xqn{opacity:.32}#xql .xqr.xqt{opacity:1}</style>');
+function xqClose(){const o=$('xqo');if(!o||o.hidden)return;o.classList.remove('on');setTimeout(()=>{if(!o.classList.contains('on'))o.hidden=true},240)}
+function xqPaint(ok){const L=$('xql');if(!L)return;const pro=CPRO||PRO,cur=XQW>1080&&(!pro||(ok&&!ok[XQW]))?1080:XQW;
+ L.querySelectorAll('.xqr').forEach(b=>{if(b.classList.contains('xqt'))return;const w=+b.dataset.w,big=w>1080,known=!big||!!ok,can=!big||!!(ok&&ok[w]);
+  b.className='xqr'+(!known?' xqw':'')+(known&&!can?' xqn':'')+(big&&!pro&&(!known||can)?' xql':'')+(known&&can&&w===cur?' xqc':'');
+  b.querySelector('.xqi').innerHTML=big&&!pro&&(!known||can)?XQIL:(known&&can&&w===cur?XQIC:'')})}
+/* a row this phone cannot make: a short note in the row itself, then back to normal */
+function xqNote(b){const i=b.querySelector('.xqi');b.classList.add('xqt');i.textContent='Not on this phone';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('xqt');xqPaint(XQLAST)},1800)}
+function xqOpen(){let o=$('xqo');
+ if(!o){o=document.createElement('div');o.id='xqo';o.hidden=true;
+  o.innerHTML='<div id="xqs" role="dialog" aria-label="Export quality"><i class="xqh"></i><div id="xql">'+XQS.map(w=>'<button type="button" class="xqr" data-w="'+w+'"><b>'+xqName(w)+'</b><span class="xqi"></span></button>').join('')+'</div></div>';
+  document.body.appendChild(o);o.onclick=e=>{if(e.target===o)xqClose()};
+  $('xql').onclick=async e=>{const b=e.target.closest('.xqr');if(!b||b.dataset.busy)return;const w=+b.dataset.w,big=w>1080;
+   if(big){b.dataset.busy=1;let ok;try{ok=await xqCaps()}catch(_){ok={}}finally{delete b.dataset.busy}xqPaint(ok);
+    if(!ok[w]){xqNote(b);return}
+    if(!(CPRO||PRO)){xqClose();openPro();return}}
+   XQW=w;try{localStorage.setItem('br_xq',String(w))}catch(_){}
+   xqClose();xqGo()}}
+ xqPaint(XQLAST);o.hidden=false;void o.offsetWidth;o.classList.add('on');
+ xqCaps().then(xqPaint).catch(()=>{})}
+async function xqGo(){
+ if(recording)return;
+ if(XQW>1080){const w=XQW;let r=await offlineExport();
+  /* the phone's video chip refused this size: one more try with the browser's encoder if it can */
+  if(r!=='ok'&&r!=='cancel'&&r!=='error:bigsize'&&XQNTRY===w&&XQNAT[w]===false&&await xqCodec(w,Math.round(w*16/9))){msg.textContent='Trying again with another encoder...';r=await offlineExport()}
+  if(r==='ok'){$('save').onclick();return}
+  if(r==='cancel')return;
+  XQBAD[w]=1;XQCK=null;try{bug('export_q',w+' '+String(r).slice(0,150))}catch(_){}
+  msg.textContent='This phone could not save in '+xqName(w)+'. Choose 1080p.';return}
  if($('fm').value!=='webm'){
   let r=await offlineExport();
+  if(r!=='ok'&&r!=='cancel'&&r!=='fallback'&&XQW===360&&XQNTRY===360&&XQNAT[360]===false)r=await offlineExport();
   if(r!=='ok'&&r!=='cancel'&&r!=='fallback'&&NATBAD&&!NATRT){NATRT=true;try{bug('natenc',String(r).slice(0,150))}catch(_){}msg.textContent='Switching to the built-in encoder...';r=await offlineExport()}
   if(r!=='ok'&&r!=='cancel'&&r!=='fallback'&&!FORCESOFT){const sp=await offSupport();if(sp&&(sp.v!=='soft'||sp.a!=='soft')){FORCESOFT=true;msg.textContent='Switching to the built-in encoder...';r=await offlineExport()}}
   if(r==='ok'){$('save').onclick();return}
@@ -3135,6 +3190,12 @@ $('rec').onclick=async()=>{
   if(r!=='fallback')msg.textContent='The fast export stopped ('+String(r).replace(/^error:/,'')+'). Trying the normal export...';
  }
  legacyRec()};
+$('rec').onclick=async()=>{
+ if(recording){if(OFFRUN){OFFCAN=true;CAN=true;return}return legacyRec()}
+ if(!au.src){msg.textContent='Choose a song first.';return}
+ if(SJ==10&&!(CPRO||PRO)){openPro();return}
+ if($('fm').value==='webm'){legacyRec();return}
+ xqOpen()};
 $('xc').onclick=()=>$('rec').click();
 au.onended=()=>{if(recording&&rc.state!=='inactive')rc.stop()};
 $('save').onclick=async()=>{
@@ -3143,7 +3204,7 @@ $('save').onclick=async()=>{
   let gal=false;if(d){await d.save({filename:'beatreel_video.'+ext,data:blob})}
   else{if(NAT)msg.textContent='Saving to your gallery...';gal=(await dlBlob(blob,'beatreel_video.'+ext))==='gallery'}
   hit(SJ==4?'export_cap':'export_music');
-  msg.textContent=(LASTH264&&ext==='mp4'?(gal?'Saved in your gallery (Movies/BeatReel)':'Saved to your phone as MP4')+(LASTENC?' (made in '+LASTSECS+' s, '+LASTENC+')':'')+'.':'Saved. This file may not open in TikTok or CapCut. Tap Convert for TikTok below.')+(WHY?' ['+WHY+']':'')+(SLOW?' Your phone was slow, so the video may stutter. Try Quality: Low (360p).':'');$('cvt').hidden=LASTH264&&ext==='mp4';$('save').hidden=true;if(LASTH264&&ext==='mp4')shareRow()}
+  msg.textContent=(LASTH264&&ext==='mp4'?(gal?'Saved in your gallery (Movies/BeatReel)':'Saved to your phone as MP4')+(LASTENC?' ('+(LASTQ?LASTQ+', ':'')+'made in '+LASTSECS+' s, '+LASTENC+')':'')+'.':'Saved. This file may not open in TikTok or CapCut. Tap Convert for TikTok below.')+(WHY?' ['+WHY+']':'')+(SLOW?' Your phone was slow, so the video may stutter. Try Quality: Low (360p).':'');$('cvt').hidden=LASTH264&&ext==='mp4';$('save').hidden=true;if(LASTH264&&ext==='mp4')shareRow()}
  catch(e){const em=String(e&&e.message||e||'');msg.textContent=e&&e.code==='declined'?'Save cancelled.':(NAT&&/denied/.test(em)?'Could not save: BeatReel needs the storage permission. Tap "Try saving again" and choose Allow.':'Could not save the video ('+em.slice(0,80)+'). Tap "Try saving again".');$('save').hidden=false;if(NAT)bug('natsave',em)}};
 /* after saving: share straight to the apps on the phone (like CapCut) */
 async function shareRow(){const box=$('shr');box.innerHTML='<p>Share to</p>';
