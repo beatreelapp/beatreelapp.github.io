@@ -19,7 +19,7 @@ echo "song id: $ID"
 # Auto split test videos (v93): cuts at 2.0, 4.5 and 6.0 s, a one-picture white flash at 3.0 s (not a cut); copied into the app's own cache
 ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=640x360:r=30:d=2 -f lavfi -i smptebars=s=640x360:r=30:d=2.5 -f lavfi -t 1.5 -i mandelbrot=s=640x360:r=30 -f lavfi -i "color=c=0x224466:s=640x360:r=30:d=2" -filter_complex "[0][1][2][3]concat=n=4:v=1:a=0,format=yuv420p,drawbox=enable='eq(n\,90)':x=0:y=0:w=640:h=360:color=white@1:t=fill[v]" -map "[v]" -c:v libx264 -preset veryfast as_h264.mp4
 ffmpeg -loglevel error -y -i as_h264.mp4 -vf "scale=720:1280,fps=60" -c:v libx265 -tag:v hvc1 -preset ultrafast as_hevc.mp4 || true
-for f in as_h264.mp4 as_hevc.mp4; do [ -f $f ] && adb push $f /data/local/tmp/$f && adb shell run-as $PKG sh -c "mkdir -p cache && cp /data/local/tmp/$f cache/$f"; done
+for f in as_h264.mp4 as_hevc.mp4; do [ -f $f ] && adb push $f /data/local/tmp/$f && adb shell run-as $PKG cp /data/local/tmp/$f /data/user/0/$PKG/cache/$f; done
 adb shell run-as $PKG ls -la cache || true
 adb logcat -c
 adb shell am start -n $PKG/io.github.beatreelapp.twa.MainActivity
