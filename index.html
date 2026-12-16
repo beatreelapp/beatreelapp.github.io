@@ -157,7 +157,7 @@ select.pks{display:none}
 <div id="storesnote" style="color:#8a9098;font-size:13px;margin-top:12px;line-height:1.6;text-align:center"></div></section>
 <section class="final"><h3>Ready to make yours?</h3><button data-go>Start creating</button></section>
 </div>
-<footer><div style="margin-bottom:12px"><a href="/privacy.html" id="lg1" style="color:#8fcaf3">Privacy</a> &nbsp;&middot;&nbsp; <a href="/terms.html" id="lg2" style="color:#8fcaf3">Terms</a> &nbsp;&middot;&nbsp; <a href="mailto:beatreel.app@gmail.com" style="color:#8fcaf3">Contact</a> &nbsp;&middot;&nbsp; <a href="https://github.com/googlefonts/noto-emoji" style="color:#8fcaf3" rel="noopener">Emoji: Noto by Google (Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="https://tabler.io/icons" style="color:#8fcaf3" rel="noopener">Icons: Tabler (MIT)</a> &nbsp;&middot;&nbsp; <a href="https://googlefonts.github.io/noto-emoji-animation/" style="color:#8fcaf3" rel="noopener">Animated emoji: Noto by Google (CC BY 4.0)</a> &nbsp;&middot;&nbsp; <a href="https://fonts.google.com/" style="color:#8fcaf3" rel="noopener">Fonts: Google Fonts (SIL OFL / Apache 2.0)</a></div><div style="margin-bottom:12px"><a href="/lyric-video-maker/" style="color:#8fcaf3">Lyric video maker</a> &nbsp;&middot;&nbsp; <a href="/song-to-music-video/" style="color:#8fcaf3">Song to music video</a> &nbsp;&middot;&nbsp; <a href="/auto-captions/" style="color:#8fcaf3">Auto captions</a> &nbsp;&middot;&nbsp; <a href="/fr/clip-video-musique/" style="color:#8fcaf3">Français</a> &nbsp;&middot;&nbsp; <a href="/ar/music-video/" style="color:#8fcaf3">العربية</a></div><div style="max-width:420px;margin:0 auto;line-height:1.6">Your videos are made on your device. Only the Auto (AI) features send audio to our server, which does not keep it.<br>Please only use music you have the right to use.</div><div style="margin-top:10px">&copy; BeatReel</div></footer>
+<footer><div style="margin-bottom:12px"><a href="/privacy.html" id="lg1" style="color:#8fcaf3">Privacy</a> &nbsp;&middot;&nbsp; <a href="/terms.html" id="lg2" style="color:#8fcaf3">Terms</a> &nbsp;&middot;&nbsp; <a href="mailto:beatreel.app@gmail.com" style="color:#8fcaf3">Contact</a> &nbsp;&middot;&nbsp; <a href="https://github.com/googlefonts/noto-emoji" style="color:#8fcaf3" rel="noopener">Emoji: Noto by Google (Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="https://tabler.io/icons" style="color:#8fcaf3" rel="noopener">Icons: Tabler (MIT)</a> &nbsp;&middot;&nbsp; <a href="https://googlefonts.github.io/noto-emoji-animation/" style="color:#8fcaf3" rel="noopener">Animated emoji: Noto by Google (CC BY 4.0)</a> &nbsp;&middot;&nbsp; <a href="https://fonts.google.com/" style="color:#8fcaf3" rel="noopener">Fonts: Google Fonts (SIL OFL / Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSE-gl-transitions.txt" style="color:#8fcaf3" rel="noopener">Transitions: gl-transitions (MIT)</a></div><div style="margin-bottom:12px"><a href="/lyric-video-maker/" style="color:#8fcaf3">Lyric video maker</a> &nbsp;&middot;&nbsp; <a href="/song-to-music-video/" style="color:#8fcaf3">Song to music video</a> &nbsp;&middot;&nbsp; <a href="/auto-captions/" style="color:#8fcaf3">Auto captions</a> &nbsp;&middot;&nbsp; <a href="/fr/clip-video-musique/" style="color:#8fcaf3">Français</a> &nbsp;&middot;&nbsp; <a href="/ar/music-video/" style="color:#8fcaf3">العربية</a></div><div style="max-width:420px;margin:0 auto;line-height:1.6">Your videos are made on your device. Only the Auto (AI) features send audio to our server, which does not keep it.<br>Please only use music you have the right to use.</div><div style="margin-top:10px">&copy; BeatReel</div></footer>
 </div>
 
 <button id="hb" hidden>&larr; Home</button>
@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v102';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v103';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3006,7 +3006,7 @@ async function offlineExport(){
  const bv=$('bgv'),hasV=!!(bv.src),vWas=hasV&&!bv.paused;
  const ui_=(pc,txt)=>{$('xp').textContent=pc+'%';$('xr').style.strokeDashoffset=276.46*(1-pc/100);msg.textContent=txt};
  try{
-  ui_(0,'Loading fonts…');await gfReady();if(SJ==4&&fxLive())await fxReady();
+  ui_(0,'Loading fonts…');await gfReady();if(SJ==10)try{await trPrep()}catch(_){}if(SJ==4&&fxLive())await fxReady();
   if(SJ==10&&TPL==2){ui_(0,'Finding the beat…');await beatScan()}
   parse();try{OBC.clear()}catch(_){}
   const dur0=Math.max(.5,CE-CS),N=Math.max(1,Math.floor(dur0*FPS)),dur=N/FPS,nS=Math.floor(dur*SR);
@@ -3376,7 +3376,16 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edx .esn{position:absolute;top:0;right:1px;font:700 9px/1 system-ui,sans-serif;font-style:normal;background:#e9c46a;color:#3a2a00;padding:2px 3px;border-radius:4px;-webkit-text-fill-color:#3a2a00}
 #edpn.tall{max-height:46vh}
 #edx.ptall .erl,#edx.ptall .exp,#edx.ptall #edsub{display:none!important}
-#fxtb{display:flex;border-bottom:1px solid #30343b;margin:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+#fxtb,#trtb{display:flex;border-bottom:1px solid #30343b;margin:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+#trtb{position:sticky;top:-10px;z-index:2;background:#16181c;margin-top:6px}
+#trtb::-webkit-scrollbar{display:none}
+#edx #trtb button{flex:1 0 auto;background:transparent!important;border:0!important;border-radius:0!important;color:#9aa3ad;padding:9px 10px!important;font:600 14px system-ui,sans-serif!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;width:auto!important}
+#edx #trtb button.on{color:#fff!important;border-bottom-color:#5ab4f0!important}
+#trg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin-bottom:6px}
+#edx #trg button{width:auto!important;padding:0!important;background:transparent!important;border:0!important;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
+#trg i{display:block;width:100%;aspect-ratio:156/120;border-radius:10px;border:2px solid transparent;background-color:#0d0f11;background-repeat:no-repeat;box-sizing:border-box}
+#trg button.on i{border-color:#5ab4f0}
+#trg span{font:500 12px system-ui,sans-serif;color:#e8eaed;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fxtb::-webkit-scrollbar{display:none}
 #edx #fxtb button{flex:1 0 auto;background:transparent!important;border:0!important;border-radius:0!important;color:#9aa3ad;padding:9px 10px!important;font:600 14px system-ui,sans-serif!important;border-bottom:2px solid transparent!important;margin-bottom:-1px}
 #edx #fxtb button.on{color:#fff!important;border-bottom-color:#5ab4f0!important}
@@ -3567,8 +3576,8 @@ function edPanel(p){const pn=$('edpn');edRestore();edMove($('cvw'),$('eds'));pn.
   $('edbg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;$('obg').value=b.getAttribute('data-b');$('obg').dispatchEvent(new Event('change'));edUI()};
   $('edw0').onclick=()=>{$('obw').value='0';$('obw').dispatchEvent(new Event('change'));edUI()};$('edw1').onclick=()=>{$('obw').value='1';$('obw').dispatchEvent(new Event('change'));edUI()};}}
  edUI()}
-function edShow(p,keep){if(!keep&&p&&p===EDP&&!$('edpn').hidden)p=null;EDP=p;ETOPEN=p==='tx'&&EDON;try{$('edx').classList.toggle('ptall',p==='fx'||p==='lk')}catch(_){}document.querySelectorAll('#edbar [data-p]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-p')===p));
- if(!p){edRestore();edMove($('cvw'),$('eds'));$('edpn').innerHTML='';$('edpn').hidden=true;edTL();return}$('edpn').hidden=false;$('edpn').classList.toggle('tall',p==='fx'||p==='lk');if(p==='tx')EDLOCK=false;edPanel(p);$('edpn').insertAdjacentHTML('afterbegin','<div class="eph"><b>'+({mu:'Audio',tx:'Text',fr:'Format',tr:'Transition',lk:'Look',fx:'Effects'}[p]||'')+'</b><button id="edok" aria-label="Done">'+edIco('check')+'</button></div>');
+function edShow(p,keep){if(!keep&&p&&p===EDP&&!$('edpn').hidden)p=null;EDP=p;ETOPEN=p==='tx'&&EDON;try{$('edx').classList.toggle('ptall',p==='fx'||p==='lk'||p==='tr')}catch(_){}document.querySelectorAll('#edbar [data-p]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-p')===p));
+ if(!p){edRestore();edMove($('cvw'),$('eds'));$('edpn').innerHTML='';$('edpn').hidden=true;edTL();return}$('edpn').hidden=false;$('edpn').classList.toggle('tall',p==='fx'||p==='lk'||p==='tr');if(p==='tx')EDLOCK=false;edPanel(p);$('edpn').insertAdjacentHTML('afterbegin','<div class="eph"><b>'+({mu:'Audio',tx:'Text',fr:'Format',tr:'Transition',lk:'Look',fx:'Effects'}[p]||'')+'</b><button id="edok" aria-label="Done">'+edIco('check')+'</button></div>');
  $('edok').onclick=()=>{if(p==='tx'){EDLOCK=true;msg.textContent='Text saved ✓'}edShow(null)};edTL()}
 function edUI(soft){if(!EDON)return;const q=edCur();
  const sh=$('edsh');if(sh)sh.querySelectorAll('[data-s]').forEach(b=>{const s_=b.getAttribute('data-s');let on=false;if(q){if(q.part==='straight')on=s_==='low';else if(q.c)on=s_==='circle';else on=(s_==='arc'&&(q.k||0)<=-40)||(s_==='line'&&Math.abs(q.k||0)<40)||(s_==='smile'&&(q.k||0)>=40)}b.classList.toggle('on',on)});
@@ -3607,13 +3616,13 @@ function edPos(){const m=edEnd();if(!m)return 0;return Math.max(0,Math.min(m,edT
 function edGo(o){const n=edEnd();o=Math.max(0,Math.min(Math.max(0,n-.02),o));if(au.src){let t=(CS||0)+o;if(t>=CE-.03)t=Math.max(CS||0,CE-.05);au.currentTime=t}else EDPOS=o}
 function edVV(){return EDVV==null?(curVid?1:0):EDVV}
 function edSnap(){EDREDO=[];EDUNDO.push(JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src}));if(EDUNDO.length>40)EDUNDO.shift()}
-function edSet(L){CL=L.map(q=>({a:q.a,b:q.b,sp:q.sp||1,src:q.src||0,tx:q.tx,lk:q.lk?Object.assign({},q.lk):undefined}));OBC.clear();edTL();edClock()}
+function edSet(L){CL=L.map(q=>({a:q.a,b:q.b,sp:q.sp||1,src:q.src||0,tx:q.tx,td:q.td,lk:q.lk?Object.assign({},q.lk):undefined}));OBC.clear();edTL();edClock()}
 function edFmt(x){x=Math.max(0,x);return Math.floor(x/60)+':'+(x%60).toFixed(1).padStart(4,'0')}
-function edCopyL(){return clList().map(q=>({a:q.a,b:q.b,sp:q.sp||1,src:q.src||0,tx:q.tx,lk:q.lk?Object.assign({},q.lk):undefined}))}
+function edCopyL(){return clList().map(q=>({a:q.a,b:q.b,sp:q.sp||1,src:q.src||0,tx:q.tx,td:q.td,lk:q.lk?Object.assign({},q.lk):undefined}))}
 /* ---- clip tools ---- */
 function edSplit(){const L=edCopyL();if(!L.length)return;au.pause();const A=clAt(edOut()),q=L[A.k];
  if((A.s-q.a)/(q.sp||1)<.25||(q.b-A.s)/(q.sp||1)<.25){msg.textContent='Move the red line inside a clip to split it.';return}
- edSnap();L.splice(A.k,1,{a:q.a,b:A.s,sp:q.sp,src:q.src,tx:q.tx,lk:q.lk},{a:A.s,b:q.b,sp:q.sp,src:q.src,lk:q.lk?Object.assign({},q.lk):undefined});CLSEL=A.k+1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);msg.textContent='Split ✓ Clip '+(A.k+1)+' and clip '+(A.k+2)+'.';try{hit('ed_split')}catch(_){}}
+ edSnap();L.splice(A.k,1,{a:q.a,b:A.s,sp:q.sp,src:q.src,tx:q.tx,td:q.td,lk:q.lk},{a:A.s,b:q.b,sp:q.sp,src:q.src,lk:q.lk?Object.assign({},q.lk):undefined});CLSEL=A.k+1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);msg.textContent='Split ✓ Clip '+(A.k+1)+' and clip '+(A.k+2)+'.';try{hit('ed_split')}catch(_){}}
 function edDel(){const L=edCopyL();if(CLSEL<0||CLSEL>=L.length){msg.textContent='Tap a clip first, then Delete.';return}
  if(L.length<2){msg.textContent='This is the only clip. Drag its white edges to make it shorter.';return}
  au.pause();edSnap();const k=CLSEL;L.splice(k,1);CLSEL=-1;edSet(L);edGo(clStart(Math.min(k,L.length-1)));msg.textContent='Clip deleted ✓ (Undo to bring it back)';try{hit('ed_del')}catch(_){}}
@@ -3802,7 +3811,7 @@ function edState(){const C=clList(),n=clLen(),lyr=[],song=!!(au.src&&!curVid);
   look:lkOn(EDLK)?{name:LKF[EDLK.f]?LKF[EDLK.f][0]:'custom',k:+(+EDLK.k).toFixed(2)}:null,
   effects:EFX.map(e=>({name:FXL[e.f]?FXL[e.f][0]:'?',from:+e.o0.toFixed(2),to:+e.o1.toFixed(2)})),
   title:($('ttl')&&$('ttl').value)||'',format:EDFILL?'fill':'framed',lyrics:lyr.length?lyr:undefined,
-  menus:{looks:LKF.map(x=>x[0]),effects:FXL.map(x=>x[0]),transitions:TRS.map(x=>x[0])}}}
+  menus:{looks:LKF.map(x=>x[0]),effects:FXL.map(x=>x[0]),transitions:TRS.map(x=>x[0]).concat(GLT?GLT.tabs[0].items:[])}}}
 function agNum(v,a,b){if(v==null||v==='')return null;v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):null}
 function agIdx(list,s){if(s==null)return -1;s=String(s).toLowerCase().trim();if(!s)return -1;let i=list.findIndex(x=>x.toLowerCase()===s);
  if(i<0)i=list.findIndex(x=>{x=x.toLowerCase();return x.indexOf(s)>=0||s.indexOf(x)>=0});return i}
@@ -3820,7 +3829,7 @@ function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
   else if(d==='copy'){k=K(c.clip);if(k!=null&&k!=='all')s={t:'copy',k:k,b:3,l:LB(c,'Copy clip '+(k+1))}}
   else if(d==='speed'){k=K(c.clip==null?'all':c.clip);const x=agNum(c.x,.25,4);if(k!=null&&x)s={t:'speed',k:k,x:Math.round(x*100)/100,b:4,l:LB(c,'Speed '+(Math.round(x*100)/100)+'x')}}
   else if(d==='trim'){k=K(c.clip);const v=agNum(c.len,.3,3600);if(k!=null&&k!=='all'&&v)s={t:'trim',k:k,v:v,b:4,l:LB(c,'Shorten clip '+(k+1))}}
-  else if(d==='transition'){k=K(c.clip==null?'all':c.clip);const nm=String(c.name||'').toLowerCase(),i=TRS.findIndex(x=>x[0]===nm||x[1].toLowerCase()===nm);if(k!=null&&i>=0)s={t:'trans',k:k,v:TRS[i][0],b:5,l:LB(c,'Transition')}}
+  else if(d==='transition'){k=K(c.clip==null?'all':c.clip);const v=trFind(c.name);if(k!=null&&v){s={t:'trans',k:k,v:v,b:5,l:LB(c,'Transition')};const du=+c.duration||+c.seconds;if(du>0)s.td=Math.max(.2,Math.min(2,du))}}
   else if(d==='look'){const f=agIdx(LKF.map(x=>x[0]),c.name);k=c.clip==null?'all':K(c.clip);if(f>=0&&k!=null)s={t:'look',f:f,kk:D(agNum(c.k,0,1),.8),k:k,b:6,l:LB(c,'Look: '+LKF[f][0])}}
   else if(d==='look_adjust'){const v={};['b','c','s','w'].forEach(q=>{const z=agNum(c[q],-1,1);if(z!=null)v[q]=z});const z=agNum(c.v,0,1);if(z!=null)v.v=z;if(Object.keys(v).length)s={t:'adj',v:v,b:6,l:LB(c,'Light and colour')}}
   else if(d==='effect'){const f=agIdx(FXL.map(x=>x[0]),c.name);k=c.clip==null?null:K(c.clip);if(f>=0&&k!=='all'&&!(c.clip!=null&&k==null))s={t:'fx',f:f,k:k,a:agNum(c.from,0,1e4),e:agNum(c.to,0,1e4),kk:D(agNum(c.k,0,1),.8),b:7,l:LB(c,FXL[f][0])}}
@@ -4087,7 +4096,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
   await agTween(300,p=>{AGS.x=a0+(sx-a0)*agE(p);AGS.y=AGS.y+(y-AGS.y)*agE(p)});
   await agHands({x:sx-6,y:G.top-6},{x:sx+6,y:G.top-6},160);
   AGS.thr={x:sx,y:G.top-6,t:performance.now()};agS('ping');
-  let done=false;await agTween(700,p=>{if(!done&&p>=.4){done=true;ids.forEach(i=>{W[i].tx=s.v});set();agSpark(sx,G.top,10,80)}});if(!done){ids.forEach(i=>{W[i].tx=s.v});set()}
+  const tset=i=>{W[i].tx=s.v;if(s.td)W[i].td=s.td;else if(!(W[i].td>0))W[i].td=.5};let done=false;await agTween(700,p=>{if(!done&&p>=.4){done=true;ids.forEach(tset);set();agSpark(sx,G.top,10,80)}});if(!done){ids.forEach(tset);set()}
   await agFree(200);return 1}
  if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
   else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}if(e-a<.5){if(a+.5<=n)e=a+.5;else{a=Math.max(0,n-.5);e=n}}
@@ -4489,8 +4498,8 @@ var TRA=null,TRAK=-1,TRT=null,TRS2=null,ETRK=1,ETRC=0;
 function trKind(k){const q=SH[k];if(!q||!q.tx||q.tx==='none')return '';if(q.tx!=='auto')return q.tx;let calm=false;try{calm=/calm/.test(songMood().name)}catch(_){}
  const L=calm?['fade','blur','leak']:['zoom','whip','flash','shake','spin','glitch'];return L[(k-1)%L.length]}
 function trFx(R,vt){if(SH.length<2||!(vt>=0))return;let k=-1,dt=0;
- for(let i=1;i<SH.length;i++){const d=vt-SH[i].s;if(d>-.4&&d<.4){k=i;dt=d;break}}if(k<0)return;
- const ty=trKind(k);if(!ty)return;if(clEdited()){const ka=clKOf(SH[k].s);if(ka<0||ka!==clKOf(vt)&&ka!==clKOf(vt+.45))return;if(SH[k].s-clList()[ka].a<.05)return}const D=trDur(ty);if(dt<-D||dt>=D)return;trDraw(R,ty,dt,D,'s'+k,vt)}
+ for(let i=1;i<SH.length;i++){const d=vt-SH[i].s;if(d>-.4&&d<2.1){k=i;dt=d;break}}if(k<0)return;
+ const ty=trKind(k);if(!ty)return;{const gn=trGN(ty);if(gn){const D=Math.min(trTD(SH[k]),Math.max(.1,(SH[k].e-SH[k].s)-.05));if(dt<-.16||dt>=D)return;if(trGDraw(R,gn,dt,D,'s'+k))return}else if(ty.slice(0,2)==='g:')gltLoad().catch(()=>{})}if(dt>=.4)return;if(clEdited()){const ka=clKOf(SH[k].s);if(ka<0||ka!==clKOf(vt)&&ka!==clKOf(vt+.45))return;if(SH[k].s-clList()[ka].a<.05)return}const t2=ty.slice(0,2)==='g:'?'fade':ty,D=trDur(t2);if(dt<-D||dt>=D)return;trDraw(R,t2,dt,D,'s'+k,vt)}
 function trDur(ty){return ty==='fade'||ty==='blur'||ty==='leak'?.32:.24}
 /* draws one transition: the frame before the cut is kept (TRA) and mixed with the frames after it */
 function trDraw(R,ty,dt,D,k,vt){
@@ -4514,21 +4523,99 @@ function trDraw(R,ty,dt,D,k,vt){
  else if(ty==='glitch'){const a=bell,f=Math.floor(vt*30);for(let s=0;s<10;s++){const y=((s*97+f*31)%h),hh=8+(s*13)%28,dx=((s*47+f*17)%80-40)*a;c.drawImage(TRT,0,y,w,hh,R.rx+dx,R.ry+y,w,hh)}
   c.globalCompositeOperation='screen';c.globalAlpha=.35*a;c.fillStyle='#ff2d55';c.fillRect(R.rx,R.ry,w,h);c.globalAlpha=.5*a;c.drawImage(TRT,R.rx+8*a,R.ry);c.globalCompositeOperation='source-over';c.globalAlpha=1}
  c.restore()}
+/* ===== v103 transitions library: 479 GL transitions from gl-transitions (MIT, authors in /fx/LICENSE-gl-transitions.txt),
+   catalog /fx/tr.json (shaders, defaults, tabs) and one thumbnail sprite per tab (/fx/trN.jpg, rendered at each transition's preview frame).
+   Drawn on their own small WebGL canvas, so a shader that fails never touches Look or Effects. The incoming clip plays live; the outgoing
+   picture is the last frame before the cut (never two videos at once). q.tx = 'g:Name' or a basic id (drawn with its GL twin); q.td = seconds. ===== */
+var GLT=null,GLTP=null,GLTE=0,TRTAB=-1,TRGL=null,TRGBAD=false,TRGX={a:null,t:null,ak:''},TRPF={n:0,t:0,sent:false};
+function gltLoad(){if(GLT)return Promise.resolve(GLT);if(!GLTP&&GLTE&&performance.now()-GLTE<30000)return Promise.reject(new Error('later'));if(!GLTP)GLTP=fetch('/fx/tr.json?'+APPV).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(j=>{GLT=j;return j}).catch(e=>{GLTP=null;GLTE=performance.now();try{bug('tr_load',String((e&&e.message)||e).slice(0,80))}catch(_){}throw e});return GLTP}
+function trGN(ty){if(!ty||TRGBAD)return '';if(!GLT){if(ty!=='none')gltLoad().catch(()=>{});return ''}const n=ty.slice(0,2)==='g:'?ty.slice(2):(GLT.basic[ty]&&GLT.basic[ty][1]);return n&&GLT.t[n]&&!(TRGL&&TRGL.bad[n])?n:''}
+/* a transition named by the assistant (or the user): basic id, library name, or the best match by words in names, tags and descriptions */
+function trFind(nm){nm=String(nm||'').trim();if(!nm)return '';const lo=nm.toLowerCase().replace(/^g:/,''),sq=lo.replace(/[^a-z0-9]/g,'');
+ const b=TRS.find(x=>x[0]===lo||x[1].toLowerCase()===lo);if(b)return b[0];if(!GLT)return '';
+ for(const n in GLT.t)if(n.toLowerCase()===sq)return 'g:'+n;
+ const W_=lo.split(/[^a-z0-9]+/).filter(w=>w.length>2);if(!W_.length)return '';let best='',bs=0;const top=GLT.tabs[0].items;
+ for(const n in GLT.t){const T=GLT.t[n],hay=(trPretty(n)+' '+(T.k||[]).join(' ')+' '+(T.d||'')).toLowerCase();let sc=0;W_.forEach(w=>{if(trPretty(n).toLowerCase().indexOf(w)>=0)sc+=3;else if((T.k||[]).some(t=>t.indexOf(w)>=0))sc+=2;else if(hay.indexOf(w)>=0)sc+=1});
+  if(sc>0&&top.indexOf(n)>=0)sc+=.5;if(sc>bs){bs=sc;best=n}}return best?'g:'+best:''}
+function trTD(q){return q&&q.td>0?Math.max(.1,Math.min(3,q.td)):.5}
+function trPretty(n){return String(n).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2')}
+function trName(id){if(!id||id==='none')return 'None';if(id.slice(0,2)==='g:')return trPretty(id.slice(2));const b=TRS.find(x=>x[0]===id);return b?b[1]:id}
+function trGL(){if(TRGBAD)return null;if(TRGL&&!TRGL.gl.isContextLost())return TRGL;
+ try{const cv=document.createElement('canvas');cv.width=2;cv.height=2;const gl=cv.getContext('webgl',{alpha:false,premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,depth:false,stencil:false});if(!gl)throw new Error('no webgl');
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();TRGL=null},false);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.LINEAR));return t};
+  TRGL={cv:cv,gl:gl,b:b,ta:mk(),tt:mk(),P:{},bad:(TRGL&&TRGL.bad)||{},fk:''};return TRGL}catch(e){TRGBAD=true;try{bug('tr_gl','ctx '+String((e&&e.message)||e).slice(0,80))}catch(_){}return null}}
+const TRVS='attribute vec2 p;varying vec2 _uv;void main(){_uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const TRHD='precision highp float;\nvarying vec2 _uv;\nuniform sampler2D from, to;\nuniform float progress, ratio;\nvec4 getFromColor(vec2 uv){return texture2D(from,uv);}\nvec4 getToColor(vec2 uv){return texture2D(to,uv);}\n';
+function trProg(g,n){if(g.P[n])return g.P[n];if(g.bad[n])return null;const T=GLT&&GLT.t[n];if(!T)return null;const gl=g.gl;
+ try{const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){const m=gl.getShaderInfoLog(o);gl.deleteShader(o);throw new Error(m||'shader')}return o};
+  const vs=sh(gl.VERTEX_SHADER,TRVS),fs=sh(gl.FRAGMENT_SHADER,TRHD+T.g+'\nvoid main(){gl_FragColor=transition(_uv);}'),p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
+  gl.detachShader(p,vs);gl.detachShader(p,fs);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link '+(gl.getProgramInfoLog(p)||''));
+  gl.useProgram(p);const U=x=>gl.getUniformLocation(p,x);gl.uniform1i(U('from'),0);gl.uniform1i(U('to'),1);
+  T.p.forEach(q=>{const l=U(q[0]);if(!l)return;const a=Array.isArray(q[2])?q[2]:[q[2]],ty=q[1],v=i=>+a[i]||0;
+   if(ty==='float')gl.uniform1f(l,v(0));else if(ty==='int'||ty==='bool')gl.uniform1i(l,a[0]===true?1:a[0]===false?0:Math.round(v(0)));else if(ty==='vec2')gl.uniform2f(l,v(0),v(1));
+   else if(ty==='vec3')gl.uniform3f(l,v(0),v(1),v(2));else if(ty==='vec4')gl.uniform4f(l,v(0),v(1),v(2),v(3));else if(ty==='ivec2')gl.uniform2i(l,Math.round(v(0)),Math.round(v(1)))});
+  p._pr=U('progress');p._ra=U('ratio');g.P[n]=p;const ks=Object.keys(g.P);if(ks.length>24){try{gl.deleteProgram(g.P[ks[0]])}catch(_){}delete g.P[ks[0]]}return p}
+ catch(e){g.bad[n]=1;try{bug('tr_gl',n+' '+String((e&&e.message)||e).slice(0,90))}catch(_){}return null}}
+/* one picture of transition n: A = outgoing (uploaded again only when ak changes), B = incoming, pr = 0..1 */
+function trGLDraw(n,A,B,pr,w,h,ak){const g=trGL();if(!g)return null;const p=trProg(g,n);if(!p)return null;const gl=g.gl;if(gl.isContextLost())return null;
+ if(g.cv.width!==w)g.cv.width=w;if(g.cv.height!==h)g.cv.height=h;gl.viewport(0,0,w,h);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);const fk=ak+'|'+w+'x'+h;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.ta);if(g.fk!==fk){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,A);g.fk=fk}
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,g.tt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,B);
+ gl.uniform1f(p._pr,pr);gl.uniform1f(p._ra,w/h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);return g.cv}
+/* at a cut: just before it, keep the last picture of the outgoing clip; after it, blend that picture into the live incoming clip */
+function trGDraw(R,n,dt,D,key){const P=lkPx(R);if(!P)return false;const sc=OFFX?1:Math.min(1,360/P[2]),w=Math.max(8,Math.round(P[2]*sc)),h=Math.max(8,Math.round(P[3]*sc)),t0=performance.now();
+ const mk=o=>{if(!o||o.width!==w||o.height!==h){o=document.createElement('canvas');o.width=w;o.height=h}return o};
+ if(dt<0){TRGX.a=mk(TRGX.a);TRGX.a.getContext('2d').drawImage(c.canvas,P[0],P[1],P[2],P[3],0,0,w,h);TRGX.ak=key+'#'+(++TRGX.n||(TRGX.n=1));return true}
+ if(!TRGX.a||TRGX.ak.split('#')[0]!==key||TRGX.a.width!==w||TRGX.a.height!==h)return true;
+ TRGX.t=mk(TRGX.t);TRGX.t.getContext('2d').drawImage(c.canvas,P[0],P[1],P[2],P[3],0,0,w,h);
+ const out=trGLDraw(n,TRGX.a,TRGX.t,Math.max(0,Math.min(1,dt/D)),w,h,TRGX.ak);if(!out)return false;
+ c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(out,0,0,w,h,P[0],P[1],P[2],P[3]);c.restore();
+ if(!OFFX&&!TRPF.sent){TRPF.n++;TRPF.t+=performance.now()-t0;if(TRPF.n>=30){TRPF.sent=true;try{perf('tr',(TRPF.t/TRPF.n).toFixed(1)+' ms/frame '+n+' '+w+'x'+h)}catch(_){}}}return true}
+/* before saving: the catalog and every shader the timeline uses are ready (no pause at the first cut) */
+async function trPrep(){const L=clList();const used=[];L.forEach((q,k)=>{if(k&&q.tx&&q.tx!=='none')used.push(q.tx)});SH.forEach((q,k)=>{if(k&&q.tx&&q.tx!=='none')used.push(q.tx)});if(!used.length)return;
+ try{await Promise.race([gltLoad(),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),8000))])}catch(_){return}const g=trGL();if(!g)return;
+ [...new Set(used)].forEach(ty=>{const n=ty==='auto'?'':trGN(ty);if(n)trProg(g,n)});if(used.indexOf('auto')>=0)['fade','blur','leak','zoom','whip','flash','shake','spin','glitch'].forEach(ty=>{const n=trGN(ty);if(n)trProg(g,n)})}
 /* transitions between the user's clips on the timeline (videos and photos): CL[k].tx = transition INTO clip k */
 function trKindC(k){const q=clList()[k];if(!q||!q.tx||q.tx==='none')return '';if(q.tx!=='auto')return q.tx;let calm=false;try{calm=/calm/.test(songMood().name)}catch(_){}
  const L=calm?['fade','blur','leak']:['zoom','whip','flash','shake','spin','glitch'];return L[(k-1)%L.length]}
-function trClip(R){const L=clList();if(L.length<2)return;const ot=OFFX?(XT-(CS||0)):edOut();
- for(let k=1;k<L.length;k++){const dt=ot-clStart(k);if(dt<=-.4||dt>=.4)continue;const ty=trKindC(k);if(!ty)return;const D=trDur(ty);if(dt<-D||dt>=D)return;trDraw(R,ty,dt,D,'c'+k,ot);return}}
+function trClip(R){const L=clList();if(L.length<2)return;const ot=OFFX?(XT-(CS||0)):edOut();let leg=null;
+ for(let k=1;k<L.length;k++){const dt=ot-clStart(k);if(dt<=-.4||dt>=2.1)continue;const ty=trKindC(k);
+  if(!ty){if(dt<.4&&!leg)leg={no:1};continue}
+  const gn=trGN(ty);if(gn){const D=Math.min(trTD(L[k]),Math.max(.1,cW(L[k])-.05));if(dt<-.16||dt>=D)continue;if(trGDraw(R,gn,dt,D,'c'+k))continue}
+  else if(ty.slice(0,2)==='g:')gltLoad().catch(()=>{});
+  if(dt<.4&&!leg)leg={k:k,ty:ty.slice(0,2)==='g:'?'fade':ty,dt:dt}}
+ if(leg&&!leg.no){const D=trDur(leg.ty);if(leg.dt>=-D&&leg.dt<D)trDraw(R,leg.ty,leg.dt,D,'c'+leg.k,ot)}}
 function trQ(){return ETRC>0?clList()[ETRC]:SH[ETRK]}
 /* panel shown by the + button between two shots */
-function trPanel(H_){const k=ETRC>0?ETRC:ETRK;H_('<div class="lb">TRANSITION · '+(ETRC>0?'CLIP ':'SHOT ')+k+' → '+(k+1)+'</div><div class="r" id="edtr"></div><div class="r"><button id="edtra">Same for all cuts</button><button id="edtrn">None for all</button></div>');
- $('edtr').innerHTML=TRS.map(x=>'<button type="button" data-x="'+x[0]+'">'+x[1]+'</button>').join('');
- $('edtr').onclick=e=>{const b=e.target.closest('[data-x]'),q=trQ();if(!b||!q)return;q.tx=b.getAttribute('data-x');edTL();edUI();if(q.tx!=='none'){if(ETRC>0)trPreviewC(ETRC);else trPreview(ETRK)}try{hit('tr_'+q.tx)}catch(_){}};
- $('edtra').onclick=()=>{const v=(trQ()&&trQ().tx)||'none';SH.forEach((q,i)=>{if(i)q.tx=v});clList().forEach((q,i)=>{if(i)q.tx=v});edTL();edUI();msg.textContent=v==='none'?'No transitions.':'Same transition on all '+(SH.length-1+clList().length-1)+' cuts ✓'};
- $('edtrn').onclick=()=>{SH.forEach(q=>q.tx='none');clList().forEach(q=>q.tx='none');edTL();edUI();msg.textContent='No transitions.'}}
+function trPanel(H_){const k=ETRC>0?ETRC:ETRK;
+ H_('<div class="lb">'+(ETRC>0?'CLIP ':'SHOT ')+k+' → '+(k+1)+'</div><div class="lb" id="trinf" style="text-transform:none;letter-spacing:0;line-height:1.45;color:#c9d1d9"></div>'+
+  '<div class="sl" id="trdr"><span>Duration</span><input type="range" id="trd" min="2" max="20" step="1"><b class="pc" id="trdp"></b></div>'+
+  '<div class="r"><button id="edtra">Apply to all</button><button id="edtrn">None for all</button></div><div id="trtb"></div><div id="trg"></div>');
+ $('trtb').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TRTAB=+b.getAttribute('data-t');trUI(1);$('trg').scrollTop=0};
+ $('trg').onclick=e=>{const b=e.target.closest('[data-x]'),q=trQ();if(!b||!q)return;const v=b.getAttribute('data-x');q.tx=v;if(v!=='none'&&!(q.td>0))q.td=.5;
+  const n=trGN(v);if(n){const g=trGL();if(g)trProg(g,n)}edTL();trUI();if(v!=='none'){if(ETRC>0)trPreviewC(ETRC);else trPreview(ETRK)}try{hit('tr_'+(v.slice(0,2)==='g:'?'g':v))}catch(_){}};
+ $('trd').oninput=e=>{const q=trQ();if(!q)return;q.td=(+e.target.value)/10;$('trdp').textContent=q.td.toFixed(1)+' s'};
+ $('trd').onchange=()=>{if(ETRC>0)trPreviewC(ETRC);else trPreview(ETRK)};
+ $('edtra').onclick=()=>{const q0=trQ(),v=(q0&&q0.tx)||'none',d=q0&&q0.td;SH.forEach((q,i)=>{if(i){q.tx=v;q.td=d}});if(!CL)edSet(edCopyL());(CL||[]).forEach((q,i)=>{if(i){q.tx=v;q.td=d}});edTL();trUI();msg.textContent=v==='none'?'No transitions.':trName(v)+' on all '+Math.max(0,(CL||clList()).length-1)+' cuts ✓'};
+ $('edtrn').onclick=()=>{SH.forEach(q=>q.tx='none');if(!CL)edSet(edCopyL());(CL||[]).forEach(q=>q.tx='none');edTL();trUI();msg.textContent='No transitions.'};
+ trUI(1);gltLoad().then(()=>{if(EDP==='tr'&&$('trg'))trUI(1)}).catch(()=>{if(EDP==='tr'&&$('trg'))trUI(1)})}
+/* tabs and the grid of thumbnails (one sprite per tab); without the catalog (offline) only the basic ones, drawn the simple way */
+function trUI(grid){if(!$('trtb'))return;const q=trQ(),cur=(q&&q.tx)||'none';const tabs=GLT?GLT.tabs:[{name:'Basic',items:TRS.map(x=>x[0]),rows:0}];
+ if(TRTAB<0||TRTAB>=tabs.length){TRTAB=0;if(GLT){if(cur.slice(0,2)==='g:'){const n=cur.slice(2);TRTAB=GLT.tabs[0].items.indexOf(n)>=0?0:((GLT.t[n]&&GLT.t[n].c)||0)}else if(cur!=='none')TRTAB=1}}
+ if(grid){$('trtb').innerHTML=tabs.map((t,i)=>'<button type="button" data-t="'+i+'">'+t.name+'</button>').join('');const T=tabs[TRTAB],C=GLT?GLT.cols:8,rows=Math.max(1,T.rows||1);
+  $('trg').innerHTML=T.items.map((n,i)=>{const id=GLT&&TRTAB!==1?'g:'+n:n,col=i%C,row=Math.floor(i/C);
+   const bg=GLT?'background-image:url(/fx/tr'+TRTAB+'.jpg?'+APPV+');background-size:'+(C*100)+'% '+(rows*100)+'%;background-position:'+(C>1?col/(C-1)*100:0)+'% '+(rows>1?row/(rows-1)*100:0)+'%':'';
+   return '<button type="button" data-x="'+id+'"><i style="'+bg+'"></i><span>'+(GLT&&TRTAB!==1?trPretty(n):trName(n))+'</span></button>'}).join('')}
+ $('trtb').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.getAttribute('data-t')===TRTAB));
+ $('trg').querySelectorAll('[data-x]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-x')===cur));
+ const on=cur!=='none';$('trdr').style.display=on&&cur!=='auto'?'':'none';if(on){const d=trTD(q);$('trd').value=Math.round(d*10);$('trdp').textContent=d.toFixed(1)+' s'}
+ let inf=on?trName(cur):'Tap a transition. It plays at the start of clip '+((ETRC>0?ETRC:ETRK)+1)+'.';if(on&&GLT){const n=trGN(cur),T=n&&GLT.t[n];if(T&&T.d)inf+=': '+T.d}if(!GLT&&GLTP)inf+=' · Loading 479 transitions…';$('trinf').textContent=inf}
 /* play the second around the cut once, so the user sees the transition */
 var TRPV=0;
-function trPreviewC(k){const t=(CS||0)+clStart(k)-.9;if(t<(CS||0)||t>=CE)return;au.pause();au.currentTime=t;const id=++TRPV;setTimeout(()=>{if(id!==TRPV)return;au.play().catch(()=>{});setTimeout(()=>{if(id===TRPV)au.pause()},1900)},250)}
+function trPreviewC(k){const q=clList()[k],D=trTD(q),t=Math.max(CS||0,(CS||0)+clStart(k)-.7);if(t>=CE)return;au.pause();au.currentTime=t;const id=++TRPV;setTimeout(()=>{if(id!==TRPV)return;au.play().catch(()=>{});setTimeout(()=>{if(id===TRPV)au.pause()},(1.3+D)*1000)},250)}
 function trPreview(k){const q=SH[k];if(!q)return;const oo=clOut(q.s);if(oo<0)return;const t=(CS||0)+oo-.9;if(TPL==2||t<(CS||0)||t>=CE)return;au.pause();au.currentTime=t;const id=++TRPV;setTimeout(()=>{if(id!==TRPV)return;au.play().catch(()=>{});setTimeout(()=>{if(id===TRPV)au.pause()},1900)},250)}
 /* the + / ◆ buttons on the timeline, placed on each cut */
 function trButtons(){return;const tl=$('edtl');if(!tl||SH.length<2)return;tl.querySelectorAll('.trb').forEach(b=>b.remove());const cs=tl.querySelectorAll('canvas');

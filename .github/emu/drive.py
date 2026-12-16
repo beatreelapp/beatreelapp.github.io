@@ -200,3 +200,10 @@ for k in range(16):
     if k > 1 and ev("(!AG.wait&&!AG.busy)?'idle':'busy'") == 'idle': break
 log("AGENT", ev("""JSON.stringify({ms:Math.round(performance.now()-window.__ag0),clips:clList().map(q=>+q.a.toFixed(2)+'-'+(+q.b.toFixed(2))),look:LKF[EDLK.f][0],chat:[...$('agm').querySelectorAll('.m')].map(e=>e.className.slice(2)+': '+e.textContent).slice(-3),left:AG.left,kind:AG.kind,undo:EDUNDO.length})"""))
 log("AGENT UNDO", ev("(()=>{edUndo();return JSON.stringify({clips:clList().length,look:LKF[EDLK.f][0]})})()"))
+
+# 8) Transitions library (v103): the catalog loads, every shader compiles in the phone's WebView, the panel opens with thumbnails
+log("TRANS", ev("""(async()=>{const b0=bug;try{await gltLoad();const g=trGL();if(!g)return 'no GL';bug=()=>{};const t0=performance.now(),N=Object.keys(GLT.t);let ok=0;const bad=[];
+ for(const n of N){if(trProg(g,n))ok++;else bad.push(n);for(const k in g.P){if(k!==n){try{g.gl.deleteProgram(g.P[k])}catch(_){}delete g.P[k]}}if(g.gl.isContextLost()){bad.push('LOST@'+n);break}}
+ bug=b0;return JSON.stringify({n:N.length,ok:ok,bad:bad.slice(0,40),ms:Math.round(performance.now()-t0)})}catch(e){bug=b0;return 'ERR '+(e&&e.stack||e)}})()""", 900))
+log("TRANS PANEL", ev("""(()=>{try{if(TRGL)TRGL.bad={};edSet([{a:0,b:2,sp:1,src:0},{a:2,b:clDur(),sp:1,src:0,tx:'g:WhipPan',td:.5}]);ETRC=1;TRTAB=-1;edShow('tr',1);return $('trg').querySelectorAll('[data-x]').length+' tiles, tabs '+$('trtb').children.length}catch(e){return 'ERR '+e}})()"""))
+time.sleep(3); shot("9_transitions")
