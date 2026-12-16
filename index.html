@@ -1005,6 +1005,7 @@ function frameBody(){
   else if(SJ==10){if(!(EDSN>0&&edDrawX(R))){vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,0,.01);tplPost(bv);try{trFx(R,vCT())}catch(_){}}try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
   else vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,.28)}
  else if(vHeld&&bv.src&&!bv.error){const S=vidShadow();c.drawImage(S,VR.x-S.P,VR.y-S.P);c.drawImage(VHOLD,VR.x,VR.y);vBorder()}
+ else if(SJ==10&&EDHOLD&&EDSN===0&&bv.src&&!bv.error&&performance.now()-EDHT<4000){const R=vidRect();c.drawImage(EDHOLD,R.rx,R.ry,R.rw,R.rh);try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
  if(PLON()){if(PLS)plBlur();if((SJ==12||SJ==13)&&!SFT.has())SFT.name();else{if(SJ==12||SJ==13){c.fillStyle='rgba(4,6,10,.28)';c.fillRect(-80,-80,W+160,H+160)}SFT.card()}}else if(!curVid&&SJ<5)drawRhythm();
  if(SJ==10)orbitTitle();else if(SJ==4&&ttl.value.trim())hookDraw(ttl.value.trim());else{let fs=64,t=ttl.value.toUpperCase()||' ';c.textAlign='center';
  do{c.font='bold '+fs+'px system-ui,sans-serif';fs-=4}while(c.measureText(t).width>W-60&&fs>24);
@@ -2117,7 +2118,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v93';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v94';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3316,14 +3317,26 @@ function oStraight(i){let ws=L[i].split(/\s+/).filter(Boolean);if(!ws.length)ret
  rows.forEach((r,ri)=>{const y=OF.h-62-(rows.length-1-ri)*58;orbitDraw(mk_(r[0],r[1]),{part:'shape',f:'none',nf:1,nx:.5,ny:y/OF.h,k:0,sz:sz,a:0,c:false,dx:0,dy:0},t,out,true)})}
 /* the video follows the song (play only when the user presses play) */
 function edSync(bv){if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||EDTRIM)return;const d=bv.duration;if(!(d>0))return;edMute(bv);
- const t=edT(),A=clAt(Math.max(0,t-(CS||0))),q=clList()[A.k],tg=A.s,sp=A.sp||1;EDSN=A.src||0;
+ const t=edT(),A=clAt(Math.max(0,t-(CS||0))),L_=clList(),q=L_[A.k],tg=A.s,sp=A.sp||1;EDSN=A.src||0;
  if(!au.paused)try{edPrime(A,q)}catch(_){}
- if(EDSN){if(!bv.paused)bv.pause();edXPause(EDSN);edXSync(EDSN,tg,sp,q);return}
+ if(EDSN){if(!bv.paused)bv.pause();edXPause(EDSN);edXSync(EDSN,tg,sp,q,clRun(L_,A.k));return}
  edXPause(0);
- if(au.paused){if(!bv.paused)bv.pause();if(bv.playbackRate!==1)bv.playbackRate=1;if(Math.abs(bv.currentTime-tg)>.08&&!bv.seeking){try{bv.currentTime=tg}catch(_){}}return}
- if(bv.playbackRate!==sp)bv.playbackRate=sp;if(bv.paused&&performance.now()-VT>300){VT=performance.now();bv.play().catch(()=>{})}
- if(clEdited()){const ct=bv.currentTime;if(q&&(ct<q.a-.15||ct>q.b+.08)&&!bv.seeking&&performance.now()-TPV>150){TPV=performance.now();try{bv.currentTime=tg}catch(_){}return}}
- let df=bv.currentTime-tg;if(df>d/2)df-=d;else if(df<-d/2)df+=d;if(Math.abs(df)>.3&&!bv.seeking&&performance.now()-TPV>600){TPV=performance.now();try{bv.currentTime=tg}catch(_){}}}
+ if(au.paused){if(!bv.paused)bv.pause();if(bv.playbackRate!==1)bv.playbackRate=1;if(Math.abs(bv.currentTime-tg)>.08&&!bv.seeking){edHold(bv);try{bv.currentTime=tg}catch(_){}}return}
+ if(bv.paused&&performance.now()-VT>300){VT=performance.now();bv.play().catch(()=>{})}
+ /* clips that follow each other in the same video play straight through: the video only jumps when the next part is elsewhere (v94) */
+ const rr=q?clRun(L_,A.k)||q:null;
+ if(clEdited()){const ct=bv.currentTime;if(rr&&(ct<rr.a-.15||ct>rr.b+.08)&&!bv.seeking&&performance.now()-TPV>150){TPV=performance.now();edHold(bv);try{bv.currentTime=tg}catch(_){}return}}
+ let df=bv.currentTime-tg;if(df>d/2)df-=d;else if(df<-d/2)df+=d;
+ /* a slow phone lags a little: catch up by playing a bit faster (or slower) instead of jumping, a jump costs it a second of black */
+ if(Math.abs(df)>1&&!bv.seeking&&performance.now()-TPV>1500){TPV=performance.now();edHold(bv);try{bv.currentTime=tg}catch(_){}if(bv.playbackRate!==sp)bv.playbackRate=sp;return}
+ const rt=bv.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp;if(Math.abs(bv.playbackRate-rt)>.001)bv.playbackRate=rt}
+/* the run of clips around clip k that continue each other in the same source (same speed): one straight part of the video */
+function clRun(L,k){const q=L&&L[k];if(!q)return null;const same=(x,y)=>(x.src||0)===(y.src||0)&&(x.sp||1)===(y.sp||1)&&Math.abs(x.b-y.a)<.02;let a=q.a,b=q.b;
+ for(let i=k;i>0&&same(L[i-1],L[i]);i--)a=L[i-1].a;for(let i=k;i+1<L.length&&same(L[i],L[i+1]);i++)b=L[i+1].b;return{a:a,b:b}}
+/* the last picture before a jump stays on screen while the phone seeks (no black flash) */
+var EDHOLD=null,EDHT=0;
+function edHold(v){try{if(!(v.readyState>=2&&v.videoWidth)||v.seeking)return;const R=vidRect();if(!EDHOLD)EDHOLD=document.createElement('canvas');if(EDHOLD.width!==R.rw||EDHOLD.height!==R.rh){EDHOLD.width=R.rw;EDHOLD.height=R.rh}
+ const h=EDHOLD.getContext('2d');h.clearRect(0,0,R.rw,R.rh);vidDraw(h,v,0,0,R.rw,R.rh,0,.01);EDHT=performance.now()}catch(_){}}
 
 /* ================= Edit screen (like CapCut): big video, timeline, Music / Text / Frame ================= */
 var EDP=null,EDON=false,EDFIT=null;const EDMV=[];
@@ -3547,10 +3560,11 @@ function edDrawX(R){const S=SRCS[EDSN];if(!S)return false;let im=S.el,iw,ih;
  c.restore();return true}
 /* keep the extra videos in step with the song (only one plays at a time: the phone may have one video decoder) */
 function edXPause(but){for(let k=1;k<SRCS.length;k++){const S=SRCS[k];if(S&&S.t==='v'&&k!==but&&!S.el.paused)try{S.el.pause()}catch(_){}}}
-function edXSync(k,tg,sp,q){const S=SRCS[k];if(!S||S.t!=='v')return;const v=S.el,vv=edVV();v.muted=!(vv>0);if(vv>0)v.volume=Math.min(1,vv);
+function edXSync(k,tg,sp,q,rr){rr=rr||q;const S=SRCS[k];if(!S||S.t!=='v')return;const v=S.el,vv=edVV();v.muted=!(vv>0);if(vv>0)v.volume=Math.min(1,vv);
  if(au.paused){if(!v.paused)v.pause();if(Math.abs(v.currentTime-tg)>.08&&!v.seeking){try{v.currentTime=tg}catch(_){}}return}
- if(v.playbackRate!==sp)v.playbackRate=sp;if(v.paused&&performance.now()-(v._pt||0)>300){v._pt=performance.now();v.play().catch(()=>{})}
- const ct=v.currentTime;if((ct<q.a-.15||ct>q.b+.08||Math.abs(ct-tg)>.3)&&!v.seeking&&performance.now()-(v._st||0)>200){v._st=performance.now();try{v.currentTime=tg}catch(_){}}}
+ if(v.paused&&performance.now()-(v._pt||0)>300){v._pt=performance.now();v.play().catch(()=>{})}
+ const ct=v.currentTime;if((ct<rr.a-.15||ct>rr.b+.08||Math.abs(ct-tg)>1)&&!v.seeking&&performance.now()-(v._st||0)>200){v._st=performance.now();try{v.currentTime=tg}catch(_){}return}
+ const df=ct-tg,rt=v.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp;if(Math.abs(v.playbackRate-rt)>.001)v.playbackRate=rt}
 /* song: in Edit without a song, the song player is only a clock and the sound comes from the videos */
 function edMute(bv){const vv=edVV();if(SJ==10&&curVid){if(!au.muted){au.muted=true;EDAUM=true}}else if(EDAUM){au.muted=false;EDAUM=false}
  if(SJ==10&&!curVid)au.volume=Math.max(0,Math.min(1,EDMUV));bv.muted=!(vv>0);if(vv>0)bv.volume=Math.min(1,vv)}
