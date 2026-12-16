@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v98';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v99';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3427,7 +3427,7 @@ function edHold(v){try{if(!(v.readyState>=2&&v.videoWidth)||v.seeking)return;con
 /* ================= Edit screen (like CapCut): big video, timeline, Music / Text / Frame ================= */
 var EDP=null,EDON=false,EDFIT=null;const EDMV=[];
 /* Edit icons: Tabler Icons (MIT licence, (c) Pawel Kuna, https://tabler.io/icons), outline paths only */
-const EDIC={"maximize":"<path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","minimize":"<path d=\"M15 19v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M15 5v2a2 2 0 0 0 2 2h2\"/><path d=\"M5 15h2a2 2 0 0 1 2 2v2\"/><path d=\"M5 9h2a2 2 0 0 0 2 -2v-2\"/>","player-skip-back":"<path d=\"M20 5v14l-12 -7l12 -7\"/><path d=\"M4 5l0 14\"/>","player-skip-forward":"<path d=\"M4 5v14l12 -7l-12 -7\"/><path d=\"M20 5l0 14\"/>","chevron-down":"<path d=\"M6 9l6 6l6 -6\"/>","movie":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M8 4l0 16\"/><path d=\"M16 4l0 16\"/><path d=\"M4 8l4 0\"/><path d=\"M4 16l4 0\"/><path d=\"M4 12l16 0\"/><path d=\"M16 8l4 0\"/><path d=\"M16 16l4 0\"/>","volume-off":"<path d=\"M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464\"/><path d=\"M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615\"/><path d=\"M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664\"/><path d=\"M3 3l18 18\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","mood-smile":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10l.01 0\"/><path d=\"M15 10l.01 0\"/><path d=\"M9.5 15a3.5 3.5 0 0 0 5 0\"/>","badge-cc":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M10 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/><path d=\"M17 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","background":"<path d=\"M4 8l4 -4\"/><path d=\"M14 4l-10 10\"/><path d=\"M4 20l16 -16\"/><path d=\"M20 10l-10 10\"/><path d=\"M20 16l-4 4\"/>","photo":"<path d=\"M15 8h.01\"/><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\"/><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\"/>","separator-vertical":"<path d=\"M12 4l0 16\"/><path d=\"M8 8l-4 4l4 4\"/><path d=\"M16 16l4 -4l-4 -4\"/>","zoom-in":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M7 10l6 0\"/><path d=\"M10 7l0 6\"/><path d=\"M21 21l-6 -6\"/>","filters":"<path d=\"M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0\"/><path d=\"M8 11a5 5 0 1 0 3.998 1.997\"/><path d=\"M12.002 19.003a5 5 0 1 0 3.998 -8.003\"/>","circles":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M2.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M13.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/>","color-filter":"<path d=\"M13.58 13.79c.27 .68 .42 1.43 .42 2.21c0 1.77 -.77 3.37 -2 4.46a5.93 5.93 0 0 1 -4 1.54c-3.31 0 -6 -2.69 -6 -6c0 -2.76 1.88 -5.1 4.42 -5.79\"/><path d=\"M17.58 10.21c2.54 .69 4.42 3.03 4.42 5.79c0 3.31 -2.69 6 -6 6a5.93 5.93 0 0 1 -4 -1.54\"/><path d=\"M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\"/>","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/><path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.6 8.6l10.4 10.4\"/><path d=\"M8.6 15.4l10.4 -10.4\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","music":"<path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M9 17v-13h10v13\"/><path d=\"M9 8h10\"/>","typography":"<path d=\"M4 20l3 0\"/><path d=\"M14 20l7 0\"/><path d=\"M6.9 15l6.9 0\"/><path d=\"M10.2 6.3l5.8 13.7\"/><path d=\"M5 20l6 -16l2 0l7 16\"/>","photo-plus":"<path d=\"M15 8h.01\"/><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4\"/><path d=\"M14 14l1 -1c.67 -.644 1.45 -.824 2.182 -.54\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","aspect-ratio":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M7 12v-3h3\"/><path d=\"M17 12v3h-3\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\"/><path d=\"M17.7 5a9 9 0 0 1 0 14\"/><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/>","crop":"<path d=\"M8 5v10a1 1 0 0 0 1 1h10\"/><path d=\"M5 8h10a1 1 0 0 1 1 1v10\"/>","replace":"<path d=\"M3 4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M15 16a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M21 11v-3a2 2 0 0 0 -2 -2h-6l3 3m0 -6l-3 3\"/><path d=\"M3 13v3a2 2 0 0 0 2 2h6l-3 -3m0 6l3 -3\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","arrow-left":"<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>","arrow-right":"<path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","arrows-horizontal":"<path d=\"M7 8l-4 4l4 4\"/><path d=\"M17 8l4 4l-4 4\"/><path d=\"M3 12l18 0\"/>","microphone":"<path d=\"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5\"/><path d=\"M5 10a7 7 0 0 0 14 0\"/><path d=\"M8 21l8 0\"/><path d=\"M12 17l0 4\"/>","check":"<path d=\"M5 12l5 5l10 -10\"/>"};
+const EDIC={"maximize":"<path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","minimize":"<path d=\"M15 19v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M15 5v2a2 2 0 0 0 2 2h2\"/><path d=\"M5 15h2a2 2 0 0 1 2 2v2\"/><path d=\"M5 9h2a2 2 0 0 0 2 -2v-2\"/>","player-skip-back":"<path d=\"M20 5v14l-12 -7l12 -7\"/><path d=\"M4 5l0 14\"/>","player-skip-forward":"<path d=\"M4 5v14l12 -7l-12 -7\"/><path d=\"M20 5l0 14\"/>","chevron-down":"<path d=\"M6 9l6 6l6 -6\"/>","movie":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M8 4l0 16\"/><path d=\"M16 4l0 16\"/><path d=\"M4 8l4 0\"/><path d=\"M4 16l4 0\"/><path d=\"M4 12l16 0\"/><path d=\"M16 8l4 0\"/><path d=\"M16 16l4 0\"/>","volume-off":"<path d=\"M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464\"/><path d=\"M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615\"/><path d=\"M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664\"/><path d=\"M3 3l18 18\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","mood-smile":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10l.01 0\"/><path d=\"M15 10l.01 0\"/><path d=\"M9.5 15a3.5 3.5 0 0 0 5 0\"/>","badge-cc":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M10 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/><path d=\"M17 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","background":"<path d=\"M4 8l4 -4\"/><path d=\"M14 4l-10 10\"/><path d=\"M4 20l16 -16\"/><path d=\"M20 10l-10 10\"/><path d=\"M20 16l-4 4\"/>","photo":"<path d=\"M15 8h.01\"/><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\"/><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\"/>","separator-vertical":"<path d=\"M12 4l0 16\"/><path d=\"M8 8l-4 4l4 4\"/><path d=\"M16 16l4 -4l-4 -4\"/>","zoom-in":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M7 10l6 0\"/><path d=\"M10 7l0 6\"/><path d=\"M21 21l-6 -6\"/>","filters":"<path d=\"M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0\"/><path d=\"M8 11a5 5 0 1 0 3.998 1.997\"/><path d=\"M12.002 19.003a5 5 0 1 0 3.998 -8.003\"/>","circles":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M2.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M13.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/>","color-filter":"<path d=\"M13.58 13.79c.27 .68 .42 1.43 .42 2.21c0 1.77 -.77 3.37 -2 4.46a5.93 5.93 0 0 1 -4 1.54c-3.31 0 -6 -2.69 -6 -6c0 -2.76 1.88 -5.1 4.42 -5.79\"/><path d=\"M17.58 10.21c2.54 .69 4.42 3.03 4.42 5.79c0 3.31 -2.69 6 -6 6a5.93 5.93 0 0 1 -4 -1.54\"/><path d=\"M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\"/>","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/><path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.6 8.6l10.4 10.4\"/><path d=\"M8.6 15.4l10.4 -10.4\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","music":"<path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M9 17v-13h10v13\"/><path d=\"M9 8h10\"/>","typography":"<path d=\"M4 20l3 0\"/><path d=\"M14 20l7 0\"/><path d=\"M6.9 15l6.9 0\"/><path d=\"M10.2 6.3l5.8 13.7\"/><path d=\"M5 20l6 -16l2 0l7 16\"/>","photo-plus":"<path d=\"M15 8h.01\"/><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4\"/><path d=\"M14 14l1 -1c.67 -.644 1.45 -.824 2.182 -.54\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","aspect-ratio":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M7 12v-3h3\"/><path d=\"M17 12v3h-3\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\"/><path d=\"M17.7 5a9 9 0 0 1 0 14\"/><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/>","crop":"<path d=\"M8 5v10a1 1 0 0 0 1 1h10\"/><path d=\"M5 8h10a1 1 0 0 1 1 1v10\"/>","replace":"<path d=\"M3 4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M15 16a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M21 11v-3a2 2 0 0 0 -2 -2h-6l3 3m0 -6l-3 3\"/><path d=\"M3 13v3a2 2 0 0 0 2 2h6l-3 -3m0 6l3 -3\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","arrow-left":"<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>","arrow-right":"<path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","arrows-horizontal":"<path d=\"M7 8l-4 4l4 4\"/><path d=\"M17 8l4 4l-4 4\"/><path d=\"M3 12l18 0\"/>","microphone":"<path d=\"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5\"/><path d=\"M5 10a7 7 0 0 0 14 0\"/><path d=\"M8 21l8 0\"/><path d=\"M12 17l0 4\"/>","check":"<path d=\"M5 12l5 5l10 -10\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>"};
 var EDREDO=[],EDTT='',EDTH=0;
 function edIco(n){return '<svg class="eic" viewBox="0 0 24 24" aria-hidden="true">'+(EDIC[n]||'')+'</svg>'}
 /* the message line is now a small note over the picture that fades after a few seconds */
@@ -3513,7 +3513,7 @@ function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id
  $('edb').onclick=()=>{/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
  $('edpl').onclick=()=>{if(!au.src){$('f').click();return}setup();ac.resume();if(au.paused){if(au.currentTime<CS||au.currentTime>=CE-.05)au.currentTime=CS;au.play().catch(()=>{})}else au.pause()};
  $('edun').onclick=edUndo;$('edre').onclick=edRedo;$('edfs').onclick=edFull;$('edpv').onclick=()=>edJump(-1);$('ednx').onclick=()=>edJump(1);$('edrt').onclick=edRatioMenu;document.addEventListener('pointerdown',e=>{const m=$('edrm');if(m&&!m.hidden&&!e.target.closest('#edrm,#edrt'))m.hidden=true},true);
- edTouch();edLoop();
+ edTouch();edLoop();try{agInit()}catch(e){try{bug('agent_init',String((e&&e.message)||e).slice(0,120))}catch(_){}}
  const fit=()=>{const st=$('eds'),cw=$('cvw');if(!st||!cw||cw.parentNode!==st)return;const w=st.clientWidth-16,h=st.clientHeight,k=OFV/720,ww=Math.max(60,Math.min(w,h/k));cw.style.width=Math.floor(ww)+'px';cw.style.height=Math.floor(ww*k)+'px'};
  try{new ResizeObserver(fit).observe($('eds'))}catch(_){}setInterval(fit,500);EDFIT=fit}
 function edOpen(){edBuild();if(EDON)return;EDON=true;$('edx').hidden=false;edMove($('cvw'),$('eds'));edShow(EDP,1);document.body.style.overflow='hidden'}
@@ -3617,10 +3617,11 @@ function edSplit(){const L=edCopyL();if(!L.length)return;au.pause();const A=clAt
 function edDel(){const L=edCopyL();if(CLSEL<0||CLSEL>=L.length){msg.textContent='Tap a clip first, then Delete.';return}
  if(L.length<2){msg.textContent='This is the only clip. Drag its white edges to make it shorter.';return}
  au.pause();edSnap();const k=CLSEL;L.splice(k,1);CLSEL=-1;edSet(L);edGo(clStart(Math.min(k,L.length-1)));msg.textContent='Clip deleted ✓ (Undo to bring it back)';try{hit('ed_del')}catch(_){}}
-function edUState(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src})}
-function edUApply(u){CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;if(u.au===au.src&&u.cs!=null){CS=u.cs;CE=u.ce;try{clipUI()}catch(_){}}edSet(u.cl)}
-function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}au.pause();EDREDO.push(edUState());edUApply(JSON.parse(EDUNDO.pop()));msg.textContent='Undone ✓'}
-function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();EDUNDO.push(edUState());edUApply(JSON.parse(EDREDO.pop()));msg.textContent='Redone ✓'}
+function edUState(ag){const o={cl:clList(),cs:CS,ce:CE,au:au.src};if(ag)Object.assign(o,{ag:1,efx:EFX,lk:EDLK,vv:EDVV,muv:EDMUV,ttl:($('ttl')||{}).value||'',fill:!!EDFILL});return JSON.stringify(o)}
+function edUApply(u){CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;if(u.au===au.src&&u.cs!=null){CS=u.cs;CE=u.ce;try{clipUI()}catch(_){}}
+ if(u.ag){EFX=u.efx||[];EDLK=u.lk||lkNew();EDVV=u.vv;EDMUV=u.muv==null?1:u.muv;try{const t=$('ttl');if(t&&t.value!==(u.ttl||'')){t.value=u.ttl||'';t.dispatchEvent(new Event('input'))}}catch(_){}if(!!u.fill!==!!EDFILL)try{edFillSet(!!u.fill)}catch(_){}try{edMute($('bgv'));edTH()}catch(_){}}edSet(u.cl)}
+function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}au.pause();const u=JSON.parse(EDUNDO.pop());EDREDO.push(edUState(u.ag));edUApply(u);msg.textContent='Undone ✓'}
+function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();const u=JSON.parse(EDREDO.pop());EDUNDO.push(edUState(u.ag));edUApply(u);msg.textContent='Redone ✓'}
 function edCopy(){const L=edCopyL();if(CLSEL<0)return;edSnap();const q=L[CLSEL];L.splice(CLSEL+1,0,Object.assign({},q));CLSEL++;edSet(L);edGo(clStart(CLSEL));msg.textContent='Copied ✓ The copy is clip '+(CLSEL+1)+'.';try{hit('ed_copy')}catch(_){}}
 function edMoveC(dir){const L=edCopyL(),k=CLSEL,j=k+dir;if(k<0||j<0||j>=L.length)return;edSnap();const q=L[k];L[k]=L[j];L[j]=q;CLSEL=j;edSet(L);edGo(clStart(j));msg.textContent='Clip '+(k+1)+' is now clip '+(j+1)+' ✓';try{hit('ed_move')}catch(_){}}
 function edSpeed(v){const L=edCopyL();if(CLSEL<0)return;edSnap();L[CLSEL].sp=v;edSet(L);edGo(clStart(CLSEL));msg.textContent='Speed '+v+'x ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_sp')}catch(_){}}
@@ -3784,6 +3785,244 @@ function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL
  if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  edTL();fxUI();msg.textContent=FXL[i][0]+' ✓ '+edFmt(E.o0)+' → '+edFmt(E.o1);try{hit('ed_fx_'+FXL[i][2])}catch(_){}}
 function edSoon(n){msg.textContent=n+' is coming soon in Edit.';try{hit('ed_soon_'+n.toLowerCase())}catch(_){}}
+/* ===== v99 Edit assistant. The user writes a request (any language); the server (/agent: Gemini, Groq backup) answers with
+   commands; a small helper (round body, two eyes that blink and turn, two arms in the body colour) flies out of its button and
+   does each command on the timeline at the moment it is applied. One Undo brings everything back. Nothing runs by itself. ===== */
+var AG={busy:false,fast:false,wait:false,hist:[],left:null,kind:'',ti:0,hi:0},AGS=null;
+const AGB='#5ab4f0',AGD='#2f86c2',AGK='#06233a';
+/* ---- phase 0: what the assistant sees, and the commands it can use ---- */
+function edState(){const C=clList(),n=clLen(),lyr=[],song=!!(au.src&&!curVid);
+ try{if(L.length&&(S.length===L.length||(typeof RNG!=='undefined'&&RNG&&RNG.length===L.length))){for(let i=0;i<L.length&&lyr.length<40;i++){const o=lineSE(i).s-(CS||0);if(o>=-.3&&o<=n+.3)lyr.push([+o.toFixed(1),String(L[i]).slice(0,80)])}}}catch(_){}
+ return{len:+n.toFixed(2),red_line:+edPos().toFixed(2),
+  clips:C.map((q,k)=>{const o={n:k+1,start:+clStart(k).toFixed(2),len:+cW(q).toFixed(2)};if((q.sp||1)!==1)o.speed=q.sp;if(q.src){const S_=SRCS[q.src];o.kind=S_&&S_.t==='i'?'photo':'other video'}
+   if(q.lk&&lkOn(q.lk))o.look=LKF[q.lk.f]?LKF[q.lk.f][0]:'custom';if(k&&q.tx&&q.tx!=='none')o.transition_in=q.tx;return o}),
+  song:song?{bpm:BEAT.key===au.src&&BEAT.t.length>8&&BEAT.per>0?Math.round(60/BEAT.per):null,part_len:+(Math.min(CE,DUR||CE)-(CS||0)).toFixed(1)}:null,
+  video_sound:+edVV().toFixed(2),music_volume:song?+EDMUV.toFixed(2):null,
+  look:lkOn(EDLK)?{name:LKF[EDLK.f]?LKF[EDLK.f][0]:'custom',k:+(+EDLK.k).toFixed(2)}:null,
+  effects:EFX.map(e=>({name:FXL[e.f]?FXL[e.f][0]:'?',from:+e.o0.toFixed(2),to:+e.o1.toFixed(2)})),
+  title:($('ttl')&&$('ttl').value)||'',format:EDFILL?'fill':'framed',lyrics:lyr.length?lyr:undefined,
+  menus:{looks:LKF.map(x=>x[0]),effects:FXL.map(x=>x[0]),transitions:TRS.map(x=>x[0])}}}
+function agNum(v,a,b){if(v==null||v==='')return null;v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):null}
+function agIdx(list,s){if(s==null)return -1;s=String(s).toLowerCase().trim();if(!s)return -1;let i=list.findIndex(x=>x.toLowerCase()===s);
+ if(i<0)i=list.findIndex(x=>{x=x.toLowerCase();return x.indexOf(s)>=0||s.indexOf(x)>=0});return i}
+/* checks every command against what exists now; clip numbers and times are the ones the assistant saw */
+function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
+ const K=v=>{if(v==null)return null;if(String(v).toLowerCase()==='all')return 'all';v=Math.round(+v);return v>=1&&v<=n?v-1:null};
+ const LB=(c,d)=>String(c.label||d).slice(0,40),D=(v,d)=>v==null?d:v;
+ (Array.isArray(cmds)?cmds:[]).slice(0,40).forEach(c=>{if(!c||typeof c!=='object')return;const d=String(c.do||'').toLowerCase();let s=null,k;
+  if(d==='split'){const o=agNum(c.at,0,len);if(o!=null)s={t:'cut',o:o,b:1,l:LB(c,'Split')}}
+  else if(d==='split_beats'){s={t:'beats',ev:[1,2,4,8].indexOf(+c.every)>=0?+c.every:2,a:agNum(c.from,0,len),e:agNum(c.to,0,len),b:1,l:LB(c,'Cut on the beat')}}
+  else if(d==='auto_split')s={t:'auto',b:0,l:LB(c,'Auto split')};
+  else if(d==='delete'){k=K(c.clip);if(k!=null&&k!=='all')s={t:'del',k:k,b:2,l:LB(c,'Delete clip '+(k+1))}}
+  else if(d==='delete_range'){const a=agNum(c.from,0,len),e=agNum(c.to,0,len);if(a!=null&&e!=null&&e-a>=.2)s={t:'delr',a:a,e:e,b:2,l:LB(c,'Delete a part')}}
+  else if(d==='move'){k=K(c.clip);const to=Math.round(+c.to);if(k!=null&&k!=='all'&&to>=1)s={t:'move',k:k,to:Math.min(to,n),b:3,l:LB(c,'Move clip '+(k+1))}}
+  else if(d==='copy'){k=K(c.clip);if(k!=null&&k!=='all')s={t:'copy',k:k,b:3,l:LB(c,'Copy clip '+(k+1))}}
+  else if(d==='speed'){k=K(c.clip==null?'all':c.clip);const x=agNum(c.x,.25,4);if(k!=null&&x)s={t:'speed',k:k,x:Math.round(x*100)/100,b:4,l:LB(c,'Speed '+(Math.round(x*100)/100)+'x')}}
+  else if(d==='trim'){k=K(c.clip);const v=agNum(c.len,.3,3600);if(k!=null&&k!=='all'&&v)s={t:'trim',k:k,v:v,b:4,l:LB(c,'Shorten clip '+(k+1))}}
+  else if(d==='transition'){k=K(c.clip==null?'all':c.clip);const nm=String(c.name||'').toLowerCase(),i=TRS.findIndex(x=>x[0]===nm||x[1].toLowerCase()===nm);if(k!=null&&i>=0)s={t:'trans',k:k,v:TRS[i][0],b:5,l:LB(c,'Transition')}}
+  else if(d==='look'){const f=agIdx(LKF.map(x=>x[0]),c.name);k=c.clip==null?'all':K(c.clip);if(f>=0&&k!=null)s={t:'look',f:f,kk:D(agNum(c.k,0,1),.8),k:k,b:6,l:LB(c,'Look: '+LKF[f][0])}}
+  else if(d==='look_adjust'){const v={};['b','c','s','w'].forEach(q=>{const z=agNum(c[q],-1,1);if(z!=null)v[q]=z});const z=agNum(c.v,0,1);if(z!=null)v.v=z;if(Object.keys(v).length)s={t:'adj',v:v,b:6,l:LB(c,'Light and colour')}}
+  else if(d==='effect'){const f=agIdx(FXL.map(x=>x[0]),c.name);k=c.clip==null?null:K(c.clip);if(f>=0&&k!=='all'&&!(c.clip!=null&&k==null))s={t:'fx',f:f,k:k,a:agNum(c.from,0,1e4),e:agNum(c.to,0,1e4),kk:D(agNum(c.k,0,1),.8),b:7,l:LB(c,FXL[f][0])}}
+  else if(d==='volume'){const pc=v=>{if(v==null||v==='')return null;v=+v;if(!isFinite(v))return null;if(v>1)v/=100;return Math.max(0,Math.min(1,v))};const m=pc(c.music),v=pc(c.video);if(m!=null||v!=null)s={t:'vol',m:m,v:v,b:8,l:LB(c,'Volume')}}
+  else if(d==='title')s={t:'title',v:String(c.text==null?'':c.text).replace(/\s+/g,' ').trim().slice(0,40),b:8,l:LB(c,'Title')};
+  else if(d==='format')s={t:'fmt',v:c.fill!==false&&c.fill!=='false',b:8,l:LB(c,'Format')};
+  else if(d==='best_part'){if(au.src&&!curVid)s={t:'best',b:8,l:LB(c,'Best part')}}
+  else if(d==='clear'){const w=String(c.what||'').toLowerCase();if(/^(effects|look|title|transitions)$/.test(w))s={t:'clear',w:w,b:8,l:LB(c,'Remove '+w)}}
+  if(s)out.push(s);else skip.push(d||'?')});
+ if(out.some(s=>s.t==='auto'))for(let i=out.length-1;i>=0;i--){const s=out[i];if(s.t!=='auto'&&(['cut','beats','del','delr','move','copy','trim'].indexOf(s.t)>=0||(s.k!=null&&s.k!=='all'))){skip.push(s.t);out.splice(i,1)}}
+ out.forEach((s,i)=>s.i=i);out.sort((p,q)=>p.b-q.b||p.i-q.i);return{steps:out,skip:skip}}
+/* W = working copy of the clips during one run; _o = number of the clip in the list the assistant saw (pieces keep it) */
+function agW0(){return edCopyL().map((q,k)=>Object.assign(q,{_o:k}))}
+function agOrig(O,o){let acc=0;for(let k=0;k<O.length;k++){const w=cW(O[k]);if(o<acc+w||k===O.length-1)return{k:k,s:O[k].a+Math.max(0,Math.min(w,o-acc))*(O[k].sp||1)};acc+=w}return null}
+function agAt(W,i){let a=0;for(let j=0;j<i&&j<W.length;j++)a+=cW(W[j]);return a}
+function agGrp(W,k){const r=[];W.forEach((p,i)=>{if(p._o===k)r.push(i)});return r}
+function agCutAt(W,O,o){const r=agOrig(O,o);if(!r)return null;const i=W.findIndex(p=>p._o===r.k&&r.s>p.a+1e-3&&r.s<p.b-1e-3);if(i<0)return null;
+ const p=W[i],sp=p.sp||1;if((r.s-p.a)/sp<.2||(p.b-r.s)/sp<.2)return null;return{i:i,s:r.s,o:agAt(W,i)+(r.s-p.a)/sp}}
+function agCut(W,c){const p=W[c.i];W.splice(c.i,1,Object.assign({},p,{b:c.s}),Object.assign({},p,{a:c.s,tx:undefined,lk:p.lk?Object.assign({},p.lk):undefined}))}
+/* where a piece of the first list sat on the timeline the assistant saw */
+function agOrigOut(O,p){const k=p._o;if(typeof k!=='number'||k<0||!O[k])return -1;let acc=0;for(let j=0;j<k;j++)acc+=cW(O[j]);return acc+(p.a-O[k].a)/(O[k].sp||1)}
+function edSnapAg(){EDREDO=[];const s=edUState(1);EDUNDO.push(s);if(EDUNDO.length>40)EDUNDO.shift();return s}
+/* ---- the helper: drawing ---- */
+function agBlinkAt(now,seed){const T=3300,ph=(now+(seed||0))%T;return ph<160?Math.sin(ph/160*Math.PI):0}
+function agArm(x,sx,sy,hx,hy,r,side){const L1=r*.82,L2=r*.82;let dx=hx-sx,dy=hy-sy,d=Math.hypot(dx,dy);d=Math.max(r*.25,Math.min(d,L1+L2-.5));
+ const a=Math.atan2(dy,dx),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),e1=a+c,e2=a-c,x1=Math.cos(e1),x2=Math.cos(e2),e=(side<0?x1<x2:x1>x2)?e1:e2;
+ const ex=sx+Math.cos(e)*L1,ey=sy+Math.sin(e)*L1,fx=sx+Math.cos(a)*d,fy=sy+Math.sin(a)*d;
+ x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.lineTo(fx,fy);x.strokeStyle=AGD;x.lineWidth=r*.32;x.stroke();x.strokeStyle=AGB;x.lineWidth=r*.2;x.stroke();
+ x.beginPath();x.arc(fx,fy,r*.2,0,7);x.fillStyle=AGB;x.fill();x.lineWidth=Math.max(1,r*.06);x.strokeStyle=AGD;x.stroke()}
+function agBody(x,cx,cy,r,o,now){const H=o.hands||[];
+ [[-1,cx-r*.9,cy+r*.2],[1,cx+r*.9,cy+r*.2]].forEach((q,i)=>{const s=q[0],sx=q[1],sy=q[2],h=H[i]||{x:sx+s*r*.32,y:sy+r*.95+Math.sin(now/420+i*2)*r*.06};agArm(x,sx,sy,h.x,h.y,r,s)});
+ x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=AGB;x.fill();x.lineWidth=Math.max(1,r*.07);x.strokeStyle=AGD;x.stroke();
+ x.beginPath();x.arc(cx-r*.4,cy-r*.44,r*.2,0,7);x.fillStyle='rgba(255,255,255,.3)';x.fill();
+ const bl=o.blink!=null?o.blink:agBlinkAt(now,o.seed),th=o.turn||0;
+ [-.52,.52].forEach(e=>{const a=th+e,c=Math.cos(a);if(c<.1)return;const ex=cx+Math.sin(a)*r*.66,ey=cy-r*.08,rw=r*.25*c,rh=Math.max(r*.04,r*.32*(1-bl));
+  x.beginPath();x.ellipse(ex,ey,rw,rh,0,0,7);x.fillStyle='#fff';x.fill();
+  if(bl<.6){x.beginPath();x.arc(ex+(o.lx||0)*rw*.45,ey+(o.ly||0)*rh*.42,Math.min(rw*.9,r*.13),0,7);x.fillStyle=AGK;x.fill()}})}
+function agLayer(){const ex=$('edx');if(!ex)return null;let cv_=$('agcv');if(!cv_){cv_=document.createElement('canvas');cv_.id='agcv';cv_.onclick=()=>{AG.fast=true};ex.appendChild(cv_)}
+ const R=ex.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.round(R.width*dp),H_=Math.round(R.height*dp);
+ if(cv_.width!==W_||cv_.height!==H_){cv_.width=W_;cv_.height=H_}const x=cv_.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x:x,w:R.width,h:R.height,R:R}}
+function agPaint(now){const G=agLayer();if(!G)return;const x=G.x;x.clearRect(0,0,G.w,G.h);if(!AGS)return;const dt=Math.min(.05,Math.max(0,(now-(AGS.pt||now))/1000));AGS.pt=now;
+ if(AGS.gh){const g=AGS.gh;x.save();x.globalAlpha=Math.max(0,g.a);x.translate(g.x+g.w/2,g.y+g.h/2);x.scale(g.s,g.s);
+  x.fillStyle='#2a3038';x.fillRect(-g.w/2,-g.h/2,g.w,g.h);g.p.forEach(q=>{try{x.drawImage(q.img,q.sx,0,Math.min(q.sw,q.img.width-q.sx),q.img.height,q.dx-g.w/2,-g.h/2,q.dw,g.h)}catch(_){}});
+  x.lineWidth=2/g.s;x.strokeStyle='#fff';x.strokeRect(-g.w/2,-g.h/2,g.w,g.h);x.restore()}
+ if(AGS.fl){const f=AGS.fl,p=(now-f.t)/320;if(p>=1)AGS.fl=null;else{x.strokeStyle='rgba(255,255,255,'+(1-p)+')';x.lineWidth=2.5;x.beginPath();x.moveTo(f.x,f.y0);x.lineTo(f.x,f.y1);x.stroke()}}
+ AGS.sp=AGS.sp.filter(s=>(s.l-=dt)>0);AGS.sp.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=40*dt;const a=Math.min(1,s.l*2.5),z=s.z*(.6+.4*a);
+  x.strokeStyle='rgba(207,233,251,'+a+')';x.lineWidth=1.6;x.beginPath();x.moveTo(s.x-z,s.y);x.lineTo(s.x+z,s.y);x.moveTo(s.x,s.y-z);x.lineTo(s.x,s.y+z);x.stroke()});
+ if(AGS.st){const f=AGS.st;x.strokeStyle='rgba(207,233,251,.5)';x.lineWidth=1.5;for(let i=0;i<3;i++){const y_=AGS.y-AGS.r*.5+i*AGS.r*.5,o_=((now/90+i*7)%12);x.beginPath();x.moveTo(AGS.x-AGS.r*1.6-o_,y_);x.lineTo(AGS.x-AGS.r*2.6-o_,y_);x.stroke()}}
+ agBody(x,AGS.x,AGS.y+Math.sin(now/300)*1.5,AGS.r,AGS,now);
+ if(AGS.label){x.font='600 12px system-ui,sans-serif';const t_=AGS.label,w_=Math.min(G.w-16,x.measureText(t_).width+20),lx=Math.max(8+w_/2,Math.min(G.w-8-w_/2,AGS.x)),ly=AGS.y-AGS.r-26;
+  x.fillStyle='rgba(17,19,21,.92)';x.beginPath();if(x.roundRect)x.roundRect(lx-w_/2,ly,w_,22,11);else x.rect(lx-w_/2,ly,w_,22);x.fill();x.strokeStyle='#30343b';x.lineWidth=1;x.stroke();
+  x.fillStyle='#e8ecf0';x.textAlign='center';x.direction=/[֐-ࣿ]/.test(t_)?'rtl':'ltr';x.fillText(t_,lx,ly+15,w_-12);x.direction='ltr'}}
+function agSpark(px,py,n,sp){if(!AGS||AG.fast)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*(sp||60);AGS.sp.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:.5+Math.random()*.4,z:2+Math.random()*2.5})}}
+/* ---- the helper: moves ---- */
+function agE(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2}
+function agWait(ms){return new Promise(r=>setTimeout(r,AG.fast?0:ms))}
+function agTween(ms,fn){if(AG.fast){try{fn(1)}catch(_){}return Promise.resolve()}return new Promise(res=>{const t0=performance.now();
+ const f=now=>{const p=Math.min(1,(now-t0)/ms);try{fn(AG.fast?1:p)}catch(_){}agPaint(now);if(p<1&&!AG.fast)requestAnimationFrame(f);else res()};requestAnimationFrame(f)})}
+function agGeo(){const ex=$('edx').getBoundingClientRect(),tl=$('edtl').getBoundingClientRect(),c0=document.querySelector('#edtl .ecl'),cr=c0?c0.getBoundingClientRect():{top:tl.top+5,bottom:tl.top+53};
+ return{px:tl.left+tl.width/2-ex.left,top:cr.top-ex.top,bot:cr.bottom-ex.top,l:tl.left-ex.left,r:tl.right-ex.left,ex:ex}}
+function agHome(){const G=agGeo();return{x:G.px,y:G.top-AGS.r-12}}
+function agLerp(a,b,p){return{x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}
+function agRest(i){return{x:AGS.x+(i?1:-1)*AGS.r*1.22,y:AGS.y+AGS.r*1.15}}
+function agFly(x,y,ms){const x0=AGS.x,y0=AGS.y,arc=Math.min(60,Math.hypot(x-x0,y-y0)*.25);
+ return agTween(ms,p=>{const e=agE(p);AGS.x=x0+(x-x0)*e;AGS.y=y0+(y-y0)*e-Math.sin(Math.PI*p)*arc;AGS.lx=Math.max(-1,Math.min(1,(x-x0)/80))*(1-p);AGS.ly=Math.max(-1,Math.min(1,(y-y0)/80))*(1-p)})}
+function agScroll(o,ms){const a=edPos(),n=edEnd();o=Math.max(0,Math.min(Math.max(0,n-.03),o));if(Math.abs(o-a)<.01)return Promise.resolve();return agTween(ms,p=>{edGo(a+(o-a)*agE(p))})}
+async function agToTL(ms){const h=agHome();if(Math.hypot(AGS.x-h.x,AGS.y-h.y)>3)await agFly(h.x,h.y,ms||420)}
+function agHands(a,b,ms){const s0=[AGS.hands[0]||agRest(0),AGS.hands[1]||agRest(1)];return agTween(ms,p=>{const e=agE(p);AGS.hands=[a?agLerp(s0[0],a,e):s0[0],b?agLerp(s0[1],b,e):s0[1]]})}
+async function agFree(ms){const s0=[AGS.hands[0]||agRest(0),AGS.hands[1]||agRest(1)];await agTween(ms||200,p=>{AGS.hands=[agLerp(s0[0],agRest(0),agE(p)),agLerp(s0[1],agRest(1),agE(p))]});AGS.hands=[null,null]}
+/* picture of clip pieces (the timeline's own thumbnails), only the part on screen */
+function agGhost(ids){const G=agGeo(),dp=Math.min(2,window.devicePixelRatio||1),P=[];let x0=1e9,x1=-1e9,y0=0,h=0;
+ ids.forEach(i=>{const el=document.querySelector('#edtl .ecl[data-k="'+i+'"]');if(!el||!el.firstChild)return;const r=el.getBoundingClientRect(),l=Math.max(r.left-G.ex.left,G.l),rr=Math.min(r.right-G.ex.left,G.r);if(rr-l<2)return;
+  const cn=el.firstChild,k=cn.width/Math.max(1,r.width);P.push({img:cn,sx:(l-(r.left-G.ex.left))*k,sw:(rr-l)*k,X:l,dw:rr-l});x0=Math.min(x0,l);x1=Math.max(x1,rr);y0=r.top-G.ex.top;h=r.height});
+ if(!P.length)return null;P.forEach(q=>q.dx=q.X-x0);return{p:P,x:x0,y:y0,w:x1-x0,h:h,a:1,s:1}}
+function agGhostTo(tx,ty,ts,ms){const g=AGS.gh;if(!g)return Promise.resolve();const a={x:g.x,y:g.y,s:g.s};
+ return agTween(ms,p=>{const e=agE(p);g.x=a.x+(tx-a.x)*e;g.y=a.y+(ty-a.y)*e;g.s=a.s+(ts-a.s)*e;const cx=g.x+g.w/2,top=g.y+g.h/2-g.h*g.s/2;AGS.hands=[{x:cx-AGS.r*1.15,y:top+2},{x:cx+AGS.r*1.15,y:top+2}]})}
+/* the carried picture sits under the helper, at most 120 px wide */
+function agCarry(ms){const g=AGS.gh;if(!g)return Promise.resolve();const s=Math.min(1,120/Math.max(1,g.w));return agGhostTo(AGS.x-g.w/2,AGS.y+AGS.r*1.25+g.h*s/2-g.h/2,s,ms)}
+async function agStrike(G,act){AGS.ly=.9;const top={x:G.px+AGS.r*.9,y:AGS.y-AGS.r*.9},hit={x:G.px,y:G.top+16};await agHands(null,top,160);await agHands(null,hit,90);
+ act();AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:performance.now()};agSpark(G.px,G.top+10,6,70);await agFree(200);AGS.ly=0}
+async function agPaintGesture(x0,y0,act){let done=false;await agTween(700,p=>{const w=Math.sin(p*Math.PI*4);AGS.hands=[{x:AGS.x-AGS.r*1.5+w*AGS.r*.5,y:AGS.y-AGS.r*.7-Math.abs(w)*AGS.r*.3},{x:AGS.x+AGS.r*1.5+w*AGS.r*.5,y:AGS.y-AGS.r*.7-Math.abs(w)*AGS.r*.3}];
+  if(Math.random()<.35)agSpark(x0+(Math.random()-.5)*120,y0-Math.random()*160,1,30);if(!done&&p>=.45){done=true;act()}});if(!done)act();await agFree(200)}
+async function agToPreview(){const c_=$('cvw').getBoundingClientRect(),ex=$('edx').getBoundingClientRect();const x=c_.left+c_.width/2-ex.left,y=Math.min(c_.bottom-ex.top-40,agGeo().top-120);
+ if(Math.hypot(AGS.x-x,AGS.y-y)>3)await agFly(x,y,480);return{x:x,y:y}}
+/* ---- one run: every step is shown, then applied at the right moment ---- */
+async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.l;const G0=agGeo();
+ const grab=async(ids,keep)=>{const G=agGeo();AGS.ly=.8;await agFly(G.px,G.top-AGS.r-4,160);await agHands({x:G.px-AGS.r*1.15,y:G.top+3},{x:G.px+AGS.r*1.15,y:G.top+3},180);AGS.gh=agGhost(ids);if(!keep&&AGS.gh)AGS.gh.a=1};
+ if(s.t==='cut'){const c=agCutAt(W,O,s.o);if(!c)return 0;await agToTL();await agScroll(c.o,420);await agStrike(agGeo(),()=>{agCut(W,c);set()});return 1}
+ if(s.t==='beats'){if(!au.src||curVid){R.note.push('beats');return 0}AGS.turn=0;try{await beatScan()}catch(_){}if(!BEAT.t||!BEAT.t.length||BEAT.key!==au.src){R.note.push('beats');return 0}
+  const n=agAt(W,W.length),a=s.a!=null?s.a:.2,e=s.e!=null?s.e:n-.2,T=[];BEAT.t.forEach((t,i)=>{if(i%s.ev)return;const o=t-(CS||0);if(o>a&&o<e)T.push(o)});
+  await agToTL();let k=0;for(const o of T.slice(0,40)){const c=agCutAt(W,O,o);if(!c)continue;k++;AGS.label=s.l+' '+k;await agScroll(c.o,AG.fast?0:180);const G=agGeo();AGS.ly=.9;
+   await agHands(null,{x:G.px,y:G.top+16},90);agCut(W,c);set();AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:performance.now()};agSpark(G.px,G.top+10,3,60);await agHands(null,{x:G.px+AGS.r*.9,y:AGS.y-AGS.r*.6},80)}
+  await agFree(150);AGS.ly=0;return k?1:0}
+ if(s.t==='auto'){await agToTL();let fin=false;const n0=EDUNDO.length;const pr=Promise.resolve(edAutoSplit()).catch(()=>{}).then(()=>{fin=true});
+  while(!fin&&!AG.fast)await agTween(650,p=>{AGS.turn=p*Math.PI*2;AGS.ly=-.6});AGS.turn=0;AGS.ly=0;await pr;while(EDUNDO.length>n0)EDUNDO.pop();
+  R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));return 1}
+ if(s.t==='del'||s.t==='delr'){let ids;if(s.t==='delr'){const c1=agCutAt(W,O,s.a);if(c1){await agToTL();await agScroll(c1.o,380);await agStrike(agGeo(),()=>{agCut(W,c1);set()})}
+   const c2=agCutAt(W,O,s.e);if(c2){await agToTL();await agScroll(c2.o,380);await agStrike(agGeo(),()=>{agCut(W,c2);set()})}
+   ids=[];W.forEach((p,i)=>{const oo=agOrigOut(O,p),m=oo+cW(p)/2;if(oo>=0&&m>s.a&&m<s.e)ids.push(i)})}else ids=agGrp(W,s.k);
+  if(!ids.length)return 0;if(W.length-ids.length<1){R.note.push('keep');return 0}
+  await agToTL();await agScroll(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);await grab(ids);
+  const gone=new Set(ids);W=W.filter((p,i)=>!gone.has(i));R.W=W;set();await agCarry(300);
+  const g=AGS.gh;if(g){agSpark(g.x+g.w/2,g.y+g.h/2,10,90);await agTween(320,p=>{g.a=1-p;g.s*=.985})}AGS.gh=null;await agFree(180);await agToTL(260);return 1}
+ if(s.t==='move'||s.t==='copy'){const ids=agGrp(W,s.k);if(!ids.length)return 0;
+  await agToTL();await agScroll(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);await grab(ids,1);const P=ids.map(i=>W[i]);
+  if(s.t==='copy'){const cp=P.map(p=>Object.assign({},p,{_o:-100-s.k,lk:p.lk?Object.assign({},p.lk):undefined}));await agCarry(260);
+   const at=ids[ids.length-1]+1;await agScroll(agAt(W,at),420);W.splice(at,0,...cp);set();}
+  else{const gone=new Set(ids);W=W.filter((p,i)=>!gone.has(i));R.W=W;set();await agCarry(280);
+   const ord=[];W.forEach(p=>{if(ord.indexOf(p._o)<0)ord.push(p._o)});const t=Math.max(0,Math.min(ord.length,s.to-1));const at=t>=ord.length?W.length:W.findIndex(p=>p._o===ord[t]);
+   await agScroll(agAt(W,at),520);W.splice(at,0,...P);set()}
+  const G=agGeo(),g=AGS.gh;if(g){await agGhostTo(G.px-g.w/2,G.top,Math.min(1,90/Math.max(1,g.w)),200);agSpark(G.px,G.top+12,6,60);await agTween(160,p=>{g.a=1-p})}
+  AGS.gh=null;await agFree(160);await agToTL(240);return 1}
+ if(s.t==='speed'||s.t==='trim'){const ids=s.k==='all'?W.map((p,i)=>i):agGrp(W,s.k);if(!ids.length)return 0;await agToTL();
+  if(s.k!=='all')await agScroll(s.t==='trim'?Math.max(0,agAt(W,ids[ids.length-1])+cW(W[ids[ids.length-1]])-.3):agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);
+  const G=agGeo();await agHands({x:G.px-AGS.r*1.1,y:G.top+3},{x:G.px+AGS.r*1.1,y:G.top+3},180);let done=false;AGS.st=s.t==='speed'&&s.x>1;
+  const act=()=>{if(s.t==='speed')ids.forEach(i=>{W[i].sp=s.x});else{let left=s.v;const keep=[];ids.forEach(i=>{const p=W[i],w=cW(p);if(left<=.05)return;if(w>left+.02)p.b=p.a+left*(p.sp||1);left-=Math.min(w,left);keep.push(i)});
+   const drop=new Set(ids.filter(i=>keep.indexOf(i)<0));W=W.filter((p,i)=>!drop.has(i));R.W=W}set()};
+  await agTween(560,p=>{AGS.turn=s.t==='speed'?agE(p)*Math.PI*2:0;if(!done&&p>=.5){done=true;act()}});if(!done)act();AGS.turn=0;AGS.st=false;agSpark(G.px,G.top,6,60);await agFree(180);return 1}
+ if(s.t==='trans'){const ids=s.k==='all'?W.map((p,i)=>i).filter(i=>i>0):agGrp(W,s.k).slice(0,1).filter(i=>i>0);if(!ids.length){R.note.push('trans');return 0}
+  await agToTL();await agScroll(agAt(W,ids[0]),420);const G=agGeo();await agHands({x:G.px-AGS.r*1.6,y:G.top-6},{x:G.px+AGS.r*1.6,y:G.top-6},160);
+  await agHands({x:G.px-3,y:G.top-2},{x:G.px+3,y:G.top-2},120);ids.forEach(i=>{W[i].tx=s.v});set();agSpark(G.px,G.top,10,80);await agFree(200);return 1}
+ /* look, effects, sound, title, format: the helper goes to the picture and paints the change in */
+ if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
+  else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}if(e-a<.5){if(a+.5<=n)e=a+.5;else{a=Math.max(0,n-.5);e=n}}
+  const p_=agToPreview();await Promise.all([p_,agScroll(a+.1,480)]);const P=await p_;await agPaintGesture(P.x,P.y,()=>{EFX.push({f:s.f,o0:a,o1:e,k:s.kk});edTL()});return 1}
+ if(s.t==='vol'){const th=$('edth');let P;if(th&&th.offsetParent){const b=th.getBoundingClientRect(),ex=$('edx').getBoundingClientRect();P={x:b.left+b.width/2-ex.left,y:b.top-ex.top-AGS.r-10};await agFly(P.x+AGS.r,P.y,420)}else P=await agToPreview();
+  await agPaintGesture(P.x,P.y+40,()=>{if(s.m!=null)EDMUV=s.m;if(s.v!=null)EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}});return 1}
+ const P=await agToPreview();
+ await agPaintGesture(P.x,P.y,()=>{
+  if(s.t==='look'){if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}}
+  else if(s.t==='adj'){Object.assign(EDLK,s.v)}
+  else if(s.t==='title'){const t=$('ttl');if(t){t.value=s.v;try{t.dispatchEvent(new Event('input'))}catch(_){}}}
+  else if(s.t==='fmt'){if(!!EDFILL!==!!s.v)try{edFillSet(s.v)}catch(_){}}
+  else if(s.t==='best'){try{CUSER=1;hookUse(Math.max(5,Math.round(CE-CS)))}catch(_){}}
+  else if(s.t==='clear'){if(s.w==='effects'){EFX=[];edTL()}else if(s.w==='look'){EDLK=lkNew();W.forEach(p=>{delete p.lk});set()}else if(s.w==='title'){const t=$('ttl');if(t){t.value='';try{t.dispatchEvent(new Event('input'))}catch(_){}}}else if(s.w==='transitions'){W.forEach(p=>{p.tx='none'});set()}}});
+ return 1}
+async function agRun(P){if(AG.busy||!EDON)return 0;AG.busy=true;AG.fast=false;const ex=$('edx');ex.classList.add('agrun');au.pause();CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';
+ if(!$('edpn').hidden)try{edShow(null)}catch(_){}msg.textContent='';const snap=edSnapAg(),t0=performance.now();let done=0;const R={W:agW0(),O:null,note:[]};R.O=R.W.map(p=>Object.assign({},p));
+ const b=$('agb').getBoundingClientRect(),eR=ex.getBoundingClientRect();AGS={x:b.left+b.width/2-eR.left,y:b.top+b.height/2-eR.top,r:17,turn:0,lx:0,ly:0,hands:[null,null],label:'',gh:null,sp:[],fl:null,seed:700};
+ $('agb').classList.add('out');
+ try{await agToTL(520);for(const s of P.steps){if(!EDON)AG.fast=true;let ok=0;try{ok=await agStep(s,R)}catch(e){try{bug('agent_step',s.t+' '+String((e&&e.message)||e).slice(0,140))}catch(_){}}if(ok)done++}}
+ finally{try{edSet(R.W.length?R.W:agW0())}catch(_){}try{edTL()}catch(_){}AGS.label='';AGS.gh=null;
+  try{if(EDON&&!AG.fast){const b2=$('agb').getBoundingClientRect(),e2=ex.getBoundingClientRect();await agFly(b2.left+b2.width/2-e2.left,b2.top+b2.height/2-e2.top,460)}}catch(_){}
+  AGS=null;agPaint(performance.now());$('agb').classList.remove('out');ex.classList.remove('agrun');AG.busy=false;AG.fast=false}
+ if(!done&&EDUNDO[EDUNDO.length-1]===snap)EDUNDO.pop();
+ msg.textContent=done?'Assistant: done ✓ Undo brings it all back.':'Nothing was changed.';try{perf('agent','steps='+P.steps.length+' done='+done+' ms='+Math.round(performance.now()-t0))}catch(_){}
+ return{done:done,note:R.note}}
+/* ---- button and chat ---- */
+const AGCSS='#edx #agb{position:absolute;left:6px;bottom:8px;width:50px;height:50px;border-radius:50%;padding:0;margin:0;background:rgba(20,23,27,.92);border:1px solid #30343b;z-index:7;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}'+
+ '#edx #agb canvas{width:48px;height:48px;pointer-events:none;background:transparent;border-radius:0;aspect-ratio:auto}#edx.efs #agb{display:none}'+
+ '#edx #agp{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:min(64%,540px);z-index:95;background:#1c1f24;border:1px solid #30343b;border-radius:18px;display:flex;flex-direction:column;transform-origin:30px calc(100% - 30px);transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s;box-shadow:0 10px 30px rgba(0,0,0,.55)}'+
+ '#edx #agp.hide{transform:scale(.08);opacity:0;pointer-events:none}#edx #agh{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border-bottom:1px solid #2a2e34}#edx #agh canvas{width:36px;height:36px;flex:none;background:transparent;border-radius:0;aspect-ratio:auto}'+
+ '#edx #agh div{flex:1;display:flex;flex-direction:column;min-width:0}#edx #agh b{font:700 15px system-ui,sans-serif;color:#e8ecf0}#edx #agh small{font:12px system-ui,sans-serif;color:#8b939c}'+
+ '#edx #agx{width:44px;height:44px;flex:none;margin:0;padding:0;background:none;border:0;color:#aab2bb;display:flex;align-items:center;justify-content:center}'+
+ '#edx #agm{flex:1;min-height:150px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}'+
+ '#edx #agm .m{max-width:86%;padding:9px 12px;font:14px/1.45 system-ui,sans-serif;border-radius:16px;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}'+
+ '#edx #agm .u{align-self:flex-end;background:#5ab4f0;color:#06233a;border-bottom-right-radius:5px}#edx #agm .a{align-self:flex-start;background:#262a30;color:#e8ecf0;border-bottom-left-radius:5px}'+
+ '#edx #agm .w{align-self:flex-start;color:#8b939c;font:13px system-ui,sans-serif;padding:4px 2px}#edx #agm .ch{display:flex;flex-wrap:wrap;gap:8px}'+
+ '#edx #agm .ch button,#edx #agm .pb{width:auto;margin:0;padding:9px 13px;min-height:42px;border-radius:21px;background:#15181c;border:1px solid #30343b;color:#e8ecf0;font:13px system-ui,sans-serif;unicode-bidi:plaintext}'+
+ '#edx #agm .pb{align-self:flex-start;background:#e9c46a;color:#2a2105;border:0;font-weight:700}'+
+ '#edx #agr{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid #2a2e34}'+
+ '#edx #agin{flex:1;resize:none;min-height:44px;max-height:96px;margin:0;padding:11px 14px;border-radius:22px;background:#15181c;border:1px solid #30343b;color:#e8ecf0;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}'+
+ '#edx #ags{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;background:#5ab4f0;border:0;color:#06233a;display:flex;align-items:center;justify-content:center}#edx #ags .eic{width:22px;height:22px}'+
+ '#edx #agcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:96;background:transparent;border-radius:0;aspect-ratio:auto}#edx.agrun #agcv{pointer-events:auto}';
+function agInit(){if($('agb')||!$('eds'))return;const st=document.createElement('style');st.textContent=AGCSS;document.head.appendChild(st);
+ const b=document.createElement('button');b.id='agb';b.type='button';b.setAttribute('aria-label','Assistant');b.innerHTML='<canvas width="96" height="96"></canvas>';$('eds').appendChild(b);
+ b.onclick=()=>{if(AG.busy){AG.fast=true;return}if($('agp').classList.contains('hide'))agOpen();else agClose()};
+ const p=document.createElement('div');p.id='agp';p.className='hide';p.setAttribute('role','dialog');p.setAttribute('aria-label','Assistant');
+ p.innerHTML='<div id="agh"><canvas width="72" height="72"></canvas><div><b>Assistant</b><small id="agl">Tell me what to change</small></div><button id="agx" type="button" aria-label="Close">'+edIco('x')+'</button></div>'+
+  '<div id="agm" aria-live="polite"></div><div id="agr"><textarea id="agin" rows="1" dir="auto" maxlength="500" placeholder="Ask for any edit"></textarea><button id="ags" type="button" aria-label="Send">'+edIco('send')+'</button></div>';
+ $('edx').appendChild(p);$('agx').onclick=agClose;$('ags').onclick=()=>agSend();
+ $('agin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();agSend()}});
+ $('agin').addEventListener('input',()=>{const t=$('agin');t.style.height='auto';t.style.height=Math.min(96,t.scrollHeight)+'px'});
+ requestAnimationFrame(agTick)}
+function agTick(now){requestAnimationFrame(agTick);if(!EDON||now-AG.ti<55)return;AG.ti=now;
+ const b=$('agb');if(b&&b.offsetParent){const cn=b.firstChild,x=cn.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,96,96);
+  if(!AG.busy){x.setTransform(2,0,0,2,0,0);agBody(x,24,21,12,{seed:0,lx:Math.sin(now/1900)*.6,ly:Math.sin(now/2700)*.3,turn:AG.wait?now/260:Math.sin(now/3100)*.35},now)}}
+ const p=$('agp');if(p&&!p.classList.contains('hide')){const cn=p.querySelector('#agh canvas'),x=cn.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,72,72);x.setTransform(2,0,0,2,0,0);
+  agBody(x,18,15,9,{seed:900,lx:AG.wait?0:Math.sin(now/1500)*.5,ly:AG.wait?-.7:0,turn:AG.wait?now/220:0},now)}}
+function agMsg(r,t,btn){const m=$('agm');if(!m)return null;const d=document.createElement('div');d.className=r==='w'?'w':'m '+r;d.setAttribute('dir','auto');d.textContent=t;m.appendChild(d);
+ if(btn){const b=document.createElement('button');b.type='button';b.className='pb';b.textContent=btn[0];b.onclick=btn[1];m.appendChild(b)}
+ while(m.children.length>40)m.removeChild(m.firstChild);m.scrollTop=m.scrollHeight;return d}
+function agChips(){const lg=(navigator.language||'en').slice(0,2),A={ar:['قص على كل ضربتين','لون دافئ سينمائي','احذف المقطع 2','توهج خفيف على كل الفيديو'],
+ fr:['Coupe tous les 2 temps','Look chaud et cinéma','Supprime le clip 2','Lueur douce sur toute la vidéo']},E=['Cut on every 2 beats','Warm cinematic look','Delete clip 2','Soft glow on the whole video'];
+ const m=$('agm'),c=document.createElement('div');c.className='ch';(A[lg]||E).forEach(t=>{const b=document.createElement('button');b.type='button';b.setAttribute('dir','auto');b.textContent=t;b.onclick=()=>agSend(t);c.appendChild(b)});m.appendChild(c)}
+function agOpen(){agInit();const p=$('agp');if(!p)return;if(!$('agm').children.length){agMsg('a','Hi! Tell me what to change in your video, in any language. I do it on the timeline, and one Undo brings it back.');agChips()}
+ p.classList.remove('hide');try{hit('ag_open')}catch(_){}}
+function agClose(){const p=$('agp');if(p)p.classList.add('hide');try{$('agin').blur()}catch(_){}}
+function agLeft(){const l=$('agl');if(!l)return;l.textContent=AG.left!=null&&AG.kind!=='owner'?AG.left+' messages left today':'Tell me what to change'}
+async function agSend(txt){const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
+ box.value='';box.style.height='';agMsg('u',txt);if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
+ AG.hist.push({r:'u',t:txt.slice(0,300)});AG.wait=true;const wt=agMsg('w','Thinking…');try{hit('ag_send')}catch(_){}
+ let j=null;try{j=await acct('/agent',{msg:txt,state:edState(),hist:AG.hist.slice(-7,-1)},45000)}catch(e){j={_s:0,error:'net'}}
+ AG.wait=false;if(wt)wt.remove();
+ if(!j||j._s!==200||j.error){const e=(j&&j.error)||'';
+  if(e==='day_used'){if(j.kind==='free')agMsg('a','You used today\'s '+j.max+' free assistant messages. New ones tomorrow, or get Pro for many more every day.',PAYON?['Get Pro',()=>{try{openPro()}catch(_){}}]:null);else agMsg('a','You used today\'s assistant messages. New ones tomorrow.')}
+  else agMsg('a',e==='net'?'No connection. Check the internet and try again. Nothing was changed.':'The assistant is busy right now. Try again in a moment. Nothing was changed.');
+  if(e!=='day_used'&&e!=='net')try{bug('agent',(e||(j&&j._s)||'?')+'')}catch(_){}return}
+ AG.left=j.left;AG.kind=j.kind||'';agLeft();const say=String(j.say||'').slice(0,400),P=agParse(j.cmds);
+ agMsg('a',say||(P.steps.length?'On it.':'I could not turn that into an edit. Try a clip number or a time, for example: delete clip 2.'));AG.hist.push({r:'a',t:say.slice(0,300)});
+ if(!P.steps.length)return;if(P.skip.length)try{bug('agent_skip',P.skip.join(',').slice(0,120))}catch(_){}
+ agClose();await agWait(280);const r=await agRun(P);if(r&&r.note&&r.note.length){const n=r.note;
+  agMsg('a',n.indexOf('beats')>=0?'Cutting on the beat needs a song. Add music first.':n.indexOf('keep')>=0?'I kept at least one clip.':n.indexOf('trans')>=0?'The first clip has no cut before it, so it cannot have a transition.':'')}}
 /* time ruler above the timeline: same scroll and zoom as the clips; red dot = the red line */
 function edRuler(){const cv_=$('edru'),tl=$('edtl'),sc=$('edsc');if(!cv_||!tl)return;const w=tl.clientWidth,h=22,dp=Math.min(2,window.devicePixelRatio||1),pps=edPPS(),sl=sc?sc.scrollLeft:0,on=!!sc&&!!$('bgv').src;
  const key=w+'|'+pps.toFixed(3)+'|'+Math.round(sl)+'|'+on;if(key===EDRK||!w)return;EDRK=key;

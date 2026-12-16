@@ -192,3 +192,11 @@ for name in ["as_h264.mp4", "as_hevc.mp4"]:
  const th=await BRN.shotThumbs({times:[1,3.2,5,7]});o.thumbs=(th.th||[]).map(x=>x.length);
  return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % (p, name), 300))
     shot("7_autosplit_" + name.split(".")[0])
+
+# 7) Edit assistant (v99): a real request to /agent (Gemini, Groq backup); the helper does the steps on the timeline
+log("AGENT START", ev("""(()=>{try{CLSEL=-1;edSet([{a:0,b:clDur(),sp:1,src:0}]);EDLK=lkNew();window.__ag0=performance.now();agOpen();window.__agp=agSend('قسم الفيديو في الثانية 2 وزيد لون سينمائي');return 'sent, clips '+clList().length}catch(e){return 'ERR '+(e&&e.stack||e)}})()"""))
+for k in range(16):
+    time.sleep(2.5); shot(f"8_agent_{k}")
+    if k > 1 and ev("(!AG.wait&&!AG.busy)?'idle':'busy'") == 'idle': break
+log("AGENT", ev("""JSON.stringify({ms:Math.round(performance.now()-window.__ag0),clips:clList().map(q=>+q.a.toFixed(2)+'-'+(+q.b.toFixed(2))),look:LKF[EDLK.f][0],chat:[...$('agm').querySelectorAll('.m')].map(e=>e.className.slice(2)+': '+e.textContent).slice(-3),left:AG.left,kind:AG.kind,undo:EDUNDO.length})"""))
+log("AGENT UNDO", ev("(()=>{edUndo();return JSON.stringify({clips:clList().length,look:LKF[EDLK.f][0]})})()"))

@@ -17,6 +17,8 @@
 //   POST /portal  {did}               -> {url}  Stripe customer portal (cancel, change card)
 //   POST /yt      {did, url}          -> {title, len, video:{url}, audio:{url}|null}  YouTube link (RapidAPI, key in secret RAPIDAPI_KEY)
 //                                       free: 1 try per device ever, max 2 min; Pro: 5 a day, max 10 min; whole app: ~32 links a month (free plan = 100 units, 3 per link)
+//   POST /agent   {did, msg, state, hist}  -> {say, cmds:[{do,...}], left, kind}  Edit assistant: Gemini (Groq backup) turns a request into editing commands.
+//                                       free: 15 a day per device (40 per network), Pro: 300 a day, owner: 1000 a day. A failed answer is given back.
 //   GET  /ytget?u=URL                 -> streams a googlevideo.com file with CORS (only if the phone cannot fetch it directly)
 //   POST /err     {w, m, v, ua}       -> stores an app problem (where, message, app version, phone/browser), last 60 kept, shown on /stats
 //   GET  /count                                            -> {videos} total saved videos (public, for the home page)
@@ -28,8 +30,8 @@ const JOB_TR_MAX = 22; // about 10 minutes of audio (30 s parts) per Auto captio
 const FREE_COINS = 3, IP_DAY_CAP = 15, STYLE_FREE_CAP = 60, JOB_TTL = 30 * 60 * 1000, JOB_CALLS = 120, MAX_DEVICES = 3;
 const PRICE_EUR_CENTS = 499, TAX_CODE = "txcd_10103001", STRIPE_VERSION = "2026-04-22.dahlia";
 const SITE = "https://beatreelapp.github.io";
-const ACCT_ROUTES = ["/wall", "/yt", "/me", "/job", "/refund", "/checkout", "/claim", "/restore", "/portal"];
-const EVENTS = ["auto", "hook", "visit", "dev", "new", "app", "start", "export_music", "export_cap", "apk", "ai_tr", "ai_style", "pro_new", "clip", "ai_clip", "yt", "yt_ok", "tpl_1", "tpl_2", "fx_ai", "fx_local", "share_tiktok", "share_instagram", "share_whatsapp", "share_youtube", "share_facebook", "share_snapchat", "share_more", "tr_none", "tr_auto", "tr_fade", "tr_blur", "tr_zoom", "tr_whip", "tr_flash", "tr_shake", "tr_spin", "tr_glitch", "tr_leak"];
+const ACCT_ROUTES = ["/agent", "/wall", "/yt", "/me", "/job", "/refund", "/checkout", "/claim", "/restore", "/portal"];
+const EVENTS = ["auto", "hook", "visit", "dev", "new", "app", "start", "export_music", "export_cap", "apk", "ai_tr", "ai_style", "pro_new", "clip", "ai_clip", "yt", "yt_ok", "tpl_1", "tpl_2", "fx_ai", "fx_local", "share_tiktok", "share_instagram", "share_whatsapp", "share_youtube", "share_facebook", "share_snapchat", "share_more", "tr_none", "tr_auto", "tr_fade", "tr_blur", "tr_zoom", "tr_whip", "tr_flash", "tr_shake", "tr_spin", "tr_glitch", "tr_leak", "ag_open", "ag_send"];
 const ALLOWED = ["https://beatreelapp.github.io"];
 // Google Fonts the app offers; picks are counted as "f_<id>" so the menu can show the most used first
 const FONT_IDS = ["dirt", "glitch", "wet", "bang", "mono", "shade", "mark", "audio", "anton", "bebas", "mont", "pop", "archivo", "russo", "lilita", "right", "nsil", "nmint", "spice", "oshade", "fold", "tint", "ramp", "kaln"];
@@ -274,14 +276,14 @@ async function mood(env, body) {
 
 // Cloudflare FLUX draws the pictures (free neurons). Pictures come back as base64 JPEG.
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
-async function gemText(env, prompt, models) {
+async function gemText(env, prompt, models, temp) {
   if (!env.GEMINI_API_KEY) return null;
   for (const [m, ms] of models || GEMINI_MODELS) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
     try {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
         method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 3000, thinkingConfig: { thinkingLevel: "low" } } }),
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: temp == null ? 0.7 : temp, maxOutputTokens: 3000, thinkingConfig: { thinkingLevel: "low" } } }),
       });
       if (!r.ok) continue;
       const j = await r.json().catch(() => null);
@@ -649,6 +651,8 @@ const LABELS = [
   ["auto", "فيديو تلقائي من أغنية"],
   ["ai_story", "Dark Auto (خلفية مظلمة من الأغنية)"],
   ["ai_wall", "خلفيات حية AI"],
+  ["ai_agent", "مساعد المونتاج (طلبات)"],
+  ["ag_open", "  ↳ فتح المساعد"],
   ["pro_new", "اشتراكات Pro جديدة"],
 ];
 
@@ -807,6 +811,66 @@ async function ytProxy(req, url, cors, origin) {
   return new Response(r.body, { status: r.status, headers: out });
 }
 
+// Edit assistant: the user's request (any language) + a short description of the project (clips, times, names of looks,
+// effects and transitions, lyric lines) -> a short answer + commands the app checks and then shows being done.
+// Nothing from the video, picture or sound is sent. Own daily limits, not coins. A failed answer is given back.
+const AGENT_FREE = 15, AGENT_IP_FREE = 40, AGENT_PRO = 300, AGENT_OWNER = 1000;
+const AGENT_RULES =
+  "You are the editing assistant inside BeatReel, a phone video editor like CapCut. The user writes a request in any language " +
+  "(Arabic, Moroccan Darija, French, English...). Turn it into editing commands for the app. Use ONLY the commands below. Answer JSON only:\n" +
+  '{"say":"one or two short friendly sentences in the SAME language and dialect as the user: what you are doing, or one short question if the request is unclear","cmds":[{"do":"...","label":"2-4 words in the user\'s language, shown while the step runs"}]}\n' +
+  "TIMES are seconds on the timeline of PROJECT NOW. CLIP numbers are the numbers in PROJECT NOW (1 = first). Do not renumber after your own commands: the app keeps track.\n" +
+  "COMMANDS:\n" +
+  'split {"at":sec}  cut the video at this time\n' +
+  'split_beats {"every":1|2|4|8,"from":sec?,"to":sec?}  cut on the song\'s beats (only if there is a song)\n' +
+  'auto_split {}  cut where the camera shot changes (use alone)\n' +
+  'delete {"clip":n}  remove a clip\n' +
+  'delete_range {"from":sec,"to":sec}  remove a part of the video\n' +
+  'move {"clip":n,"to":n}  put clip n at position n (1 = first; last = number of clips)\n' +
+  'copy {"clip":n}  duplicate a clip right after itself\n' +
+  'speed {"clip":n or "all","x":0.5-3}\n' +
+  'trim {"clip":n,"len":sec}  keep only the first len seconds of the clip\n' +
+  'look {"name":one of menus.looks,"k":0-1,"clip":n?}  colour filter for the whole video, or one clip\n' +
+  'look_adjust {"b":-1..1,"c":-1..1,"s":-1..1,"w":-1..1,"v":0..1}  brightness, contrast, saturation, warmth, vignette for the whole video\n' +
+  'effect {"name":one of menus.effects,"clip":n?,"from":sec?,"to":sec?,"k":0-1}  no clip and no from/to = whole video; from/to are seconds of the video AFTER your clip commands\n' +
+  'transition {"name":one of menus.transitions,"clip":n or "all"}  transition into clip n (n >= 2), or on every cut\n' +
+  'volume {"music":0-1?,"video":0-1?}\n' +
+  'title {"text":"..."}  short title on the video ("" removes it)\n' +
+  'format {"fill":true|false}  true = the video fills the screen, false = framed\n' +
+  'best_part {}  use the strongest part of the song (only if there is a song)\n' +
+  'clear {"what":"effects"|"look"|"title"|"transitions"}\n' +
+  "RULES: use only clips, times and names that exist in PROJECT NOW and its menus; never invent clip numbers. Do exactly what was asked, nothing extra. " +
+  "Keep at least one clip. At most 40 commands. If the request needs to SEE or HEAR the content (for example 'delete the dark part', 'find the goal', " +
+  "'remove the silences', 'cut when he smiles'), or is unclear or impossible, give no cmds and say in one short sentence what the user can ask instead " +
+  "(a clip number, a time, or 'on the beat'). 'On the beat' = split_beats every 1 or 2. Slow = speed 0.5-0.8, fast = 1.5-2. " +
+  "Warm/cinematic/vintage/dark/black and white map to the closest look name. If the user only greets or asks what you can do, give no cmds and answer in one or two sentences with examples.";
+async function agent(env, b, did, row, body, req) {
+  const kind = row ? (/^owner/.test(row.sub || "") ? "owner" : "pro") : "free", ip = await ipKey(req);
+  const max = kind === "owner" ? AGENT_OWNER : kind === "pro" ? AGENT_PRO : AGENT_FREE;
+  if (body.peek) return { body: { kind, max, left: await b.agLeft(did, kind, ip, max) } };
+  const msg = String(body.msg || "").replace(/\s+/g, " ").trim().slice(0, 500);
+  if (!msg) return { status: 400, body: { error: "text_required" } };
+  const state = JSON.stringify(body.state && typeof body.state === "object" ? body.state : {}).slice(0, 14000);
+  const hist = Array.isArray(body.hist) ? body.hist.slice(-6).map((h) => (h && h.r === "a" ? "ASSISTANT: " : "USER: ") + String((h && h.t) || "").replace(/\s+/g, " ").slice(0, 300)) : [];
+  const use = await b.agUse(did, kind, ip, max);
+  if (!use.ok) return { status: 402, body: { error: "day_used", kind, max, left: 0, reset: resetIn() } };
+  const back = async () => { try { await b.agUndo(did, kind, ip); } catch (_) {} };
+  const prompt = AGENT_RULES + "\nPROJECT NOW (JSON):\n" + state + (hist.length ? "\nCHAT SO FAR:\n" + hist.join("\n") : "") + "\nUSER: " + msg;
+  let plan = await gemText(env, prompt, GEMINI_MODELS.slice(0, 2), 0.3), via = "gemini";
+  if (!plan || typeof plan !== "object" || (!Array.isArray(plan.cmds) && typeof plan.say !== "string")) {
+    via = "llm";
+    try {
+      const out = await llm(env, { messages: [{ role: "user", content: prompt }], max_tokens: 1500, temperature: 0.3 });
+      const mm = /\{[\s\S]*\}/.exec((out && out.response) || "");
+      plan = mm ? JSON.parse(mm[0]) : null;
+    } catch (_) { plan = null; }
+  }
+  if (!plan || typeof plan !== "object") { await back(); await stub(env).err("agent-server", "agent", "no plan from text AI", "api", "server").catch(() => {}); return { status: 503, body: { error: "busy" } }; }
+  const cmds = (Array.isArray(plan.cmds) ? plan.cmds : []).filter((c) => c && typeof c === "object" && typeof c.do === "string").slice(0, 40);
+  await count(env, "ai_agent", "");
+  return { body: { say: String(plan.say || "").slice(0, 500), cmds, via, kind, max, left: use.left } };
+}
+
 // Live wallpaper: the user's idea (any language) becomes ONE picture (text AI writes the picture prompt and picks the
 // moving effect, Cloudflare FLUX draws it); the app adds the motion itself. Own limits, not coins:
 // free = 2 tries per device ever, Pro = 2 a day, owner = 5 a day. A failed try is given back.
@@ -863,6 +927,7 @@ async function account(env, route, body, req) {
     const st = await subStatus(env, b, row, force);
     return ACTIVE.includes(st) ? row : null;
   };
+  if (route === "/agent") return agent(env, b, did, await proRow(false), body, req);
   if (route === "/wall") return wall(env, b, did, await proRow(false), body, req);
   if (route === "/yt") return yt(env, b, did, !!(await proRow(false)), body, req);
   if (route === "/me") {
@@ -958,6 +1023,8 @@ export class Bank extends DurableObject {
     q.exec("CREATE TABLE IF NOT EXISTS wall (did TEXT, day TEXT, n INTEGER, PRIMARY KEY (did, day))");
     q.exec("CREATE TABLE IF NOT EXISTS wallfree (k TEXT PRIMARY KEY, n INTEGER)");
     q.exec("CREATE TABLE IF NOT EXISTS ytm (month TEXT PRIMARY KEY, n INTEGER, f INTEGER DEFAULT 0)");
+    q.exec("CREATE TABLE IF NOT EXISTS agent (did TEXT, day TEXT, n INTEGER, PRIMARY KEY (did, day))");
+    q.exec("CREATE TABLE IF NOT EXISTS agentip (ip TEXT, day TEXT, n INTEGER, PRIMARY KEY (ip, day))");
   }
   ytCan(did, pro, ip) {
     const mo = today().slice(0, 7), m = this.one("SELECT n, f FROM ytm WHERE month = ?", mo) || { n: 0, f: 0 };
@@ -999,12 +1066,30 @@ export class Bank extends DurableObject {
     if (kind === "free") ["d:" + did, "i:" + ip].forEach((k) => this.sql.exec("UPDATE wallfree SET n = MAX(0, n - 1) WHERE k = ?", k));
     else this.sql.exec("UPDATE wall SET n = MAX(0, n - 1) WHERE did = ? AND day = ?", did, today());
   }
+  // Edit assistant messages: per device per day, plus a cap per network for free users
+  agLeft(did, kind, ip, max) {
+    if (kind === "free") { const q = this.one("SELECT n FROM agentip WHERE ip = ? AND day = ?", ip, today()); if (q && q.n >= AGENT_IP_FREE) return 0; }
+    const r = this.one("SELECT n FROM agent WHERE did = ? AND day = ?", did, today()); return Math.max(0, max - (r ? r.n : 0));
+  }
+  agUse(did, kind, ip, max) {
+    const left = this.agLeft(did, kind, ip, max);
+    if (left <= 0) return { ok: false };
+    this.sql.exec("INSERT INTO agent (did, day, n) VALUES (?, ?, 1) ON CONFLICT (did, day) DO UPDATE SET n = n + 1", did, today());
+    if (kind === "free") this.sql.exec("INSERT INTO agentip (ip, day, n) VALUES (?, ?, 1) ON CONFLICT (ip, day) DO UPDATE SET n = n + 1", ip, today());
+    return { ok: true, left: left - 1 };
+  }
+  agUndo(did, kind, ip) {
+    this.sql.exec("UPDATE agent SET n = MAX(0, n - 1) WHERE did = ? AND day = ?", did, today());
+    if (kind === "free") this.sql.exec("UPDATE agentip SET n = MAX(0, n - 1) WHERE ip = ? AND day = ?", ip, today());
+  }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   clean() {
     const old = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
     this.sql.exec("DELETE FROM used WHERE day < ?", old);
     this.sql.exec("DELETE FROM ipuse WHERE day < ?", old);
     this.sql.exec("DELETE FROM jobs WHERE exp < ?", Date.now() - 864e5);
+    this.sql.exec("DELETE FROM agent WHERE day < ?", old);
+    this.sql.exec("DELETE FROM agentip WHERE day < ?", old);
   }
   coins(did, max) { const r = this.one("SELECT n FROM used WHERE did = ? AND day = ?", did, today()); return Math.max(0, max - (r ? r.n : 0)); }
   newJob(did, pro, ip, max) {
