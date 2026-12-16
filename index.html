@@ -1115,8 +1115,10 @@ var SFT=(function(){
 function drawSoft(){SFT.draw(SJ)}
 /* ===== Orbit Edit (SJ 10, Pro): the user's video in a still square frame on black, TikTok edit look ===== */
 const OF={x:30,y:340,w:660,h:660};var OGR=null,OFT=210,OFV=830;
+/* Edit frame: 'fill' (default) = the video fills the whole 9:16 picture; 'boxed' = the older framed look, kept as an option */
+var EDFILL=(function(){try{return localStorage.getItem('br_edfill')!=='0'}catch(_){return true}})();
 /* smart frame: the Edit frame takes the shape of the video (square, 4:5, tall) and stays still */
-function ofFit(vw,vh){const a=vw&&vh?vh/vw:1;const full=a>=1.7;/* a 9:16 video fills the whole picture: no second frame around it */let w=full?720:660,h=full?1280:a<1.08?660:a<1.5?Math.round(660*Math.min(a,1.25)):1040;const y=full?0:a>=1.5?150:Math.round(120+(1280-180-h)/2);
+function ofFit(vw,vh){const a=vw&&vh?vh/vw:1;const full=a>=1.7||EDFILL;/* a 9:16 video fills the whole picture: no second frame around it */let w=full?720:660,h=full?1280:a<1.08?660:a<1.5?Math.round(660*Math.min(a,1.25)):1040;const y=full?0:a>=1.5?150:Math.round(120+(1280-180-h)/2);
  if(!(OF.w===w&&OF.h===h&&OF.y===y)){OF.x=(720-w)/2;OF.y=y;OF.w=w;OF.h=h;FLM=null;SCV=null;try{OBC.clear()}catch(_){}}
  OFT=Math.max(0,OF.y-130);OFV=Math.min(1280-OFT,OF.h+170);edCrop()}
 function edCrop(){try{cv.style.setProperty('--ofty',(-OFT/1280*100)+'%');const a=$('vadd').style;a.left=(OF.x/720*100)+'%';a.width=(OF.w/720*100)+'%';a.top=((OF.y-OFT)/OFV*100)+'%';a.height=(OF.h/OFV*100)+'%';if(typeof EDFIT==='function')EDFIT()}catch(_){}}
@@ -2118,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v94';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v95';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3465,14 +3467,16 @@ function edPanel(p){const pn=$('edpn');edRestore();edMove($('cvw'),$('eds'));pn.
   edMove($('lyt'),$('edly'));edMove($('ttl'),$('edtt'))}
  else if(p==='tr')trPanel(H_);
  else{H_('<div class="lb" style="display:none">TEMPLATE</div><div class="r" id="edtp" style="display:none"></div><div class="lb">BACKGROUND</div><div class="r" id="edbg"></div><div class="r"><button id="edw0">Light: one shimmer</button><button id="edw1">Light: waves</button></div>'+
-  '<div class="lb">VIDEO</div><div class="r"><label for="vf" class="btn" id="edcv" style="width:auto;flex:0 0 auto;margin:0;padding:8px 12px;border-radius:12px;background:#22262c;border:1px solid #30343b;font:600 13px system-ui,sans-serif;color:#e8eaed">🔄 Change video</label><button id="edzm">🔍 Zoom video</button></div>');
+  '<div class="lb">VIDEO</div><div class="r"><label for="vf" class="btn" id="edcv" style="width:auto;flex:0 0 auto;margin:0;padding:8px 12px;border-radius:12px;background:#22262c;border:1px solid #30343b;font:600 13px system-ui,sans-serif;color:#e8eaed">🔄 Change video</label><button id="edzm">🔍 Zoom video</button></div>'+
+  '<div class="lb">FRAME</div><div class="r"><button id="edfl1">▭ Fill screen</button><button id="edfl0">▢ Framed</button></div>'+
+  '<div class="r"><button id="edrmv" style="color:#ff9b9b">🗑 Remove video</button></div>');
   const tp=['None','Film look','Velocity'];$('edtp').innerHTML=tp.map((n,i)=>'<button type="button" data-t="'+i+'"><img src="/img/ui/tp'+i+'.webp" alt=""><span style="font:500 11px system-ui,sans-serif">'+n+'</span></button>').join('');
   $('edtp').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$('tpl').value=b.getAttribute('data-t');$('tpl').dispatchEvent(new Event('change'));edUI()};
   $('edbg').innerHTML=OBGS.map((o,i)=>'<button type="button" data-b="'+i+'" aria-label="'+o[0]+'" style="background:'+(o[1]?'rgb('+o[1].join(',')+')':'#000')+'"></button>').join('');
   $('edbg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;$('obg').value=b.getAttribute('data-b');$('obg').dispatchEvent(new Event('change'));edUI()};
   $('edw0').onclick=()=>{$('obw').value='0';$('obw').dispatchEvent(new Event('change'));edUI()};$('edw1').onclick=()=>{$('obw').value='1';$('obw').dispatchEvent(new Event('change'));edUI()};
   trendPanel(pn);
-  $('edcv').addEventListener('click',()=>{try{$('vf').value=''}catch(_){}});$('edzm').onclick=()=>{if($('bgv').src)openVA()}}
+  $('edcv').addEventListener('click',()=>{try{$('vf').value=''}catch(_){}});$('edzm').onclick=()=>{if($('bgv').src)openVA()};$('edfl1').onclick=()=>edFillSet(true);$('edfl0').onclick=()=>edFillSet(false);$('edrmv').onclick=()=>edRemoveVideo()}
  edUI()}
 function edShow(p,keep){if(!keep&&p&&p===EDP&&!$('edpn').hidden)p=null;EDP=p;ETOPEN=p==='tx'&&EDON;document.querySelectorAll('#edbar [data-p]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-p')===p));
  if(!p){edRestore();edMove($('cvw'),$('eds'));$('edpn').innerHTML='';$('edpn').hidden=true;edTL();return}$('edpn').hidden=false;if(p==='tx')EDLOCK=false;edPanel(p);$('edpn').insertAdjacentHTML('afterbegin','<button id="edpx" aria-label="Close">✕</button>'+(p==='tx'?'<button id="edok" aria-label="Done">✔</button>':''));$('edpx').onclick=()=>edShow(null);
@@ -3530,6 +3534,20 @@ function edCopy(){const L=edCopyL();if(CLSEL<0)return;edSnap();const q=L[CLSEL];
 function edMoveC(dir){const L=edCopyL(),k=CLSEL,j=k+dir;if(k<0||j<0||j>=L.length)return;edSnap();const q=L[k];L[k]=L[j];L[j]=q;CLSEL=j;edSet(L);edGo(clStart(j));msg.textContent='Clip '+(k+1)+' is now clip '+(j+1)+' ✓';try{hit('ed_move')}catch(_){}}
 function edSpeed(v){const L=edCopyL();if(CLSEL<0)return;edSnap();L[CLSEL].sp=v;edSet(L);edGo(clStart(CLSEL));msg.textContent='Speed '+v+'x ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_sp')}catch(_){}}
 function edPPS(){const tl=$('edtl'),w=(tl&&tl.clientWidth)||300,n=clLen()||1;if(!EPPS)EPPS=Math.max(12,Math.min(120,w*2/n));return EPPS}
+/* Frame option: fill the picture (default) or keep the framed look */
+function edFillSet(on){EDFILL=!!on;try{localStorage.setItem('br_edfill',on?'1':'0')}catch(_){}
+ const b=$('bgv'),has=!!(b.src&&b.videoWidth);if(SJ==10)ofFit(has?b.videoWidth:(on?9:1),has?b.videoHeight:(on?16:1));edCrop();
+ msg.textContent=on?'Frame: fill screen ✓':'Frame: framed ✓';try{hit(on?'ed_fill':'ed_boxed')}catch(_){}}
+/* Remove the whole video (all its clips), then the empty frame is shown again so another video can be added */
+function edRemoveVideo(){if(!$('bgv').src){msg.textContent='There is no video to remove.';return}
+ if(!confirm('Remove this video and all its clips? You can add another video after.'))return;
+ try{au.pause()}catch(_){}try{edSnap()}catch(_){}
+ const b=$('bgv');try{b.pause();b.removeAttribute('src');b.load()}catch(_){}
+ try{OVL.forEach(o=>{try{URL.revokeObjectURL(o.url)}catch(_){}});OVL=[];EDOSEL=-1}catch(_){}
+ VOK=false;SH=[];SHK='';SHSEL=0;TRK=[];TRKK='';clList();CLSEL=-1;EDMSEL=false;
+ try{$('vadj').hidden=true}catch(_){}
+ try{if(SJ==10)ofFit(EDFILL?9:1,EDFILL?16:1);edCrop();etBtn();edBar();edTL()}catch(_){}
+ msg.textContent='Video removed. Tap the empty frame to add another one.';try{hit('ed_rm')}catch(_){}}
 /* ---- extra videos and photos ---- */
 function edPickMedia(rep){let i=$('edaf');if(!i){i=document.createElement('input');i.type='file';i.id='edaf';i.accept='video/*,image/*';i.hidden=true;document.body.appendChild(i);
   i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)edAddMedia(f,i._rep);i.value=''}}
