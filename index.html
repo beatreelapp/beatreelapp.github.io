@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v100';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v101';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3829,6 +3829,10 @@ function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
   else if(d==='format')s={t:'fmt',v:c.fill!==false&&c.fill!=='false',b:8,l:LB(c,'Format')};
   else if(d==='best_part'){if(au.src&&!curVid)s={t:'best',b:8,l:LB(c,'Best part')}}
   else if(d==='clear'){const w=String(c.what||'').toLowerCase();if(/^(effects|look|title|transitions)$/.test(w))s={t:'clear',w:w,b:8,l:LB(c,'Remove '+w)}}
+  else if(d==='add')s={t:'add',b:9,l:LB(c,'Add a clip')};
+  else if(d==='music_cut'){const w=String(c.at||'').toLowerCase(),m=/before/.test(w)?0:/after/.test(w)?1:-1;if(m>=0&&au.src&&!curVid)s={t:'mcut',m:m,b:9,l:LB(c,m?'Cut the music after the red line':'Cut the music before the red line')}}
+  else if(d==='music_volume'){const w=String(c.dir||'').toLowerCase(),up=/up|louder|raise/.test(w)?.25:/down|lower|quieter/.test(w)?-.25:null,v=c.value!=null&&isFinite(+c.value)?+c.value:null;if(au.src&&!curVid&&(up!=null||v!=null)){const nv=v==null?null:Math.max(0,Math.min(1,v>1?v/100:v));s={t:'mvol',d:up,set:nv,b:9,l:LB(c,up>0?'Louder music':up<0?'Quieter music':'Music volume')}}}
+  else if(d==='video_sound'){const o=String(c.on).toLowerCase();const on=c.on===true||o==='true'||o==='on'||o==='1',off=c.on===false||o==='false'||o==='off'||o==='0';if(on||off)s={t:'vsnd',on:on,b:9,l:LB(c,on?'Video sound on':'Video sound off')}}
   if(s)out.push(s);else skip.push(d||'?')});
  if(out.some(s=>s.t==='auto'))for(let i=out.length-1;i>=0;i--){const s=out[i];if(s.t!=='auto'&&(['cut','beats','del','delr','move','copy','trim'].indexOf(s.t)>=0||(s.k!=null&&s.k!=='all'))){skip.push(s.t);out.splice(i,1)}}
  out.forEach((s,i)=>s.i=i);out.sort((p,q)=>p.b-q.b||p.i-q.i);return{steps:out,skip:skip}}
@@ -3856,10 +3860,80 @@ function agRest(i){const A=AGS,k=agK(),j=i?2:1;return A.surf!=null?{x:A.x+AGL[j]
 function agFeet(now){const A=AGS,k=agK();if(!A.F)A.F=AGL.map(l=>({x:A.x+l.r*k,y:A.surf!=null?A.surf:A.y+13*k,st:-1,sx:0,tx:0}));
  const sc=$('edsc');if(A.onTL&&sc){const sl=sc.scrollLeft;if(A.sl!=null&&Math.abs(sl-A.sl)<500){const d=sl-A.sl;A.F.forEach(f=>{f.x-=d;f.sx-=d;f.tx-=d})}A.sl=sl}else A.sl=null;
  A.F.forEach((f,i)=>{const id=A.x+AGL[i].r*k;if(A.surf==null){f.x=A.x+AGL[i].r*.55*k;f.y=A.y+13*k;f.st=-1;return}
-  if(f.st>=0){const p=(now-f.st)/130;if(p>=1){f.x=f.tx;f.y=A.surf;f.st=-1}else{f.x=f.sx+(f.tx-f.sx)*p;f.y=A.surf-Math.sin(Math.PI*p)*8*k}}
+  if(f.st>=0){const p=(now-f.st)/130;if(p>=1){f.x=f.tx;f.y=A.surf;f.st=-1;agStepSnd(now)}else{f.x=f.sx+(f.tx-f.sx)*p;f.y=A.surf-Math.sin(Math.PI*p)*8*k}}
   else{f.y=A.surf;if(Math.abs(f.x-id)>9*k){const g=(i===0||i===2)?0:1;if(!A.F.some((o,j)=>o.st>=0&&((j===0||j===2)?0:1)!==g)){f.sx=f.x;f.tx=id+Math.sign(id-f.x)*5*k;f.st=now}}}});
  const D=A.F.map(f=>({x:f.x,y:f.y}));if(A.hands[0])D[1]=A.hands[0];if(A.hands[1])D[2]=A.hands[1];
  if(A.carry){D[0]={x:A.x-28*k,y:A.y+10*k};D[3]={x:A.x+28*k,y:A.y+10*k}}return D}
+/* ---- v101: sounds, light effects, shattering (approved design: lab/helper-preview.html) ---- */
+var AGSOUND=true,AGLST=0,AGA=null;
+function agAud(){if(!AGSOUND||!AG.user)return null;try{if(!AGA)AGA=new(window.AudioContext||window.webkitAudioContext)();if(AGA.state==='suspended')AGA.resume();return AGA}catch(_){return null}}
+function agNoise(dur,f0,f1,vol,type){const a=agAud();if(!a)return;try{const n=a.createBufferSource(),b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;
+ const f=a.createBiquadFilter();f.type=type||'bandpass';f.Q.value=1.1;const g=a.createGain(),t=a.currentTime;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);n.stop(t+dur)}catch(_){}}
+function agTone(f0,f1,dur,vol,type){const a=agAud();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}catch(_){}}
+const AGSN={swish:()=>agNoise(.16,900,7000,.45),snap:()=>agTone(1600,700,.05,.18,'square'),whoosh:()=>agNoise(.34,300,1800,.3,'lowpass'),pop:()=>agTone(380,950,.1,.28),thump:()=>agTone(170,55,.16,.45),
+ crack:()=>{for(let i=0;i<6;i++)setTimeout(()=>agNoise(.05,2500+Math.random()*3500,1400,.25),i*30)},
+ step:()=>{const f=900+Math.random()*500;agTone(f,f*.55,.035,.07,'triangle');agNoise(.03,3000,1800,.05)},hop:()=>agNoise(.22,500,2200,.18,'lowpass'),land:()=>agTone(150,70,.1,.25),
+ blur:()=>agNoise(.6,6000,800,.08,'lowpass'),hum:()=>{agTone(260,330,1.6,.05);agTone(390,495,1.6,.03)},reveal:()=>{agTone(660,1320,.5,.1);agNoise(.6,3000,9000,.05,'highpass')},ping:()=>agTone(1200,1800,.12,.12)};
+function agS(n){try{if(AGSN[n])AGSN[n]()}catch(_){}}
+function agStepSnd(now){if(now-AGLST>45){AGLST=now;agS('step')}}
+function agSoundBtn(){const sb=document.createElement('button');sb.id='agsn';sb.type='button';sb.setAttribute('aria-label','Sound');sb.textContent='🔊';sb.onclick=()=>{AGSOUND=!AGSOUND;sb.textContent=AGSOUND?'🔊':'🔇'};$('agx').before(sb)}
+function agBack(p){const c1=1.7,c3=2.7;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)}
+function agGhostDraw(x,g,plain){x.save();x.globalAlpha=Math.max(0,g.a);x.translate(g.x+g.w/2,g.y+g.h/2);x.scale(g.s,g.s);x.fillStyle='#2a3038';x.fillRect(-g.w/2,-g.h/2,g.w,g.h);
+ g.p.forEach(q=>{try{x.drawImage(q.img,q.sx,0,Math.min(q.sw,q.img.width-q.sx),q.img.height,q.dx-g.w/2,-g.h/2,q.dw,g.h)}catch(_){}});
+ if(!plain){x.lineWidth=2/g.s;x.strokeStyle='#fff';x.strokeRect(-g.w/2,-g.h/2,g.w,g.h)}x.restore()}
+/* the clip breaks into falling pieces */
+function agShatter(g){const sn=document.createElement('canvas');sn.width=Math.max(2,Math.ceil(g.w*2));sn.height=Math.max(2,Math.ceil(g.h*2));const q=sn.getContext('2d');q.scale(2,2);
+ agGhostDraw(q,{p:g.p,x:0,y:0,w:g.w,h:g.h,s:1,a:1},true);const cols=6,rows=2,cw=g.w/cols,ch=g.h/rows;AGS.shd=AGS.shd||[];
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)AGS.shd.push({sn:sn,sx:i*cw,sy:j*ch,sw:cw,sh:ch,x:g.x+i*cw,y:g.y+j*ch,vx:(i-(cols-1)/2)*38+(Math.random()-.5)*40,vy:-50-Math.random()*130,r:0,vr:(Math.random()-.5)*7,l:1.1})}
+/* the title letters fly out of the helper into the picture */
+function agLetters(text){const cvEl=$('cv'),ex=$('edx').getBoundingClientRect();if(!cvEl||AG.fast||!text)return Promise.resolve();
+ const r0=cvEl.getBoundingClientRect(),X=r0.left-ex.left,Y=r0.top-ex.top,G=agLayer();if(!G)return Promise.resolve();const x=G.x;x.font='700 26px system-ui,sans-serif';
+ const chars=Array.from(text).slice(0,30),full=x.measureText(chars.join('')).width,tx=X+r0.width/2-full/2,ty=Y+r0.height*.1;let acc=0;
+ AGS.lt=chars.map((ch,i)=>{const w=x.measureText(ch).width,L={ch:ch,x0:AGS.x,y0:AGS.y-AGS.r,x1:tx+acc,y1:ty,t0:i*45,d:520};acc+=w;return L});
+ AGS.ltT=performance.now();return agTween(520+chars.length*45,()=>{}).then(()=>{AGS.lt=null})}
+/* the picture blurs under shimmering dots, the colour changes under the blur, then the sharp picture comes back from the top */
+async function agFx(label,act){const cvEl=$('cv'),ex=$('edx').getBoundingClientRect();
+ if(!cvEl||!cvEl.width||AG.fast){act();return}
+ const r0=cvEl.getBoundingClientRect(),R={x:r0.left-ex.left,y:r0.top-ex.top,w:r0.width,h:r0.height};
+ const SM=document.createElement('canvas');SM.width=Math.max(8,Math.round(cvEl.width/4));SM.height=Math.max(8,Math.round(cvEl.height/4));
+ const f={R:R,S:SM,a:0,dots:0,pill:0,edge:-1,txt:label};AGS.fx=f;
+ await agTween(600,p=>{const e=agE(p);f.a=e;f.dots=e;f.pill=e});
+ agS('blur');agS('hum');
+ await agTween(1700,p=>{const w=Math.sin(p*Math.PI*5);f.a=1;f.dots=1;f.pill=1;AGS.hands=[{x:AGS.x-18+w*4,y:AGS.y-24},{x:AGS.x+18+w*4,y:AGS.y-24}]});
+ act();await agWait(140);
+ agS('reveal');
+ await agTween(850,p=>{const e=agE(p);f.edge=e;f.pill=1-Math.min(1,p*2.5);f.dots=1-e});
+ AGS.fx=null;AGS.hands=[null,null]}
+/* the walk-on-the-picture assistant text box and the helper's extra drawings */
+function agAsk(t,btn){const p=$('agp');if(!p)return;agMsg('a',t,btn);p.classList.remove('hide');const m=$('agm');if(m)m.scrollTop=m.scrollHeight}
+function agExtra(x,now,dt){const A=AGS;if(!A)return;
+ if(A.trOn&&A.gh){A.tr=A.tr||[];A.tr.push({x:A.gh.x,y:A.gh.y,w:A.gh.w*A.gh.s,h:A.gh.h*A.gh.s,t:now})}
+ if(A.tr&&A.tr.length){A.tr=A.tr.filter(t=>now-t.t<420);A.tr.forEach(t=>{const a=1-(now-t.t)/420;x.strokeStyle='rgba(90,180,240,'+(a*.45).toFixed(3)+')';x.lineWidth=1.6;x.beginPath();if(x.roundRect)x.roundRect(t.x,t.y,t.w,t.h,5);else x.rect(t.x,t.y,t.w,t.h);x.stroke()})}
+ if(A.bl){const p=(now-A.bl.t)/300;if(p>=1)A.bl=null;else{const b=A.bl,yy=b.y0+(b.y1-b.y0)*Math.min(1,p*1.6);x.save();x.lineCap='round';x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=9;x.beginPath();x.moveTo(b.x-12,b.y0);x.lineTo(b.x+12,yy);x.stroke();x.strokeStyle='#fff';x.lineWidth=2.4;x.beginPath();x.moveTo(b.x-12,b.y0);x.lineTo(b.x+12,yy);x.stroke();x.restore()}}
+ if(A.thr){const p=(now-A.thr.t)/700;if(p>=1)A.thr=null;else{const h=A.thr,n=24,m=Math.min(1,p*1.5);x.save();x.shadowColor=AGB;x.shadowBlur=8;x.strokeStyle='#cfe9fb';x.lineWidth=1.6;x.beginPath();
+  for(let i=0;i<=n*m;i++){const u=i/n,px=h.x-34+68*u,py=h.y-88*u*(1-u);if(i)x.lineTo(px,py);else x.moveTo(px,py)}x.stroke();x.restore()}}
+ if(A.wv){const w=A.wv,p=(now-w.t)/700;if(p>=1)A.wv=null;else{const f=w.f0+(w.f1-w.f0)*agE(Math.min(1,p*1.2));x.save();x.beginPath();x.rect(w.x0,w.y,w.x1-w.x0,w.h);x.clip();x.fillStyle='rgba(90,180,240,'+(.55*(1-p*.4)).toFixed(3)+')';
+  for(let k=w.x0+4;k<w.x1-4;k+=4){const h=(3+8*Math.abs(Math.sin(k*.21)*Math.cos(k*.053)))*Math.max(.15,f)*1.6;x.fillRect(k,w.y+w.h/2-h/2,2,h)}x.restore()}}
+ if(A.cutS){const c=A.cutS,p=(now-c.t)/500;if(p>=1)A.cutS=null;else{x.save();x.globalAlpha=1-p;x.fillStyle='rgba(17,19,21,.9)';x.fillRect(c.a,c.y,c.b-c.a,c.h);x.restore()}}
+ if(A.gl){const g=A.gl,p=(now-g.t)/900;if(p>=1)A.gl=null;else{x.save();x.globalAlpha=1-p;x.strokeStyle='#e9c46a';x.lineWidth=2.5;x.shadowColor='#e9c46a';x.shadowBlur=12*(1-p);x.beginPath();if(x.roundRect)x.roundRect(g.x-2,g.y-2,g.w+4,g.h+4,7);else x.rect(g.x-2,g.y-2,g.w+4,g.h+4);x.stroke();x.restore()}}
+ if(A.shd&&A.shd.length){A.shd=A.shd.filter(s=>(s.l-=dt)>0);A.shd.forEach(s=>{s.vy+=900*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;x.save();x.globalAlpha=Math.min(1,s.l*1.6);x.translate(s.x+s.sw/2,s.y+s.sh/2);x.rotate(s.r);x.drawImage(s.sn,s.sx*2,s.sy*2,s.sw*2,s.sh*2,-s.sw/2,-s.sh/2,s.sw,s.sh);x.restore()})}
+ if(A.lt){x.save();x.font='700 26px system-ui,sans-serif';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=6;x.fillStyle='#fff';x.textAlign='left';
+  A.lt.forEach(L=>{const q=(now-A.ltT-L.t0)/L.d;if(q<=0)return;const e=agE(Math.min(1,q)),px=L.x0+(L.x1-L.x0)*e,py=L.y0+(L.y1-L.y0)*e-Math.sin(Math.PI*Math.min(1,q))*70;x.fillText(L.ch,px,py)});x.restore()}
+ const f=A.fx;if(f){const R=f.R;try{f.S.getContext('2d').drawImage($('cv'),0,0,f.S.width,f.S.height)}catch(_){}
+  const top=f.edge>0?R.y+R.h*f.edge:R.y;x.save();x.beginPath();if(x.roundRect)x.roundRect(R.x,R.y,R.w,R.h,12);else x.rect(R.x,R.y,R.w,R.h);x.clip();
+  x.save();x.beginPath();x.rect(R.x,top,R.w,R.y+R.h-top);x.clip();x.globalAlpha=f.a;x.drawImage(f.S,R.x,R.y,R.w,R.h);x.restore();
+  if(f.dots>0){const sp=9,t=now/1000,band=((t*95)%(R.w+R.h+160))-80;for(let j=0;j*sp<R.h;j++)for(let i=0;i*sp<R.w;i++){const px=R.x+i*sp+4.5,py=R.y+j*sp+4.5;if(py<top)continue;
+   const sh=(Math.sin(i*.45+t*1.7)+Math.sin(j*.38-t*1.3)+Math.sin((i+j)*.21+t*2.1))/3,bd=Math.max(0,1-Math.abs((px-R.x)+(py-R.y)*.6-band)/38);const a=f.dots*(.08+.34*(.5+.5*sh)+.5*bd);if(a<.03)continue;
+   x.fillStyle='rgba(255,255,255,'+a.toFixed(3)+')';x.beginPath();x.arc(px,py,1+.45*(.5+.5*sh)+.6*bd,0,7);x.fill()}}
+  if(f.pill>0){const cx=R.x+R.w/2,cy=R.y+R.h*.46;x.save();x.globalAlpha=f.pill;x.font='600 12px system-ui,sans-serif';const txt=f.txt+'...',w=x.measureText(txt).width+44;x.beginPath();if(x.roundRect)x.roundRect(cx-w/2,cy-16,w,32,16);else x.rect(cx-w/2,cy-16,w,32);
+   x.fillStyle='rgba(14,16,19,.72)';x.fill();x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;x.stroke();agOrb(x,cx-w/2+17,cy,8,now,10);x.fillStyle='#eef2f5';x.textAlign='center';x.fillText(txt,cx+8,cy+4);x.restore()}
+  x.restore()}}
+async function agStrike(G,act){const k=agK();await agHands(null,{x:G.px+10*k,y:AGS.y-14*k},150);await agHands(null,{x:G.px+1,y:G.top+18},90);
+ AGS.bl={x:G.px,y0:G.top-8,y1:G.bot+8,t:performance.now()};agS('swish');act();agS('snap');AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:performance.now()};agSpark(G.px,G.top+10,6,70);await agFree(180)}
+function agFly(x,y,ms){const x0=AGS.x,y0=AGS.y,arc=Math.min(70,30+Math.hypot(x-x0,y-y0)*.2);AGS.surf=null;AGS.onTL=false;AGS.F=null;agS('hop');
+ return agTween(ms,p=>{const e=agE(p);AGS.x=x0+(x-x0)*e;AGS.y=y0+(y-y0)*e-Math.sin(Math.PI*p)*arc}).then(()=>agS('land'))}
 function agDraw(x,now){const A=AGS,k=agK(),by=A.y+(A.surf!=null&&!A.carry?Math.sin(now/260)*1.2*k:0),D=agFeet(now);
  x.strokeStyle='#c9d3dd';x.lineWidth=2*k;x.lineCap='round';x.lineJoin='round';
  AGL.forEach((l,i)=>agLeg(x,A.x+l.h*k,by+4*k,D[i].x,D[i].y,k,l.r<0?1:-1));agOrb(x,A.x,by,A.r,now,A.spd||(A.surf==null?3:6))}
@@ -3874,7 +3948,7 @@ function agPaint(now){const G=agLayer();if(!G)return;const x=G.x;x.clearRect(0,0
  AGS.sp=AGS.sp.filter(s=>(s.l-=dt)>0);AGS.sp.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=40*dt;const a=Math.min(1,s.l*2.5),z=s.z*(.6+.4*a);
   x.strokeStyle='rgba(207,233,251,'+a+')';x.lineWidth=1.6;x.beginPath();x.moveTo(s.x-z,s.y);x.lineTo(s.x+z,s.y);x.moveTo(s.x,s.y-z);x.lineTo(s.x,s.y+z);x.stroke()});
  if(AGS.st){x.strokeStyle='rgba(207,233,251,.5)';x.lineWidth=1.5;for(let i=0;i<3;i++){const y_=AGS.y-AGS.r*.5+i*AGS.r*.5,o_=((now/90+i*7)%12);x.beginPath();x.moveTo(AGS.x-AGS.r*1.6-o_,y_);x.lineTo(AGS.x-AGS.r*2.6-o_,y_);x.stroke()}}
- agDraw(x,now);
+ agExtra(x,now,dt);agDraw(x,now);
  if(AGS.label){x.font='600 12px system-ui,sans-serif';const t_=AGS.label+(AGS.dots?'.'.repeat(1+Math.floor(now/350)%3):''),w_=Math.min(G.w-16,x.measureText(AGS.label+'...').width+20),lx=Math.max(8+w_/2,Math.min(G.w-8-w_/2,AGS.x)),ly=AGS.y-AGS.r-28;
   x.fillStyle='rgba(17,19,21,.92)';x.beginPath();if(x.roundRect)x.roundRect(lx-w_/2,ly,w_,22,11);else x.rect(lx-w_/2,ly,w_,22);x.fill();x.strokeStyle='#30343b';x.lineWidth=1;x.stroke();
   x.fillStyle='#e8ecf0';x.textAlign='center';x.direction=/[֐-ࣿ]/.test(t_)?'rtl':'ltr';x.fillText(t_,lx,ly+15,w_-12);x.direction='ltr'}}
@@ -3890,8 +3964,6 @@ function agHome(){const G=agGeo();return{x:G.px,y:G.top-17*agK()}}
 function agLerp(a,b,p){return{x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}
 function agLand(surf,onTL){AGS.surf=surf;AGS.onTL=!!onTL;AGS.F=null;AGS.sl=null}
 /* a jump: legs tucked in the air, an arc between two places */
-function agFly(x,y,ms){const x0=AGS.x,y0=AGS.y,arc=Math.min(70,30+Math.hypot(x-x0,y-y0)*.2);AGS.surf=null;AGS.onTL=false;AGS.F=null;
- return agTween(ms,p=>{const e=agE(p);AGS.x=x0+(x-x0)*e;AGS.y=y0+(y-y0)*e-Math.sin(Math.PI*p)*arc})}
 function agScroll(o,ms){const a=edPos(),n=edEnd();o=Math.max(0,Math.min(Math.max(0,n-.03),o));if(Math.abs(o-a)<.01)return Promise.resolve();return agTween(ms,p=>{edGo(a+(o-a)*agE(p))})}
 function agBodyTo(y,ms){const y0=AGS.y;return agTween(ms,p=>{AGS.y=y0+(y-y0)*agE(p)})}
 async function agToTL(ms){const h=agHome(),G=agGeo();if(Math.hypot(AGS.x-h.x,AGS.y-h.y)>3||AGS.surf==null){if(Math.hypot(AGS.x-h.x,AGS.y-h.y)>3)await agFly(h.x,h.y,ms||420);agLand(G.top,true)}}
@@ -3908,18 +3980,21 @@ function agGhostTo(tx,ty,ts,ms){const g=AGS.gh;if(!g)return Promise.resolve();co
 /* lift: the helper rises with the clip picture under it (at most 120 px wide), the back legs hang */
 function agLift(ms){const g=AGS.gh,k=agK(),y0=AGS.y,y1=agHome().y-36*k;AGS.carry=true;if(!g)return agBodyTo(y1,ms);const s=Math.min(1,120/Math.max(1,g.w)),a={x:g.x,y:g.y,s:g.s};
  return agTween(ms,p=>{const e=agE(p);AGS.y=y0+(y1-y0)*e;const tx=AGS.x-g.w/2,ty=AGS.y+15*k+g.h*s/2-g.h/2;g.x=a.x+(tx-a.x)*e;g.y=a.y+(ty-a.y)*e;g.s=a.s+(s-a.s)*e;agHold()})}
-async function agStrike(G,act){const k=agK();await agHands(null,{x:G.px+10*k,y:AGS.y-14*k},150);await agHands(null,{x:G.px+1,y:G.top+18},90);
- act();AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:performance.now()};agSpark(G.px,G.top+10,6,70);await agFree(180)}
 async function agPaintGesture(x0,y0,act){let done=false;const k=agK();AGS.spd=12;await agTween(700,p=>{const w=Math.sin(p*Math.PI*4);AGS.hands=[{x:AGS.x-(14+w*6)*k,y:AGS.y-(12+Math.abs(w)*6)*k},{x:AGS.x+(14-w*6)*k,y:AGS.y-(12+Math.abs(w)*6)*k}];
   if(Math.random()<.35)agSpark(x0+(Math.random()-.5)*120,y0-Math.random()*160,1,30);if(!done&&p>=.45){done=true;act()}});if(!done)act();AGS.spd=0;await agFree(200)}
 /* stand on the bottom edge of the picture to change it */
 async function agToPreview(){const c_=$('cvw').getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),k=agK(),surf=Math.min(c_.bottom-ex.top-6,agGeo().top-90),x=c_.left+c_.width/2-ex.left,y=surf-17*k;
  if(Math.hypot(AGS.x-x,AGS.y-y)>3)await agFly(x,y,480);agLand(surf,false);return{x:x,y:y}}
 /* ---- one run: every step is shown, then applied at the right moment ---- */
+/* one step of a run: the helper walks, does it, and the change lands at the right moment */
 async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.l;
  if(typeof s.k==='number'&&!agGrp(W,s.k).length&&R.gone.indexOf(s.k)>=0){const ord=[];W.forEach(p=>{if(ord.indexOf(p._o)<0)ord.push(p._o)});if(s.k<ord.length)s.k=ord[s.k]}
  const grab=async(ids)=>{const G=agGeo(),k=agK();await agBodyTo(G.top-12*k,140);await agHands({x:G.px-AGS.r*1.15,y:G.top+3},{x:G.px+AGS.r*1.15,y:G.top+3},170);AGS.gh=agGhost(ids)};
- const down=async()=>{AGS.carry=false;AGS.gh=null;await agFree(160);await agBodyTo(agHome().y,180)};
+ const down=async()=>{AGS.carry=false;AGS.trOn=false;AGS.gh=null;await agFree(160);await agBodyTo(agHome().y,180)};
+ const ex_=()=>$('edx').getBoundingClientRect();
+ const elOf=i=>document.querySelector('#edtl .ecl[data-k="'+i+'"]');
+ const musicRow=()=>{const m=document.querySelector('#edtl .emu');if(!m)return null;const e=ex_(),r=m.getBoundingClientRect();return{x0:r.left-e.left,x1:r.right-e.left,y0:r.top-e.top,y1:r.bottom-e.top}};
+ const toMusic=async()=>{const m=musicRow();if(!m)return null;const G=agGeo(),k=agK();await agToTL();await agFly(G.px,m.y0-17*k,420);agLand(m.y0,false);return{m:m,G:G}};
  if(s.t==='cut'){const c=agCutAt(W,O,s.o);if(!c)return 0;await agToTL();await agScroll(c.o,420);await agStrike(agGeo(),()=>{agCut(W,c);set()});return 1}
  if(s.t==='beats'){if(!au.src||curVid){R.note.push('beats');return 0}try{await beatScan()}catch(_){}if(!BEAT.t||!BEAT.t.length||BEAT.key!==au.src){R.note.push('beats');return 0}
   const n=agAt(W,W.length),a=s.a!=null?s.a:.2,e=s.e!=null?s.e:n-.2,T=[];BEAT.t.forEach((t,i)=>{if(i%s.ev)return;const o=t-(CS||0);if(o>a&&o<e)T.push(o)});
@@ -3935,9 +4010,9 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
   if(!ids.length)return 0;if(W.length-ids.length<1){R.note.push('keep');return 0}
   await agToTL();await agScroll(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);await grab(ids);
   const gone=new Set(ids);if(s.t==='del')R.gone.push(s.k);W=W.filter((p,i)=>!gone.has(i));R.W=W;set();await agLift(300);
-  const g=AGS.gh;if(g){agSpark(g.x+g.w/2,g.y+g.h/2,10,90);await agTween(320,p=>{g.a=1-p;g.s*=.985})}await down();return 1}
+  const g=AGS.gh;if(g){AGS.gh=null;agShatter(g);agS('crack');agSpark(g.x+g.w/2,g.y+g.h/2,14,110)}await agWait(320);await down();return 1}
  if(s.t==='move'||s.t==='copy'){const ids=agGrp(W,s.k);if(!ids.length)return 0;
-  await agToTL();await agScroll(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);await grab(ids);const P=ids.map(i=>W[i]);
+  await agToTL();await agScroll(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);await grab(ids);AGS.trOn=true;const P=ids.map(i=>W[i]);
   if(s.t==='copy'){const cp=P.map(p=>Object.assign({},p,{_o:-100-s.k,lk:p.lk?Object.assign({},p.lk):undefined}));await agLift(260);
    const at=ids[ids.length-1]+1;await agScroll(agAt(W,at),420);W.splice(at,0,...cp);set()}
   else{const gone=new Set(ids);W=W.filter((p,i)=>!gone.has(i));R.W=W;set();await agLift(280);
@@ -3946,29 +4021,88 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};AGS.label=s.
   const G=agGeo(),g=AGS.gh;if(g){await Promise.all([agGhostTo(G.px-g.w/2,G.top,Math.min(1,90/Math.max(1,g.w)),200),agBodyTo(agHome().y-6*agK(),200)]);agSpark(G.px,G.top+12,6,60);await agTween(160,p=>{g.a=1-p})}
   await down();return 1}
  if(s.t==='speed'||s.t==='trim'){const ids=s.k==='all'?W.map((p,i)=>i):agGrp(W,s.k);if(!ids.length)return 0;await agToTL();
-  if(s.k!=='all')await agScroll(s.t==='trim'?Math.max(0,agAt(W,ids[ids.length-1])+cW(W[ids[ids.length-1]])-.3):agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);
-  const G=agGeo();await agHands({x:G.px-AGS.r*1.1,y:G.top+3},{x:G.px+AGS.r*1.1,y:G.top+3},180);let done=false;AGS.st=s.t==='speed'&&s.x>1;AGS.spd=s.t==='speed'?Math.max(2,6*s.x):6;
   const act=()=>{if(s.t==='speed')ids.forEach(i=>{W[i].sp=s.x});else{let left=s.v;const keep=[];ids.forEach(i=>{const p=W[i],w=cW(p);if(left<=.05)return;if(w>left+.02)p.b=p.a+left*(p.sp||1);left-=Math.min(w,left);keep.push(i)});
    const drop=new Set(ids.filter(i=>keep.indexOf(i)<0));W=W.filter((p,i)=>!drop.has(i));R.W=W}set()};
-  await agTween(560,p=>{if(!done&&p>=.5){done=true;act()}});if(!done)act();AGS.st=false;AGS.spd=0;agSpark(G.px,G.top,6,60);await agFree(180);return 1}
+  const e0=elOf(ids[0]),e1=elOf(ids[ids.length-1]),ex=ex_(),k=agK(),G=agGeo();
+  if(s.t==='speed'&&e0&&e1){/* the helper runs along the clip: fast for x > 1, slowly for slow motion */
+   const xa=e0.getBoundingClientRect().left-ex.left+10,xb=e1.getBoundingClientRect().right-ex.left-10,y=G.top-17*k,a0=AGS.x,a1=AGS.y;
+   await agTween(320,p=>{AGS.x=a0+(xa-a0)*agE(p);AGS.y=a1+(y-a1)*agE(p)});
+   AGS.hands=[null,null];AGS.spd=s.x>1?14:3;AGS.st=s.x>1;let done=false;const dur=Math.max(500,Math.min(1600,Math.abs(xb-xa)/(s.x>1?.9:.35)));
+   await agTween(dur,p=>{AGS.x=xa+(xb-xa)*p;if(!done&&p>=.5){done=true;act();agS('pop')}});if(!done)act();AGS.st=false;AGS.spd=0;agSpark(xb,G.top,6,60);await agFree(180);return 1}
+  if(s.k!=='all')await agScroll(s.t==='trim'?Math.max(0,agAt(W,ids[ids.length-1])+cW(W[ids[ids.length-1]])-.3):agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);
+  if(s.t==='trim'&&e1){/* the helper pushes the clip's edge with its legs */
+   const e2=elOf(ids[ids.length-1]),ex2=ex_(),xb=e2.getBoundingClientRect().right-ex2.left-6,a0=AGS.x;let done=false;
+   await agTween(320,p=>{AGS.x=a0+(xb-AGS.r*1.2-a0)*agE(p)});
+   await agTween(300,p=>{const w=Math.sin(p*Math.PI)*7;AGS.hands=[{x:AGS.x+AGS.r*1.2+w,y:AGS.y-3},{x:AGS.x+AGS.r*1.2+w,y:AGS.y+7}];if(!done&&p>=.5){done=true;act();agS('thump')}});
+   if(!done)act();AGS.hands=[null,null];await agFree(160);return 1}
+  const G2=agGeo();await agHands({x:G2.px-AGS.r*1.1,y:G2.top+3},{x:G2.px+AGS.r*1.1,y:G2.top+3},180);let done=false;AGS.st=s.t==='speed'&&s.x>1;AGS.spd=s.t==='speed'?Math.max(2,6*s.x):6;
+  await agTween(560,p=>{if(!done&&p>=.5){done=true;act()}});if(!done)act();AGS.st=false;AGS.spd=0;agSpark(G2.px,G2.top,6,60);await agFree(180);return 1}
  if(s.t==='trans'){const ids=s.k==='all'?W.map((p,i)=>i).filter(i=>i>0):agGrp(W,s.k).slice(0,1).filter(i=>i>0);if(!ids.length){R.note.push('trans');return 0}
-  await agToTL();await agScroll(agAt(W,ids[0]),420);const G=agGeo();await agHands({x:G.px-AGS.r*1.5,y:G.top-6},{x:G.px+AGS.r*1.5,y:G.top-6},160);
-  await agHands({x:G.px-3,y:G.top-2},{x:G.px+3,y:G.top-2},120);ids.forEach(i=>{W[i].tx=s.v});set();agSpark(G.px,G.top,10,80);await agFree(200);return 1}
- /* look, effects, sound, title, format: the helper jumps onto the picture and paints the change in */
+  await agToTL();await agScroll(agAt(W,ids[0]),420);const e=elOf(ids[0]),ex3=ex_(),G=agGeo(),k=agK();
+  const sx=e?e.getBoundingClientRect().left-ex3.left:G.px,a0=AGS.x,y=G.top-17*k;
+  await agTween(300,p=>{AGS.x=a0+(sx-a0)*agE(p);AGS.y=AGS.y+(y-AGS.y)*agE(p)});
+  await agHands({x:sx-6,y:G.top-6},{x:sx+6,y:G.top-6},160);
+  AGS.thr={x:sx,y:G.top-6,t:performance.now()};agS('ping');
+  let done=false;await agTween(700,p=>{if(!done&&p>=.4){done=true;ids.forEach(i=>{W[i].tx=s.v});set();agSpark(sx,G.top,10,80)}});if(!done){ids.forEach(i=>{W[i].tx=s.v});set()}
+  await agFree(200);return 1}
  if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
   else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}if(e-a<.5){if(a+.5<=n)e=a+.5;else{a=Math.max(0,n-.5);e=n}}
-  const p_=agToPreview();await Promise.all([p_,agScroll(a+.1,480)]);const P=await p_;await agPaintGesture(P.x,P.y,()=>{EFX.push({f:s.f,o0:a,o1:e,k:s.kk});edTL()});return 1}
- if(s.t==='vol'){const th=$('edth');let P;if(th&&th.offsetParent){const b=th.getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),k=agK(),surf=b.top-ex.top;P={x:b.left+b.width/2-ex.left+6,y:surf-17*k};await agFly(P.x,P.y,420);agLand(surf,false)}else P=await agToPreview();
+  await Promise.all([agToPreview(),agScroll(a+.1,480)]);
+  await agFx(FXL[s.f]?FXL[s.f][0]:'Effect',()=>{EFX.push({f:s.f,o0:a,o1:e,k:s.kk});edTL()});return 1}
+ if(s.t==='look'){await agToPreview();await agFx('يصنع اللون',()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
+ if(s.t==='vol'){const th=$('edth');let P;if(th&&th.offsetParent){const b=th.getBoundingClientRect(),k=agK(),surf=b.top-ex_().top;P={x:b.left+b.width/2-ex_().left+6,y:surf-17*k};await agFly(P.x,P.y,420);agLand(surf,false)}else P=await agToPreview();
   await agPaintGesture(P.x,P.y+40,()=>{if(s.m!=null)EDMUV=s.m;if(s.v!=null)EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}});return 1}
+ if(s.t==='add'){/* the helper opens the phone picker (only the user can choose a file), then pulls the new clip out of + */
+  await agToTL();if(!document.querySelector('#edtl .eadd')){R.note.push('add');return 0}
+  await agScroll(agAt(W,W.length),420);
+  const ad=document.querySelector('#edtl .eadd'),e=ex_(),G=agGeo(),k=agK(),rq=ad.getBoundingClientRect(),cx=rq.left+rq.width/2-e.left,a0=AGS.x;
+  await agTween(360,p=>{AGS.x=a0+(cx-a0)*agE(p)});
+  await agHands({x:cx-10,y:G.top+8},{x:cx+10,y:G.top+8},160);
+  const n0=clList().length,nu0=EDUNDO.length,lay=$('edx');CLSEL=-1;AG.adding=true;AG.addCancel=false;lay.classList.remove('agrun');
+  agAsk('Choose a video or photo from your phone.',['Choose from phone',()=>{try{edPickMedia(false)}catch(_){}}]);
+  const t0=performance.now();let got=false;while(!got&&!AG.addCancel&&performance.now()-t0<120000){await agWait(120);got=clList().length>n0}
+  AG.adding=false;lay.classList.add('agrun');agClose();
+  if(!got){R.note.push('add');return 0}
+  while(EDUNDO.length>nu0)EDUNDO.pop();
+  await agWait(60);R.W=agW0();W=R.W;
+  const k2=CLSEL>=0?CLSEL:n0,el=elOf(k2),tg=el?el.getBoundingClientRect():null,e2=ex_();
+  AGS.gh=el?agGhost([k2]):null;
+  if(AGS.gh&&tg){const g=AGS.gh,tx=tg.left-e2.left,ty=tg.top-e2.top,sx=cx-g.w/2,sy=G.top;g.a=0;g.s=.3;agS('pop');
+   await agTween(460,p=>{g.a=Math.min(1,p*2.2);g.s=.3+.7*Math.min(1,p*1.25);g.x=sx+(tx-sx)*agE(p);g.y=sy+(ty-sy)*agBack(p);agHold()});
+   AGS.gh=null;agS('thump');agSpark(tx+g.w/2,ty+g.h,10,70)}
+  else agS('thump');
+  AGS.hands=[null,null];await agFree(160);await agToTL();return 1}
+ if(s.t==='mcut'){/* the helper walks on the music strip and cuts it at the red line; the removed side fades */
+  if(!au.src||curVid||!DUR){R.note.push('mcut');return 0}const T=await toMusic();if(!T)return 0;
+  await agHands(null,{x:T.G.px+1,y:T.m.y0+8},120);agS('snap');
+  const n0=EDUNDO.length;try{edMuCut(s.m)}catch(_){}while(EDUNDO.length>n0)EDUNDO.pop();
+  AGS.cutS={a:s.m===0?T.m.x0:T.G.px,b:s.m===0?T.G.px:T.m.x1,y:T.m.y0,h:T.m.y1-T.m.y0,t:performance.now()};
+  AGS.fl={x:T.G.px,y0:T.m.y0-2,y1:T.m.y1+2,t:performance.now()};agSpark(T.G.px,T.m.y0+10,8,60);await agFree(200);await agToTL();return 1}
+ if(s.t==='mvol'){/* the wave under the helper's feet grows or shrinks */
+  if(!au.src||curVid||!DUR){R.note.push('mvol');return 0}const T=await toMusic();if(!T)return 0;
+  await agHands({x:T.G.px-6,y:T.m.y0+8},{x:T.G.px+6,y:T.m.y0+8},140);
+  const cur=EDMUV,nv=s.set!=null?s.set:Math.max(0,Math.min(1,cur+(s.d||0)));
+  AGS.wv={x0:T.m.x0,x1:T.m.x1,y:T.m.y0,h:T.m.y1-T.m.y0,t:performance.now(),f0:cur,f1:nv};agS('pop');
+  EDMUV=nv;try{edMute($('bgv'));edTH()}catch(_){}
+  await agFree(200);await agToTL();return 1}
+ if(s.t==='vsnd'){/* the helper presses the Sound button of the tool row */
+  const btn=Array.from(document.querySelectorAll('#edct button')).find(b=>/Sound/.test(b.textContent||''));
+  if(btn){const e=ex_(),b=btn.getBoundingClientRect(),k=agK(),cx=b.left+b.width/2-e.left,surf=b.top-e.top;await agFly(cx,surf-17*k,420);agLand(surf,false);await agHands({x:cx-8,y:surf+4},{x:cx+8,y:surf+4},140)}
+  else await agToPreview();
+  EDVV=s.on?1:0;try{edMute($('bgv'));edTH()}catch(_){}agS('pop');await agFree(180);await agToTL();return 1}
+ if(s.t==='best'){/* the song bar lights up: the best part is what the bar now shows */
+  if(curVid||!DUR||!au.src){R.note.push('best');return 0}await agToTL();await agScroll(0,420);
+  const n0=EDUNDO.length;try{CUSER=1;hookUse(Math.max(5,Math.round(CE-CS)))}catch(_){}while(EDUNDO.length>n0)EDUNDO.pop();
+  const m=musicRow();if(m)AGS.gl={x:m.x0,y:m.y0,w:m.x1-m.x0,h:m.y1-m.y0,t:performance.now()};agS('reveal');
+  await agTween(900,()=>{});await agFree(160);return 1}
+ if(s.t==='title'){await agToPreview();const txt=s.v;if(txt)await agLetters(txt);const t=$('ttl');if(t){t.value=txt;try{t.dispatchEvent(new Event('input'))}catch(_){}}return 1}
  const P=await agToPreview();
  await agPaintGesture(P.x,P.y,()=>{
-  if(s.t==='look'){if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}}
-  else if(s.t==='adj'){Object.assign(EDLK,s.v)}
-  else if(s.t==='title'){const t=$('ttl');if(t){t.value=s.v;try{t.dispatchEvent(new Event('input'))}catch(_){}}}
+  if(s.t==='adj'){Object.assign(EDLK,s.v)}
   else if(s.t==='fmt'){if(!!EDFILL!==!!s.v)try{edFillSet(s.v)}catch(_){}}
-  else if(s.t==='best'){try{CUSER=1;hookUse(Math.max(5,Math.round(CE-CS)))}catch(_){}}
   else if(s.t==='clear'){if(s.w==='effects'){EFX=[];edTL()}else if(s.w==='look'){EDLK=lkNew();W.forEach(p=>{delete p.lk});set()}else if(s.w==='title'){const t=$('ttl');if(t){t.value='';try{t.dispatchEvent(new Event('input'))}catch(_){}}}else if(s.w==='transitions'){W.forEach(p=>{p.tx='none'});set()}}});
  return 1}
+
 /* plan: the parsed answer, or a promise / function that brings it. While it comes, the helper waits on the timeline and thinks. */
 async function agRun(plan){if(AG.busy||!EDON)return{done:0,note:[]};AG.busy=true;AG.fast=false;const ex=$('edx');ex.classList.add('agrun');au.pause();CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';
  if(!$('edpn').hidden)try{edShow(null)}catch(_){}const t0=performance.now();let done=0,snap=null,P=null;const R={W:null,O:null,note:[],gone:[]};
@@ -3991,7 +4125,7 @@ const AGCSS='#edx #agb{position:absolute;left:6px;bottom:8px;width:50px;height:5
  '#edx #agp.hide{transform:scale(.06);opacity:0;pointer-events:none}#edx #agh{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-bottom:1px solid #2a2e34}'+
  '#edx #agh canvas{width:28px;height:28px;flex:none;background:transparent;border-radius:0;aspect-ratio:auto}'+
  '#edx #agh div{flex:1;display:flex;flex-direction:column;min-width:0}#edx #agh b{font:700 13px system-ui,sans-serif;color:#e8ecf0}#edx #agh small{font:11px system-ui,sans-serif;color:#8b939c}'+
- '#edx #agx{width:40px;height:40px;flex:none;margin:0;padding:0;background:none;border:0;color:#aab2bb;display:flex;align-items:center;justify-content:center}#edx #agx .eic{width:20px;height:20px}'+
+ '#edx #agsn{font-size:17px;line-height:1}#edx #agsn,#edx #agx{width:40px;height:40px;flex:none;margin:0;padding:0;background:none;border:0;color:#aab2bb;display:flex;align-items:center;justify-content:center}#edx #agx .eic{width:20px;height:20px}'+
  '#edx #agm{flex:1;min-height:80px;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}'+
  '#edx #agm .m{max-width:88%;padding:7px 10px;font:13px/1.4 system-ui,sans-serif;border-radius:14px;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}'+
  '#edx #agm .u{align-self:flex-end;background:#5ab4f0;color:#06233a;border-bottom-right-radius:4px}#edx #agm .a{align-self:flex-start;background:#262a30;color:#e8ecf0;border-bottom-left-radius:4px}'+
@@ -4004,11 +4138,11 @@ const AGCSS='#edx #agb{position:absolute;left:6px;bottom:8px;width:50px;height:5
  '#edx #agcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:96;background:transparent;border-radius:0;aspect-ratio:auto}#edx.agrun #agcv{pointer-events:auto}';
 function agInit(){if($('agb')||!$('eds'))return;const st=document.createElement('style');st.textContent=AGCSS;document.head.appendChild(st);
  const b=document.createElement('button');b.id='agb';b.type='button';b.setAttribute('aria-label','Assistant');b.innerHTML='<canvas width="96" height="96"></canvas>';$('eds').appendChild(b);
- b.onclick=()=>{if(AG.busy){AG.fast=true;return}if($('agp').classList.contains('hide'))agOpen();else agClose()};
+ b.onclick=()=>{AG.user=true;if(AG.busy){AG.fast=true;return}if($('agp').classList.contains('hide'))agOpen();else agClose()};
  const p=document.createElement('div');p.id='agp';p.className='hide';p.setAttribute('role','dialog');p.setAttribute('aria-label','Assistant');
  p.innerHTML='<div id="agh"><canvas width="56" height="56"></canvas><div><b>Assistant</b><small id="agl">Tell me what to change</small></div><button id="agx" type="button" aria-label="Close">'+edIco('x')+'</button></div>'+
   '<div id="agm" aria-live="polite"></div><div id="agr"><textarea id="agin" rows="1" dir="auto" maxlength="500" placeholder="Ask for any edit"></textarea><button id="ags" type="button" aria-label="Send">'+edIco('send')+'</button></div>';
- $('edx').appendChild(p);$('agx').onclick=agClose;$('ags').onclick=()=>agSend();
+ $('edx').appendChild(p);$('agx').onclick=agClose;agSoundBtn();$('ags').onclick=()=>agSend();
  $('agin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();agSend()}});
  $('agin').addEventListener('input',()=>{const t=$('agin');t.style.height='auto';t.style.height=Math.min(84,t.scrollHeight)+'px'});
  requestAnimationFrame(agTick)}
@@ -4025,10 +4159,10 @@ function agChips(){const lg=(navigator.language||'en').slice(0,2),A={ar:['قص �
 function agOpen(){agInit();const p=$('agp');if(!p||AG.busy)return;if(!$('agm').children.length){agMsg('a','Tell me what to change, in any language.');agChips()}
  try{const b=$('agb').getBoundingClientRect(),ex=$('edx').getBoundingClientRect();p.style.transformOrigin=Math.round(b.left+b.width/2-ex.left-p.offsetLeft)+'px '+Math.round(b.top+b.height/2-ex.top-p.offsetTop)+'px'}catch(_){}
  p.classList.remove('hide');const m=$('agm');m.scrollTop=m.scrollHeight;try{hit('ag_open')}catch(_){}}
-function agClose(){const p=$('agp');if(p)p.classList.add('hide');try{$('agin').blur()}catch(_){}}
+function agClose(){if(AG.adding)AG.addCancel=true;const p=$('agp');if(p)p.classList.add('hide');try{$('agin').blur()}catch(_){}}
 function agLeft(){const l=$('agl');if(!l)return;l.textContent=AG.left!=null&&AG.kind!=='owner'?AG.left+' messages left today':'Tell me what to change'}
 /* the chat closes as soon as the message is sent; it opens again only when there is something to read (a question, a problem) */
-async function agSend(txt){const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
+async function agSend(txt){AG.user=true;const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
  box.value='';box.style.height='';agMsg('u',txt);if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
  AG.hist.push({r:'u',t:txt.slice(0,300)});AG.wait=true;try{hit('ag_send')}catch(_){}agClose();
  const ask=acct('/agent',{msg:txt,state:edState(),hist:AG.hist.slice(-7,-1)},45000).catch(()=>({_s:0,error:'net'}));let j=null;

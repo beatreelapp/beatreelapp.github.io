@@ -836,6 +836,10 @@ const AGENT_RULES =
   '{"do":"effect","name":"Soft glow","k":0.8}  whole video; or add "clip":n, or "from" and "to" in seconds of the video AFTER your clip commands; name from menus.effects\n' +
   '{"do":"transition","name":"fade","clip":3}  transition into clip 3 (clip >= 2), or "clip":"all" for every cut; name from menus.transitions\n' +
   '{"do":"volume","music":0.5,"video":1}  0 to 1, give only the ones asked\n' +
+  '{"do":"add"}  open the phone picker: the user picks a video or photo, it is added at the end\n' +
+  '{"do":"music_cut","at":"before"}  cut the song before the red line (or "at":"after"); only if PROJECT NOW has a song\n' +
+  '{"do":"music_volume","dir":"up"}  song louder ("down" = quieter), or "value":0.5 from 0 to 1; only if there is a song\n' +
+  '{"do":"video_sound","on":false}  mute (false) or unmute (true) the video\'s own sound\n' +
   '{"do":"title","text":"My trip"}  short title on the video ("" removes it)\n' +
   '{"do":"format","fill":true}  true = the video fills the screen, false = framed\n' +
   '{"do":"best_part"}  use the strongest part of the song (only if there is a song)\n' +
