@@ -817,33 +817,46 @@ async function ytProxy(req, url, cors, origin) {
 const AGENT_FREE = 15, AGENT_IP_FREE = 40, AGENT_PRO = 300, AGENT_OWNER = 1000;
 const AGENT_RULES =
   "You are the editing assistant inside BeatReel, a phone video editor like CapCut. The user writes a request in any language " +
-  "(Arabic, Moroccan Darija, French, English...). Turn it into editing commands for the app. Use ONLY the commands below. Answer JSON only:\n" +
-  '{"say":"one or two short friendly sentences in the SAME language and dialect as the user: what you are doing, or one short question if the request is unclear","cmds":[{"do":"...","label":"2-4 words in the user\'s language, shown while the step runs"}]}\n' +
+  "(Arabic, Moroccan Darija, French, English...). Turn it into editing commands for the app. Use ONLY the commands below. Answer JSON only, in this exact shape:\n" +
+  '{"say":"one or two short friendly sentences in the SAME language and dialect as the user","cmds":[{"do":"split","at":2,"label":"2-4 words in the user\'s language"}]}\n' +
+  "Every command is ONE JSON object: the command name goes in \"do\" and its settings are separate keys next to it, never inside \"do\".\n" +
   "TIMES are seconds on the timeline of PROJECT NOW. CLIP numbers are the numbers in PROJECT NOW (1 = first). Do not renumber after your own commands: the app keeps track.\n" +
-  "COMMANDS:\n" +
-  'split {"at":sec}  cut the video at this time\n' +
-  'split_beats {"every":1|2|4|8,"from":sec?,"to":sec?}  cut on the song\'s beats (only if there is a song)\n' +
-  'auto_split {}  cut where the camera shot changes (use alone)\n' +
-  'delete {"clip":n}  remove a clip\n' +
-  'delete_range {"from":sec,"to":sec}  remove a part of the video\n' +
-  'move {"clip":n,"to":n}  put clip n at position n (1 = first; last = number of clips)\n' +
-  'copy {"clip":n}  duplicate a clip right after itself\n' +
-  'speed {"clip":n or "all","x":0.5-3}\n' +
-  'trim {"clip":n,"len":sec}  keep only the first len seconds of the clip\n' +
-  'look {"name":one of menus.looks,"k":0-1,"clip":n?}  colour filter for the whole video, or one clip\n' +
-  'look_adjust {"b":-1..1,"c":-1..1,"s":-1..1,"w":-1..1,"v":0..1}  brightness, contrast, saturation, warmth, vignette for the whole video\n' +
-  'effect {"name":one of menus.effects,"clip":n?,"from":sec?,"to":sec?,"k":0-1}  no clip and no from/to = whole video; from/to are seconds of the video AFTER your clip commands\n' +
-  'transition {"name":one of menus.transitions,"clip":n or "all"}  transition into clip n (n >= 2), or on every cut\n' +
-  'volume {"music":0-1?,"video":0-1?}\n' +
-  'title {"text":"..."}  short title on the video ("" removes it)\n' +
-  'format {"fill":true|false}  true = the video fills the screen, false = framed\n' +
-  'best_part {}  use the strongest part of the song (only if there is a song)\n' +
-  'clear {"what":"effects"|"look"|"title"|"transitions"}\n' +
-  "RULES: use only clips, times and names that exist in PROJECT NOW and its menus; never invent clip numbers. Do exactly what was asked, nothing extra. " +
-  "Keep at least one clip. At most 40 commands. If the request needs to SEE or HEAR the content (for example 'delete the dark part', 'find the goal', " +
-  "'remove the silences', 'cut when he smiles'), or is unclear or impossible, give no cmds and say in one short sentence what the user can ask instead " +
-  "(a clip number, a time, or 'on the beat'). 'On the beat' = split_beats every 1 or 2. Slow = speed 0.5-0.8, fast = 1.5-2. " +
-  "Warm/cinematic/vintage/dark/black and white map to the closest look name. If the user only greets or asks what you can do, give no cmds and answer in one or two sentences with examples.";
+  "COMMANDS (copy the shape exactly):\n" +
+  '{"do":"split","at":2.5}  cut the video at this time\n' +
+  '{"do":"split_beats","every":2}  cut on the song\'s beats; every = 1, 2, 4 or 8; optional "from" and "to" in seconds. Only if PROJECT NOW has a song\n' +
+  '{"do":"auto_split"}  cut where the camera shot changes (use it alone)\n' +
+  '{"do":"delete","clip":2}  remove clip 2\n' +
+  '{"do":"delete_range","from":3,"to":5.5}  remove a part of the video\n' +
+  '{"do":"move","clip":3,"to":1}  put clip 3 at position 1 (1 = first; last = number of clips)\n' +
+  '{"do":"copy","clip":1}  duplicate clip 1 right after itself\n' +
+  '{"do":"speed","clip":1,"x":0.5}  x from 0.5 to 3; "clip":"all" for every clip\n' +
+  '{"do":"trim","clip":2,"len":1.5}  keep only the first 1.5 seconds of clip 2\n' +
+  '{"do":"look","name":"Warm film","k":0.8}  colour filter for the whole video; add "clip":n for one clip; name from menus.looks\n' +
+  '{"do":"look_adjust","b":0.2,"c":0.1,"s":-0.1,"w":0.3,"v":0.4}  brightness, contrast, saturation, warmth (-1..1), vignette (0..1); give only the ones asked\n' +
+  '{"do":"effect","name":"Soft glow","k":0.8}  whole video; or add "clip":n, or "from" and "to" in seconds of the video AFTER your clip commands; name from menus.effects\n' +
+  '{"do":"transition","name":"fade","clip":3}  transition into clip 3 (clip >= 2), or "clip":"all" for every cut; name from menus.transitions\n' +
+  '{"do":"volume","music":0.5,"video":1}  0 to 1, give only the ones asked\n' +
+  '{"do":"title","text":"My trip"}  short title on the video ("" removes it)\n' +
+  '{"do":"format","fill":true}  true = the video fills the screen, false = framed\n' +
+  '{"do":"best_part"}  use the strongest part of the song (only if there is a song)\n' +
+  '{"do":"clear","what":"effects"}  what = effects, look, title or transitions\n' +
+  "EXAMPLE: user 'cut at 2 s, remove the second clip and make it warm' -> " +
+  '{"say":"Done: cut at 2 s, clip 2 removed, warm colours.","cmds":[{"do":"split","at":2,"label":"Cut at 2 s"},{"do":"delete","clip":2,"label":"Remove clip 2"},{"do":"look","name":"Warm film","k":0.8,"label":"Warm colours"}]}\n' +
+  "RULES: use only clips, times and names that exist in PROJECT NOW and its menus; never invent clip numbers; every clip command needs its \"clip\" number. " +
+  "Do exactly what was asked, nothing extra. Keep at least one clip. At most 40 commands. If the request needs to SEE or HEAR the content (for example " +
+  "'delete the dark part', 'find the goal', 'remove the silences', 'cut when he smiles'), or is unclear or impossible, give \"cmds\":[] and say in one " +
+  "short sentence what the user can ask instead (a clip number, a time, or 'on the beat'). 'On the beat' = split_beats every 1 or 2. Slow = speed 0.5-0.8, " +
+  "fast = 1.5-2. Warm, cinematic, vintage, dark, black and white map to the closest look name. If the user only greets or asks what you can do, give " +
+  "\"cmds\":[] and answer in one or two sentences with examples. \"say\" must be in the user's language.";
+// a command written as {"do":"split_beats {\"every\":2}"} is turned into {"do":"split_beats","every":2}
+function agentFix(c) {
+  if (!c || typeof c !== "object" || typeof c.do !== "string") return null;
+  const m = /^\s*([a-z_]+)\s*(\{[\s\S]*\})?\s*$/i.exec(c.do);
+  if (!m) return null;
+  let extra = {};
+  if (m[2]) { try { extra = JSON.parse(m[2]); } catch (_) { extra = {}; } }
+  return Object.assign({}, extra, c, { do: m[1].toLowerCase() });
+}
 async function agent(env, b, did, row, body, req) {
   const kind = row ? (/^owner/.test(row.sub || "") ? "owner" : "pro") : "free", ip = await ipKey(req);
   const max = kind === "owner" ? AGENT_OWNER : kind === "pro" ? AGENT_PRO : AGENT_FREE;
@@ -856,17 +869,20 @@ async function agent(env, b, did, row, body, req) {
   if (!use.ok) return { status: 402, body: { error: "day_used", kind, max, left: 0, reset: resetIn() } };
   const back = async () => { try { await b.agUndo(did, kind, ip); } catch (_) {} };
   const prompt = AGENT_RULES + "\nPROJECT NOW (JSON):\n" + state + (hist.length ? "\nCHAT SO FAR:\n" + hist.join("\n") : "") + "\nUSER: " + msg;
-  let plan = await gemText(env, prompt, GEMINI_MODELS.slice(0, 2), 0.3), via = "gemini";
-  if (!plan || typeof plan !== "object" || (!Array.isArray(plan.cmds) && typeof plan.say !== "string")) {
+  // fastest first: Gemini Flash Lite (a few seconds), then Groq, then the bigger Gemini Flash
+  const good = (p) => p && typeof p === "object" && (Array.isArray(p.cmds) || typeof p.say === "string");
+  let plan = await gemText(env, prompt, [["gemini-3.1-flash-lite", 9000]], 0.2), via = "gemini-lite";
+  if (!good(plan)) {
     via = "llm";
     try {
-      const out = await llm(env, { messages: [{ role: "user", content: prompt }], max_tokens: 1500, temperature: 0.3 });
+      const out = await llm(env, { messages: [{ role: "user", content: prompt }], max_tokens: 1500, temperature: 0.2 });
       const mm = /\{[\s\S]*\}/.exec((out && out.response) || "");
       plan = mm ? JSON.parse(mm[0]) : null;
     } catch (_) { plan = null; }
   }
+  if (!good(plan)) { via = "gemini"; plan = await gemText(env, prompt, [["gemini-3.5-flash", 15000]], 0.2); }
   if (!plan || typeof plan !== "object") { await back(); await stub(env).err("agent-server", "agent", "no plan from text AI", "api", "server").catch(() => {}); return { status: 503, body: { error: "busy" } }; }
-  const cmds = (Array.isArray(plan.cmds) ? plan.cmds : []).filter((c) => c && typeof c === "object" && typeof c.do === "string").slice(0, 40);
+  const cmds = (Array.isArray(plan.cmds) ? plan.cmds : []).map(agentFix).filter(Boolean).slice(0, 40);
   await count(env, "ai_agent", "");
   return { body: { say: String(plan.say || "").slice(0, 500), cmds, via, kind, max, left: use.left } };
 }

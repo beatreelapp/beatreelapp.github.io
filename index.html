@@ -3809,7 +3809,7 @@ function agIdx(list,s){if(s==null)return -1;s=String(s).toLowerCase().trim();if(
 function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
  const K=v=>{if(v==null)return null;if(String(v).toLowerCase()==='all')return 'all';v=Math.round(+v);return v>=1&&v<=n?v-1:null};
  const LB=(c,d)=>String(c.label||d).slice(0,40),D=(v,d)=>v==null?d:v;
- (Array.isArray(cmds)?cmds:[]).slice(0,40).forEach(c=>{if(!c||typeof c!=='object')return;const d=String(c.do||'').toLowerCase();let s=null,k;
+ (Array.isArray(cmds)?cmds:[]).slice(0,40).forEach(c=>{if(!c||typeof c!=='object')return;let d=String(c.do||'');const mm=/^\s*([a-z_]+)\s*(\{[\s\S]*\})?\s*$/i.exec(d);if(mm){if(mm[2]){try{c=Object.assign({},JSON.parse(mm[2]),c)}catch(_){}}d=mm[1]}d=d.toLowerCase();let s=null,k;
   if(d==='split'){const o=agNum(c.at,0,len);if(o!=null)s={t:'cut',o:o,b:1,l:LB(c,'Split')}}
   else if(d==='split_beats'){s={t:'beats',ev:[1,2,4,8].indexOf(+c.every)>=0?+c.every:2,a:agNum(c.from,0,len),e:agNum(c.to,0,len),b:1,l:LB(c,'Cut on the beat')}}
   else if(d==='auto_split')s={t:'auto',b:0,l:LB(c,'Auto split')};
@@ -4020,7 +4020,7 @@ async function agSend(txt){const box=$('agin');txt=String(txt!=null?txt:box.valu
   if(e!=='day_used'&&e!=='net')try{bug('agent',(e||(j&&j._s)||'?')+'')}catch(_){}return}
  AG.left=j.left;AG.kind=j.kind||'';agLeft();const say=String(j.say||'').slice(0,400),P=agParse(j.cmds);
  agMsg('a',say||(P.steps.length?'On it.':'I could not turn that into an edit. Try a clip number or a time, for example: delete clip 2.'));AG.hist.push({r:'a',t:say.slice(0,300)});
- if(!P.steps.length)return;if(P.skip.length)try{bug('agent_skip',P.skip.join(',').slice(0,120))}catch(_){}
+ if(P.skip.length){agMsg('a',P.steps.length?'I could not do '+P.skip.length+' of the steps. Name the clip number or the time for those.':'I could not turn that into an edit. Try a clip number or a time.');try{bug('agent_skip',P.skip.join(',').slice(0,120))}catch(_){}}if(!P.steps.length)return;
  agClose();await agWait(280);const r=await agRun(P);if(r&&r.note&&r.note.length){const n=r.note;
   agMsg('a',n.indexOf('beats')>=0?'Cutting on the beat needs a song. Add music first.':n.indexOf('keep')>=0?'I kept at least one clip.':n.indexOf('trans')>=0?'The first clip has no cut before it, so it cannot have a transition.':'')}}
 /* time ruler above the timeline: same scroll and zoom as the clips; red dot = the red line */
