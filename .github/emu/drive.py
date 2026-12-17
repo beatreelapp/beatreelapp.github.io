@@ -214,3 +214,13 @@ time.sleep(3); shot("9_transitions")
 log("FX", ev("""(()=>{const b0=bug;try{const g=lkGL();if(!g)return 'no GL';bug=()=>{};const t0=performance.now();const ids=[...new Set(FXL.map(x=>x[2]))];const bad=ids.filter(id=>!fxProg(g,id));bug=b0;return JSON.stringify({effects:FXL.length,shaders:ids.length,bad:bad,ms:Math.round(performance.now()-t0)})}catch(e){bug=b0;return 'ERR '+(e&&e.stack||e)}})()"""))
 log("FX PANEL", ev("""(()=>{try{edShow('fx',1);return $('fxtb').children.length+' tabs, '+$('fxg').children.length+' in Trending'}catch(e){return 'ERR '+e}})()"""))
 time.sleep(3); shot("10_effects")
+
+# 7) v107 Media3 export (Edit): video with its path in the app cache, split at 4 s, 2nd clip at 2x speed, a title; the phone makes the video
+p = "/data/user/0/io.github.beatreelapp.twa.test/cache/as_h264.mp4"
+log("M3 EXPORT", ev("""(async()=>{try{const P='%s';const r=await fetch(Capacitor.convertFileSrc(P));const b=await r.blob();const f=new File([b],'as_h264.mp4',{type:'video/mp4'});f._np=P;
+ EDIT=true;setMode('music');SJ=10;sceneUI();$('vf').onchange({target:{files:[f],value:''}});
+ for(let i=0;i<60&&!(clDur()>0&&$('bgv').readyState>=2);i++)await new Promise(r=>setTimeout(r,500));
+ PRO=true;if(!EDFILL)edFillSet(true);EFX=[];EDLK=lkNew();const t=$('ttl');t.value='M3 TEST';t.dispatchEvent(new Event('input'));
+ CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:2,src:0}];edTL();au.pause();CS=0;CE=clLen();XQW=720;
+ const o={why:m3Why(),len:clLen(),clips:m3Clips(clLen())};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
+ o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.ovl=M3OVL.length;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % p, 300))

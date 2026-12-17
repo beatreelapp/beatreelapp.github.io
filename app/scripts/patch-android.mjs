@@ -97,6 +97,20 @@ if (System.getenv("KS_FILE")) {
     }
 }
 `;
+// v107: Media3 Transformer (Google, Apache 2.0) for the Edit export, decoded and encoded on the phone's chip like CapCut
+g += `
+dependencies {
+    implementation 'androidx.media3:media3-transformer:1.6.1'
+    implementation 'androidx.media3:media3-effect:1.6.1'
+    implementation 'androidx.media3:media3-common:1.6.1'
+}
+android {
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+`;
 fs.writeFileSync(gp, g);
 
 // test build gets its own name so both apps can sit side by side

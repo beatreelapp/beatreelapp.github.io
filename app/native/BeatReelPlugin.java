@@ -73,6 +73,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *  - make the video with the phone's own H.264 chip (MediaCodec), like native editors do
  *  - share the saved video straight to TikTok, Instagram, WhatsApp... (like CapCut)
  */
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 @CapacitorPlugin(
     name = "BeatReel",
     permissions = {
@@ -80,6 +81,195 @@ import java.util.concurrent.atomic.AtomicBoolean;
     }
 )
 public class BeatReelPlugin extends Plugin {
+
+    // ---- v107 Edit export with Media3 Transformer (like CapCut: the video is decoded picture by picture on the phone's chip,
+    // never played; the page only draws the text layer, sent as PNG pictures when it changes; the sound is the page's AAC) ----
+    private androidx.media3.transformer.Transformer m3;
+    private final Handler m3H = new Handler(Looper.getMainLooper());
+    private Runnable m3Poll;
+    private PluginCall m3Call;
+
+    private File m3Dir() { File d = new File(getContext().getCacheDir(), "m3"); d.mkdirs(); return d; }
+
+    @PluginMethod
+    public void m3Reset(PluginCall call) {
+        File[] fs = m3Dir().listFiles();
+        if (fs != null) for (File f : fs) f.delete();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void m3Cache(PluginCall call) {
+        try {
+            String name = call.getString("name", "");
+            if (!name.matches("[a-z0-9_.]{1,40}")) { call.reject("bad name"); return; }
+            byte[] b = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+            try (FileOutputStream os = new FileOutputStream(new File(m3Dir(), name), !call.getBoolean("first", false))) { os.write(b); }
+            call.resolve();
+        } catch (Throwable e) { call.reject("m3Cache " + e); }
+    }
+
+    @PluginMethod
+    public void m3Cancel(PluginCall call) {
+        m3H.post(() -> { PluginCall c = m3Call; try { if (m3 != null) m3.cancel(); } catch (Throwable t) { } m3Stop(); if (c != null) c.reject("cancel"); });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void m3Export(PluginCall call) {
+        m3H.post(() -> { try { m3Start(call); } catch (Throwable e) { m3 = null; call.reject("m3 start " + e); } });
+    }
+
+    private void m3Start(PluginCall call) throws Exception {
+        if (m3 != null) { call.reject("m3 busy"); return; }
+        final File dir = m3Dir();
+        final int w = call.getInt("w", 1080), h = call.getInt("h", 1920), kbps = call.getInt("kbps", 12000);
+        final int fps = call.getInt("fps", 30);
+        JSArray clips = call.getArray("clips");
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = new ArrayList<>();
+        for (int i = 0; i < clips.length(); i++) {
+            org.json.JSONObject c = clips.getJSONObject(i);
+            String p = c.getString("path");
+            Uri u = p.startsWith("content:") || p.startsWith("file:") ? Uri.parse(p) : Uri.fromFile(new File(p));
+            long a = Math.round(c.getDouble("a") * 1000), b = Math.round(c.getDouble("b") * 1000);
+            float sp = (float) c.optDouble("sp", 1);
+            androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
+                .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(a).setEndPositionMs(b).build()).build();
+            java.util.List<androidx.media3.common.Effect> fx = new ArrayList<>();
+            if (Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
+            fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
+            items.add(new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
+                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx))).build());
+        }
+        // text layer: PNG pictures, each one shown from its frame number until the next one
+        JSArray ov = call.getArray("ovl");
+        final int n = ov == null ? 0 : ov.length();
+        final int[] ovF = new int[n];
+        final String[] ovN = new String[n];
+        for (int i = 0; i < n; i++) { org.json.JSONObject o = ov.getJSONObject(i); ovF[i] = o.getInt("f"); ovN[i] = o.getString("n"); }
+        java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
+        if (n > 0) {
+            androidx.media3.effect.BitmapOverlay bo = new androidx.media3.effect.BitmapOverlay() {
+                int cur = -1; Bitmap bmp;
+                @Override public Bitmap getBitmap(long presentationTimeUs) {
+                    int f = (int) Math.round(presentationTimeUs * fps / 1e6);
+                    int lo = 0, hi = n - 1, k = 0;
+                    while (lo <= hi) { int m = (lo + hi) >>> 1; if (ovF[m] <= f) { k = m; lo = m + 1; } else hi = m - 1; }
+                    if (k != cur || bmp == null) {
+                        BitmapFactory.Options op = new BitmapFactory.Options();
+                        op.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                        Bitmap nb = BitmapFactory.decodeFile(new File(dir, ovN[k]).getPath(), op);
+                        if (nb != null) { bmp = nb; cur = k; }
+                        if (bmp == null) bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    }
+                    return bmp;
+                }
+            };
+            comp.add(new androidx.media3.effect.OverlayEffect(com.google.common.collect.ImmutableList.of(bo)));
+        }
+        androidx.media3.transformer.EditedMediaItemSequence seq = new androidx.media3.transformer.EditedMediaItemSequence(items);
+        androidx.media3.transformer.Composition composition = new androidx.media3.transformer.Composition.Builder(com.google.common.collect.ImmutableList.of(seq))
+            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)))
+            .build();
+        final File vOut = new File(dir, "m3_video.mp4");
+        vOut.delete();
+        final String aacName = call.getString("aac", "");
+        final JSArray sizes = call.getArray("sizes");
+        final byte[] asc = Base64.decode(call.getString("asc", ""), Base64.DEFAULT);
+        final int sr = call.getInt("sr", 48000), ch = call.getInt("ch", 2);
+        androidx.media3.transformer.Transformer t = new androidx.media3.transformer.Transformer.Builder(getContext())
+            .setVideoMimeType(androidx.media3.common.MimeTypes.VIDEO_H264)
+            .setEncoderFactory(new androidx.media3.transformer.DefaultEncoderFactory.Builder(getContext())
+                .setRequestedVideoEncoderSettings(new androidx.media3.transformer.VideoEncoderSettings.Builder().setBitrate(kbps * 1000).build())
+                .setEnableFallback(true).build())
+            .addListener(new androidx.media3.transformer.Transformer.Listener() {
+                @Override public void onCompleted(androidx.media3.transformer.Composition c, androidx.media3.transformer.ExportResult r) {
+                    m3Stop();
+                    new Thread(() -> {
+                        try {
+                            File fin = new File(dir, "m3_out.mp4");
+                            m3Mux(vOut, aacName.isEmpty() ? null : new File(dir, aacName), sizes, asc, sr, ch, fin);
+                            tmp = fin;
+                            JSObject o = new JSObject();
+                            o.put("size", fin.length());
+                            call.resolve(o);
+                        } catch (Throwable e) { call.reject("m3 mux " + e); }
+                    }).start();
+                }
+                @Override public void onError(androidx.media3.transformer.Composition c, androidx.media3.transformer.ExportResult r, androidx.media3.transformer.ExportException e) {
+                    m3Stop();
+                    call.reject("m3 " + e.errorCode + " " + e.getMessage() + (e.getCause() != null ? " / " + e.getCause() : ""));
+                }
+            }).build();
+        m3 = t;
+        m3Call = call;
+        t.start(composition, vOut.getPath());
+        final androidx.media3.transformer.ProgressHolder ph = new androidx.media3.transformer.ProgressHolder();
+        m3Poll = new Runnable() {
+            @Override public void run() {
+                if (m3 == null) return;
+                try {
+                    if (m3.getProgress(ph) == androidx.media3.transformer.Transformer.PROGRESS_STATE_AVAILABLE) {
+                        JSObject o = new JSObject(); o.put("p", ph.progress); notifyListeners("m3prog", o);
+                    }
+                } catch (Throwable e) { }
+                m3H.postDelayed(this, 400);
+            }
+        };
+        m3H.postDelayed(m3Poll, 400);
+    }
+
+    private void m3Stop() { m3 = null; m3Call = null; if (m3Poll != null) m3H.removeCallbacks(m3Poll); }
+
+    // video from Media3 + the page's AAC frames -> one MP4
+    private static void m3Mux(File video, File aac, JSArray sizes, byte[] asc, int sr, int ch, File out) throws Exception {
+        out.delete();
+        MediaExtractor ex = new MediaExtractor();
+        ex.setDataSource(video.getPath());
+        int vi = -1;
+        for (int i = 0; i < ex.getTrackCount(); i++) { String m = ex.getTrackFormat(i).getString(MediaFormat.KEY_MIME); if (m != null && m.startsWith("video/")) { vi = i; break; } }
+        if (vi < 0) throw new RuntimeException("no video track");
+        ex.selectTrack(vi);
+        android.media.MediaMuxer mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+        int vt = mm.addTrack(ex.getTrackFormat(vi));
+        int at = -1;
+        byte[] ab = null;
+        if (aac != null && aac.exists() && sizes != null && sizes.length() > 0 && asc.length > 0) {
+            MediaFormat af = MediaFormat.createAudioFormat("audio/mp4a-latm", sr, ch);
+            af.setByteBuffer("csd-0", ByteBuffer.wrap(asc));
+            af.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+            af.setInteger(MediaFormat.KEY_BIT_RATE, 160000);
+            at = mm.addTrack(af);
+            ab = new byte[(int) aac.length()];
+            try (FileInputStream in = new FileInputStream(aac)) { int o = 0, r; while (o < ab.length && (r = in.read(ab, o, ab.length - o)) > 0) o += r; }
+        }
+        mm.start();
+        ByteBuffer buf = ByteBuffer.allocateDirect(8 * 1024 * 1024);
+        MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+        while (true) {
+            buf.clear();
+            int sz = ex.readSampleData(buf, 0);
+            if (sz < 0) break;
+            bi.set(0, sz, ex.getSampleTime(), (ex.getSampleFlags() & MediaExtractor.SAMPLE_FLAG_SYNC) != 0 ? MediaCodec.BUFFER_FLAG_KEY_FRAME : 0);
+            mm.writeSampleData(vt, buf, bi);
+            ex.advance();
+        }
+        ex.release();
+        if (at >= 0) {
+            int o = 0;
+            for (int i = 0; i < sizes.length(); i++) {
+                int sz = sizes.getInt(i);
+                if (sz <= 0 || o + sz > ab.length) break;
+                ByteBuffer d = ByteBuffer.allocateDirect(sz); d.put(ab, o, sz); d.flip();
+                bi.set(0, sz, Math.round(i * 1024 * 1e6 / sr), 0);
+                mm.writeSampleData(at, d, bi);
+                o += sz;
+            }
+        }
+        mm.stop();
+        mm.release();
+    }
     private File tmp;
     private JSObject pendingShare;
 
