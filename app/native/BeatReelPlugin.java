@@ -125,23 +125,7 @@ public class BeatReelPlugin extends Plugin {
         final File dir = m3Dir();
         final int w = call.getInt("w", 1080), h = call.getInt("h", 1920), kbps = call.getInt("kbps", 12000);
         final int fps = call.getInt("fps", 30);
-        JSArray clips = call.getArray("clips");
-        java.util.List<androidx.media3.transformer.EditedMediaItem> items = new ArrayList<>();
-        for (int i = 0; i < clips.length(); i++) {
-            org.json.JSONObject c = clips.getJSONObject(i);
-            String p = c.getString("path");
-            Uri u = p.startsWith("content:") || p.startsWith("file:") ? Uri.parse(p) : Uri.fromFile(new File(p));
-            long a = Math.round(c.getDouble("a") * 1000), b = Math.round(c.getDouble("b") * 1000);
-            float sp = (float) c.optDouble("sp", 1);
-            androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
-                .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
-                    .setStartPositionMs(a).setEndPositionMs(b).build()).build();
-            java.util.List<androidx.media3.common.Effect> fx = new ArrayList<>();
-            if (Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
-            fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
-            items.add(new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
-                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx))).build());
-        }
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false);
         // text layer: PNG pictures, each one shown from its frame number until the next one
         JSArray ov = call.getArray("ovl");
         final int n = ov == null ? 0 : ov.length();
@@ -1158,6 +1142,144 @@ public class BeatReelPlugin extends Plugin {
             call.resolve();
         } catch (Exception e) {
             call.resolve();
+        }
+    }
+
+
+    /** the clips as Media3 items (shared by the export and the phone preview). The preview player needs each
+     *  item's duration BEFORE clipping (d, in seconds, from the page; read from the file if missing). */
+    private java.util.List<androidx.media3.transformer.EditedMediaItem> m3Items(JSArray clips, int w, int h, boolean forPlayer) throws Exception {
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = new ArrayList<>();
+        java.util.HashMap<String, Long> durs = new java.util.HashMap<>();
+        for (int i = 0; i < clips.length(); i++) {
+            org.json.JSONObject c = clips.getJSONObject(i);
+            String p = c.getString("path");
+            Uri u = p.startsWith("content:") || p.startsWith("file:") ? Uri.parse(p) : Uri.fromFile(new File(p));
+            long a = Math.round(c.getDouble("a") * 1000), b = Math.round(c.getDouble("b") * 1000);
+            long durMs = 0;
+            if (forPlayer) {
+                durMs = Math.round(c.optDouble("d", 0) * 1000);
+                if (durMs <= 0) {
+                    Long k = durs.get(p);
+                    if (k == null) {
+                        android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+                        try {
+                            if (p.startsWith("content:")) r.setDataSource(getContext(), u); else r.setDataSource(p.startsWith("file:") ? u.getPath() : p);
+                            String d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+                            k = d == null ? 0L : Long.parseLong(d);
+                        } finally { try { r.release(); } catch (Throwable e) { } }
+                        durs.put(p, k);
+                    }
+                    durMs = k;
+                }
+                if (durMs > 0) { b = Math.min(b, durMs); a = Math.min(a, Math.max(0, b - 1)); }
+            }
+            float sp = (float) c.optDouble("sp", 1);
+            androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
+                .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(a).setEndPositionMs(b).build()).build();
+            java.util.List<androidx.media3.common.Effect> fx = new ArrayList<>();
+            if (Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
+            fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
+            androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
+                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));
+            if (forPlayer && durMs > 0) eb.setDurationUs(durMs * 1000);
+            items.add(eb.build());
+        }
+        return items;
+    }
+
+    // ===== v112 Phone preview (test): the SAME Composition as the export (clips, speed, look, effects,
+    // transitions; no text yet), played by Media3 CompositionPlayer on the phone's chip, full screen.
+    private androidx.media3.transformer.CompositionPlayer pvP;
+    private android.widget.FrameLayout pvV;
+
+    @PluginMethod
+    public void pvOpen(PluginCall call) {
+        getActivity().runOnUiThread(() -> { try { pvStart(call); } catch (Throwable e) { pvEnd(); call.reject("pv " + e); } });
+    }
+
+    @PluginMethod
+    public void pvClose(PluginCall call) {
+        getActivity().runOnUiThread(() -> { pvEnd(); call.resolve(); });
+    }
+
+    private void pvStart(PluginCall call) throws Exception {
+        pvEnd();
+        final File dir = m3Dir();
+        final int w = call.getInt("w", 720), h = call.getInt("h", 1280);
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, true);
+        java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
+        final String fxName = call.getString("fx", "");
+        if (fxName != null && !fxName.isEmpty()) brAddFx(comp, new org.json.JSONObject(brRead(new File(dir, fxName))));
+        androidx.media3.transformer.Composition composition = new androidx.media3.transformer.Composition.Builder(
+                com.google.common.collect.ImmutableList.of(new androidx.media3.transformer.EditedMediaItemSequence(items)))
+            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)))
+            .build();
+        final android.app.Activity act = getActivity();
+        final android.widget.FrameLayout root = new android.widget.FrameLayout(act);
+        root.setBackgroundColor(0xFF000000);
+        root.setClickable(true);
+        android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
+        float k = Math.min(dm.widthPixels / (float) w, dm.heightPixels / (float) h);
+        final android.view.SurfaceView sv = new android.view.SurfaceView(act);
+        root.addView(sv, new android.widget.FrameLayout.LayoutParams(Math.round(w * k), Math.round(h * k), android.view.Gravity.CENTER));
+        final android.widget.TextView tag = new android.widget.TextView(act);
+        tag.setText("Phone preview · test");
+        tag.setTextColor(0xFFE9C46A);
+        tag.setTextSize(15);
+        tag.setPadding(36, 36, 36, 36);
+        root.addView(tag, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START));
+        final android.widget.TextView close = new android.widget.TextView(act);
+        close.setText("✕");
+        close.setTextColor(0xFFFFFFFF);
+        close.setTextSize(30);
+        close.setPadding(48, 24, 48, 24);
+        root.addView(close, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END));
+        act.addContentView(root, new android.view.ViewGroup.LayoutParams(-1, -1));
+        pvV = root;
+        root.setFocusable(true);
+        root.setFocusableInTouchMode(true);
+        root.requestFocus();
+        root.setOnKeyListener((v, kc, ev) -> {
+            if (kc != android.view.KeyEvent.KEYCODE_BACK) return false;
+            if (ev.getAction() == android.view.KeyEvent.ACTION_UP) { pvEnd(); notifyListeners("pvclosed", new JSObject()); }
+            return true;
+        });
+        final androidx.media3.transformer.CompositionPlayer p = new androidx.media3.transformer.CompositionPlayer.Builder(getContext()).build();
+        pvP = p;
+        final long t0 = android.os.SystemClock.elapsedRealtime();
+        p.addListener(new androidx.media3.common.Player.Listener() {
+            @Override public void onPlayerError(androidx.media3.common.PlaybackException e) {
+                tag.setText("Phone preview error: " + e.getErrorCodeName());
+                JSObject o = new JSObject();
+                o.put("e", e.getErrorCodeName() + " " + e.getMessage() + (e.getCause() != null ? " / " + e.getCause() : ""));
+                notifyListeners("pverr", o);
+            }
+            @Override public void onPlaybackStateChanged(int st) {
+                if (st == androidx.media3.common.Player.STATE_READY) {
+                    JSObject o = new JSObject();
+                    o.put("ms", android.os.SystemClock.elapsedRealtime() - t0);
+                    notifyListeners("pvready", o);
+                }
+            }
+        });
+        p.setRepeatMode(androidx.media3.common.Player.REPEAT_MODE_ALL);
+        p.setComposition(composition);
+        p.setVideoSurfaceView(sv);
+        p.prepare();
+        p.play();
+        sv.setOnClickListener(v -> { if (pvP != null) { if (pvP.isPlaying()) pvP.pause(); else pvP.play(); } });
+        close.setOnClickListener(v -> { pvEnd(); notifyListeners("pvclosed", new JSObject()); });
+        call.resolve();
+    }
+
+    private void pvEnd() {
+        if (pvP != null) { try { pvP.release(); } catch (Throwable e) { } pvP = null; }
+        if (pvV != null) {
+            android.view.ViewParent pa = pvV.getParent();
+            if (pa instanceof android.view.ViewGroup) ((android.view.ViewGroup) pa).removeView(pvV);
+            pvV = null;
         }
     }
 

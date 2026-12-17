@@ -240,3 +240,9 @@ log("M3 FX REF", ev("""(async()=>{try{M3BAD=true;const t0=performance.now();cons
   const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(v,0,0,160,90);return [x.getImageData(0,0,160,90).data,v.videoWidth+'x'+v.videoHeight]};
  o.cmp={};for(const t of [0.5,2,4.15,4.35,6.5]){const a=await grab(m3u,t),b=await grab(refu,t);let s=0;for(let i=0;i<a[0].length;i+=4)s+=Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2]);o.cmp[t]=+(s/(160*90*3)).toFixed(1);o.sz=a[1]+' vs '+b[1]}
  return JSON.stringify(o)}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))
+# 7d) v112 Phone preview (test): the same project played by Media3 CompositionPlayer in a native view
+log("PHONE PREVIEW", ev("""(async()=>{try{window.__pv={};const h1=await BRN.addListener('pvready',e=>{window.__pv.ready=e.ms});const h2=await BRN.addListener('pverr',e=>{window.__pv.err=e.e});
+ await edPvOpen();await new Promise(r=>setTimeout(r,6000));return JSON.stringify({pv:window.__pv,msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 60))
+time.sleep(1); shot("pv_open"); time.sleep(1.5); shot("pv_open2")
+sh("adb shell input keyevent 4"); time.sleep(1.5); shot("pv_closed")
+log("PHONE PREVIEW CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!document.getElementById('edx').hidden})""", 20))
