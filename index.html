@@ -2120,7 +2120,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v105';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v106';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2981,22 +2981,27 @@ function vSeq(v,T){const N=T.length,SL=new Array(N),EPS=1/100,AH=6;let p=0,need=
  const fillTo=(o,mt)=>{while(p<segE&&T[p]<=mt+EPS){SL[p]=give(o);p++}if(p>need)lastProg=performance.now();kick()};
  const startSeg=async()=>{if(sk)return;sk=true;segE=segEnd(p);try{v.pause()}catch(_){}await seekTo(v,Math.max(0,T[p]-.001));sk=false;if(stop)return;
   const o=copy();fillTo(o,v.currentTime);if(!o._r)pool.push(o);lastCn=o;go()};
- const go=()=>{if(stop||sk)return;if(p>=N){try{v.pause()}catch(_){}return}if(p>=segE){startSeg();return}if(p-need>AH){hold=true;try{v.pause()}catch(_){}return}hold=false;if(v.paused)v.play().catch(()=>{})};
- const cb=(now,md)=>{if(stop)return;try{const mt=md&&md.mediaTime!=null?md.mediaTime:v.currentTime;if(!sk&&p<segE&&T[p]<=mt+EPS){const o=copy();fillTo(o,mt);if(!o._r)pool.push(o)}}catch(_){}
+ const go=()=>{if(stop||sk)return;if(p>=N){try{v.pause()}catch(_){}return}if(p>=segE){startSeg();return}if(p-need>AH){hold=true;try{v.pause()}catch(_){}return}hold=false;{const r=xRate();if(Math.abs(v.playbackRate-r)>.01)v.playbackRate=r}if(v.paused)v.play().catch(()=>{})};
+ /* v106: play slower when the next picture is close (slow-motion clips, 60 fps videos): the phone then never skips pictures. About 66 ms of playing per saved frame, between 0.25x and 1x. */
+ const xRate=()=>{if(window.BR_XRATE)return window.BR_XRATE;const i=Math.min(Math.max(p,1),N-1),dt=T[i]-T[i-1];return Math.max(.0625,(dt>0&&dt<1.5?Math.max(.25,Math.min(1,dt/.066)):.5)*xs)};
+ /* if a picture still arrives too late (the phone skipped some), play slower from now on; speed back up slowly after 40 good pictures */
+ let xs=1,xok=0;const late=mt=>{if(sk||p>=segE)return;if(mt-T[p]>.05){xs=Math.max(.125,xs*.5);xok=0;try{v.playbackRate=xRate()}catch(_){}}else if(++xok>40&&xs<1){xs=Math.min(1,xs*1.25);xok=0}};
+ const cb=(now,md)=>{if(stop)return;try{const mt=md&&md.mediaTime!=null?md.mediaTime:v.currentTime;if(!sk&&p<segE&&T[p]<=mt+EPS){late(mt);const o=copy();fillTo(o,mt);if(!o._r)pool.push(o)}}catch(_){}
   v.requestVideoFrameCallback(cb);if(!hold&&p-need>AH){hold=true;try{v.pause()}catch(_){}}};
  const onEnd=()=>{if(stop||sk)return;const o=copy();while(p<segE){SL[p]=give(o);p++}kick();go()};
- v.addEventListener('ended',onEnd);v.loop=false;v.playbackRate=1;v.requestVideoFrameCallback(cb);startSeg();
+ v.addEventListener('ended',onEnd);v.loop=false;v.playbackRate=xRate();v.requestVideoFrameCallback(cb);startSeg();
  return{get:async f=>{need=f;for(let j=f-1;j>=0&&SL[j];j--){const o=SL[j];SL[j]=null;if(--o._r<=0&&o!==SL[f])pool.push(o)}
-   if(hold&&p-need<=AH/2){hold=false;go()}
+   if(hold&&(!SL[f]||p-need<=AH/2)){hold=false;go()}
    while(!SL[f]){if(stop)throw new Error('stopped');await new Promise(r=>{wake=r;setTimeout(r,500)});
     if(document.visibilityState!=='visible'){lastProg=performance.now();continue}
     if(hold&&p-need<=AH/2){hold=false;go()}
     if(!SL[f]&&performance.now()-lastProg>8000){/* stuck: take this picture by seeking, then go on in order */dead=true;try{v.pause()}catch(_){}await seekTo(v,T[f]);const o=copy();o._r=0;if(p<=f){while(p<=f){SL[p]=give(o);p++}}else SL[f]=give(o);lastProg=performance.now();if(p>=segE)go();else{hold=false;go()}}}
-   if(f+1>=p&&p<segE&&!hold)go();return SL[f]},
+   /* v106: pause while this frame is drawn and encoded (play again only when the next picture is needed), so no picture is missed */
+   if(!v.paused){hold=true;try{v.pause()}catch(_){}}return SL[f]},
   stop:()=>{stop=true;kick();v.removeEventListener('ended',onEnd);try{v.pause()}catch(_){}},stuck:()=>dead}}
 function seekTo(v,t){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('seeked',fin);res()};v.addEventListener('seeked',fin);try{v.currentTime=t}catch(_){fin()}setTimeout(fin,2500)})}
 const nap=()=>new Promise(r=>setTimeout(r,0));
-var NATBAD=false,NATRT=false,TRND=0;
+var NATBAD=false,NATRT=false,TRND=0,XMUTE=null;
 const b64u=s_=>{const b=atob(s_),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 function annexNals(u){const out=[],n=u.length;let i=0,s_=-1;while(i+2<n){if(u[i]===0&&u[i+1]===0&&(u[i+2]===1||(u[i+2]===0&&u[i+3]===1))){const sc=u[i+2]===1?3:4;if(s_>=0)out.push(u.subarray(s_,i));s_=i+sc;i+=sc}else i++}if(s_>=0&&s_<n)out.push(u.subarray(s_,n));return out}
 async function offlineExport(){
@@ -3013,6 +3018,8 @@ async function offlineExport(){
   recording=isRec=true;OFFRUN=true;OFFCAN=false;CAN=false;$('save').hidden=true;$('shr').hidden=true;$('xo').classList.add('on');$('rec').textContent='Cancel';
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wl=w).catch(()=>{})}catch(_){}document.addEventListener('visibilitychange',reWL);try{if(NAT&&BRN)Promise.resolve().then(()=>BRN.keepOn({on:true})).catch(()=>{})}catch(_){}wasLoop=hasV?bv.loop:null;
   au.pause();{const v=$('au2');if(v&&v.src)v.pause()}if(hasV)bv.pause();
+  /* v106: no sound from the videos while saving (the saved file gets its sound from the mix below) */
+  XMUTE=[bv].concat((typeof SRCS!=='undefined'?SRCS:[]).filter(S=>S&&S.t==='v'&&S.el).map(S=>S.el)).map(v=>{const m=v.muted;v.muted=true;return[v,m]});
   ui_(0,'Preparing the audio...');await nap();
   // ---- audio mix (main + optional music) for the chosen part
   const L=new Float32Array(nS),R=new Float32Array(nS);
@@ -3117,6 +3124,7 @@ async function offlineExport(){
   if(OFFWK){OFFWK.forEach(w=>{try{w.terminate()}catch(_){}});OFFWK=null}
   OFFX=false;OFF=null;if(oldPN)BT=performance.now();
   try{setQ(oldQI)}catch(_){}
+  try{(XMUTE||[]).forEach(([v,m])=>{v.muted=m})}catch(_){}XMUTE=null;
   try{wl&&wl.release()}catch(_){}document.removeEventListener('visibilitychange',reWL);try{if(NAT&&BRN)Promise.resolve().then(()=>BRN.keepOn({on:false})).catch(()=>{})}catch(_){}
   if(vseq){if(vseq.stuck())try{bug('vseq','stuck fallback used')}catch(_){}vseq.stop()}try{if(EDFR||EDXR)edXEnd()}catch(_){}VFC=null;VFT=null;if(wasLoop!=null)try{bv.loop=wasLoop;bv.playbackRate=1}catch(_){}
   OFFRUN=false;recording=isRec=false;$('xo').classList.remove('on');$('rec').textContent='Download video';
