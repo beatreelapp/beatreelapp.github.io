@@ -2126,7 +2126,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v109';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v110';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3007,7 +3007,7 @@ function vSeq(v,T){const N=T.length,SL=new Array(N),EPS=1/100,AH=6;let p=0,need=
   stop:()=>{stop=true;kick();v.removeEventListener('ended',onEnd);try{v.pause()}catch(_){}},stuck:()=>dead}}
 function seekTo(v,t){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('seeked',fin);res()};v.addEventListener('seeked',fin);try{v.currentTime=t}catch(_){fin()}setTimeout(fin,2500)})}
 const nap=()=>new Promise(r=>setTimeout(r,0));
-var NATBAD=false,NATRT=false,TRND=0,XMUTE=null,M3OV=false,M3BAD=false,M3OUT=false,M3OVL=[],M3PREV=null,M3AQ=null,M3X=null;
+var NATBAD=false,NATRT=false,TRND=0,XMUTE=null,M3OV=false,M3BAD=false,M3OUT=false,M3OVL=[],M3PREV=null,M3AQ=null,M3X=null,M3FXN=0;
 const b64u=s_=>{const b=atob(s_),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 function annexNals(u){const out=[],n=u.length;let i=0,s_=-1;while(i+2<n){if(u[i]===0&&u[i+1]===0&&(u[i+2]===1||(u[i+2]===0&&u[i+3]===1))){const sc=u[i+2]===1?3:4;if(s_>=0)out.push(u.subarray(s_,i));s_=i+sc;i+=sc}else i++}if(s_>=0&&s_<n)out.push(u.subarray(s_,n));return out}
 async function offlineExport0(){
@@ -3117,13 +3117,14 @@ async function offlineExport0(){
   if(M3){/* the phone makes the video: Media3 decodes the clips, puts the text pictures on top, encodes; our AAC sound is added */
    ui_(56,'Making your video on the phone...');const sz=M3AQ.map(d=>d.length);let tot=0;sz.forEach(n=>tot+=n);const ab=new Uint8Array(tot);{let o=0;M3AQ.forEach(d=>{ab.set(d,o);o+=d.length})}
    await m3Put('a.aac',ab);if(OFFCAN)throw {cancel:1};
+   const FXJ=m3Fx(N,FPS);M3FXN=FXJ?((FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
    let lis=null;try{lis=await BRN.addListener('m3prog',e=>{const p_=Math.max(0,Math.min(100,Math.round(e&&e.p||0)));ui_(56+Math.round(p_*.42),'Making your video on the phone: '+p_+'%. Keep this page open.');if(OFFCAN)try{BRN.m3Cancel()}catch(_){}})}catch(_){}
    const asc=mux.o.audio&&mux.o.audio.desc;let r_;
-   try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),ovl:M3OVL,aac:sz.length?'a.aac':'',sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
+   try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
    catch(e){if(OFFCAN||/cancel/.test(String(e&&e.message||e)))throw {cancel:1};throw new Error('m3 '+String(e&&e.message||e).slice(0,200))}
    finally{try{lis&&lis.remove()}catch(_){}}
    M3OUT=true;blob=null;ext='mp4';LASTH264=true;LASTENC='phone video chip';LASTSECS=Math.round((oldPN()-t0)/1000);
-   try{perf('export','s='+LASTSECS+' clip='+dur.toFixed(1)+' mode=10 enc=media3 q='+Wq+' clips='+clList().length+' ovl='+M3OVL.length+' draw='+Math.round(TRND/N)+'ms size='+Math.round((r_&&r_.size||0)/1024)+'KB')}catch(_){}
+   try{perf('export','s='+LASTSECS+' clip='+dur.toFixed(1)+' mode=10 enc=media3 q='+Wq+' clips='+clList().length+' ovl='+M3OVL.length+' fx='+M3FXN+' draw='+Math.round(TRND/N)+'ms size='+Math.round((r_&&r_.size||0)/1024)+'KB')}catch(_){}
    ui_(100,'Done. Saving...');return 'ok'}
   ui_(98,'Finishing the file...');await nap();
   if(OFFWK){while(WPEND>0){await WWAITP(30000);if(WERR)throw new Error(WERR)}WDRAIN();if(WNEXT!==N)throw new Error('missing frames')}
@@ -3156,8 +3157,30 @@ async function offlineExport0(){
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(EFX&&EFX.length)return 'effects';
- if(lkOn(EDLK)||L.some(q=>q.lk&&lkOn(q.lk)))return 'look';for(let k=1;k<L.length;k++)if(trKindC(k))return 'transition';return ''}
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';
+ /* v110: looks, effects and GL transitions are made by Media3 too, with the same shaders (m3Fx); a 2D-only transition or a shot transition keeps the old way */
+ if(window.BR_NOM3FX&&(EFX&&EFX.length||lkOn(EDLK)||L.some(q=>q.lk&&lkOn(q.lk))||L.some((q,k)=>k&&trKindC(k))))return 'fx-off';
+ if(EFX&&EFX.some(e=>!FXL[e.f]||!FXSH[FXL[e.f][2]]))return 'effects';
+ for(let k=1;k<L.length;k++){const ty=trKindC(k);if(ty&&!trGN(ty))return 'transition'}
+ if(SH.length>1&&SH.some((q,i)=>i&&trKind(i)))return 'shot_tr';return ''}
+/* v110: what Media3 draws with our shaders, frame by frame (same maths as lookApply, fxApply and trClip): fx.json for the phone */
+function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if(!n)return null;const tl=f=>(((f/FPS)%n)+n)%n;
+ {const packs=[],keyOf={},runs=[];let cur=null;
+  for(let f=0;f<N;f++){const k=clAt(tl(f)).k,lk=(L[k]&&L[k].lk)||EDLK;let id=-1;
+   if(lkOn(lk)){const F=(LKF[lk.f]||LKF[0])[1],u=[lk.f>0?(lk.k==null?.8:lk.k):0,F.ex||1,F.con||1,F.sat==null?1:F.sat,F.tmp||0,F.tnt||0,F.fad||0,lk.b||0,lk.c||0,lk.s||0,lk.w||0,lk.v||0].concat(F.sh||[0,0,0],F.hi||[0,0,0]);
+    const key=u.join(',');if(keyOf[key]==null){keyOf[key]=packs.length;packs.push(u)}id=keyOf[key]}
+   if(cur&&cur[2]===id&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1,id];runs.push(cur)}}
+  const rr=runs.filter(r=>r[2]>=0);if(rr.length){o.look={fs:LKFS,packs:packs,runs:rr};any=true}}
+ const fx=[];(EFX||[]).forEach(e=>{const D=FXL[e.f];if(!D||!FXSH[D[2]])return;const runs=[];let cur=null;
+  for(let f=0;f<N;f++){const x=tl(f);if(x>=e.o0&&x<e.o1){if(cur&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1];runs.push(cur)}}}
+  if(runs.length)fx.push({fs:FXH+(D[2]==='rays'?FXPERLIN:'')+FXSH[D[2]],A:D[3],k:e.k==null?.8:e.k,film:D[2]==='film'?1:0,runs:runs})});
+ if(fx.length){const b={P:[],Q:[],B:[],S:[],Sf:[]},r4=v=>Math.round(v*1e4)/1e4;
+  for(let f=0;f<N;f++){const st=(CS||0)+f/FPS,bt=fxBeat(st);b.P.push(r4(bt.P));b.Q.push(r4(bt.Q));b.B.push(bt.i||0);b.S.push(r4((Math.floor(st*15)*.7548776)%1));b.Sf.push(r4((Math.floor(st*12)*.618034)%1))}
+  o.fx=fx;o.beat=b;any=true}
+ const tr=[];for(let k=1;k<L.length;k++){const ty=trKindC(k);if(!ty)continue;const gn=trGN(ty),T=gn&&GLT&&GLT.t[gn];if(!T)return null;
+  const D=Math.min(trTD(L[k]),Math.max(.1,cW(L[k])-.05));tr.push({c:+clStart(k).toFixed(4),d:+D.toFixed(4),name:gn,fs:TRHD+T.g+'\nvoid main(){gl_FragColor=transition(_uv);}',p:T.p})}
+ if(tr.length){o.tr=tr;any=true}
+ return any?o:null}
 /* the timeline from 0 to dur as clips of the main video (it loops like the preview when the song is longer) */
 function m3Clips(dur){const L=clList(),n=L.length,out=[];let t=0,k=0,g=0;
  while(t<dur-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,dur-t);if(use>1e-3)out.push({path:VNP,a:+q.a.toFixed(4),b:+(q.a+use*sp).toFixed(4),sp:sp});t+=use;k++}return out}
@@ -3754,16 +3777,17 @@ const LKF=[['None',{}],['Clean',{con:1.08,sat:1.12,ex:1.02}],['Warm film',{con:1
 var EDLK={f:0,k:.8,b:0,c:0,s:0,w:0,v:0},EDCK=0,LKG=null,LKBAD=false,LKSC=-1,LKRAW=null,LKRT=0,LKPF={n:0,t:0,sent:false};
 function lkNew(){return{f:0,k:.8,b:0,c:0,s:0,w:0,v:0}}
 function lkOn(L){return !!L&&(L.f>0&&L.k>0||!!L.b||!!L.c||!!L.s||!!L.w||!!L.v)}
+const LKFS='precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec4 r;uniform float k,ex,con,sat,tmp,tnt,fad,ab,ac,as,aw,av,asp;uniform vec3 sh,hi;const vec3 W=vec3(.2126,.7152,.0722);'+
+   'void main(){vec3 c=texture2D(t,r.xy+u*r.zw).rgb;vec3 o=c*ex;o=(o-.5)*con+.5;float l=dot(o,W);o=mix(vec3(l),o,sat);o+=vec3(tmp*.06,tnt*.04,-tmp*.06);'+
+   'float L=clamp(dot(o,W),0.,1.);o+=sh*(1.-L)*(1.-L)*.6+hi*L*L*.5;o=fad+o*(1.-fad);o=mix(c,o,k);'+
+   'o+=ab*.25;o=(o-.5)*(1.+ac*.6)+.5;l=dot(o,W);o=mix(vec3(l),o,1.+as);o+=vec3(aw,aw*.25,-aw)*.08;'+
+   'vec2 d=u-.5;d.x*=asp;float v=1.-smoothstep(.35,.95,length(d)*1.35);o*=mix(1.,.45+.55*v,av);gl_FragColor=vec4(clamp(o,0.,1.),1.);}';
 function lkGL(){if(LKBAD)return null;if(LKG&&!LKG.gl.isContextLost())return LKG;
  try{const cv=document.createElement('canvas');cv.width=2;cv.height=2;const gl=cv.getContext('webgl',{alpha:false,premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,depth:false,stencil:false});if(!gl)throw new Error('no webgl');
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();LKG=null},false);
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o)||'shader');return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec4 r;uniform float k,ex,con,sat,tmp,tnt,fad,ab,ac,as,aw,av,asp;uniform vec3 sh,hi;const vec3 W=vec3(.2126,.7152,.0722);'+
-   'void main(){vec3 c=texture2D(t,r.xy+u*r.zw).rgb;vec3 o=c*ex;o=(o-.5)*con+.5;float l=dot(o,W);o=mix(vec3(l),o,sat);o+=vec3(tmp*.06,tnt*.04,-tmp*.06);'+
-   'float L=clamp(dot(o,W),0.,1.);o+=sh*(1.-L)*(1.-L)*.6+hi*L*L*.5;o=fad+o*(1.-fad);o=mix(c,o,k);'+
-   'o+=ab*.25;o=(o-.5)*(1.+ac*.6)+.5;l=dot(o,W);o=mix(vec3(l),o,1.+as);o+=vec3(aw,aw*.25,-aw)*.08;'+
-   'vec2 d=u-.5;d.x*=asp;float v=1.-smoothstep(.35,.95,length(d)*1.35);o*=mix(1.,.45+.55*v,av);gl_FragColor=vec4(clamp(o,0.,1.),1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,LKFS));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR));

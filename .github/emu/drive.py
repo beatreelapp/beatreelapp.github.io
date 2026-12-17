@@ -227,3 +227,16 @@ log("M3 EXPORT", ev("""(async()=>{try{const P='%s';const r=await fetch(Capacitor
 # 7b) v109 Original format (default): a wide 640x360 video must be saved wide (1280x720 at 720p), also by the phone's own encoder (a look forces that way); M3FILE above shows the Media3 file size
 log("ORIG NATIVE", ev("""(async()=>{try{EDLK=Object.assign(lkNew(),{f:3,k:.9});XQW=720;CS=0;CE=clLen();const why=m3Why();const r=await offlineExport();const u=URL.createObjectURL(blob);const v=document.createElement('video');v.muted=true;v.src=u;await new Promise(z=>{v.onloadedmetadata=z;v.onerror=z;setTimeout(z,8000)});
  const o={why:why,r:r,enc:LASTENC,w:v.videoWidth,h:v.videoHeight,d:+(v.duration||0).toFixed(2),cv:[cv.width,cv.height],crop:CROPR};EDLK=lkNew();edRSet('fill');o.fillOF=[OF.w,OF.h];edRSet('orig');o.origOF=[OF.w,OF.h];return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
+# 7c) v110 Media3 stage 2: a look, an effect and a GL transition are made by Media3 with our shaders.
+# The same project is then saved the old way (page draws everything) and both files are compared picture by picture.
+log("M3 FX", ev("""(async()=>{try{CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:1,src:0,tx:'g:CrossZoom',td:.6}];edTL();await gltLoad();
+ EDLK=Object.assign(lkNew(),{f:3,k:.9,v:.5});const fi=FXL.findIndex(x=>/film burn/i.test(x[0]));EFX=[{f:fi>=0?fi:4,o0:1,o1:3,k:.9}];
+ XQW=720;CS=0;CE=clLen();au.pause();const o={why:m3Why()};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
+ o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.fx=M3FXN;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
+log("M3 FX REF", ev("""(async()=>{try{M3BAD=true;const t0=performance.now();const r=await offlineExport();M3BAD=false;const o={r:r,secs:Math.round((performance.now()-t0)/1000),enc:LASTENC,size:blob&&blob.size};
+ if(blob)await m3Put('ref.mp4',blob);
+ const P='/data/user/0/io.github.beatreelapp.twa.test/cache/m3/';const m3u=Capacitor.convertFileSrc(P+'m3_out.mp4'),refu=URL.createObjectURL(blob);
+ const grab=async(src,t)=>{const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=src;await new Promise(z=>{v.onloadeddata=z;v.onerror=z;setTimeout(z,9000)});v.currentTime=t;await new Promise(z=>{v.onseeked=z;setTimeout(z,6000)});
+  const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(v,0,0,160,90);return [x.getImageData(0,0,160,90).data,v.videoWidth+'x'+v.videoHeight]};
+ o.cmp={};for(const t of [0.5,2,4.15,4.35,6.5]){const a=await grab(m3u,t),b=await grab(refu,t);let s=0;for(let i=0;i<a[0].length;i+=4)s+=Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2]);o.cmp[t]=+(s/(160*90*3)).toFixed(1);o.sz=a[1]+' vs '+b[1]}
+ return JSON.stringify(o)}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))

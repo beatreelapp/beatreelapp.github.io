@@ -34,6 +34,12 @@ if [ -s shots/m3_out.mp4 ]; then
   echo "M3FILE unique pictures $(ffmpeg -v error -i shots/m3_out.mp4 -vf scale=90:160 -f framemd5 - | grep -v '^#' | awk -F, '$1==0{print $6}' | uniq | wc -l)"
   ffmpeg -v error -y -i shots/m3_out.mp4 -vf "select='not(mod(n\,20))',scale=180:-1,tile=6x1" -frames:v 1 shots/m3_sheet.jpg || true
 else echo "M3FILE missing"; fi
+# v110: the same project saved the old way (reference for the Media3 look/effect/transition)
+adb exec-out run-as $PKG cat cache/m3/ref.mp4 > shots/ref.mp4 || true
+if [ -s shots/ref.mp4 ]; then
+  echo "REFFILE $(ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/ref.mp4 | tr '\n' ' ')"
+  ffmpeg -v error -y -i shots/ref.mp4 -vf "select='not(mod(n\,20))',scale=180:-1,tile=6x1" -frames:v 1 shots/ref_sheet.jpg || true
+fi
 echo "=== gallery ==="; adb shell ls -l /sdcard/Movies/BeatReel/ 2>&1 | tee shots/gallery.txt
 echo "=== notifications ==="; adb shell dumpsys notification --noredact | grep -i -A3 "beatreel" | head -40 | tee shots/notif.txt
 adb logcat -d | grep -iE "Capacitor/Console|chromium|AndroidRuntime|FATAL" | tail -150 > shots/logcat.txt

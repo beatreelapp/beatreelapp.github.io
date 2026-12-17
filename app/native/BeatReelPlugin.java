@@ -149,6 +149,9 @@ public class BeatReelPlugin extends Plugin {
         final String[] ovN = new String[n];
         for (int i = 0; i < n; i++) { org.json.JSONObject o = ov.getJSONObject(i); ovF[i] = o.getInt("f"); ovN[i] = o.getString("n"); }
         java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
+        // v110: looks, effects and transitions (our own GLSL, sent by the page), before the text layer
+        final String fxName = call.getString("fx", "");
+        if (fxName != null && !fxName.isEmpty()) brAddFx(comp, new org.json.JSONObject(brRead(new File(dir, fxName))));
         if (n > 0) {
             androidx.media3.effect.BitmapOverlay bo = new androidx.media3.effect.BitmapOverlay() {
                 int cur = -1; Bitmap bmp;
@@ -1155,6 +1158,347 @@ public class BeatReelPlugin extends Plugin {
             call.resolve();
         } catch (Exception e) {
             call.resolve();
+        }
+    }
+
+    // ===== v110 Media3 stage 2: looks, effects and transitions drawn on the phone's GPU inside Media3,
+    // with the SAME GLSL the page uses (sent by the page in fx.json). Any shader or GL problem throws,
+    // the export fails and the page saves the old way. =====
+    static final String BR_VS_PAGE = "attribute vec2 p;varying vec2 u;void main(){u=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}";
+    static final String BR_VS_TR = "attribute vec2 p;varying vec2 _uv;void main(){_uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+    static final String BR_VS_COPY = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+    static final String BR_FS_COPY = "precision mediump float;varying vec2 v;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,v);}";
+    static final String[] BR_LK_U = { "k", "ex", "con", "sat", "tmp", "tnt", "fad", "ab", "ac", "as", "aw", "av" };
+    static final FloatBuffer BR_QUAD;
+    static {
+        FloatBuffer b = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        b.put(new float[] { -1, -1, 1, -1, -1, 1, 1, 1 });
+        b.position(0);
+        BR_QUAD = b;
+    }
+
+    static String brRead(File f) throws Exception {
+        try (FileInputStream in = new FileInputStream(f)) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            int r;
+            while ((r = in.read(buf)) > 0) bo.write(buf, 0, r);
+            return new String(bo.toByteArray(), "UTF-8");
+        }
+    }
+
+    static int brShader(int type, String src) throws androidx.media3.common.util.GlUtil.GlException {
+        int s = GLES20.glCreateShader(type);
+        GLES20.glShaderSource(s, src);
+        GLES20.glCompileShader(s);
+        int[] ok = new int[1];
+        GLES20.glGetShaderiv(s, GLES20.GL_COMPILE_STATUS, ok, 0);
+        if (ok[0] == 0) {
+            String m = GLES20.glGetShaderInfoLog(s);
+            GLES20.glDeleteShader(s);
+            throw new androidx.media3.common.util.GlUtil.GlException("shader " + m);
+        }
+        return s;
+    }
+
+    static int brProgram(String vs, String fs) throws androidx.media3.common.util.GlUtil.GlException {
+        int v = brShader(GLES20.GL_VERTEX_SHADER, vs);
+        int f = brShader(GLES20.GL_FRAGMENT_SHADER, fs);
+        int p = GLES20.glCreateProgram();
+        GLES20.glAttachShader(p, v);
+        GLES20.glAttachShader(p, f);
+        GLES20.glBindAttribLocation(p, 0, "p");
+        GLES20.glLinkProgram(p);
+        int[] ok = new int[1];
+        GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0);
+        GLES20.glDeleteShader(v);
+        GLES20.glDeleteShader(f);
+        if (ok[0] == 0) {
+            String m = GLES20.glGetProgramInfoLog(p);
+            GLES20.glDeleteProgram(p);
+            throw new androidx.media3.common.util.GlUtil.GlException("link " + m);
+        }
+        return p;
+    }
+
+    static void brTex(int unit, int id) {
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0 + unit);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+    }
+
+    static void brQuad() {
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0);
+        GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, BR_QUAD);
+        GLES20.glEnableVertexAttribArray(0);
+        GLES20.glDisable(GLES20.GL_BLEND);
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+    }
+
+    static float[] brF(org.json.JSONArray a) throws org.json.JSONException {
+        if (a == null) return new float[0];
+        float[] o = new float[a.length()];
+        for (int i = 0; i < o.length; i++) o[i] = (float) a.getDouble(i);
+        return o;
+    }
+
+    static int[][] brRuns(org.json.JSONArray a) throws org.json.JSONException {
+        if (a == null) return new int[0][];
+        int[][] o = new int[a.length()][];
+        for (int i = 0; i < o.length; i++) {
+            org.json.JSONArray r = a.getJSONArray(i);
+            o[i] = new int[r.length()];
+            for (int j = 0; j < r.length(); j++) o[i][j] = r.getInt(j);
+        }
+        return o;
+    }
+
+    /** adds the effects of fx.json, in the page's order: look, then effects, then transitions (before the text layer) */
+    static void brAddFx(java.util.List<androidx.media3.common.Effect> out, org.json.JSONObject F) throws org.json.JSONException {
+        if (F.has("look")) out.add(new BrEffect(0, F.getJSONObject("look"), F));
+        org.json.JSONArray fx = F.optJSONArray("fx");
+        if (fx != null) for (int i = 0; i < fx.length(); i++) out.add(new BrEffect(1, fx.getJSONObject(i), F));
+        if (F.has("tr")) out.add(new BrEffect(2, F, F));
+    }
+
+    static final class BrEffect implements androidx.media3.effect.GlEffect {
+        final int kind;
+        final org.json.JSONObject o, all;
+        BrEffect(int kind, org.json.JSONObject o, org.json.JSONObject all) { this.kind = kind; this.o = o; this.all = all; }
+        @Override
+        public androidx.media3.effect.GlShaderProgram toGlShaderProgram(Context context, boolean useHdr)
+            throws androidx.media3.common.VideoFrameProcessingException {
+            try { return new BrProg(kind, o, all); }
+            catch (Exception e) { throw androidx.media3.common.VideoFrameProcessingException.from(e); }
+        }
+    }
+
+    static final class BrProg extends androidx.media3.effect.BaseGlShaderProgram {
+        final int kind, fps;
+        int copyP, mainP = 0, copyS, w = 1, h = 1;
+        int[][] runs = new int[0][];
+        // look
+        float[][] packs = new float[0][];
+        final int[] lkU = new int[BR_LK_U.length];
+        int lkSh, lkHi, lkAsp;
+        // one effect
+        float[] fA = new float[4], bP, bQ, bB, bS, bSf;
+        float fK = .8f;
+        boolean film;
+        int uA, uRes, uP, uT, uS, uQ, uK, uB;
+        // transitions
+        float[] tc = new float[0], td = new float[0];
+        int[] tProg = new int[0], tPr = new int[0], tRa = new int[0];
+        int savedTex = -1, savedFbo = -1, savedFor = -1;
+
+        BrProg(int kind, org.json.JSONObject o, org.json.JSONObject all) throws Exception {
+            super(false, 1);
+            this.kind = kind;
+            this.fps = all.optInt("fps", 30);
+            copyP = brProgram(BR_VS_COPY, BR_FS_COPY);
+            copyS = GLES20.glGetUniformLocation(copyP, "s");
+            if (kind == 0) {
+                mainP = brProgram(BR_VS_PAGE, o.getString("fs"));
+                org.json.JSONArray pk = o.getJSONArray("packs");
+                packs = new float[pk.length()][];
+                for (int i = 0; i < packs.length; i++) packs[i] = brF(pk.getJSONArray(i));
+                runs = brRuns(o.getJSONArray("runs"));
+                for (int i = 0; i < BR_LK_U.length; i++) lkU[i] = GLES20.glGetUniformLocation(mainP, BR_LK_U[i]);
+                lkSh = GLES20.glGetUniformLocation(mainP, "sh");
+                lkHi = GLES20.glGetUniformLocation(mainP, "hi");
+                lkAsp = GLES20.glGetUniformLocation(mainP, "asp");
+                pageCommon(mainP);
+            } else if (kind == 1) {
+                mainP = brProgram(BR_VS_PAGE, o.getString("fs"));
+                runs = brRuns(o.getJSONArray("runs"));
+                float[] a = brF(o.optJSONArray("A"));
+                for (int i = 0; i < 4 && i < a.length; i++) fA[i] = a[i];
+                fK = (float) o.optDouble("k", .8);
+                film = o.optInt("film", 0) == 1;
+                org.json.JSONObject b = all.getJSONObject("beat");
+                bP = brF(b.optJSONArray("P")); bQ = brF(b.optJSONArray("Q")); bB = brF(b.optJSONArray("B"));
+                bS = brF(b.optJSONArray("S")); bSf = brF(b.optJSONArray("Sf"));
+                uA = GLES20.glGetUniformLocation(mainP, "A");
+                uRes = GLES20.glGetUniformLocation(mainP, "res");
+                uP = GLES20.glGetUniformLocation(mainP, "P");
+                uT = GLES20.glGetUniformLocation(mainP, "T");
+                uS = GLES20.glGetUniformLocation(mainP, "S");
+                uQ = GLES20.glGetUniformLocation(mainP, "Q");
+                uK = GLES20.glGetUniformLocation(mainP, "k");
+                uB = GLES20.glGetUniformLocation(mainP, "B");
+                pageCommon(mainP);
+            } else {
+                org.json.JSONArray tr = o.getJSONArray("tr");
+                int n = tr.length();
+                tc = new float[n]; td = new float[n]; tProg = new int[n]; tPr = new int[n]; tRa = new int[n];
+                java.util.HashMap<String, Integer> made = new java.util.HashMap<>();
+                for (int i = 0; i < n; i++) {
+                    org.json.JSONObject q = tr.getJSONObject(i);
+                    tc[i] = (float) q.getDouble("c");
+                    td[i] = (float) Math.max(.05, q.getDouble("d"));
+                    String name = q.getString("name");
+                    Integer have = made.get(name);
+                    int p;
+                    if (have != null) p = have;
+                    else {
+                        p = brProgram(BR_VS_TR, q.getString("fs"));
+                        GLES20.glUseProgram(p);
+                        GLES20.glUniform1i(GLES20.glGetUniformLocation(p, "from"), 0);
+                        GLES20.glUniform1i(GLES20.glGetUniformLocation(p, "to"), 1);
+                        org.json.JSONArray ps = q.optJSONArray("p");
+                        if (ps != null) for (int j = 0; j < ps.length(); j++) trParam(p, ps.getJSONArray(j));
+                        made.put(name, p);
+                    }
+                    tProg[i] = p;
+                    tPr[i] = GLES20.glGetUniformLocation(p, "progress");
+                    tRa[i] = GLES20.glGetUniformLocation(p, "ratio");
+                }
+            }
+            androidx.media3.common.util.GlUtil.checkGlError();
+        }
+
+        /* the page's look/effect shaders read the picture through r = (x, y, w, h): (0,1,1,-1) turns their top-down
+           coordinates into the GPU's bottom-up texture, so the same GLSL gives the same picture */
+        void pageCommon(int p) {
+            GLES20.glUseProgram(p);
+            GLES20.glUniform1i(GLES20.glGetUniformLocation(p, "t"), 0);
+            GLES20.glUniform4f(GLES20.glGetUniformLocation(p, "r"), 0f, 1f, 1f, -1f);
+        }
+
+        static void trParam(int p, org.json.JSONArray q) throws org.json.JSONException {
+            int l = GLES20.glGetUniformLocation(p, q.getString(0));
+            if (l < 0) return;
+            String ty = q.getString(1);
+            Object v = q.opt(2);
+            float[] a = new float[4];
+            int[] ia = new int[2];
+            if (v instanceof org.json.JSONArray) {
+                org.json.JSONArray va = (org.json.JSONArray) v;
+                for (int i = 0; i < va.length() && i < 4; i++) a[i] = (float) va.optDouble(i, 0);
+            } else if (v instanceof Boolean) a[0] = ((Boolean) v) ? 1 : 0;
+            else if (v instanceof Number) a[0] = ((Number) v).floatValue();
+            for (int i = 0; i < 2; i++) ia[i] = Math.round(a[i]);
+            switch (ty) {
+                case "float": GLES20.glUniform1f(l, a[0]); break;
+                case "int": case "bool": GLES20.glUniform1i(l, ia[0]); break;
+                case "vec2": GLES20.glUniform2f(l, a[0], a[1]); break;
+                case "vec3": GLES20.glUniform3f(l, a[0], a[1], a[2]); break;
+                case "vec4": GLES20.glUniform4f(l, a[0], a[1], a[2], a[3]); break;
+                case "ivec2": GLES20.glUniform2i(l, ia[0], ia[1]); break;
+                default: break;
+            }
+        }
+
+        /* value of the run that holds frame f: its 3rd number (look id), 1 for a plain run, -1 when no run holds f */
+        int runAt(int f) {
+            for (int[] r : runs) if (f >= r[0] && f < r[1]) return r.length > 2 ? r[2] : 1;
+            return -1;
+        }
+
+        void copy(int tex) {
+            GLES20.glUseProgram(copyP);
+            brTex(0, tex);
+            GLES20.glUniform1i(copyS, 0);
+            brQuad();
+        }
+
+        @Override
+        public androidx.media3.common.util.Size configure(int inputWidth, int inputHeight) {
+            if (kind == 2 && (inputWidth != w || inputHeight != h || savedTex < 0)) {
+                try {
+                    if (savedFbo >= 0) androidx.media3.common.util.GlUtil.deleteFbo(savedFbo);
+                    if (savedTex >= 0) androidx.media3.common.util.GlUtil.deleteTexture(savedTex);
+                    savedTex = androidx.media3.common.util.GlUtil.createTexture(inputWidth, inputHeight, false);
+                    savedFbo = androidx.media3.common.util.GlUtil.createFboForTexture(savedTex);
+                    savedFor = -1;
+                } catch (androidx.media3.common.util.GlUtil.GlException e) { savedTex = -1; savedFbo = -1; }
+            }
+            w = inputWidth;
+            h = inputHeight;
+            return new androidx.media3.common.util.Size(inputWidth, inputHeight);
+        }
+
+        @Override
+        public void drawFrame(int tex, long presentationTimeUs) throws androidx.media3.common.VideoFrameProcessingException {
+            try {
+                float t = presentationTimeUs / 1e6f;
+                int f = Math.round(t * fps);
+                if (kind == 0) {
+                    int id = runAt(f);
+                    if (id < 0 || id >= packs.length) { copy(tex); return; }
+                    float[] u = packs[id];
+                    GLES20.glUseProgram(mainP);
+                    brTex(0, tex);
+                    for (int i = 0; i < lkU.length && i < u.length; i++) if (lkU[i] >= 0) GLES20.glUniform1f(lkU[i], u[i]);
+                    if (u.length >= 18) {
+                        if (lkSh >= 0) GLES20.glUniform3f(lkSh, u[12], u[13], u[14]);
+                        if (lkHi >= 0) GLES20.glUniform3f(lkHi, u[15], u[16], u[17]);
+                    }
+                    if (lkAsp >= 0) GLES20.glUniform1f(lkAsp, w / (float) h);
+                    brQuad();
+                } else if (kind == 1) {
+                    if (runAt(f) < 0) { copy(tex); return; }
+                    int fi = Math.max(0, Math.min(f, bP.length - 1));
+                    GLES20.glUseProgram(mainP);
+                    brTex(0, tex);
+                    if (uA >= 0) GLES20.glUniform4f(uA, fA[0], fA[1], fA[2], fA[3]);
+                    if (uRes >= 0) GLES20.glUniform2f(uRes, w, h);
+                    if (uP >= 0) GLES20.glUniform1f(uP, bP.length > 0 ? bP[fi] : 0f);
+                    if (uT >= 0) GLES20.glUniform1f(uT, t);
+                    if (uS >= 0) GLES20.glUniform1f(uS, film ? (bSf.length > 0 ? bSf[fi] : 0f) : (bS.length > 0 ? bS[fi] : 0f));
+                    if (uQ >= 0) GLES20.glUniform1f(uQ, bQ.length > 0 ? bQ[fi] : 9f);
+                    if (uK >= 0) GLES20.glUniform1f(uK, fK);
+                    if (uB >= 0) GLES20.glUniform1f(uB, bB.length > 0 ? bB[fi] : 0f);
+                    brQuad();
+                } else {
+                    int i = -1;
+                    for (int j = 0; j < tc.length; j++) if (t >= tc[j] - .17f && t < tc[j] + td[j]) { i = j; break; }
+                    if (i < 0 || savedFbo < 0) { copy(tex); return; }
+                    if (t < tc[i]) {
+                        // keep the last picture before the cut (with its look and effects), like the page does
+                        int[] fb = new int[1];
+                        GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, fb, 0);
+                        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, savedFbo);
+                        GLES20.glViewport(0, 0, w, h);
+                        copy(tex);
+                        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fb[0]);
+                        GLES20.glViewport(0, 0, w, h);
+                        savedFor = i;
+                        copy(tex);
+                        return;
+                    }
+                    if (savedFor != i) { copy(tex); return; }
+                    float pr = Math.max(0f, Math.min(1f, (t - tc[i]) / td[i]));
+                    GLES20.glUseProgram(tProg[i]);
+                    brTex(0, savedTex);
+                    brTex(1, tex);
+                    if (tPr[i] >= 0) GLES20.glUniform1f(tPr[i], pr);
+                    if (tRa[i] >= 0) GLES20.glUniform1f(tRa[i], w / (float) h);
+                    brQuad();
+                    GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+                }
+                androidx.media3.common.util.GlUtil.checkGlError();
+            } catch (androidx.media3.common.util.GlUtil.GlException e) {
+                throw androidx.media3.common.VideoFrameProcessingException.from(e, presentationTimeUs);
+            }
+        }
+
+        @Override
+        public void release() throws androidx.media3.common.VideoFrameProcessingException {
+            super.release();
+            try {
+                GLES20.glDeleteProgram(copyP);
+                if (mainP != 0) GLES20.glDeleteProgram(mainP);
+                java.util.HashSet<Integer> done = new java.util.HashSet<>();
+                for (int p : tProg) if (done.add(p)) GLES20.glDeleteProgram(p);
+                if (savedFbo >= 0) androidx.media3.common.util.GlUtil.deleteFbo(savedFbo);
+                if (savedTex >= 0) androidx.media3.common.util.GlUtil.deleteTexture(savedTex);
+            } catch (androidx.media3.common.util.GlUtil.GlException e) {
+                throw androidx.media3.common.VideoFrameProcessingException.from(e);
+            }
         }
     }
 }
