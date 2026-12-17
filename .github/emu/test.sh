@@ -43,4 +43,6 @@ fi
 echo "=== gallery ==="; adb shell ls -l /sdcard/Movies/BeatReel/ 2>&1 | tee shots/gallery.txt
 echo "=== notifications ==="; adb shell dumpsys notification --noredact | grep -i -A3 "beatreel" | head -40 | tee shots/notif.txt
 adb logcat -d | grep -iE "Capacitor/Console|chromium|AndroidRuntime|FATAL" | tail -150 > shots/logcat.txt
+# full log of the app's process (crash, native signal, ANR) for the cases where the app does not start
+adb logcat -d -b main,system,crash | grep -iE "beatreel|AndroidRuntime|FATAL|DEBUG|libc|ActivityManager|Media3|MediaCodec" | tail -400 > shots/logcat_full.txt || true
 exit 0
