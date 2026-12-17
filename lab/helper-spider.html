@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>BeatReel helper: spider robot (approved design, Dec 18 2026)</title>
+<style>body{margin:0;background:#0b0d10;color:#e8ecf0;font:14px system-ui,sans-serif;display:flex;justify-content:center;padding:12px}body>div{width:100%;max-width:380px}
+button{min-height:40px;border-radius:10px;border:1px solid #30343b;background:#1c1f24;color:#e8ecf0;font:14px system-ui,sans-serif;flex:1}</style></head><body><div>
+<!-- Approved by the user on Dec 17-18 2026 (v113) after chat previews: hexagonal prism body that turns to where it walks, TV-box head
+     that always faces the user (eyes are light only), four legs like a star: knees rise in their own leg's direction, each foot stays
+     in its own zone, front feet always ahead of the back feet; creep (one leg at a time) or trot (diagonal pairs); presses with a
+     front leg. The drawing code below is copied from index.html (agTV, agBodyD, agLegD, agGait...). -->
+<canvas id="cv" style="width:100%;display:block;border-radius:12px;background:#111315"></canvas>
+<div style="display:flex;gap:8px;margin-top:10px"><button id="b1">يمشي</button><button id="b2">يضغط</button><button id="b3">يفكر</button></div>
+<script>
+const $=id=>document.getElementById(id),AG={fast:false,ts:1};var AGS=null;const AGB='#5ab4f0',AGK='#06233a';
+function agStepSnd(){}function agS(){}function agGeo(){return{top:0,bot:48}}function edPos(){return 0}function edPPS(){return 1}
+/* ---- v113 helper: the spider robot the user chose in chat previews (Dec 17-18 2026). Hexagonal prism body that turns to
+   where it walks, TV-box head that always faces the user (eyes are light only: blink = off/on, think = look up, press = look
+   down, done = happy arcs), four legs like a star. Legs are two-bone; each knee rises in its own leg's direction, each foot
+   stays planted in its own zone (front feet always ahead of the back feet, never crossing) and steps only when it is too far:
+   creep = one leg at a time (back then front on each side), trot = diagonal pairs. It presses buttons with a front leg.
+   Fake 3D: a point (x,y,z) is drawn at (x, y - z*.8); the app screen is the ground. ---- */
+const AGDK='#0b2236',AGKP=.8,AGLX=-.45,AGLY=.55,AGEY='#c8ecff';
+const AGLG=[{a:-2.094,r:-2.356},{a:2.094,r:2.356},{a:-1.047,r:-.785},{a:1.047,r:.785}],AGORD=[1,3,0,2],AGPR=[[0,3],[1,2]];
+var AGBL={t:0,n:1500};
+function agRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function agP(X,Y,Z){return{x:X,y:Y-Z*AGKP}}
+function agShade(b){return'rgb('+Math.min(255,90*b|0)+','+Math.min(255,180*b|0)+','+Math.min(255,240*b|0)+')'}
+function agAD(a){return((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI}
+function agTrap(p){const a=.15,v=1/(1-a);if(p<a)return v*p*p/(2*a);if(p>1-a){const q=1-p;return 1-v*q*q/(2*a)}return v*(p-a/2)}
+function agBlink(now){if(!AGBL.t&&now>AGBL.n)AGBL.t=now;if(AGBL.t&&now-AGBL.t>170){AGBL.t=0;AGBL.n=now+1800+Math.random()*2400}return AGBL.t?1-Math.sin(Math.PI*Math.min(1,(now-AGBL.t)/170))*.9:1}
+/* the TV head: top face seen from above, antenna, front face with the screen and the light eyes; u = size unit, ft = top of the front face */
+function agTV(x,cx,ft,u,now,o){o=o||{};const w=34*u,h=20.8*u,dp=10*u,fx=cx-w/2,ey=o.eye||'n',th=ey==='t';x.lineJoin='round';
+ x.beginPath();x.moveTo(fx,ft);x.lineTo(fx+w,ft);x.lineTo(fx+w-2*u,ft-dp);x.lineTo(fx+2*u,ft-dp);x.closePath();x.fillStyle=agShade(1.12);x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(1,1.4*u);x.stroke();
+ const ax=cx+6*u,ay=ft-dp/2,tx=ax+2*u,ty=ay-9*u;x.lineCap='round';x.strokeStyle=AGDK;x.lineWidth=3.4*u;x.beginPath();x.moveTo(ax,ay);x.lineTo(tx,ty);x.stroke();x.strokeStyle='#aab6c2';x.lineWidth=1.6*u;x.stroke();
+ if(th){const p=.5+.5*Math.sin(now/120);x.beginPath();x.arc(tx,ty,(3+3*p)*u,0,7);x.fillStyle='rgba(159,224,255,'+(.4*p).toFixed(2)+')';x.fill()}
+ x.beginPath();x.arc(tx,ty,2.6*u,0,7);x.fillStyle=th?'#bfe9ff':AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(.8,u);x.stroke();
+ agRR(x,fx,ft,w,h,[2*u,2*u,6*u,6*u]);x.fillStyle=agShade(.86);x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(1,1.5*u);x.stroke();
+ agRR(x,fx+3*u,ft+3*u,w-6*u,h-6*u,4*u);x.fillStyle='#0a1f33';x.fill();
+ x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.1*u;x.beginPath();x.moveTo(fx+6*u,ft+5*u);x.lineTo(fx+11*u,ft+5*u);x.stroke();
+ const hx=cx,hy=ft+h/2;let lx=o.lx||0,ly=o.ly||0;if(th){ly=-1;lx=Math.sin(now/380)*.9}else if(ey==='d')ly=1;else if(ey==='u')ly=-1;
+ const bk=ey==='h'?1:agBlink(now),al=.25+.75*bk;
+ [-1,1].forEach(s=>{const ex=hx+s*7*u+lx*2.6*u,eyy=hy+ly*2*u-u;
+  if(ey==='h'){x.lineCap='round';x.strokeStyle='rgba(90,180,240,.45)';x.lineWidth=4.5*u;x.beginPath();x.arc(ex,eyy+2.5*u,3.4*u,Math.PI*1.1,Math.PI*1.9);x.stroke();x.strokeStyle=AGEY;x.lineWidth=2*u;x.stroke();return}
+  const ew=4.4*u,eh=Math.max(.8,(th?6.4:8)*u*bk),gw=ew+3.2*u,gh=eh+3.2*u;x.globalAlpha=al;agRR(x,ex-gw/2,eyy-gh/2,gw,gh,Math.min(gw,gh)/2);x.fillStyle='rgba(90,180,240,.4)';x.fill();
+  agRR(x,ex-ew/2,eyy-eh/2,ew,eh,Math.min(ew,eh)/2);x.fillStyle=AGEY;x.fill();x.globalAlpha=1});
+ x.strokeStyle=AGEY;x.lineWidth=1.1*u;x.lineCap='round';x.beginPath();
+ if(ey==='h')x.arc(hx+lx*u,hy+5*u,3*u,.1*Math.PI,.9*Math.PI);else if(th){x.moveTo(hx-1.6*u+lx*u,hy+6*u);x.lineTo(hx+1.6*u+lx*u,hy+6*u)}else x.arc(hx+lx*1.5*u,hy+4.4*u,1.9*u,.2*Math.PI,.8*Math.PI);x.stroke()}
+/* small icon (button, chat, pill): the head alone; r = old ball radius */
+function agOrb(x,cx,cy,r,now,sp){const u=r*.063;agTV(x,cx,cy+r*.36-10.4*u,u,now,{eye:sp>=10?'t':'n'})}
+function agTaper(x,ax,ay,bx,by,w0,w1,col,ol){const d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d;x.beginPath();x.moveTo(ax+nx*w0/2,ay+ny*w0/2);x.lineTo(bx+nx*w1/2,by+ny*w1/2);x.lineTo(bx-nx*w1/2,by-ny*w1/2);x.lineTo(ax-nx*w0/2,ay-ny*w0/2);x.closePath();
+ x.lineJoin='round';x.strokeStyle=AGDK;x.lineWidth=2*ol;x.stroke();x.fillStyle=col;x.fill()}
+/* ---- legs: where each foot belongs, the gait, the drawing ---- */
+function agScale(){const G=agGeo();return Math.max(.62,Math.min(1,(G.bot-G.top)/58))}
+function agRestP(i,lead){const A=AGS,S=A.S,t=A.th+AGLG[i].r+(lead?A.w*.18:0),rvx=A.vx-A.gvx,rvy=A.vy,sp=Math.hypot(rvx,rvy);let ox=0,oy=0;if(lead&&sp>6*S){ox=rvx/sp*14*S;oy=rvy/sp*14*S}
+ return{x:A.x+Math.cos(t)*48*S+ox,y:A.y+Math.sin(t)*48*S+oy}}
+function agNeed(i){const p=agRestP(i,false),f=AGS.legs[i].f;return Math.hypot(f.x-p.x,f.y-p.y)}
+function agPlantAll(){if(!AGS)return;AGS.legs.forEach((l,i)=>{l.f=agRestP(i,false);l.s=null;l.lift=0;l.press=false})}
+function agStepGo(i,now,d){const l=AGS.legs[i],t=agRestP(i,true);l.s={t0:now,d:d,fx:l.f.x,fy:l.f.y,tx:t.x,ty:t.y}}
+function agGait(now,dt){const A=AGS,S=A.S,L=A.legs;let gv=0;const sc=$('edsc');
+ /* feet standing on the timeline move with it when it scrolls, so the robot walks to keep up */
+ if(A.onTL&&!A.air&&sc){const sl=sc.scrollLeft;if(A.sl!=null){const d=sl-A.sl;if(d&&Math.abs(d)<3000){const tl=$('edtl').getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),y0=tl.top-ex.top-34,y1=tl.bottom-ex.top+6;
+   L.forEach(l=>{if(l.f.y>y0&&l.f.y<y1&&!l.press){l.f.x-=d;if(l.s){l.s.fx-=d;l.s.tx-=d}}});gv=-d/Math.max(.001,dt)}}A.sl=sl}else A.sl=null;
+ A.gvx=A.gvx*.7+gv*.3;if(A.air)return;
+ L.forEach(l=>{if(!l.s)return;const p=Math.min(1,(now-l.s.t0)/l.s.d),e=agE(p);l.f.x=l.s.fx+(l.s.tx-l.s.fx)*e;l.f.y=l.s.fy+(l.s.ty-l.s.fy)*e;l.lift=Math.sin(Math.PI*p);if(p>=1){l.s=null;l.lift=0;A.lastEnd=now;agStepSnd(now)}});
+ if(A.wave){const k=(now-A.wave)/1000;[2,3].forEach((i,j)=>{const l=L[i];if(l.s)return;l.press=true;const r=agRestP(i,false);l.f.x=r.x+(A.x-r.x)*.3;l.f.y=r.y+(A.y-r.y)*.3;l.lift=1.2+.5*Math.sin(k*9+j*Math.PI)})}
+ const rv=Math.hypot(A.vx-A.gvx,A.vy),act=rv>6*S||Math.abs(A.w)>.25,th=act?12*S:3*S,busy=L.some(l=>l.s||l.press);
+ L.forEach((l,i)=>{if(!l.s&&!l.press&&agNeed(i)>28*S)agStepGo(i,now,110)});
+ if(busy||now-A.lastEnd<20)return;
+ if(A.mode==='trot'&&act){for(let k=0;k<2;k++){const pr=AGPR[(A.pair+k)%2];if(pr.some(i=>agNeed(i)>th)){pr.forEach(i=>agStepGo(i,now,130));A.pair=(A.pair+k+1)%2;break}}}
+ else{for(let k=0;k<4;k++){const i=AGORD[(A.turn+k)%4];if(agNeed(i)>th){agStepGo(i,now,act?120:130);A.turn=(A.turn+k+1)%4;break}}}}
+/* two bones in the leg's own upright plane; the knee always rises */
+function agIK3(H,F,S){const L1=26*S,L2=34*S,dx=F.x-H.x,dy=F.y-H.y,hd=Math.hypot(dx,dy)||.001,ux=dx/hd,uy=dy/hd,dz=F.z-H.z,d=Math.min(Math.hypot(hd,dz),L1+L2-.5),
+ a=Math.atan2(dz,hd),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),ka=a+c,kh=Math.cos(ka)*L1;
+ return{k:{x:H.x+ux*kh,y:H.y+uy*kh,z:H.z+Math.sin(ka)*L1},f:{x:H.x+ux*Math.cos(a)*d,y:H.y+uy*Math.cos(a)*d,z:H.z+Math.sin(a)*d}}}
+function agLegD(x,i,B){const A=AGS,S=A.S,l=A.legs[i],t=A.th+AGLG[i].a,H={x:B.x+Math.cos(t)*13*S,y:B.y+Math.sin(t)*13*S,z:B.z+6*S},far=Math.sin(t)<0;let F;
+ if(A.air){const tr=A.th+AGLG[i].r;F={x:A.x+Math.cos(tr)*34*S,y:A.y+Math.sin(tr)*34*S,z:B.z-3*S}}
+ else{F={x:l.f.x,y:l.f.y,z:l.lift*11*S};if(F.z>.5){const s=agP(l.f.x,l.f.y,0);x.beginPath();x.ellipse(s.x,s.y,3.6*S,2.4*S,0,0,7);x.fillStyle='rgba(0,0,0,'+(.35*Math.min(1,l.lift)).toFixed(2)+')';x.fill()}}
+ const q=agIK3(H,F,S),h=agP(H.x,H.y,H.z),k=agP(q.k.x,q.k.y,q.k.z),f=agP(q.f.x,q.f.y,q.f.z);
+ x.lineCap='round';x.strokeStyle=AGDK;x.lineWidth=5*S;x.beginPath();x.moveTo(h.x,h.y);x.lineTo(k.x,k.y);x.stroke();x.strokeStyle=far?'#9fadba':'#dbe3ea';x.lineWidth=3*S;x.stroke();
+ agTaper(x,k.x,k.y,f.x,f.y,3*S,.8*S,far?'#8d9ba8':'#c3ced8',S);
+ x.beginPath();x.arc(k.x,k.y,2.7*S,0,7);x.fillStyle=AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(.8,S);x.stroke();x.beginPath();x.arc(f.x,f.y,1.6*S,0,7);x.fillStyle=AGDK;x.fill()}
+/* the body: a hexagonal prism lit from the top left, the sound wave on its top */
+function agBodyD(x,B,now){const A=AGS,S=A.S,zb=B.z,zt=B.z+12*S,C=[];for(let k=0;k<6;k++){const t=A.th+Math.PI/6+k*Math.PI/3;C.push({x:B.x+Math.cos(t)*16*S,y:B.y+Math.sin(t)*16*S})}
+ x.lineJoin='round';const lw=Math.max(1,1.3*S);
+ for(let k=0;k<6;k++){const nt=A.th+Math.PI/3+k*Math.PI/3,ny=Math.sin(nt);if(ny<=0)continue;const a=C[k],b=C[(k+1)%6],dd=Math.cos(nt)*AGLX+ny*AGLY,p1=agP(a.x,a.y,zb),p2=agP(b.x,b.y,zb),p3=agP(b.x,b.y,zt),p4=agP(a.x,a.y,zt);
+  x.beginPath();x.moveTo(p1.x,p1.y);x.lineTo(p2.x,p2.y);x.lineTo(p3.x,p3.y);x.lineTo(p4.x,p4.y);x.closePath();x.fillStyle=agShade(.5+.55*Math.max(0,dd));x.fill();x.strokeStyle=AGDK;x.lineWidth=lw;x.stroke()}
+ x.beginPath();C.forEach((c,i)=>{const p=agP(c.x,c.y,zt);i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)});x.closePath();x.fillStyle=agShade(1.04);x.fill();x.strokeStyle=AGDK;x.lineWidth=lw;x.stroke();
+ let bk=0,bd=-9;for(let k=0;k<6;k++){const nt=A.th+Math.PI/3+k*Math.PI/3,dd=Math.cos(nt)*AGLX+Math.sin(nt)*AGLY;if(dd>bd){bd=dd;bk=k}}
+ const g1=C[bk],g2=C[(bk+1)%6],m=(u,v)=>u+(v-u)*.18,q1=agP(m(g1.x,B.x),m(g1.y,B.y),zt),q2=agP(m(g2.x,B.x),m(g2.y,B.y),zt);
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.4*S;x.lineCap='round';x.beginPath();x.moveTo(q1.x,q1.y);x.lineTo(q2.x,q2.y);x.stroke();
+ const fx=Math.cos(A.th),fy=Math.sin(A.th),sx=-fy,sy=fx,sp=A.spd||(Math.hypot(A.vx-A.gvx,A.vy)>6*S||Math.abs(A.w)>.25?7:3);
+ x.strokeStyle=AGK;x.lineWidth=2.6*S;for(let i=-1;i<=1;i++){const hh=(3+5*Math.abs(Math.sin(now/1000*sp+i*1.3)))*S,cx=B.x+sx*i*5*S,cy=B.y+sy*i*5*S,p1=agP(cx-fx*hh/2,cy-fy*hh/2,zt),p2=agP(cx+fx*hh/2,cy+fy*hh/2,zt);x.beginPath();x.moveTo(p1.x,p1.y);x.lineTo(p2.x,p2.y);x.stroke()}}
+function agDraw(x,now){const A=AGS,S=A.S;let ox=0,oy=0,lt=0;
+ if(!A.air)A.legs.forEach((l,i)=>{if(l.lift>0&&!l.press){const t=A.th+AGLG[i].r;ox-=Math.cos(t)*l.lift*1.4*S;oy-=Math.sin(t)*l.lift*1.4*S;lt+=l.lift}});
+ const B={x:A.x+ox,y:A.y+oy,z:(12-lt*1.2-A.dip)*S+A.jz},u=S*1.12,ft=agP(B.x,B.y+5*u,B.z+42*S).y;A.B=B;A.hx=B.x;A.hy=ft+10.4*u;A.htop=ft-19*u;
+ const sh=agP(A.x,A.y,0),sk=1/(1+A.jz/(70*S));x.beginPath();x.ellipse(sh.x+2*S,sh.y+3*S,26*S*sk,15*S*sk,0,0,7);x.fillStyle='rgba(0,0,0,'+(.3*sk).toFixed(2)+')';x.fill();
+ const far=[],near=[];[0,1,2,3].forEach(i=>(Math.sin(A.th+AGLG[i].a)<0?far:near).push(i));
+ far.forEach(i=>agLegD(x,i,B));agBodyD(x,B,now);agTV(x,B.x,ft,u,now,{eye:A.eye,lx:A.lx,ly:A.ly});near.forEach(i=>agLegD(x,i,B))}
+function agE(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2}
+function agWait(ms){return new Promise(r=>setTimeout(r,AG.fast?0:ms*(AG.ts||1)))}
+function agTween(ms,fn){if(AG.fast){try{fn(1)}catch(_){}return Promise.resolve()}ms*=AG.ts||1;return new Promise(res=>{const t0=performance.now();
+ const f=now=>{const p=Math.min(1,(now-t0)/ms);try{fn(AG.fast?1:p)}catch(_){}if(p<1&&!AG.fast)requestAnimationFrame(f);else res()};requestAnimationFrame(f)})}
+
+function agWaitSteps(){if(!AGS||AG.fast)return Promise.resolve();return new Promise(res=>{const t0=performance.now();const f=()=>{if(!AGS||!AGS.legs.some(l=>l.s)||performance.now()-t0>600)res();else requestAnimationFrame(f)};f()})}
+async function agSettle(){const A=AGS;if(!A)return;if(AG.fast){agPlantAll();return}A.mode='creep';await agWait(90);const t0=performance.now();
+ while(AGS===A&&!AG.fast&&(A.legs.some(l=>l.s)||A.legs.some((l,i)=>!l.press&&agNeed(i)>6*A.S))&&performance.now()-t0<1000)await new Promise(r=>requestAnimationFrame(r))}
+/* turn in place: the legs step round (trot), then the feet settle */
+async function agTurn(a,ns){const A=AGS;if(!A)return;const d=agAD(a-A.th);if(Math.abs(d)<.12)return;if(AG.fast){A.th=a;agPlantAll();return}
+ A.mode='trot';const t0=A.th;await agTween(Math.abs(d)/2.8*1000,p=>{A.th=t0+d*agTrap(p)});if(!ns)await agSettle()}
+/* walk: turn to where it goes first (the front legs lead), then creep or trot */
+async function agWalk(tx,ty,mode){const A=AGS;if(!A)return;const dx=tx-A.x,dy=ty-A.y,d=Math.hypot(dx,dy);if(d<2)return;if(AG.fast){A.x=tx;A.y=ty;agPlantAll();return}
+ await agTurn(Math.atan2(dy,dx),1);A.mode=mode||'creep';const sp=(mode==='trot'?95:52)*A.S,x0=A.x,y0=A.y;await agTween(Math.max(260,d/sp*1000),p=>{const e=agTrap(p);A.x=x0+dx*e;A.y=y0+dy*e});await agSettle()}
+/* jump: crouch, legs tucked in the air, land and plant the feet */
+async function agHop(tx,ty,ms,th){const A=AGS;if(!A)return;if(AG.fast){A.x=tx;A.y=ty;if(th!=null)A.th=th;A.air=false;A.jz=0;A.dip=0;agPlantAll();return}
+ await agWaitSteps();const x0=A.x,y0=A.y,t0=A.th,dth=th==null?0:agAD(th-t0),arc=Math.min(80*A.S,26*A.S+Math.hypot(tx-x0,ty-y0)*.18);
+ await agTween(110,p=>{A.dip=3*agE(p)});agS('hop');A.air=true;A.sl=null;
+ await agTween(ms,p=>{const e=agE(p);A.x=x0+(tx-x0)*e;A.y=y0+(ty-y0)*e;A.jz=Math.sin(Math.PI*p)*arc;A.th=t0+dth*e;A.dip=3*(1-Math.min(1,p*4))});
+ A.x=tx;A.y=ty;A.jz=0;A.air=false;agPlantAll();A.dip=3;agS('land');await agTween(160,p=>{A.dip=3*(1-agE(p))});A.dip=0}
+/* go somewhere: short ways are walked, long ones jumped; then face th */
+async function agGo(tx,ty,th,onTL){const A=AGS;if(!A)return;const d=Math.hypot(tx-A.x,ty-A.y);
+ if(d>1){if(d<=40*A.S&&!A.air&&!AG.fast){/* a small shuffle: no need to turn round first */const x0=A.x,y0=A.y;A.mode='creep';await agTween(Math.max(220,d/(52*A.S)*1000),p=>{const e=agTrap(p);A.x=x0+(tx-x0)*e;A.y=y0+(ty-y0)*e})}
+  else if(d<=70*A.S&&!A.air)await agWalk(tx,ty,'creep');else await agHop(tx,ty,Math.max(360,Math.min(620,260+d*.9)),th)}
+ if(th!=null)await agTurn(th);A.onTL=!!onTL;A.sl=null}
+/* the timeline slides under the robot: a short slide is walked in place, a long one is jumped over */
+async function agScrollW(o,ms){const A=AGS,d=Math.abs(o-edPos())*edPPS();if(!A||AG.fast||d<60*A.S){await agScroll(o,ms);return}
+ await agWaitSteps();await agTween(100,p=>{A.dip=3*agE(p)});agS('hop');A.air=true;A.sl=null;const arc=Math.min(46*A.S,14*A.S+d*.03);
+ await Promise.all([agScroll(o,ms),agTween(ms,p=>{A.jz=Math.sin(Math.PI*p)*arc;A.dip=3*(1-Math.min(1,p*4))})]);
+ A.jz=0;A.air=false;agPlantAll();A.sl=null;agS('land');A.dip=3;await agTween(150,p=>{A.dip=3*(1-agE(p))});A.dip=0}
+/* where the body stands so that front leg i reaches (tx,ty) when it faces th */
+function agBodyFor(i,tx,ty,th){const S=AGS?AGS.S:agScale(),t=th+AGLG[i].r;return{x:tx-Math.cos(t)*48*S,y:ty-Math.sin(t)*48*S}}
+function agHome(){const G=agGeo();return agBodyFor(3,G.px,agCY(G),Math.PI/2)}
+async function agToTL(){const h=agHome();await agGo(h.x,h.y,Math.PI/2,true)}
+/* press with front leg i: lift it, hold it up a moment, bring it down hard on (tx,ty), then step back */
+async function agPress(i,tx,ty,onHit,q,snd){const A=AGS;if(!A){if(onHit)onHit();return}const l=A.legs[i],f=q||1;
+ if(AG.fast){if(onHit)onHit();return}
+ await agWaitSteps();l.press=true;const fx=l.f.x,fy=l.f.y,ey=A.eye;A.eye='d';A.lx=Math.cos(A.th+AGLG[i].r)*.6;
+ await agTween(300*f,p=>{const e=agE(p);l.f.x=fx+(tx-fx)*e;l.f.y=fy+(ty-fy)*e;l.lift=1.7*Math.sin(Math.PI*.5*e)});
+ await agTween(200*f,p=>{l.lift=1.7+.15*Math.sin(p*Math.PI*2)});
+ await agTween(Math.max(60,100*f),p=>{l.lift=1.7*(1-p*p)});l.lift=0;if(snd!==null)agS(snd||'thump');if(onHit)onHit();
+ await agWait(220*f);await agTween(Math.max(80,150*f),p=>{l.lift=.8*Math.sin(Math.PI*p)});l.lift=0;l.press=false;A.eye=ey==='d'?'n':ey}
+
+const cv=$('cv'),W=360,H=300,dp=Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;cv.style.aspectRatio=W+'/'+H;const x=cv.getContext('2d');x.scale(dp,dp);
+AGS={x:120,y:170,px:120,py:170,th:0,pth:0,w:0,vx:0,vy:0,gvx:0,S:1,jz:0,dip:0,air:false,eye:'n',lx:0,ly:0,label:'',legs:[0,1,2,3].map(()=>({f:{x:0,y:0},s:null,lift:0,press:false})),mode:'creep',turn:0,pair:0,lastEnd:0,onTL:false,sl:null};
+agPlantAll();let last=performance.now();
+function loop(now){const A=AGS,dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;const ivx=(A.x-A.px)/dt,ivy=(A.y-A.py)/dt;A.vx=A.vx*.75+ivx*.25;A.vy=A.vy*.75+ivy*.25;A.px=A.x;A.py=A.y;const iw=agAD(A.th-A.pth)/dt;A.w=A.w*.7+iw*.3;A.pth=A.th;
+ agGait(now,dt);x.clearRect(0,0,W,H);x.fillStyle='#1a1d22';x.fillRect(10,140,W-20,60);x.strokeStyle='#e5484d';x.lineWidth=2;x.beginPath();x.moveTo(W/2,130);x.lineTo(W/2,210);x.stroke();agDraw(x,now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+let busy=false;const run=f=>async()=>{if(busy)return;busy=true;try{await f()}finally{busy=false}};
+$('b1').onclick=run(async()=>{await agWalk(AGS.x<W/2?250:110,170,'creep')});
+$('b2').onclick=run(async()=>{await agPress(3,AGS.x+34,AGS.y+34,null,1,null)});
+$('b3').onclick=run(async()=>{AGS.eye='t';await agWait(1800);AGS.eye='h';await agWait(700);AGS.eye='n'});
+</script></div></body></html>
