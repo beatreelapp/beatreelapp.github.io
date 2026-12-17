@@ -1267,11 +1267,15 @@ public class BeatReelPlugin extends Plugin {
     static final class BrEffect implements androidx.media3.effect.GlEffect {
         final int kind;
         final org.json.JSONObject o, all;
+        // v111: the last picture before a cut lives HERE, not in the shader program: Media3 rebuilds every
+        // program at each new clip (DefaultVideoFrameProcessor.configure), which lost it in v110 (no transition).
+        // Same GL context for the whole export, so the texture stays valid; it is freed with the context.
+        int savedTex = -1, savedFbo = -1, savedFor = -1, sw = 0, sh = 0;
         BrEffect(int kind, org.json.JSONObject o, org.json.JSONObject all) { this.kind = kind; this.o = o; this.all = all; }
         @Override
         public androidx.media3.effect.GlShaderProgram toGlShaderProgram(Context context, boolean useHdr)
             throws androidx.media3.common.VideoFrameProcessingException {
-            try { return new BrProg(kind, o, all); }
+            try { return new BrProg(kind, o, all, this); }
             catch (Exception e) { throw androidx.media3.common.VideoFrameProcessingException.from(e); }
         }
     }
@@ -1292,11 +1296,12 @@ public class BeatReelPlugin extends Plugin {
         // transitions
         float[] tc = new float[0], td = new float[0];
         int[] tProg = new int[0], tPr = new int[0], tRa = new int[0];
-        int savedTex = -1, savedFbo = -1, savedFor = -1;
+        final BrEffect own;
 
-        BrProg(int kind, org.json.JSONObject o, org.json.JSONObject all) throws Exception {
+        BrProg(int kind, org.json.JSONObject o, org.json.JSONObject all, BrEffect own) throws Exception {
             super(false, 1);
             this.kind = kind;
+            this.own = own;
             this.fps = all.optInt("fps", 30);
             copyP = brProgram(BR_VS_COPY, BR_FS_COPY);
             copyS = GLES20.glGetUniformLocation(copyP, "s");
@@ -1407,14 +1412,16 @@ public class BeatReelPlugin extends Plugin {
 
         @Override
         public androidx.media3.common.util.Size configure(int inputWidth, int inputHeight) {
-            if (kind == 2 && (inputWidth != w || inputHeight != h || savedTex < 0)) {
+            if (kind == 2 && (inputWidth != own.sw || inputHeight != own.sh || own.savedTex < 0)) {
                 try {
-                    if (savedFbo >= 0) androidx.media3.common.util.GlUtil.deleteFbo(savedFbo);
-                    if (savedTex >= 0) androidx.media3.common.util.GlUtil.deleteTexture(savedTex);
-                    savedTex = androidx.media3.common.util.GlUtil.createTexture(inputWidth, inputHeight, false);
-                    savedFbo = androidx.media3.common.util.GlUtil.createFboForTexture(savedTex);
-                    savedFor = -1;
-                } catch (androidx.media3.common.util.GlUtil.GlException e) { savedTex = -1; savedFbo = -1; }
+                    if (own.savedFbo >= 0) androidx.media3.common.util.GlUtil.deleteFbo(own.savedFbo);
+                    if (own.savedTex >= 0) androidx.media3.common.util.GlUtil.deleteTexture(own.savedTex);
+                    own.savedTex = androidx.media3.common.util.GlUtil.createTexture(inputWidth, inputHeight, false);
+                    own.savedFbo = androidx.media3.common.util.GlUtil.createFboForTexture(own.savedTex);
+                    own.savedFor = -1;
+                    own.sw = inputWidth;
+                    own.sh = inputHeight;
+                } catch (androidx.media3.common.util.GlUtil.GlException e) { own.savedTex = -1; own.savedFbo = -1; }
             }
             w = inputWidth;
             h = inputHeight;
@@ -1456,24 +1463,24 @@ public class BeatReelPlugin extends Plugin {
                 } else {
                     int i = -1;
                     for (int j = 0; j < tc.length; j++) if (t >= tc[j] - .17f && t < tc[j] + td[j]) { i = j; break; }
-                    if (i < 0 || savedFbo < 0) { copy(tex); return; }
+                    if (i < 0 || own.savedFbo < 0) { copy(tex); return; }
                     if (t < tc[i]) {
                         // keep the last picture before the cut (with its look and effects), like the page does
                         int[] fb = new int[1];
                         GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, fb, 0);
-                        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, savedFbo);
+                        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, own.savedFbo);
                         GLES20.glViewport(0, 0, w, h);
                         copy(tex);
                         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fb[0]);
                         GLES20.glViewport(0, 0, w, h);
-                        savedFor = i;
+                        own.savedFor = i;
                         copy(tex);
                         return;
                     }
-                    if (savedFor != i) { copy(tex); return; }
+                    if (own.savedFor != i) { copy(tex); return; }
                     float pr = Math.max(0f, Math.min(1f, (t - tc[i]) / td[i]));
                     GLES20.glUseProgram(tProg[i]);
-                    brTex(0, savedTex);
+                    brTex(0, own.savedTex);
                     brTex(1, tex);
                     if (tPr[i] >= 0) GLES20.glUniform1f(tPr[i], pr);
                     if (tRa[i] >= 0) GLES20.glUniform1f(tRa[i], w / (float) h);
@@ -1489,16 +1496,11 @@ public class BeatReelPlugin extends Plugin {
         @Override
         public void release() throws androidx.media3.common.VideoFrameProcessingException {
             super.release();
-            try {
-                GLES20.glDeleteProgram(copyP);
-                if (mainP != 0) GLES20.glDeleteProgram(mainP);
-                java.util.HashSet<Integer> done = new java.util.HashSet<>();
-                for (int p : tProg) if (done.add(p)) GLES20.glDeleteProgram(p);
-                if (savedFbo >= 0) androidx.media3.common.util.GlUtil.deleteFbo(savedFbo);
-                if (savedTex >= 0) androidx.media3.common.util.GlUtil.deleteTexture(savedTex);
-            } catch (androidx.media3.common.util.GlUtil.GlException e) {
-                throw androidx.media3.common.VideoFrameProcessingException.from(e);
-            }
+            GLES20.glDeleteProgram(copyP);
+            if (mainP != 0) GLES20.glDeleteProgram(mainP);
+            java.util.HashSet<Integer> done = new java.util.HashSet<>();
+            for (int p : tProg) if (done.add(p)) GLES20.glDeleteProgram(p);
+            // the saved picture is kept for the next clip's program (see BrEffect)
         }
     }
 }
