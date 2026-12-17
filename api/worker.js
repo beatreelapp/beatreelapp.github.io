@@ -841,7 +841,7 @@ const AGENT_RULES =
   '{"do":"music_volume","dir":"up"}  song louder ("down" = quieter), or "value":0.5 from 0 to 1; only if there is a song\n' +
   '{"do":"video_sound","on":false}  mute (false) or unmute (true) the video\'s own sound\n' +
   '{"do":"title","text":"My trip"}  short title on the video ("" removes it)\n' +
-  '{"do":"format","fill":true}  true = the video fills the screen, false = framed\n' +
+  '{"do":"format","shape":"original"}  shape of the video: "original" = its own shape, nothing cut (default), "fill" = fills the 9:16 screen (cuts the sides), "framed" = framed on a background\n' +
   '{"do":"best_part"}  use the strongest part of the song (only if there is a song)\n' +
   '{"do":"clear","what":"effects"}  what = effects, look, title or transitions\n' +
   "EXAMPLE: user 'cut at 2 s, remove the second clip and make it warm' -> " +

@@ -220,7 +220,10 @@ p = "/data/user/0/io.github.beatreelapp.twa.test/cache/as_h264.mp4"
 log("M3 EXPORT", ev("""(async()=>{try{const P='%s';const r=await fetch(Capacitor.convertFileSrc(P));const b=await r.blob();const f=new File([b],'as_h264.mp4',{type:'video/mp4'});f._np=P;
  EDIT=true;setMode('music');SJ=10;sceneUI();$('vf').onchange({target:{files:[f],value:''}});
  for(let i=0;i<60&&!(clDur()>0&&$('bgv').readyState>=2);i++)await new Promise(r=>setTimeout(r,500));
- PRO=true;if(!EDFILL)edFillSet(true);EFX=[];EDLK=lkNew();const t=$('ttl');t.value='M3 TEST';t.dispatchEvent(new Event('input'));
+ PRO=true;edRSet('orig');EFX=[];EDLK=lkNew();const t=$('ttl');t.value='M3 TEST';t.dispatchEvent(new Event('input'));
  CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:2,src:0}];edTL();au.pause();CS=0;CE=clLen();XQW=720;
  const o={why:m3Why(),len:clLen(),clips:m3Clips(clLen())};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
  o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.ovl=M3OVL.length;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % p, 300))
+# 7b) v109 Original format (default): a wide 640x360 video must be saved wide (1280x720 at 720p), also by the phone's own encoder (a look forces that way); M3FILE above shows the Media3 file size
+log("ORIG NATIVE", ev("""(async()=>{try{EDLK=Object.assign(lkNew(),{f:3,k:.9});XQW=720;CS=0;CE=clLen();const why=m3Why();const r=await offlineExport();const u=URL.createObjectURL(blob);const v=document.createElement('video');v.muted=true;v.src=u;await new Promise(z=>{v.onloadedmetadata=z;v.onerror=z;setTimeout(z,8000)});
+ const o={why:why,r:r,enc:LASTENC,w:v.videoWidth,h:v.videoHeight,d:+(v.duration||0).toFixed(2),cv:[cv.width,cv.height],crop:CROPR};EDLK=lkNew();edRSet('fill');o.fillOF=[OF.w,OF.h];edRSet('orig');o.origOF=[OF.w,OF.h];return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
