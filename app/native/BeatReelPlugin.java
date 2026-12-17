@@ -232,7 +232,10 @@ public class BeatReelPlugin extends Plugin {
         if (vi < 0) throw new RuntimeException("no video track");
         ex.selectTrack(vi);
         android.media.MediaMuxer mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
-        int vt = mm.addTrack(ex.getTrackFormat(vi));
+        MediaFormat vf = ex.getTrackFormat(vi);
+        // Media3 encodes a portrait video lying down and marks the turn; keep that mark or the video comes out sideways
+        if (vf.containsKey(MediaFormat.KEY_ROTATION)) mm.setOrientationHint(vf.getInteger(MediaFormat.KEY_ROTATION));
+        int vt = mm.addTrack(vf);
         int at = -1;
         byte[] ab = null;
         if (aac != null && aac.exists() && sizes != null && sizes.length() > 0 && asc.length > 0) {

@@ -30,7 +30,7 @@ python3 .github/emu/drive.py 2>&1 | tee shots/drive.log
 # v107: the Media3 video made in step 7: size, frames, how many different pictures, sound
 adb exec-out run-as $PKG cat cache/m3/m3_out.mp4 > shots/m3_out.mp4 || true
 if [ -s shots/m3_out.mp4 ]; then
-  echo "M3FILE $(ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/m3_out.mp4 | tr '\n' ' ')"
+  echo "M3FILE $(ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration:stream_side_data=rotation -of csv=p=0 shots/m3_out.mp4 | tr '\n' ' ')"
   echo "M3FILE unique pictures $(ffmpeg -v error -i shots/m3_out.mp4 -vf scale=90:160 -f framemd5 - | grep -v '^#' | awk -F, '$1==0{print $6}' | uniq | wc -l)"
   ffmpeg -v error -y -i shots/m3_out.mp4 -vf "select='not(mod(n\,20))',scale=180:-1,tile=6x1" -frames:v 1 shots/m3_sheet.jpg || true
 else echo "M3FILE missing"; fi
