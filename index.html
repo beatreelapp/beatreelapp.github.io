@@ -1007,7 +1007,7 @@ function frameBody(){
   else if(SJ==10){if(!(EDSN>0&&kDraw(c,R,()=>edDrawX(R)))){kDraw(c,R,()=>vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,0,.01));tplPost(bv);try{lookApply(R)}catch(_){}try{fxApply(R)}catch(_){}try{trFx(R,vCT())}catch(_){}}else{try{lookApply(R)}catch(_){}try{fxApply(R)}catch(_){}}try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
   else vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,.28)}
  else if(vHeld&&bv.src&&!bv.error){const S=vidShadow();c.drawImage(S,VR.x-S.P,VR.y-S.P);c.drawImage(VHOLD,VR.x,VR.y);vBorder()}
- else if(SJ==10&&EDHOLD&&EDSN===0&&bv.src&&!bv.error&&performance.now()-EDHT<4000){const R=vidRect();c.drawImage(EDHOLD,R.rx,R.ry,R.rw,R.rh);try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
+ else if(SJ==10&&EDHOLD&&EDSN===0&&bv.src&&!bv.error&&performance.now()-EDHT<4000){const R=vidRect();kDraw(c,R,()=>c.drawImage(EDHOLD,R.rx,R.ry,R.rw,R.rh));try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
  if(PLON()){if(PLS)plBlur();if((SJ==12||SJ==13)&&!SFT.has())SFT.name();else{if(SJ==12||SJ==13){c.fillStyle='rgba(4,6,10,.28)';c.fillRect(-80,-80,W+160,H+160)}SFT.card()}}else if(!curVid&&SJ<5)drawRhythm();
  if(SJ==10)orbitTitle();else if(SJ==4&&ttl.value.trim())hookDraw(ttl.value.trim());else{let fs=64,t=ttl.value.toUpperCase()||' ';c.textAlign='center';
  do{c.font='bold '+fs+'px system-ui,sans-serif';fs-=4}while(c.measureText(t).width>W-60&&fs>24);
@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v118';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v119';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
