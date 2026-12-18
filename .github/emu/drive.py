@@ -15,7 +15,8 @@ for _ in range(60):
 if not sock: log("NO DEVTOOLS SOCKET"); sys.exit(1)
 sh(f"adb forward tcp:9222 localabstract:{sock}")
 pages = json.load(urllib.request.urlopen("http://localhost:9222/json"))
-page = next(p for p in pages if p.get("type") == "page")
+log("PAGES", [(p.get("type"), p.get("url", "")[:80]) for p in pages])
+page = next((p for p in pages if p.get("type") == "page" and ("localhost" in p.get("url", "") or "beatreel" in p.get("url", ""))), None) or next(p for p in pages if p.get("type") == "page")
 ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=300, suppress_origin=True)
 n = [0]
 def ev(js, timeout=300):
