@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v117';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v118';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3549,18 +3549,25 @@ function oStraight(i){let ws=L[i].split(/\s+/).filter(Boolean);if(!ws.length)ret
  let rows=[[0,n]];if(tw>OF.w-60&&n>1){let best=1,bd=1e9;const tot=L[i].length;let acc=0;for(let k=1;k<n;k++){acc+=ws[k-1].length+1;const d=Math.abs(acc-tot/2);if(d<bd){bd=d;best=k}}rows=[[0,best],[best,n]]}
  rows.forEach((r,ri)=>{const y=OF.h-62-(rows.length-1-ri)*58;orbitDraw(mk_(r[0],r[1]),{part:'shape',f:'none',nf:1,nx:.5,ny:y/OF.h,k:0,sz:sz,a:0,c:false,dx:0,dy:0},t,out,true)})}
 /* the video follows the song (play only when the user presses play) */
+/* v118: buffer state like other players (Remotion's pauseWhenBuffering): when the video must jump (Play from the middle, a cut, a big lag),
+   the song waits until the video is ready at the right picture, then both start together. Before, the song ran on and the video chased it:
+   on a slow phone each jump landed late, so it showed a part again and stopped early. */
+var EDBUF=null,EDBUFN=0;
+function edBufOk(bv,tg){return !bv.seeking&&bv.readyState>=2&&Math.abs(bv.currentTime-tg)<=.15}
 function edSync(bv){if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||EDTRIM)return;const d=bv.duration;if(!(d>0))return;edMute(bv);
  if(edPastO(Math.max(0,edT()-(CS||0)))){if(!bv.paused)bv.pause();edXPause(-1);EDSN=0;return}
  const t=edT(),A=clAt(Math.max(0,t-(CS||0))),L_=clList(),q=L_[A.k],tg=A.s,sp=A.sp||1;EDSN=A.src||0;
  if(!au.paused)try{edPrime(A,q)}catch(_){}
  if(EDSN){if(!bv.paused)bv.pause();edXPause(EDSN);edXSync(EDSN,tg,sp,q,clRun(L_,A.k));return}
  edXPause(0);
+ if(EDBUF){if(!au.paused||Math.abs(edT()-EDBUF.t)>.05)EDBUF=null;else if(edBufOk(bv,tg)||performance.now()-EDBUF.s>8000){if(!edBufOk(bv,tg))EDBUFN=performance.now()+3000;EDBUF=null;VT=performance.now();au.play().catch(()=>{});bv.play().catch(()=>{});return}}
  if(au.paused){if(!bv.paused)bv.pause();if(bv.playbackRate!==1)bv.playbackRate=1;if(Math.abs(bv.currentTime-tg)>.08&&!bv.seeking){edHold(bv);try{bv.currentTime=tg}catch(_){}}return}
  if(bv.paused&&performance.now()-VT>300){VT=performance.now();bv.play().catch(()=>{})}
  /* clips that follow each other in the same video play straight through: the video only jumps when the next part is elsewhere (v94) */
  const rr=q?clRun(L_,A.k)||q:null;
  if(clEdited()){const ct=bv.currentTime;if(rr&&(ct<rr.a-.15||ct>rr.b+.08)&&!bv.seeking&&performance.now()-TPV>150){TPV=performance.now();edHold(bv);try{bv.currentTime=tg}catch(_){}return}}
  let df=bv.currentTime-tg;if(df>d/2)df-=d;else if(df<-d/2)df+=d;
+ if((Math.abs(df)>1||bv.seeking&&Math.abs(df)>.25)&&performance.now()>EDBUFN){au.pause();EDBUF={t:edT(),s:performance.now()};if(!bv.paused)bv.pause();if(!bv.seeking&&Math.abs(df)>.08){edHold(bv);try{bv.currentTime=tg}catch(_){}}return}
  /* a slow phone lags a little: catch up by playing a bit faster (or slower) instead of jumping, a jump costs it a second of black */
  if(Math.abs(df)>1&&!bv.seeking&&performance.now()-TPV>1500){TPV=performance.now();edHold(bv);try{bv.currentTime=tg}catch(_){}if(bv.playbackRate!==sp)bv.playbackRate=sp;return}
  const rt=bv.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp;if(Math.abs(bv.playbackRate-rt)>.001)bv.playbackRate=rt}
@@ -3659,7 +3666,7 @@ function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id
  '<div class="exp"><div id="edth"></div><div id="edtl"><div id="edph"></div></div></div><div id="edsub" hidden></div><div id="edpn" hidden></div><div id="edct"></div><div id="edrm" hidden></div>';
  document.body.appendChild(d);
  $('edb').onclick=()=>{/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
- $('edpl').onclick=()=>{if(!au.src){$('f').click();return}setup();ac.resume();if(au.paused){if(au.currentTime<CS||au.currentTime>=CE-.05)au.currentTime=CS;au.play().catch(()=>{})}else au.pause()};
+ $('edpl').onclick=()=>{if(typeof EDBUF!=='undefined'&&EDBUF){EDBUF=null;return}if(!au.src){$('f').click();return}setup();ac.resume();if(au.paused){if(au.currentTime<CS||au.currentTime>=CE-.05)au.currentTime=CS;au.play().catch(()=>{})}else au.pause()};
  $('edun').onclick=edUndo;$('edre').onclick=edRedo;$('edfs').onclick=edFull;$('edpv').onclick=()=>edJump(-1);$('ednx').onclick=()=>edJump(1);$('edrt').onclick=edRatioMenu;document.addEventListener('pointerdown',e=>{const m=$('edrm');if(m&&!m.hidden&&!e.target.closest('#edrm,#edrt'))m.hidden=true},true);
  edTouch();edLoop();try{agInit()}catch(e){try{bug('agent_init',String((e&&e.message)||e).slice(0,120))}catch(_){}}
  const fit=()=>{const st=$('eds'),cw=$('cvw');if(!st||!cw||cw.parentNode!==st)return;const w=st.clientWidth-16,h=st.clientHeight,k=OFV/OFW,ww=Math.max(60,Math.min(w,h/k));cw.style.width=Math.floor(ww)+'px';cw.style.height=Math.floor(ww*k)+'px'};
@@ -4912,7 +4919,7 @@ function edHook(){const pl=$('edpl');if(pl&&!pl._ed){pl._ed=1;pl.addEventListene
 function edPick(k){SHSEL=k;const q=SH[k],bv=$('bgv');au.pause();if(q){const mt=q.mt!=null?q.mt:(q.s+Math.min(q.e,bv.duration||q.e))/2,o=clOut(mt);if(o>=0)edGo(o);else{try{bv.currentTime=mt}catch(_){}}}OBC.clear();edUI()}
 function edLoop(){requestAnimationFrame(edLoop);if(!EDON)return;const bv=$('bgv'),d=bv.duration,t=edT(),cs=CS||0;
  const f=x=>{x=Math.max(0,x);return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')};{const e_=Math.max(0,t-cs),tx_=Math.floor(e_/60)+':'+(e_%60).toFixed(1).padStart(4,'0'),tt_='/ '+f(edEnd());if($('edtm').textContent!==tx_)$('edtm').textContent=tx_;if($('edtt2').textContent!==tt_)$('edtt2').textContent=tt_}
- {const pb=$('edpl'),ps=au.paused?'p':'z';if(pb.dataset.s!==ps){pb.dataset.s=ps;pb.setAttribute('aria-label',ps==='p'?'Play':'Pause');pb.innerHTML=edIco(ps==='p'?'player-play':'player-pause')}}edToast();try{edRtLbl()}catch(_){}{const u=$('edun'),r_=$('edre');if(u){u.classList.toggle('off',!EDUNDO.length);r_.classList.toggle('off',!EDREDO.length)}}
+ {const pb=$('edpl'),ps=au.paused&&!EDBUF?'p':'z';if(pb.dataset.s!==ps){pb.dataset.s=ps;pb.setAttribute('aria-label',ps==='p'?'Play':'Pause');pb.innerHTML=edIco(ps==='p'?'player-play':'player-pause')}}edToast();try{edRtLbl()}catch(_){}{const u=$('edun'),r_=$('edre');if(u){u.classList.toggle('off',!EDUNDO.length);r_.classList.toggle('off',!EDREDO.length)}}
  const sc=$('edsc');if(sc&&!EDTRIM&&!EDPINCH&&bv.src&&d>0){const x=Math.round(edPos()*edPPS());if(Math.abs(sc.scrollLeft-x)>1.5){EDPROG=x;sc.scrollLeft=x;EDPROG=sc.scrollLeft}}
  try{edRuler()}catch(_){}
  if(SH.length>1&&bv.src&&d>0&&!EDTRIM&&!EDSN){const vt=edVT(t);for(let k=0;k<SH.length;k++)if(vt>=SH[k].s&&vt<SH[k].e){if(k!==SHSEL){SHSEL=k;edUI()}break}}}
