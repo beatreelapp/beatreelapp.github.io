@@ -1,0 +1,146 @@
+12-18 23:14:46.887  2788  3204 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-18 23:14:47.760  4604  4604 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-18 23:14:47.774  1986  2004 I ActivityManager: Start proc 4652:com.android.chrome:webview_service/u0a72 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-18 23:14:47.776  4604  4604 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-18 23:14:47.787  1986  2004 I ActivityManager: Start proc 4664:com.android.chrome:sandboxed_process0/u0i0 for webview_service io.github.beatreelapp.twa.test/org.chromium.content.app.SandboxedProcessService0
+12-18 23:14:47.976  4664  4698 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 824 - Msg: SyntaxError: Unexpected token ?
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 3293 - Msg: Uncaught SyntaxError: Unexpected token ?
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 824 - Msg: SyntaxError: Unexpected token .
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 4843 - Msg: Uncaught SyntaxError: Unexpected token .
+12-18 23:14:48.918  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 824 - Msg: ReferenceError: edBuild is not defined
+12-18 23:14:48.918  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 6413 - Msg: Uncaught ReferenceError: edBuild is not defined
+12-18 23:15:07.595  5485  5485 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:07.809  5485  5485 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:08.909  5485  5485 D AndroidRuntime: Shutting down VM
+12-18 23:15:09.652  5566  5566 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:09.686  5566  5566 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:10.747  5566  5566 D AndroidRuntime: Shutting down VM
+12-18 23:15:10.841  5595  5595 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:10.872  5595  5595 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:10.877  5595  5595 D AndroidRuntime: Shutting down VM
+12-18 23:15:11.987  5611  5611 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:12.004  5613  5613 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:12.018  5611  5611 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:12.035  5613  5613 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:12.037  5613  5613 D AndroidRuntime: Shutting down VM
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: FATAL EXCEPTION: main
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: PID: 5613
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@fd7e1cealready registered!
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:1958)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1918)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1868)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub$Proxy.registerUiTestAutomationService(IAccessibilityManager.java:409)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:399)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:97)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:234)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:210)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:74)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:340)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(UiAutomationManager.java:88)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.server.accessibility.AccessibilityManagerService.registerUiTestAutomationService(AccessibilityManagerService.java:797)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub.onTransact(IAccessibilityManager.java:159)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:731)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: Error reporting crash
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:1127)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:125)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:253)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:124)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4133)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4130)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4126)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:143)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1955)
+12-18 23:15:12.095  5638  5638 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:12.124  5638  5638 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:12.126  5638  5638 D AndroidRuntime: Shutting down VM
+12-18 23:15:13.162  5611  5611 D AndroidRuntime: Shutting down VM
+12-18 23:15:14.236  5654  5654 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:14.266  5654  5654 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:15.298  5654  5654 D AndroidRuntime: Shutting down VM
+12-18 23:15:15.368  5669  5669 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:15.400  5669  5669 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:15.402  5669  5669 D AndroidRuntime: Shutting down VM
+12-18 23:15:16.237  5681  5681 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:16.270  5681  5681 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:17.314  5681  5681 D AndroidRuntime: Shutting down VM
+12-18 23:15:17.399  5695  5695 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:17.432  5695  5695 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:17.434  5695  5695 D AndroidRuntime: Shutting down VM
+12-18 23:15:20.516  5709  5709 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:20.548  5709  5709 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:21.575  5709  5709 D AndroidRuntime: Shutting down VM
+12-18 23:15:24.480  5730  5730 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:24.511  5730  5730 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:24.643  5743  5743 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:24.675  5743  5743 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:24.677  5743  5743 D AndroidRuntime: Shutting down VM
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: FATAL EXCEPTION: main
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: PID: 5743
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@f738397already registered!
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:1958)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1918)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1868)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub$Proxy.registerUiTestAutomationService(IAccessibilityManager.java:409)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:399)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:97)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:234)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:210)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:74)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:340)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(UiAutomationManager.java:88)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.server.accessibility.AccessibilityManagerService.registerUiTestAutomationService(AccessibilityManagerService.java:797)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub.onTransact(IAccessibilityManager.java:159)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:731)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: Error reporting crash
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:1127)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:125)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:253)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:124)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4133)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4130)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4126)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:143)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1955)
+12-18 23:15:25.550  5730  5730 D AndroidRuntime: Shutting down VM
+12-18 23:15:25.618  5761  5761 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:25.646  5761  5761 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:25.651  5761  5761 D AndroidRuntime: Shutting down VM
+12-18 23:15:26.713  5774  5774 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:26.742  5774  5774 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:27.741  5786  5786 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:27.768  5774  5774 D AndroidRuntime: Shutting down VM
+12-18 23:15:27.788  5786  5786 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:27.843  5800  5800 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:27.874  5800  5800 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:27.876  5800  5800 D AndroidRuntime: Shutting down VM
+12-18 23:15:28.912  5786  5786 D AndroidRuntime: Shutting down VM
+12-18 23:15:31.985  5814  5814 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:32.019  5814  5814 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:33.068  5814  5814 D AndroidRuntime: Shutting down VM
+12-18 23:15:36.152  5847  5847 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:36.188  5847  5847 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:37.228  5847  5847 D AndroidRuntime: Shutting down VM
+12-18 23:15:40.292  5864  5864 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:40.321  5864  5864 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:41.337  5864  5864 D AndroidRuntime: Shutting down VM

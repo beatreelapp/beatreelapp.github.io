@@ -1,0 +1,26 @@
+PAGES [('page', 'https://beatreelapp.github.io/')]
+APP JS ERROR: {"exceptionId": 4, "text": "Uncaught", "lineNumber": 0, "columnNumber": 0, "scriptId": "23", "exception": {"type": "object", "subtype": "error", "className": "ReferenceError", "description": "ReferenceError: APPV is not defined\n    at <anonymous>:1:1", "objectId": "{\"injectedScriptId\":2,\"id\":2}"}}
+STILL JS ERROR: {"exceptionId": 5, "text": "Uncaught", "lineNumber": 0, "columnNumber": 39, "scriptId": "24", "exception": {"type": "object", "subtype": "error", "className": "ReferenceError", "description": "ReferenceError: $ is not defined\n    at <anonymous>:1:40", "objectId": "{\"injectedScriptId\":2,\"id\":4}"}}
+WELCOME NEXT Next
+WELCOME SKIP Skip
+GALLERY OPEN Music
+PERMISSION DIALOG: tapped ALLOW
+GALLERY PICK Test Song
+GALLERY USE Use this song
+SONG JS ERROR: {"exceptionId": 6, "text": "Uncaught", "lineNumber": 0, "columnNumber": 21, "scriptId": "27", "exception": {"type": "object", "subtype": "error", "className": "ReferenceError", "description": "ReferenceError: curFile is not defined\n    at <anonymous>:1:22", "objectId": "{\"injectedScriptId\":2,\"id\":6}"}}
+HIDE HOME JS ERROR: {"exceptionId": 7, "text": "Uncaught", "lineNumber": 0, "columnNumber": 0, "scriptId": "28", "exception": {"type": "object", "subtype": "error", "className": "ReferenceError", "description": "ReferenceError: BRN is not defined\n    at <anonymous>:1:1", "objectId": "{\"injectedScriptId\":2,\"id\":8}"}}
+EDIT ERR ReferenceError: setMode is not defined
+    at <anonymous>:2:12
+NO ELEMENT #kfbtn
+STATE after diamond at 1s JS ERROR: {"exceptionId": 9, "text": "Uncaught", "lineNumber": 0, "columnNumber": 63, "scriptId": "33", "exception": {"type": "object", "subtype": "error", "className": "ReferenceError", "description": "ReferenceError: $ is not defined\n    at <anonymous>:1:64", "objectId": "{\"injectedScriptId\":2,\"id\":12}"}}
+Traceback (most recent call last):
+  File "/home/runner/work/beatreelapp.github.io/beatreelapp.github.io/.github/emu/drive.py", line 104, in <module>
+    ev("edGo(3);'ok'"); time.sleep(1); pinch("#eds", 1.7); log("STATE after pinch at 3s", ev(ST)); shot("k1_zoomed")
+                                       ~~~~~^^^^^^^^^^^^^
+  File "/home/runner/work/beatreelapp.github.io/beatreelapp.github.io/.github/emu/drive.py", line 81, in pinch
+    cdp("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pts(40)})
+                                                                          ~~~^^^^
+  File "/home/runner/work/beatreelapp.github.io/beatreelapp.github.io/.github/emu/drive.py", line 80, in <lambda>
+    pts = lambda d: [{"x": p[0] - d, "y": p[1], "id": 1}, {"x": p[0] + d, "y": p[1], "id": 2}]
+                           ~^^^
+TypeError: 'NoneType' object is not subscriptable

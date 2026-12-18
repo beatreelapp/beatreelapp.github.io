@@ -1,0 +1,378 @@
+12-18 23:14:44.501  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:44.583  1986  4173 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+12-18 23:14:44.735  2566  3045 I PeopleInitIntentOp: Not initializing debuggability [CONTEXT service_id=5 ]
+12-18 23:14:44.823  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:45.206  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:45.667  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:45.778  3447  4532 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:45.778  3447  4532 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:45.947  1986  4213 W ActivityManager: stopServiceToken startId 5 is last, but have 2 remaining args
+12-18 23:14:46.102  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:46.323  1986  2842 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+12-18 23:14:46.325  1986  2842 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+12-18 23:14:46.334  1986  2004 I ActivityManager: Start proc 4542:com.google.android.gms:car/u0a31 for service com.google.android.gms/.chimera.CarBoundBrokerService
+12-18 23:14:46.395  4542  4542 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:46.530  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:46.645  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:46.652  1986  1999 I ActivityManager: Killing 2773:com.android.printspooler/u0a42 (adj 906): empty #17
+12-18 23:14:46.887  2788  3204 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-18 23:14:46.950  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:47.358  1986  4577 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.beatreelapp.twa.test/io.github.beatreelapp.twa.MainActivity} from uid 2000
+12-18 23:14:47.384  1986  2004 I ActivityManager: Start proc 4604:io.github.beatreelapp.twa.test/u0a86 for activity io.github.beatreelapp.twa.test/io.github.beatreelapp.twa.MainActivity
+12-18 23:14:47.405  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:47.743  3568  3629 I CarrierServices: [52] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:47.757  4604  4651 E cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.beatreelapp.twa.test/app_webview/variations_seed_new": /data/user/0/io.github.beatreelapp.twa.test/app_webview/variations_seed_new (No such file or directory)
+12-18 23:14:47.761  4604  4651 E cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.beatreelapp.twa.test/app_webview/variations_seed": /data/user/0/io.github.beatreelapp.twa.test/app_webview/variations_seed (No such file or directory)
+12-18 23:14:47.774  1986  2004 I ActivityManager: Start proc 4652:com.android.chrome:webview_service/u0a72 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-18 23:14:47.787  1986  2004 I ActivityManager: Start proc 4664:com.android.chrome:sandboxed_process0/u0i0 for webview_service io.github.beatreelapp.twa.test/org.chromium.content.app.SandboxedProcessService0
+12-18 23:14:47.843  4604  4604 D Capacitor: Registering plugin instance: BeatReel
+12-18 23:14:47.862  4604  4604 D Capacitor: Loading app at https://beatreelapp.github.io
+12-18 23:14:47.869  4604  4683 D Capacitor: Handling local request: https://beatreelapp.github.io/
+12-18 23:14:47.942  4604  4711 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-18 23:14:48.008  4652  4727 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:48.074  1986  3914 I ActivityManager: Killing 3943:com.android.camera2/u0a79 (adj 906): empty #17
+12-18 23:14:48.075  3568  4624 I CarrierServices: [150] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:48.368  1986  2010 I ActivityManager: Displayed io.github.beatreelapp.twa.test/io.github.beatreelapp.twa.MainActivity: +997ms
+12-18 23:14:48.390  1938  2403 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen io.github.beatreelapp.twa.test#0
+12-18 23:14:48.390  1938  2403 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen io.github.beatreelapp.twa.test#0
+12-18 23:14:48.391  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:48.413  4604  4648 W cr_CrashFileManager: /data/user/0/io.github.beatreelapp.twa.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-18 23:14:48.488  4604  4684 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/demo-music.webp
+12-18 23:14:48.508  4604  4679 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/demo-cap.webp
+12-18 23:14:48.509  4604  4679 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-chrome.webp
+12-18 23:14:48.509  4604  4679 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-cinema.webp
+12-18 23:14:48.509  4604  4683 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-sunset.webp
+12-18 23:14:48.514  4604  4684 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-ice.webp
+12-18 23:14:48.525  4604  4684 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-rosegold.webp
+12-18 23:14:48.527  4604  4683 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-neon.webp
+12-18 23:14:48.527  4604  4683 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-hologram.webp
+12-18 23:14:48.528  4604  4683 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/st-fire.webp
+12-18 23:14:48.585  4604  4684 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/demo-music.mp4
+12-18 23:14:48.585  4604  4683 D Capacitor: Handling local request: https://beatreelapp.github.io/img/home/demo-cap.mp4
+12-18 23:14:48.790  4604  4743 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token ?","url":"https://beatreelapp.github.io/","line":3293,"col":104,"errorObject":"{}"}}
+12-18 23:14:48.818  4604  4743 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token .","url":"https://beatreelapp.github.io/","line":4843,"col":29,"errorObject":"{}"}}
+12-18 23:14:48.824  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:48.839  4604  4743 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught ReferenceError: edBuild is not defined","url":"https://beatreelapp.github.io/","line":6413,"col":17,"errorObject":"{}"}}
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 824 - Msg: SyntaxError: Unexpected token ?
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 3293 - Msg: Uncaught SyntaxError: Unexpected token ?
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 824 - Msg: SyntaxError: Unexpected token .
+12-18 23:14:48.917  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 4843 - Msg: Uncaught SyntaxError: Unexpected token .
+12-18 23:14:48.918  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 824 - Msg: ReferenceError: edBuild is not defined
+12-18 23:14:48.918  4604  4604 E Capacitor/Console: File: https://beatreelapp.github.io/ - Line 6413 - Msg: Uncaught ReferenceError: edBuild is not defined
+12-18 23:14:48.921  4604  4684 D Capacitor: Handling local request: https://beatreelapp.github.io/icon-192.png
+12-18 23:14:49.098  4604  4756 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-18 23:14:49.101  4604  4758 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 4714497
+12-18 23:14:49.110  4604  4756 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-18 23:14:49.117  4604  4763 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 4714498
+12-18 23:14:49.194  3568  3629 I CarrierServices: [52] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:49.212  4604  4763 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #10810000
+12-18 23:14:49.274  4604  4758 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #10810000
+12-18 23:14:49.537  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:49.854  3568  3629 I CarrierServices: [52] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:50.171  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:50.491  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:50.803  3568  3629 I CarrierServices: [52] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:51.109  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:51.457  1986  3440 D ActivityManager: Raise procstate to external provider: ProcessRecord{ae748e9 3213:com.android.providers.calendar/u0a27}
+12-18 23:14:51.459  1986  4704 D ActivityManager: Raise procstate to external provider: ProcessRecord{ae748e9 3213:com.android.providers.calendar/u0a27}
+12-18 23:14:51.481  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:51.802  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:52.223  1986  3440 I ActivityManager: Killing 3327:com.android.cellbroadcastreceiver/u0a38 (adj 906): empty #17
+12-18 23:14:52.247  3568  4214 I CarrierServices: [84] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:52.571  3568  4847 I CarrierServices: [197] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:52.575  1986  3440 I ActivityManager: Start proc 4865:com.google.android.onetimeinitializer/u0a33 for broadcast com.google.android.onetimeinitializer/.OneTimeInitializerReceiver
+12-18 23:14:52.601  1986  2004 I ActivityManager: Start proc 4884:com.google.android.packageinstaller/u0a28 for broadcast com.google.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager
+12-18 23:14:52.611  1986  3153 I ActivityManager: Killing 3686:com.google.android.youtube/u0a66 (adj 906): empty #17
+12-18 23:14:52.656  1986  4704 I ActivityManager: Killing 3800:com.google.android.gms.ui/u0a31 (adj 906): empty #17
+12-18 23:14:52.687  1986  2004 I ActivityManager: Start proc 4908:com.google.android.videos/u0a70 for broadcast com.google.android.videos/.service.pinning.TransferService$Receiver
+12-18 23:14:52.811  1986  3440 W ActivityManager: Unable to start service Intent { act=com.android.vending.contentfilters.IContentFiltersService.BIND pkg=com.android.vending } U=0: not found
+12-18 23:14:52.818  1986  3440 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.videos/.service.pinning.TransferService (has extras) } to com.google.android.videos/.service.pinning.TransferService from pid=4908 uid=10070 pkg=com.google.android.videos startFg?=false
+12-18 23:14:52.821  1986  3440 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.videos/.service.pinning.TransferService (has extras) } to com.google.android.videos/.service.pinning.TransferService from pid=4908 uid=10070 pkg=com.google.android.videos startFg?=false
+12-18 23:14:52.834  1986  3440 I ActivityManager: Killing 3966:com.android.contacts/u0a16 (adj 906): empty #17
+12-18 23:14:52.839  1986  3440 I ActivityManager: Start proc 4954:com.google.android.youtube/u0a66 for broadcast com.google.android.youtube/com.google.android.libraries.youtube.mdx.background.MdxBackgroundScanBootReceiver
+12-18 23:14:52.881  3568  4847 I CarrierServices: [197] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:52.972  4954  4975 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:52.975  4954  4987 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-18 23:14:53.125  1986  4173 I ActivityManager: Finished processing BOOT_COMPLETED for u0
+12-18 23:14:53.125  1986  4173 I ActivityManager: Killing 3515:com.android.managedprovisioning/u0a37 (adj 906): empty #17
+12-18 23:14:53.141  1986  2004 I ActivityManager: Start proc 5074:com.android.cellbroadcastreceiver/u0a38 for broadcast com.android.cellbroadcastreceiver/.CellBroadcastReceiver
+12-18 23:14:53.212  3568  4847 I CarrierServices: [197] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:53.423  4604  5101 D ProfileInstaller: Installing profile for io.github.beatreelapp.twa.test
+12-18 23:14:53.442  1986  2664 I ActivityManager: Killing 2366:com.android.settings/1000 (adj 906): empty #17
+12-18 23:14:53.479  1986  2010 W ActivityManager: setHasOverlayUi called on unknown pid: 2366
+12-18 23:14:53.523  3568  4847 I CarrierServices: [197] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:53.828  3568  4847 I CarrierServices: [197] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:54.082  3568  3912 I CarrierServices: [64] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:54.391  1986  2664 I ActivityManager: Killing 4026:com.android.traceur/u0a80 (adj 906): empty #17
+12-18 23:14:54.397  3568  3912 I CarrierServices: [64] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:54.438  1986  2857 I ActivityManager: Killing 4058:com.google.android.apps.maps/u0a48 (adj 906): empty #17
+12-18 23:14:54.711  1986  2664 I ActivityManager: Killing 4244:com.google.android.apps.wallpaper/u0a11 (adj 906): empty #17
+12-18 23:14:54.716  3568  3912 I CarrierServices: [64] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:55.044  3568  3912 I CarrierServices: [64] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:55.089  1986  2004 I ActivityManager: Start proc 5133:com.google.android.apps.maps/u0a48 for broadcast com.google.android.apps.maps/com.google.android.apps.gmm.ugc.ataplace.AtAPlaceService
+12-18 23:14:55.486  1986  1998 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-18 23:14:55.502  1986  1998 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@907a9c2
+12-18 23:14:55.516  3568  3912 I CarrierServices: [64] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:14:55.521  1986  2787 I ActivityManager: Killing 2627:com.google.android.deskclock/u0a43 (adj 906): empty #17
+12-18 23:14:55.681  3447  5189 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:55.681  3447  5189 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:55.724  2788  3249 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:56.952  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:56.959  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:56.973  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:56.977  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:56.986  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:56.991  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:56.996  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:57.123  1986  5190 I ActivityManager: Start proc 5206:com.google.android.gms.ui/u0a31 for broadcast com.google.android.gms/.mdm.receivers.MdmDeviceAdminReceiver
+12-18 23:14:57.171  5206  5206 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12-18 23:14:57.799  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:57.807  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:57.814  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:59.418  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:14:59.426  1986  2998 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-18 23:14:59.430  1986  4509 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ab57ae4
+12-18 23:15:01.476  1986  2300 W ActivityManager: Unable to start service Intent { act=com.google.android.c2dm.intent.REGISTRATION pkg=com.google.android.apps.maps } U=0: not found
+12-18 23:15:01.480  2142  3043 I ChmraDebugLogger: [53] +vision.ocr:-1
+12-18 23:15:01.523  1986  2300 I ActivityManager: Killing 4370:com.android.chrome/u0a72 (adj 906): empty #17
+12-18 23:15:01.786  1986  2004 I ActivityManager: Start proc 5351:com.android.keychain/1000 for service com.android.keychain/.KeyChainService
+12-18 23:15:01.849  1986  3002 I ActivityManager: Killing 3412:com.android.defcontainer/u0a17 (adj 906): empty #17
+12-18 23:15:02.717  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:03.172  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:03.571  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:03.996  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:04.410  4604  4756 W cr_MediaCodecBridge: Releasing: OMX.google.h264.decoder
+12-18 23:15:04.419  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:04.497  4604  4756 W cr_MediaCodecBridge: Codec released
+12-18 23:15:04.497  4604  4756 W cr_MediaCodecBridge: Releasing: OMX.google.h264.decoder
+12-18 23:15:04.502  4604  4756 W cr_MediaCodecBridge: Codec released
+12-18 23:15:04.771  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:05.189  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:05.508  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:05.930  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:06.212  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:06.630  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:06.631  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:06.660  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:06.683  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:06.695  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:06.961  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:07.272  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:07.595  5485  5485 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:07.605  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:07.809  5485  5485 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:07.941  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:07.942  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:07.949  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:07.956  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:07.962  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:08.068  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:08.209  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:08.374  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:08.381  1986  3440 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-18 23:15:08.385  1986  3440 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@be1ff23
+12-18 23:15:08.700  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:08.701  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:08.890  5485  5485 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f023; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:08.909  5485  5485 D AndroidRuntime: Shutting down VM
+12-18 23:15:09.126  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:09.151  2142  5350 I PTCommittedOperation: Receive new configuration for com.google.android.gms.chimera_debug
+12-18 23:15:09.471  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:09.652  5566  5566 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:09.686  5566  5566 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:09.891  3568  3583 I CarrierServices: [35] inq.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-18 23:15:10.742  5566  5566 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f02c; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:10.747  5566  5566 D AndroidRuntime: Shutting down VM
+12-18 23:15:10.841  5595  5595 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:10.872  5595  5595 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:10.877  5595  5595 D AndroidRuntime: Shutting down VM
+12-18 23:15:11.987  5611  5611 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:12.004  5613  5613 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:12.018  5611  5611 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:12.035  5613  5613 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:12.037  5613  5613 D AndroidRuntime: Shutting down VM
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: FATAL EXCEPTION: main
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: PID: 5613
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@fd7e1cealready registered!
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:1958)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1918)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1868)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub$Proxy.registerUiTestAutomationService(IAccessibilityManager.java:409)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:399)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:97)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:234)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:210)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:74)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:340)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(UiAutomationManager.java:88)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.server.accessibility.AccessibilityManagerService.registerUiTestAutomationService(AccessibilityManagerService.java:797)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub.onTransact(IAccessibilityManager.java:159)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:731)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: Error reporting crash
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:1127)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:125)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:253)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:124)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4133)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4130)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4126)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:143)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-18 23:15:12.038  5613  5613 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1955)
+12-18 23:15:12.095  5638  5638 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:12.124  5638  5638 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:12.126  5638  5638 D AndroidRuntime: Shutting down VM
+12-18 23:15:12.310  1986  4173 I ActivityManager: Killing 4652:com.android.chrome:webview_service/u0a72 (adj 906): empty #17
+12-18 23:15:12.649  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:12.655  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:13.157  5611  5611 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f032; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:13.162  5611  5611 D AndroidRuntime: Shutting down VM
+12-18 23:15:14.236  5654  5654 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:14.266  5654  5654 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:14.335  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:15.295  5654  5654 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f035; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:15.298  5654  5654 D AndroidRuntime: Shutting down VM
+12-18 23:15:15.368  5669  5669 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:15.400  5669  5669 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:15.402  5669  5669 D AndroidRuntime: Shutting down VM
+12-18 23:15:15.405  1986  4173 I ActivityManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.packageinstaller cmp=com.google.android.packageinstaller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10086
+12-18 23:15:15.415  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:15.696  1986  2010 I ActivityManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity: +280ms
+12-18 23:15:16.237  5681  5681 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:16.270  5681  5681 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:17.119  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:17.131  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:17.314  5681  5681 D AndroidRuntime: Shutting down VM
+12-18 23:15:17.399  5695  5695 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:17.432  5695  5695 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:17.434  5695  5695 D AndroidRuntime: Shutting down VM
+12-18 23:15:17.640  1986  2832 I ActivityManager: Killing 4865:com.google.android.onetimeinitializer/u0a33 (adj 906): empty #17
+12-18 23:15:17.948  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:20.516  5709  5709 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:20.548  5709  5709 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:21.218  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:21.571  5709  5709 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f040; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:21.575  5709  5709 D AndroidRuntime: Shutting down VM
+12-18 23:15:21.702  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:21.713  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:21.721  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:21.726  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:21.732  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:22.504  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:22.729  1986  2002 I ActivityManager: Killing 2935:com.google.process.gapps/u0a61 (adj 906): empty #17
+12-18 23:15:24.480  5730  5730 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:24.511  5730  5730 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:24.638  1986  2002 I ActivityManager: Killing 5074:com.android.cellbroadcastreceiver/u0a38 (adj 906): empty #17
+12-18 23:15:24.643  5743  5743 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:24.675  5743  5743 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:24.677  5743  5743 D AndroidRuntime: Shutting down VM
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: FATAL EXCEPTION: main
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: PID: 5743
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@f738397already registered!
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:1958)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1918)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1868)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub$Proxy.registerUiTestAutomationService(IAccessibilityManager.java:409)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:399)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:97)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:234)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:210)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:74)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:340)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(UiAutomationManager.java:88)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.server.accessibility.AccessibilityManagerService.registerUiTestAutomationService(AccessibilityManagerService.java:797)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.view.accessibility.IAccessibilityManager$Stub.onTransact(IAccessibilityManager.java:159)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:731)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: Error reporting crash
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:1127)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:125)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:253)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:124)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4133)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4130)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4126)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:143)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-18 23:15:24.677  5743  5743 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1955)
+12-18 23:15:25.542  5730  5730 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f04b; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:25.550  5730  5730 D AndroidRuntime: Shutting down VM
+12-18 23:15:25.618  5761  5761 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:25.646  5761  5761 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:25.651  5761  5761 D AndroidRuntime: Shutting down VM
+12-18 23:15:26.713  5774  5774 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:26.742  5774  5774 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:27.741  5786  5786 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:27.762  5774  5774 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f04e; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:27.768  5774  5774 D AndroidRuntime: Shutting down VM
+12-18 23:15:27.788  5786  5786 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:27.843  5800  5800 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:27.874  5800  5800 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-18 23:15:27.876  5800  5800 D AndroidRuntime: Shutting down VM
+12-18 23:15:27.884  1986  2353 D ActivityManager: Raise procstate to external provider: ProcessRecord{f22cbe0 3447:android.process.media/u0a15}
+12-18 23:15:27.884  1986  2353 W Binder  : 	at com.android.server.am.ActivityManagerService.getProviderMimeType(ActivityManagerService.java:13000)
+12-18 23:15:27.884  1986  2353 W Binder  : 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1416)
+12-18 23:15:27.884  1986  2353 W Binder  : 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:3291)
+12-18 23:15:27.887  4604  5811 V Capacitor/BeatReelPlugin: Notifying listeners for event prep
+12-18 23:15:27.887  4604  5811 D Capacitor/BeatReelPlugin: No listeners found for event prep
+12-18 23:15:27.890  4604  5811 V Capacitor/BeatReelPlugin: Notifying listeners for event shared
+12-18 23:15:27.890  4604  5811 D Capacitor/BeatReelPlugin: No listeners found for event shared
+12-18 23:15:28.156  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:28.908  5786  5786 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f055; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:28.912  5786  5786 D AndroidRuntime: Shutting down VM
+12-18 23:15:31.920  1986  2832 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:31.985  5814  5814 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:32.019  5814  5814 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:32.511  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:32.522  1986  5828 I PackageManager.DexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/io.github.beatreelapp.twa.test-QdH0MMfKtVIBVtkT9lfXJw==/base.apk pkg=io.github.beatreelapp.twa.test isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/io.github.beatreelapp.twa.test-QdH0MMfKtVIBVtkT9lfXJw==/oat classLoaderContext=PCL[]
+12-18 23:15:32.522  1731  2033 V installed: DexInv: --- BEGIN '/data/app/io.github.beatreelapp.twa.test-QdH0MMfKtVIBVtkT9lfXJw==/base.apk' ---
+12-18 23:15:32.528  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:32.528  5830  5830 I dex2oat : /system/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --compiler-filter=verify --debuggable --classpath-dir=/data/app/io.github.beatreelapp.twa.test-QdH0MMfKtVIBVtkT9lfXJw== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-18 23:15:32.535  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:32.541  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:32.834  1986  2353 I ActivityManager: Killing 3050:com.google.android.partnersetup/u0a25 (adj 906): empty #17
+12-18 23:15:33.001  5830  5830 I chatty  : uid=50086(io.github.beatreelapp.twa.test) /system/bin/dex2oat identical 10 lines
+12-18 23:15:33.063  5814  5814 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f05d; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:33.068  5814  5814 D AndroidRuntime: Shutting down VM
+12-18 23:15:33.287  1731  2033 V installed: DexInv: --- END '/data/app/io.github.beatreelapp.twa.test-QdH0MMfKtVIBVtkT9lfXJw==/base.apk' (success) ---
+12-18 23:15:33.322  5840  5840 W dex2oat : /system/bin/dex2oat --zip-fd=8 --zip-location=PrebuiltGmsCore.apk --input-vdex-fd=-1 --output-vdex-fd=10 --oat-fd=9 --oat-location=/data/dalvik-cache/x86/system@priv-app@PrebuiltGmsCore@PrebuiltGmsCore.apk@classes.dex --instruction-set=x86 --instruction-set-variant=x86_64 --instruction-set-features=default --runtime-arg -Xms64m --runtime-arg -Xmx512m --compiler-filter=verify --swap-fd=11 --classpath-dir=/system/priv-app/PrebuiltGmsCore --class-loader-context=PCL[/system/framework/org.apache.http.legacy.boot.jar:/system/framework/com.android.media.remotedisplay.jar:/system/framework/com.android.location.provider.jar] --generate-mini-debug-info --compact-dex-level=none --runtime-arg -Xtarget-sdk-version:30 --runtime-arg -Xhidden-api-checks --compilation-reason=boot
+12-18 23:15:33.322  5840  5840 I dex2oat : /system/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --compiler-filter=verify --classpath-dir=/system/priv-app/PrebuiltGmsCore --class-loader-context=PCL[/system/framework/org.apache.http.legacy.boot.jar:/system/framework/com.android.media.remotedisplay.jar:/system/framework/com.android.location.provider.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-18 23:15:36.152  5847  5847 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:36.188  5847  5847 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:36.560  1986  5828 I BackgroundDexOptService: Pinning optimized code {io.github.beatreelapp.twa.test, com.google.android.gms}
+12-18 23:15:36.561  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:37.222  5847  5847 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f063; boundsInParent: Rect(0, 0 - 288, 0); boundsInScreen: Rect(16, 439 - 304, 439); packageName: io.github.beatreelapp.twa.test; className: android.widget.GridLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-18 23:15:37.228  5847  5847 D AndroidRuntime: Shutting down VM
+12-18 23:15:37.341  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:38.892  4604  4684 D Capacitor: Handling local request: https://beatreelapp.github.io/_capacitor_file_/data/user/0/io.github.beatreelapp.twa.test/cache/as_h264.mp4
+12-18 23:15:39.179  1986  2002 I ActivityManager: Killing 4954:com.google.android.youtube/u0a66 (adj 906): empty #17
+12-18 23:15:39.180  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:40.292  5864  5864 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-18 23:15:40.321  5864  5864 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-18 23:15:41.337  5864  5864 D AndroidRuntime: Shutting down VM
+12-18 23:15:41.519  2566  4825 I ChmraDebugLogger: [79] COMMIT_TIMEOUT
+12-18 23:15:41.522  2566  4825 I ChmraDebugLogger: [52] null
+12-18 23:15:42.639  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:42.648  1986  2004 I ActivityManager: Start proc 5885:com.google.android.apps.wallpaper/u0a11 for broadcast com.google.android.apps.wallpaper/.module.DailyLoggingAlarmReceiver
+12-18 23:15:42.659  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:42.716  1986  2999 I ActivityManager: Killing 3283:com.google.android.gms.unstable/u0a31 (adj 906): empty #17
+12-18 23:15:42.738  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:42.805  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
+12-18 23:15:42.813  1986  2001 W android.os.Debug: failed to get memory consumption info: -1
