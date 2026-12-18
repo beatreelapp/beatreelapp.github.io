@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>BeatReel helper: robot v115 (approved design, Dec 18 2026)</title>
+<style>body{margin:0;background:#0b0d10;color:#e8ecf0;font:14px system-ui,sans-serif;display:flex;justify-content:center;padding:12px}body>div{width:100%;max-width:380px}
+button{min-height:40px;border-radius:10px;border:1px solid #30343b;background:#1c1f24;color:#e8ecf0;font:14px system-ui,sans-serif;flex:1}</style></head><body><div>
+<!-- Approved by the user on Dec 18 2026 (v115): the look made with ChatGPT (round helmet head with ears, capsule body with the sound
+     wave, scissors in the left hand, the right hand waves, eight two-tone legs with silver joints) on our spider gait (two groups of
+     four legs, each foot in its own zone, knees rise, legs never cross). It faces the user and walks like a crab in any direction.
+     It presses with a front leg and cuts with the scissors. The drawing and moving code below is copied from index.html. -->
+<canvas id="cv" style="width:100%;display:block;border-radius:12px;background:#111315"></canvas>
+<div style="display:flex;gap:8px;margin-top:10px"><button id="b1">يمشي</button><button id="b2">يضغط</button><button id="b3">يقص</button><button id="b4">يلوّح</button></div>
+<script>
+const $=id=>document.getElementById(id),AG={fast:false,ts:1};var AGS=null;const AGB='#5ab4f0',AGK='#06233a';
+function agStepSnd(){}function agS(){}function agSpark(){}const W=360,H=300;function agGeo(){return{px:W/2,top:150,bot:208}}function agCY(G){return(G.top+G.bot)/2}function edPos(){return 0}function edPPS(){return 1}
+const AGDK='#0b2236',AGKP=.8;
+/* ---- v115 helper: the look made with ChatGPT (round helmet head with ears and a glossy visor, capsule body with the sound wave,
+   two arms: scissors in the left hand, the right hand waves; eight two-tone legs with silver joints and black feet) on our spider
+   brain (approved by the user in chat previews, Dec 18 2026). The legs fan out like a star; each knee rises in its own leg's
+   direction, each foot stays planted in its own zone and steps only when too far (front feet always ahead, legs never cross);
+   walking = the true spider gait (two groups of four legs: 1st and 3rd of one side + 2nd and 4th of the other). The legs turn
+   with the robot; head, body and arms always face the user. Fake 3D: (x,y,z) is drawn at (x, y - z*.8); the screen is the ground.
+   a = angle where the leg leaves the body, r = angle where its foot stands, d = distance of the foot (all turn with the robot). ---- */
+const AGLG=[];[-1,1].forEach(s=>[[.55,.42,50],[1.2,1.12,54],[1.95,1.95,54],[2.6,2.72,50]].forEach(q=>AGLG.push({a:s*q[0],r:s*q[1],d:q[2]})));
+const AGPR=[[0,5,2,7],[4,1,6,3]],AGORD=[3,7,2,6,1,5,0,4],AGZR=15;
+var AGBL={t:0,n:1500};
+function agRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function agP(X,Y,Z){return{x:X,y:Y-Z*AGKP}}
+function agAD(a){return((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI}
+function agTrap(p){const a=.15,v=1/(1-a);if(p<a)return v*p*p/(2*a);if(p>1-a){const q=1-p;return 1-v*q*q/(2*a)}return v*(p-a/2)}
+function agBlink(now){if(!AGBL.t&&now>AGBL.n)AGBL.t=now;if(AGBL.t&&now-AGBL.t>170){AGBL.t=0;AGBL.n=now+1800+Math.random()*2400}return AGBL.t?Math.max(0,1-Math.sin(Math.PI*Math.min(1,(now-AGBL.t)/170))*1.1):1}
+/* drawing helpers in the robot's own units (the caller scales the context) */
+function agHG(x,y,h,...cs){const g=x.createLinearGradient(0,y,0,y+h);cs.forEach((v,i)=>g.addColorStop(i/(cs.length-1),v));return g}
+function agHS(x,y,h){return agHG(x,y,h,'#b7edff',AGB,'#2ba9fa','#0864b6')}
+function agHO(x,a,b,w,h,col){x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fillStyle=col;x.fill()}
+function agHL(x,a,b,u,v,w,col){x.beginPath();x.moveTo(a,b);x.lineTo(u,v);x.lineWidth=w;x.lineCap='round';x.strokeStyle=col;x.stroke()}
+function agHR(x,a,b,w,col){agHL(x,a[0],a[1],b[0],b[1],w+2,'#06172b');agHL(x,a[0],a[1],b[0],b[1],w,col);agHL(x,a[0],a[1]-w*.23,b[0],b[1]-w*.23,w*.17,'rgba(255,255,255,.31)')}
+function agHJ(x,a,b,r){agHO(x,a,b,r+1,r+1,AGDK);agHO(x,a,b,r,r,agHG(x,b-r,r*2,'#fff','#9eafca','#425375'));agHO(x,a,b,r*.61,r*.61,agHS(x,b-r*.6,r*1.2))}
+function agHBars(x,y,r){for(let j=-1;j<=1;j++){const h=(j?5:10)*r;agHL(x,j*10*r,y-h,j*10*r,y+h,6*r,'#0b305e')}}
+function agHFace(x,w,y,h,col){x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.8,y,w,y+h*.17,w,y+h*.55);x.bezierCurveTo(w,y+h*.94,w*.69,y+h,0,y+h);x.bezierCurveTo(-w*.69,y+h,-w,y+h*.94,-w,y+h*.55);x.bezierCurveTo(-w,y+h*.17,-w*.8,y,0,y);x.fillStyle=col;x.fill()}
+/* the helmet head; o = {eye:'n'|'t'(think: look up)|'d'(look down)|'u'(up)|'h'(happy arcs), lx, ly}; eyes are light only */
+function agHead(x,now,o){const ey=o.eye||'n',th=ey==='t';
+ agHR(x,[34,-144],[49,-174],6,AGDK);if(th){const p=.5+.5*Math.sin(now/120);agHO(x,49,-174,12+9*p,12+9*p,'rgba(159,224,255,'+(.32*p).toFixed(2)+')')}
+ agHO(x,49,-174,10,10,th?agHG(x,-184,20,'#f0fcff','#bfe9ff',AGB):agHS(x,-184,20));agHO(x,46,-179,3,2,'#fff');
+ for(const s of [-1,1])agHO(x,s*59,-109,12,19,agHS(x,-128,38));
+ agHFace(x,64,-159,99,agHS(x,-159,99));agHFace(x,56,-140,72,'#78deff');agHFace(x,55,-141,71,agHG(x,-141,71,'#020c20','#0b2444','#031127'));agHBars(x,-149,.62);
+ x.save();x.rotate(-.43);agHO(x,22,-149,17,2.4,'rgba(255,255,255,.66)');x.restore();
+ x.beginPath();x.moveTo(-50,-107);x.quadraticCurveTo(-49,-138,15,-138);x.quadraticCurveTo(-26,-127,-50,-107);x.fillStyle='rgba(255,255,255,.11)';x.fill();
+ const b=ey==='h'?1:agBlink(now),dy=th||ey==='u'?-8:ey==='d'?7:(o.ly||0)*4,dx=th?Math.sin(now/380)*6:(o.lx||0)*6;
+ for(const s of [-1,1]){const cx=s*21+dx,cy=-104+dy;
+  if(ey==='h'){agHL(x,cx-8,cy+3,cx,cy-5,5,'#82ffff');agHL(x,cx,cy-5,cx+8,cy+3,5,'#82ffff');continue}
+  if(b<.06)continue;for(const w of [22,16,11])agHL(x,cx,cy-7*b,cx,cy+7*b,w*b,w===11?'#83ffff':'rgba(0,234,255,.09)')}}
+/* small icon (button, chat, pill): the head alone; r = old ball radius */
+function agOrb(x,cx,cy,r,now,sp){const k=r*.0148;x.save();x.translate(cx,cy+r*.06+112*k);x.scale(k,k);agHead(x,now,{eye:sp>=10?'t':'n'});x.restore()}
+/* ---- legs: where each foot belongs, the gait, the drawing ---- */
+function agScale(){const G=agGeo();return Math.max(.62,Math.min(1,(G.bot-G.top)/58))}
+function agRestP(i,lead){const A=AGS,S=A.S,l=AGLG[i],t=A.th+l.r+(lead?A.w*.16:0),rvx=A.vx-A.gvx,rvy=A.vy,sp=Math.hypot(rvx,rvy);let ox=0,oy=0;if(lead&&sp>6*S){ox=rvx/sp*AGZR*.7*S;oy=rvy/sp*AGZR*.7*S}
+ return{x:A.x+Math.cos(t)*l.d*S+ox,y:A.y+Math.sin(t)*l.d*S+oy}}
+function agNeed(i){const p=agRestP(i,false),f=AGS.legs[i].f;return Math.hypot(f.x-p.x,f.y-p.y)}
+function agPlantAll(){if(!AGS)return;AGS.legs.forEach((l,i)=>{l.f=agRestP(i,false);l.s=null;l.lift=0;l.press=false})}
+function agStepGo(i,now,d){const l=AGS.legs[i],t=agRestP(i,true);l.s={t0:now,d:d,fx:l.f.x,fy:l.f.y,tx:t.x,ty:t.y}}
+function agGait(now,dt){const A=AGS,S=A.S,L=A.legs;let gv=0;const sc=$('edsc');
+ /* feet standing on the timeline move with it when it scrolls, so the robot walks to keep up */
+ if(A.onTL&&!A.air&&sc){const sl=sc.scrollLeft;if(A.sl!=null){const d=sl-A.sl;if(d&&Math.abs(d)<3000){const tl=$('edtl').getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),y0=tl.top-ex.top-34,y1=tl.bottom-ex.top+6;
+   L.forEach(l=>{if(l.f.y>y0&&l.f.y<y1&&!l.press){l.f.x-=d;if(l.s){l.s.fx-=d;l.s.tx-=d}}});gv=-d/Math.max(.001,dt)}}A.sl=sl}else A.sl=null;
+ A.gvx=A.gvx*.7+gv*.3;if(A.air)return;
+ L.forEach(l=>{if(!l.s)return;const p=Math.min(1,(now-l.s.t0)/l.s.d),e=agE(p);l.f.x=l.s.fx+(l.s.tx-l.s.fx)*e;l.f.y=l.s.fy+(l.s.ty-l.s.fy)*e;l.lift=Math.sin(Math.PI*p);if(p>=1){l.s=null;l.lift=0;A.lastEnd=now;agStepSnd(now)}});
+ const rv=Math.hypot(A.vx-A.gvx,A.vy),act=rv>6*S||Math.abs(A.w)>.2,busy=L.some(l=>l.s||l.press);
+ L.forEach((l,i)=>{if(!l.s&&!l.press&&agNeed(i)>AGZR*1.5*S)agStepGo(i,now,95)});
+ if(busy||now-A.lastEnd<15)return;
+ if(act){for(let k=0;k<2;k++){const g=AGPR[(A.pair+k)%2];if(g.some(i=>agNeed(i)>AGZR*.55*S)){g.forEach(i=>agStepGo(i,now,105));A.pair=(A.pair+k+1)%2;break}}}
+ else if(A.qs){/* settling after a walk: the two groups of four set down in turn */for(let k=0;k<2;k++){const g=AGPR[(A.pair+k)%2];if(g.some(i=>agNeed(i)>2.5*S)){g.forEach(i=>{if(!L[i].press)agStepGo(i,now,110)});A.pair=(A.pair+k+1)%2;break}}}
+ else{for(let k=0;k<8;k++){const i=AGORD[(A.turn+k)%8];if(agNeed(i)>2.5*S){agStepGo(i,now,110);A.turn=(A.turn+k+1)%8;break}}}}
+/* two bones in the leg's own upright plane; the knee always rises */
+function agIK3(H,F,S){const L1=30*S,L2=36*S,dx=F.x-H.x,dy=F.y-H.y,hd=Math.hypot(dx,dy)||.001,ux=dx/hd,uy=dy/hd,dz=F.z-H.z,d=Math.min(Math.hypot(hd,dz),L1+L2-.5),
+ a=Math.atan2(dz,hd),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),ka=a+c,kh=Math.cos(ka)*L1;
+ return{k:{x:H.x+ux*kh,y:H.y+uy*kh,z:H.z+Math.sin(ka)*L1},f:{x:H.x+ux*Math.cos(a)*d,y:H.y+uy*Math.cos(a)*d,z:H.z+Math.sin(a)*d}}}
+function agSeg(x,a,b,w,col){x.lineCap='round';x.strokeStyle='#06172b';x.lineWidth=w+2;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.strokeStyle=col;x.lineWidth=w;x.stroke();
+ x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=w*.2;x.beginPath();x.moveTo(a.x,a.y-w*.25);x.lineTo(b.x,b.y-w*.25);x.stroke()}
+function agJnt(x,p,r){x.beginPath();x.arc(p.x,p.y,r+.8,0,7);x.fillStyle=AGDK;x.fill();const g=x.createLinearGradient(0,p.y-r,0,p.y+r);g.addColorStop(0,'#fff');g.addColorStop(.5,'#9eafca');g.addColorStop(1,'#425375');
+ x.beginPath();x.arc(p.x,p.y,r,0,7);x.fillStyle=g;x.fill();x.beginPath();x.arc(p.x,p.y,r*.6,0,7);x.fillStyle=AGB;x.fill()}
+function agLegD(x,i,B){const A=AGS,S=A.S,l=A.legs[i],t=A.th+AGLG[i].a,H={x:B.x+Math.cos(t)*15*S,y:B.y+Math.sin(t)*15*S,z:B.z+2*S};let F;
+ if(A.air){const tr=A.th+AGLG[i].r;F={x:A.x+Math.cos(tr)*36*S,y:A.y+Math.sin(tr)*36*S,z:B.z-6*S}}else F={x:l.f.x,y:l.f.y,z:l.lift*(l.press?11:9)*S};
+ const q=agIK3(H,F,S),h=agP(H.x,H.y,H.z),k=agP(q.k.x,q.k.y,q.k.z),f=agP(q.f.x,q.f.y,q.f.z),m={x:k.x+(f.x-k.x)*.5,y:k.y+(f.y-k.y)*.5};
+ agSeg(x,h,k,4.6*S,'#183c73');agSeg(x,k,m,4.2*S,'#38aef3');agSeg(x,m,f,3*S,'#16355c');agJnt(x,k,3.2*S);agJnt(x,m,2.4*S);
+ x.beginPath();x.ellipse(f.x,f.y,2.7*S,2.2*S,0,0,7);x.fillStyle='#060e1a';x.fill()}
+/* the arms: s=-1 left (scissors; A.arm = hand target while cutting, A.sc = how open, A.sr = how far turned down), s=1 right (waves when A.wave) */
+function agArm(x,s,now){const A=AGS,sh=[s*31,-48];let hand;
+ if(s<0&&A.arm)hand=[A.arm.x,A.arm.y];
+ else{hand=[s*85,-67];if(Math.hypot(A.vx-A.gvx,A.vy)>5*A.S)hand[1]+=Math.sin(now/90+(s>0?Math.PI:0))*3;if(s>0&&A.wave)hand=[s*90,-96+Math.sin(now/110)*5]}
+ const el=[(sh[0]+hand[0])/2+s*12,(sh[1]+hand[1])/2+12];
+ agHR(x,sh,el,12,'#173866');agHR(x,el,hand,11,'#173866');agHJ(x,el[0],el[1],7);
+ x.save();x.translate(hand[0],hand[1]);
+ if(s<0){x.rotate(Math.PI*.85*(A.sr||0));const op=A.sc==null?1:A.sc;for(const j of [-1,1]){x.save();x.translate(0,-22);x.rotate(j*.48*(1-op));agHR(x,[j*8,16],[-j*13,-25],5,'#c6daee');agHO(x,j*8,16,9,10,'#164576');agHO(x,j*8,16,5,6,AGDK);x.restore()}agHJ(x,0,-22,4)}
+ else{x.rotate(A.wave?Math.sin(now/110)*.35:0);for(let j=-1;j<=1;j++)agHL(x,j*5,0,j*8+4,-13+Math.abs(j)*3,7,AGB)}
+ agHO(x,0,2,12,11,agHS(x,-9,22));agHL(x,-8,3,-13,-5,7,AGB);x.restore()}
+/* body, arms and head (always facing the user), drawn in the robot's own units, K = size */
+function agUpper(x,B,now){const A=AGS,K=A.K,c=agP(B.x,B.y,B.z),ox=c.x,oy=c.y+37*K;A.uc={ox:ox,oy:oy};
+ x.save();x.translate(ox,oy);x.scale(K,K);agArm(x,-1,now);agArm(x,1,now);
+ agHO(x,0,-37,41,33,agHS(x,-70,66));agHBars(x,-33,1.08);agHR(x,[0,-61],[0,-68],17,'#b6cadd');
+ x.translate(0,A.eye==='t'||A.eye==='u'?-4:A.eye==='d'?3:0);agHead(x,now,{eye:A.eye,lx:A.lx,ly:A.ly});x.restore();
+ A.hx=ox;A.hy=oy-104*K;A.htop=oy-190*K}
+function agDraw(x,now){const A=AGS,S=A.S;let lt=0;if(!A.air)A.legs.forEach(l=>{if(l.lift>0&&!l.press)lt+=l.lift});
+ const B={x:A.x,y:A.y,z:(20-lt*.6-A.dip)*S+A.jz};A.B=B;
+ const sh=agP(A.x,A.y,0),sk=1/(1+A.jz/(70*S));x.beginPath();x.ellipse(sh.x,sh.y+2*S,34*S*sk,16*S*sk,0,0,7);x.fillStyle='rgba(3,9,22,'+(.32*sk).toFixed(2)+')';x.fill();
+ if(!A.air)A.legs.forEach(l=>{x.beginPath();x.ellipse(l.f.x,l.f.y+2*S,4.5*S,1.8*S,0,0,7);x.fillStyle='rgba(3,8,20,.45)';x.fill()});
+ const far=[],near=[];AGLG.forEach((l,i)=>(Math.sin(A.th+l.a)<0?far:near).push(i));
+ far.forEach(i=>agLegD(x,i,B));if(A.arm)near.forEach(i=>agLegD(x,i,B));agUpper(x,B,now);if(!A.arm)near.forEach(i=>agLegD(x,i,B))}
+/* ---- moves (copied from index.html) ---- */
+function agE(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2}
+function agWait(ms){return new Promise(r=>setTimeout(r,AG.fast?0:ms*(AG.ts||1)))}
+function agTween(ms,fn){if(AG.fast){try{fn(1)}catch(_){}return Promise.resolve()}ms*=AG.ts||1;return new Promise(res=>{const t0=performance.now();
+ const f=now=>{const p=Math.min(1,(now-t0)/ms);try{fn(AG.fast?1:p)}catch(_){}if(p<1&&!AG.fast)requestAnimationFrame(f);else res()};requestAnimationFrame(f)})}
+function agWaitSteps(){if(!AGS||AG.fast)return Promise.resolve();return new Promise(res=>{const t0=performance.now();const f=()=>{if(!AGS||!AGS.legs.some(l=>l.s)||performance.now()-t0>600)res();else requestAnimationFrame(f)};f()})}
+async function agSettle(){const A=AGS;if(!A)return;if(AG.fast){agPlantAll();return}A.mode='creep';A.qs=1;await agWait(60);const t0=performance.now();
+ while(AGS===A&&!AG.fast&&(A.legs.some(l=>l.s)||A.legs.some((l,i)=>!l.press&&agNeed(i)>6*A.S))&&performance.now()-t0<700)await new Promise(r=>requestAnimationFrame(r));A.qs=0}
+async function agTurn(a,ns){const A=AGS;if(!A)return;const d=agAD(a-A.th);if(Math.abs(d)<.12)return;if(AG.fast){A.th=a;agPlantAll();return}
+ A.mode='trot';const t0=A.th;await agTween(Math.abs(d)/2.8*1000,p=>{A.th=t0+d*agTrap(p)});if(!ns)await agSettle()}
+async function agWalk(tx,ty,mode){const A=AGS;if(!A)return;const dx=tx-A.x,dy=ty-A.y,d=Math.hypot(dx,dy);if(d<2)return;if(AG.fast){A.x=tx;A.y=ty;agPlantAll();return}
+ A.mode=mode||'creep';const sp=(mode==='trot'?90:68)*A.S,x0=A.x,y0=A.y;await agTween(Math.max(260,d/sp*1000),p=>{const e=agTrap(p);A.x=x0+dx*e;A.y=y0+dy*e});await agSettle()}
+async function agHop(tx,ty,ms,th){const A=AGS;if(!A)return;if(AG.fast){A.x=tx;A.y=ty;if(th!=null)A.th=th;A.air=false;A.jz=0;A.dip=0;agPlantAll();return}
+ await agWaitSteps();const x0=A.x,y0=A.y,t0=A.th,dth=th==null?0:agAD(th-t0),arc=Math.min(80*A.S,26*A.S+Math.hypot(tx-x0,ty-y0)*.18);
+ await agTween(110,p=>{A.dip=3*agE(p)});agS('hop');A.air=true;A.sl=null;
+ await agTween(ms,p=>{const e=agE(p);A.x=x0+(tx-x0)*e;A.y=y0+(ty-y0)*e;A.jz=Math.sin(Math.PI*p)*arc;A.th=t0+dth*e;A.dip=3*(1-Math.min(1,p*4))});
+ A.x=tx;A.y=ty;A.jz=0;A.air=false;agPlantAll();A.dip=3;agS('land');await agTween(160,p=>{A.dip=3*(1-agE(p))});A.dip=0}
+async function agGo(tx,ty,th,onTL){const A=AGS;if(!A)return;const d=Math.hypot(tx-A.x,ty-A.y);
+ if(d>1){if(d<=40*A.S&&!A.air&&!AG.fast){/* a small shuffle: no need to turn round first */const x0=A.x,y0=A.y;A.mode='creep';await agTween(Math.max(220,d/(52*A.S)*1000),p=>{const e=agTrap(p);A.x=x0+(tx-x0)*e;A.y=y0+(ty-y0)*e})}
+  else if(d<=70*A.S&&!A.air)await agWalk(tx,ty,'creep');else await agHop(tx,ty,Math.max(360,Math.min(620,260+d*.9)),th)}
+ if(th!=null)await agTurn(th);A.onTL=!!onTL;A.sl=null}
+function agBodyFor(i,tx,ty,th){const S=AGS?AGS.S:agScale(),t=th+AGLG[i].r,d=AGLG[i].d*S;return{x:tx-Math.cos(t)*d,y:ty-Math.sin(t)*d}}
+async function agPress(i,tx,ty,onHit,q,snd){const A=AGS;if(!A){if(onHit)onHit();return}const l=A.legs[i],f=q||1;
+ if(AG.fast){if(onHit)onHit();return}
+ await agWaitSteps();l.press=true;const fx=l.f.x,fy=l.f.y,ey=A.eye;A.eye='d';A.lx=Math.cos(A.th+AGLG[i].r)*.6;
+ await agTween(300*f,p=>{const e=agE(p);l.f.x=fx+(tx-fx)*e;l.f.y=fy+(ty-fy)*e;l.lift=1.7*Math.sin(Math.PI*.5*e)});
+ await agTween(200*f,p=>{l.lift=1.7+.15*Math.sin(p*Math.PI*2)});
+ await agTween(Math.max(60,100*f),p=>{l.lift=1.7*(1-p*p)});l.lift=0;if(snd!==null)agS(snd||'thump');if(onHit)onHit();
+ await agWait(220*f);await agTween(Math.max(80,150*f),p=>{l.lift=.8*Math.sin(Math.PI*p)});l.lift=0;l.press=false;A.eye=ey==='d'?'n':ey}
+async function agCutPress(act,q){const G=agGeo(),cy=agCY(G),A=AGS,f=q||1;const hit=()=>{const t=performance.now();if(AGS){AGS.bl={x:G.px,y0:G.top-6,y1:G.bot+6,t:t};AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:t}}agS('swish');act();agS('snap');agSpark(G.px,cy,f<1?5:10,f<1?60:90)};
+ if(!A||AG.fast||!A.uc){hit();return}await agWaitSteps();const S=A.S,K=A.K,def={x:-85,y:-67},g={x:(G.px+6*S-A.uc.ox)/K,y:(cy-12*S-A.uc.oy)/K};A.arm={x:def.x,y:def.y};A.sc=1;A.eye='d';A.lx=-.6;
+ await agTween(400*f,p=>{const e=agE(p);A.arm.x=def.x+(g.x-def.x)*e;A.arm.y=def.y+(g.y-def.y)*e;A.sr=e});
+ const n=f<1?1:2;for(let k=0;k<n;k++){await agTween(140*f,p=>{A.sc=1-p});if(k===n-1)hit();await agTween(150*f,p=>{A.sc=p})}
+ await agWait(140*f);await agTween(360*f,p=>{const e=agE(p);A.arm.x=g.x+(def.x-g.x)*e;A.arm.y=g.y+(def.y-g.y)*e;A.sr=1-e});A.arm=null;A.sr=0;A.sc=1;A.eye='n'}
+const cv=$('cv'),dp=Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;cv.style.aspectRatio=W+'/'+H;const x=cv.getContext('2d');x.scale(dp,dp);
+AGS={x:110,y:130,px:110,py:130,th:Math.PI/2,pth:Math.PI/2,w:0,vx:0,vy:0,gvx:0,S:1,K:.38,jz:0,dip:0,air:false,eye:'n',lx:0,ly:0,label:'',legs:AGLG.map(()=>({f:{x:0,y:0},s:null,lift:0,press:false})),mode:'creep',turn:0,pair:0,lastEnd:0,onTL:false,sl:null,arm:null,sc:1,sr:0,wave:0,uc:null};
+agPlantAll();let last=performance.now();
+function loop(now){const A=AGS,dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;const ivx=(A.x-A.px)/dt,ivy=(A.y-A.py)/dt;A.vx=A.vx*.75+ivx*.25;A.vy=A.vy*.75+ivy*.25;A.px=A.x;A.py=A.y;const iw=agAD(A.th-A.pth)/dt;A.w=A.w*.7+iw*.3;A.pth=A.th;
+ agGait(now,dt);x.clearRect(0,0,W,H);x.fillStyle='#1a1d22';x.fillRect(10,150,W-20,58);x.strokeStyle='#e5484d';x.lineWidth=2;x.beginPath();x.moveTo(W/2,140);x.lineTo(W/2,218);x.stroke();agDraw(x,now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+let busy=false;const run=f=>async()=>{if(busy)return;busy=true;try{await f()}finally{busy=false}};
+$('b1').onclick=run(async()=>{await agWalk(AGS.x<W/2?250:110,130,'creep')});
+$('b2').onclick=run(async()=>{const G=agGeo(),b=agBodyFor(4,AGS.x<W/2?90:270,agCY(G),Math.PI/2);await agGo(b.x,b.y,Math.PI/2);await agPress(4,AGS.x<W/2?90:270,agCY(G),null,1,null)});
+$('b3').onclick=run(async()=>{const G=agGeo();await agGo(G.px+30,agCY(G)-62,Math.PI/2);await agCutPress(()=>{},1)});
+$('b4').onclick=run(async()=>{AGS.eye='h';AGS.wave=1;await agWait(1200);AGS.wave=0;AGS.eye='n'});
+</script></div></body></html>

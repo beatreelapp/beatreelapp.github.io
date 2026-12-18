@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v114';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v115';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4118,7 +4118,7 @@ function agIdx(list,s){if(s==null)return -1;s=String(s).toLowerCase().trim();if(
 /* checks every command against what exists now; clip numbers and times are the ones the assistant saw */
 function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
  const K=v=>{if(v==null)return null;if(String(v).toLowerCase()==='all')return 'all';v=Math.round(+v);return v>=1&&v<=n?v-1:null};
- const LB=(c,d)=>String(c.label||d).slice(0,40),D=(v,d)=>v==null?d:v;
+ const LB=(c,d)=>String(d).slice(0,40),D=(v,d)=>v==null?d:v;
  (Array.isArray(cmds)?cmds:[]).slice(0,40).forEach(c=>{if(!c||typeof c!=='object')return;let d=String(c.do||'');const mm=/^\s*([a-z_]+)\s*(\{[\s\S]*\})?\s*$/i.exec(d);if(mm){if(mm[2]){try{c=Object.assign({},JSON.parse(mm[2]),c)}catch(_){}}d=mm[1]}d=d.toLowerCase();let s=null,k;
   if(d==='split'){const o=agNum(c.at,0,len);if(o!=null)s={t:'cut',o:o,b:1,l:LB(c,'Split')}}
   else if(d==='split_beats'){s={t:'beats',ev:[1,2,4,8].indexOf(+c.every)>=0?+c.every:2,a:agNum(c.from,0,len),e:agNum(c.to,0,len),b:1,l:LB(c,'Cut on the beat')}}
@@ -4156,46 +4156,49 @@ function agCut(W,c){const p=W[c.i];W.splice(c.i,1,Object.assign({},p,{b:c.s}),Ob
 /* where a piece of the first list sat on the timeline the assistant saw */
 function agOrigOut(O,p){const k=p._o;if(typeof k!=='number'||k<0||!O[k])return -1;let acc=0;for(let j=0;j<k;j++)acc+=cW(O[j]);return acc+(p.a-O[k].a)/(O[k].sp||1)}
 function edSnapAg(){EDREDO=[];const s=edUState(1);EDUNDO.push(s);if(EDUNDO.length>40)EDUNDO.shift();return s}
-/* ---- v113 helper: the spider robot the user chose in chat previews (Dec 17-18 2026). Hexagonal prism body that turns to
-   where it walks, TV-box head that always faces the user (eyes are light only: blink = off/on, think = look up, press = look
-   down, done = happy arcs), four legs like a star. Legs are two-bone; each knee rises in its own leg's direction, each foot
-   stays planted in its own zone (front feet always ahead of the back feet, never crossing) and steps only when it is too far:
-   creep = one leg at a time (back then front on each side), trot = diagonal pairs. It presses buttons with a front leg.
-   Fake 3D: a point (x,y,z) is drawn at (x, y - z*.8); the app screen is the ground. ---- */
-const AGDK='#0b2236',AGKP=.8,AGLX=-.45,AGLY=.55,AGEY='#c8ecff';
-const AGLG=[{a:-2.094,r:-2.356},{a:2.094,r:2.356},{a:-1.047,r:-.785},{a:1.047,r:.785}],AGORD=[1,3,0,2],AGPR=[[0,3],[1,2]];
+const AGDK='#0b2236',AGKP=.8;
+/* ---- v115 helper: the look made with ChatGPT (round helmet head with ears and a glossy visor, capsule body with the sound wave,
+   two arms: scissors in the left hand, the right hand waves; eight two-tone legs with silver joints and black feet) on our spider
+   brain (approved by the user in chat previews, Dec 18 2026). The legs fan out like a star; each knee rises in its own leg's
+   direction, each foot stays planted in its own zone and steps only when too far (front feet always ahead, legs never cross);
+   walking = the true spider gait (two groups of four legs: 1st and 3rd of one side + 2nd and 4th of the other). The legs turn
+   with the robot; head, body and arms always face the user. Fake 3D: (x,y,z) is drawn at (x, y - z*.8); the screen is the ground.
+   a = angle where the leg leaves the body, r = angle where its foot stands, d = distance of the foot (all turn with the robot). ---- */
+const AGLG=[];[-1,1].forEach(s=>[[.55,.42,50],[1.2,1.12,54],[1.95,1.95,54],[2.6,2.72,50]].forEach(q=>AGLG.push({a:s*q[0],r:s*q[1],d:q[2]})));
+const AGPR=[[0,5,2,7],[4,1,6,3]],AGORD=[3,7,2,6,1,5,0,4],AGZR=15;
 var AGBL={t:0,n:1500};
 function agRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
 function agP(X,Y,Z){return{x:X,y:Y-Z*AGKP}}
-function agShade(b){return'rgb('+Math.min(255,90*b|0)+','+Math.min(255,180*b|0)+','+Math.min(255,240*b|0)+')'}
 function agAD(a){return((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI}
 function agTrap(p){const a=.15,v=1/(1-a);if(p<a)return v*p*p/(2*a);if(p>1-a){const q=1-p;return 1-v*q*q/(2*a)}return v*(p-a/2)}
-function agBlink(now){if(!AGBL.t&&now>AGBL.n)AGBL.t=now;if(AGBL.t&&now-AGBL.t>170){AGBL.t=0;AGBL.n=now+1800+Math.random()*2400}return AGBL.t?1-Math.sin(Math.PI*Math.min(1,(now-AGBL.t)/170))*.9:1}
-/* the TV head: top face seen from above, antenna, front face with the screen and the light eyes; u = size unit, ft = top of the front face */
-function agTV(x,cx,ft,u,now,o){o=o||{};const w=34*u,h=20.8*u,dp=10*u,fx=cx-w/2,ey=o.eye||'n',th=ey==='t';x.lineJoin='round';
- x.beginPath();x.moveTo(fx,ft);x.lineTo(fx+w,ft);x.lineTo(fx+w-2*u,ft-dp);x.lineTo(fx+2*u,ft-dp);x.closePath();x.fillStyle=agShade(1.12);x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(1,1.4*u);x.stroke();
- const ax=cx+6*u,ay=ft-dp/2,tx=ax+2*u,ty=ay-9*u;x.lineCap='round';x.strokeStyle=AGDK;x.lineWidth=3.4*u;x.beginPath();x.moveTo(ax,ay);x.lineTo(tx,ty);x.stroke();x.strokeStyle='#aab6c2';x.lineWidth=1.6*u;x.stroke();
- if(th){const p=.5+.5*Math.sin(now/120);x.beginPath();x.arc(tx,ty,(3+3*p)*u,0,7);x.fillStyle='rgba(159,224,255,'+(.4*p).toFixed(2)+')';x.fill()}
- x.beginPath();x.arc(tx,ty,2.6*u,0,7);x.fillStyle=th?'#bfe9ff':AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(.8,u);x.stroke();
- agRR(x,fx,ft,w,h,[2*u,2*u,6*u,6*u]);x.fillStyle=agShade(.86);x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(1,1.5*u);x.stroke();
- agRR(x,fx+3*u,ft+3*u,w-6*u,h-6*u,4*u);x.fillStyle='#0a1f33';x.fill();
- x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.1*u;x.beginPath();x.moveTo(fx+6*u,ft+5*u);x.lineTo(fx+11*u,ft+5*u);x.stroke();
- const hx=cx,hy=ft+h/2;let lx=o.lx||0,ly=o.ly||0;if(th){ly=-1;lx=Math.sin(now/380)*.9}else if(ey==='d')ly=1;else if(ey==='u')ly=-1;
- const bk=ey==='h'?1:agBlink(now),al=.25+.75*bk;
- [-1,1].forEach(s=>{const ex=hx+s*7*u+lx*2.6*u,eyy=hy+ly*2*u-u;
-  if(ey==='h'){x.lineCap='round';x.strokeStyle='rgba(90,180,240,.45)';x.lineWidth=4.5*u;x.beginPath();x.arc(ex,eyy+2.5*u,3.4*u,Math.PI*1.1,Math.PI*1.9);x.stroke();x.strokeStyle=AGEY;x.lineWidth=2*u;x.stroke();return}
-  const ew=4.4*u,eh=Math.max(.8,(th?6.4:8)*u*bk),gw=ew+3.2*u,gh=eh+3.2*u;x.globalAlpha=al;agRR(x,ex-gw/2,eyy-gh/2,gw,gh,Math.min(gw,gh)/2);x.fillStyle='rgba(90,180,240,.4)';x.fill();
-  agRR(x,ex-ew/2,eyy-eh/2,ew,eh,Math.min(ew,eh)/2);x.fillStyle=AGEY;x.fill();x.globalAlpha=1});
- x.strokeStyle=AGEY;x.lineWidth=1.1*u;x.lineCap='round';x.beginPath();
- if(ey==='h')x.arc(hx+lx*u,hy+5*u,3*u,.1*Math.PI,.9*Math.PI);else if(th){x.moveTo(hx-1.6*u+lx*u,hy+6*u);x.lineTo(hx+1.6*u+lx*u,hy+6*u)}else x.arc(hx+lx*1.5*u,hy+4.4*u,1.9*u,.2*Math.PI,.8*Math.PI);x.stroke()}
+function agBlink(now){if(!AGBL.t&&now>AGBL.n)AGBL.t=now;if(AGBL.t&&now-AGBL.t>170){AGBL.t=0;AGBL.n=now+1800+Math.random()*2400}return AGBL.t?Math.max(0,1-Math.sin(Math.PI*Math.min(1,(now-AGBL.t)/170))*1.1):1}
+/* drawing helpers in the robot's own units (the caller scales the context) */
+function agHG(x,y,h,...cs){const g=x.createLinearGradient(0,y,0,y+h);cs.forEach((v,i)=>g.addColorStop(i/(cs.length-1),v));return g}
+function agHS(x,y,h){return agHG(x,y,h,'#b7edff',AGB,'#2ba9fa','#0864b6')}
+function agHO(x,a,b,w,h,col){x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fillStyle=col;x.fill()}
+function agHL(x,a,b,u,v,w,col){x.beginPath();x.moveTo(a,b);x.lineTo(u,v);x.lineWidth=w;x.lineCap='round';x.strokeStyle=col;x.stroke()}
+function agHR(x,a,b,w,col){agHL(x,a[0],a[1],b[0],b[1],w+2,'#06172b');agHL(x,a[0],a[1],b[0],b[1],w,col);agHL(x,a[0],a[1]-w*.23,b[0],b[1]-w*.23,w*.17,'rgba(255,255,255,.31)')}
+function agHJ(x,a,b,r){agHO(x,a,b,r+1,r+1,AGDK);agHO(x,a,b,r,r,agHG(x,b-r,r*2,'#fff','#9eafca','#425375'));agHO(x,a,b,r*.61,r*.61,agHS(x,b-r*.6,r*1.2))}
+function agHBars(x,y,r){for(let j=-1;j<=1;j++){const h=(j?5:10)*r;agHL(x,j*10*r,y-h,j*10*r,y+h,6*r,'#0b305e')}}
+function agHFace(x,w,y,h,col){x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.8,y,w,y+h*.17,w,y+h*.55);x.bezierCurveTo(w,y+h*.94,w*.69,y+h,0,y+h);x.bezierCurveTo(-w*.69,y+h,-w,y+h*.94,-w,y+h*.55);x.bezierCurveTo(-w,y+h*.17,-w*.8,y,0,y);x.fillStyle=col;x.fill()}
+/* the helmet head; o = {eye:'n'|'t'(think: look up)|'d'(look down)|'u'(up)|'h'(happy arcs), lx, ly}; eyes are light only */
+function agHead(x,now,o){const ey=o.eye||'n',th=ey==='t';
+ agHR(x,[34,-144],[49,-174],6,AGDK);if(th){const p=.5+.5*Math.sin(now/120);agHO(x,49,-174,12+9*p,12+9*p,'rgba(159,224,255,'+(.32*p).toFixed(2)+')')}
+ agHO(x,49,-174,10,10,th?agHG(x,-184,20,'#f0fcff','#bfe9ff',AGB):agHS(x,-184,20));agHO(x,46,-179,3,2,'#fff');
+ for(const s of [-1,1])agHO(x,s*59,-109,12,19,agHS(x,-128,38));
+ agHFace(x,64,-159,99,agHS(x,-159,99));agHFace(x,56,-140,72,'#78deff');agHFace(x,55,-141,71,agHG(x,-141,71,'#020c20','#0b2444','#031127'));agHBars(x,-149,.62);
+ x.save();x.rotate(-.43);agHO(x,22,-149,17,2.4,'rgba(255,255,255,.66)');x.restore();
+ x.beginPath();x.moveTo(-50,-107);x.quadraticCurveTo(-49,-138,15,-138);x.quadraticCurveTo(-26,-127,-50,-107);x.fillStyle='rgba(255,255,255,.11)';x.fill();
+ const b=ey==='h'?1:agBlink(now),dy=th||ey==='u'?-8:ey==='d'?7:(o.ly||0)*4,dx=th?Math.sin(now/380)*6:(o.lx||0)*6;
+ for(const s of [-1,1]){const cx=s*21+dx,cy=-104+dy;
+  if(ey==='h'){agHL(x,cx-8,cy+3,cx,cy-5,5,'#82ffff');agHL(x,cx,cy-5,cx+8,cy+3,5,'#82ffff');continue}
+  if(b<.06)continue;for(const w of [22,16,11])agHL(x,cx,cy-7*b,cx,cy+7*b,w*b,w===11?'#83ffff':'rgba(0,234,255,.09)')}}
 /* small icon (button, chat, pill): the head alone; r = old ball radius */
-function agOrb(x,cx,cy,r,now,sp){const u=r*.063;agTV(x,cx,cy+r*.36-10.4*u,u,now,{eye:sp>=10?'t':'n'})}
-function agTaper(x,ax,ay,bx,by,w0,w1,col,ol){const d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d;x.beginPath();x.moveTo(ax+nx*w0/2,ay+ny*w0/2);x.lineTo(bx+nx*w1/2,by+ny*w1/2);x.lineTo(bx-nx*w1/2,by-ny*w1/2);x.lineTo(ax-nx*w0/2,ay-ny*w0/2);x.closePath();
- x.lineJoin='round';x.strokeStyle=AGDK;x.lineWidth=2*ol;x.stroke();x.fillStyle=col;x.fill()}
+function agOrb(x,cx,cy,r,now,sp){const k=r*.0148;x.save();x.translate(cx,cy+r*.06+112*k);x.scale(k,k);agHead(x,now,{eye:sp>=10?'t':'n'});x.restore()}
 /* ---- legs: where each foot belongs, the gait, the drawing ---- */
 function agScale(){const G=agGeo();return Math.max(.62,Math.min(1,(G.bot-G.top)/58))}
-function agRestP(i,lead){const A=AGS,S=A.S,t=A.th+AGLG[i].r+(lead?A.w*.18:0),rvx=A.vx-A.gvx,rvy=A.vy,sp=Math.hypot(rvx,rvy);let ox=0,oy=0;if(lead&&sp>6*S){ox=rvx/sp*14*S;oy=rvy/sp*14*S}
- return{x:A.x+Math.cos(t)*48*S+ox,y:A.y+Math.sin(t)*48*S+oy}}
+function agRestP(i,lead){const A=AGS,S=A.S,l=AGLG[i],t=A.th+l.r+(lead?A.w*.16:0),rvx=A.vx-A.gvx,rvy=A.vy,sp=Math.hypot(rvx,rvy);let ox=0,oy=0;if(lead&&sp>6*S){ox=rvx/sp*AGZR*.7*S;oy=rvy/sp*AGZR*.7*S}
+ return{x:A.x+Math.cos(t)*l.d*S+ox,y:A.y+Math.sin(t)*l.d*S+oy}}
 function agNeed(i){const p=agRestP(i,false),f=AGS.legs[i].f;return Math.hypot(f.x-p.x,f.y-p.y)}
 function agPlantAll(){if(!AGS)return;AGS.legs.forEach((l,i)=>{l.f=agRestP(i,false);l.s=null;l.lift=0;l.press=false})}
 function agStepGo(i,now,d){const l=AGS.legs[i],t=agRestP(i,true);l.s={t0:now,d:d,fx:l.f.x,fy:l.f.y,tx:t.x,ty:t.y}}
@@ -4205,40 +4208,47 @@ function agGait(now,dt){const A=AGS,S=A.S,L=A.legs;let gv=0;const sc=$('edsc');
    L.forEach(l=>{if(l.f.y>y0&&l.f.y<y1&&!l.press){l.f.x-=d;if(l.s){l.s.fx-=d;l.s.tx-=d}}});gv=-d/Math.max(.001,dt)}}A.sl=sl}else A.sl=null;
  A.gvx=A.gvx*.7+gv*.3;if(A.air)return;
  L.forEach(l=>{if(!l.s)return;const p=Math.min(1,(now-l.s.t0)/l.s.d),e=agE(p);l.f.x=l.s.fx+(l.s.tx-l.s.fx)*e;l.f.y=l.s.fy+(l.s.ty-l.s.fy)*e;l.lift=Math.sin(Math.PI*p);if(p>=1){l.s=null;l.lift=0;A.lastEnd=now;agStepSnd(now)}});
- if(A.wave){const k=(now-A.wave)/1000;[2,3].forEach((i,j)=>{const l=L[i];if(l.s)return;l.press=true;const r=agRestP(i,false);l.f.x=r.x+(A.x-r.x)*.3;l.f.y=r.y+(A.y-r.y)*.3;l.lift=1.2+.5*Math.sin(k*9+j*Math.PI)})}
- const rv=Math.hypot(A.vx-A.gvx,A.vy),act=rv>6*S||Math.abs(A.w)>.25,th=act?12*S:3*S,busy=L.some(l=>l.s||l.press);
- L.forEach((l,i)=>{if(!l.s&&!l.press&&agNeed(i)>28*S)agStepGo(i,now,110)});
- if(busy||now-A.lastEnd<20)return;
- if(A.mode==='trot'&&act){for(let k=0;k<2;k++){const pr=AGPR[(A.pair+k)%2];if(pr.some(i=>agNeed(i)>th)){pr.forEach(i=>agStepGo(i,now,130));A.pair=(A.pair+k+1)%2;break}}}
- else{for(let k=0;k<4;k++){const i=AGORD[(A.turn+k)%4];if(agNeed(i)>th){agStepGo(i,now,act?120:130);A.turn=(A.turn+k+1)%4;break}}}}
+ const rv=Math.hypot(A.vx-A.gvx,A.vy),act=rv>6*S||Math.abs(A.w)>.2,busy=L.some(l=>l.s||l.press);
+ L.forEach((l,i)=>{if(!l.s&&!l.press&&agNeed(i)>AGZR*1.5*S)agStepGo(i,now,95)});
+ if(busy||now-A.lastEnd<15)return;
+ if(act){for(let k=0;k<2;k++){const g=AGPR[(A.pair+k)%2];if(g.some(i=>agNeed(i)>AGZR*.55*S)){g.forEach(i=>agStepGo(i,now,105));A.pair=(A.pair+k+1)%2;break}}}
+ else if(A.qs){/* settling after a walk: the two groups of four set down in turn */for(let k=0;k<2;k++){const g=AGPR[(A.pair+k)%2];if(g.some(i=>agNeed(i)>2.5*S)){g.forEach(i=>{if(!L[i].press)agStepGo(i,now,110)});A.pair=(A.pair+k+1)%2;break}}}
+ else{for(let k=0;k<8;k++){const i=AGORD[(A.turn+k)%8];if(agNeed(i)>2.5*S){agStepGo(i,now,110);A.turn=(A.turn+k+1)%8;break}}}}
 /* two bones in the leg's own upright plane; the knee always rises */
-function agIK3(H,F,S){const L1=26*S,L2=34*S,dx=F.x-H.x,dy=F.y-H.y,hd=Math.hypot(dx,dy)||.001,ux=dx/hd,uy=dy/hd,dz=F.z-H.z,d=Math.min(Math.hypot(hd,dz),L1+L2-.5),
+function agIK3(H,F,S){const L1=30*S,L2=36*S,dx=F.x-H.x,dy=F.y-H.y,hd=Math.hypot(dx,dy)||.001,ux=dx/hd,uy=dy/hd,dz=F.z-H.z,d=Math.min(Math.hypot(hd,dz),L1+L2-.5),
  a=Math.atan2(dz,hd),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),ka=a+c,kh=Math.cos(ka)*L1;
  return{k:{x:H.x+ux*kh,y:H.y+uy*kh,z:H.z+Math.sin(ka)*L1},f:{x:H.x+ux*Math.cos(a)*d,y:H.y+uy*Math.cos(a)*d,z:H.z+Math.sin(a)*d}}}
-function agLegD(x,i,B){const A=AGS,S=A.S,l=A.legs[i],t=A.th+AGLG[i].a,H={x:B.x+Math.cos(t)*13*S,y:B.y+Math.sin(t)*13*S,z:B.z+6*S},far=Math.sin(t)<0;let F;
- if(A.air){const tr=A.th+AGLG[i].r;F={x:A.x+Math.cos(tr)*34*S,y:A.y+Math.sin(tr)*34*S,z:B.z-3*S}}
- else{F={x:l.f.x,y:l.f.y,z:l.lift*11*S};if(F.z>.5){const s=agP(l.f.x,l.f.y,0);x.beginPath();x.ellipse(s.x,s.y,3.6*S,2.4*S,0,0,7);x.fillStyle='rgba(0,0,0,'+(.35*Math.min(1,l.lift)).toFixed(2)+')';x.fill()}}
- const q=agIK3(H,F,S),h=agP(H.x,H.y,H.z),k=agP(q.k.x,q.k.y,q.k.z),f=agP(q.f.x,q.f.y,q.f.z);
- x.lineCap='round';x.strokeStyle=AGDK;x.lineWidth=5*S;x.beginPath();x.moveTo(h.x,h.y);x.lineTo(k.x,k.y);x.stroke();x.strokeStyle=far?'#9fadba':'#dbe3ea';x.lineWidth=3*S;x.stroke();
- agTaper(x,k.x,k.y,f.x,f.y,3*S,.8*S,far?'#8d9ba8':'#c3ced8',S);
- x.beginPath();x.arc(k.x,k.y,2.7*S,0,7);x.fillStyle=AGB;x.fill();x.strokeStyle=AGDK;x.lineWidth=Math.max(.8,S);x.stroke();x.beginPath();x.arc(f.x,f.y,1.6*S,0,7);x.fillStyle=AGDK;x.fill()}
-/* the body: a hexagonal prism lit from the top left, the sound wave on its top */
-function agBodyD(x,B,now){const A=AGS,S=A.S,zb=B.z,zt=B.z+12*S,C=[];for(let k=0;k<6;k++){const t=A.th+Math.PI/6+k*Math.PI/3;C.push({x:B.x+Math.cos(t)*16*S,y:B.y+Math.sin(t)*16*S})}
- x.lineJoin='round';const lw=Math.max(1,1.3*S);
- for(let k=0;k<6;k++){const nt=A.th+Math.PI/3+k*Math.PI/3,ny=Math.sin(nt);if(ny<=0)continue;const a=C[k],b=C[(k+1)%6],dd=Math.cos(nt)*AGLX+ny*AGLY,p1=agP(a.x,a.y,zb),p2=agP(b.x,b.y,zb),p3=agP(b.x,b.y,zt),p4=agP(a.x,a.y,zt);
-  x.beginPath();x.moveTo(p1.x,p1.y);x.lineTo(p2.x,p2.y);x.lineTo(p3.x,p3.y);x.lineTo(p4.x,p4.y);x.closePath();x.fillStyle=agShade(.5+.55*Math.max(0,dd));x.fill();x.strokeStyle=AGDK;x.lineWidth=lw;x.stroke()}
- x.beginPath();C.forEach((c,i)=>{const p=agP(c.x,c.y,zt);i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)});x.closePath();x.fillStyle=agShade(1.04);x.fill();x.strokeStyle=AGDK;x.lineWidth=lw;x.stroke();
- let bk=0,bd=-9;for(let k=0;k<6;k++){const nt=A.th+Math.PI/3+k*Math.PI/3,dd=Math.cos(nt)*AGLX+Math.sin(nt)*AGLY;if(dd>bd){bd=dd;bk=k}}
- const g1=C[bk],g2=C[(bk+1)%6],m=(u,v)=>u+(v-u)*.18,q1=agP(m(g1.x,B.x),m(g1.y,B.y),zt),q2=agP(m(g2.x,B.x),m(g2.y,B.y),zt);
- x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.4*S;x.lineCap='round';x.beginPath();x.moveTo(q1.x,q1.y);x.lineTo(q2.x,q2.y);x.stroke();
- const fx=Math.cos(A.th),fy=Math.sin(A.th),sx=-fy,sy=fx,sp=A.spd||(Math.hypot(A.vx-A.gvx,A.vy)>6*S||Math.abs(A.w)>.25?7:3);
- x.strokeStyle=AGK;x.lineWidth=2.6*S;for(let i=-1;i<=1;i++){const hh=(3+5*Math.abs(Math.sin(now/1000*sp+i*1.3)))*S,cx=B.x+sx*i*5*S,cy=B.y+sy*i*5*S,p1=agP(cx-fx*hh/2,cy-fy*hh/2,zt),p2=agP(cx+fx*hh/2,cy+fy*hh/2,zt);x.beginPath();x.moveTo(p1.x,p1.y);x.lineTo(p2.x,p2.y);x.stroke()}}
-function agDraw(x,now){const A=AGS,S=A.S;let ox=0,oy=0,lt=0;
- if(!A.air)A.legs.forEach((l,i)=>{if(l.lift>0&&!l.press){const t=A.th+AGLG[i].r;ox-=Math.cos(t)*l.lift*1.4*S;oy-=Math.sin(t)*l.lift*1.4*S;lt+=l.lift}});
- const B={x:A.x+ox,y:A.y+oy,z:(12-lt*1.2-A.dip)*S+A.jz},u=S*1.12,ft=agP(B.x,B.y+5*u,B.z+42*S).y;A.B=B;A.hx=B.x;A.hy=ft+10.4*u;A.htop=ft-19*u;
- const sh=agP(A.x,A.y,0),sk=1/(1+A.jz/(70*S));x.beginPath();x.ellipse(sh.x+2*S,sh.y+3*S,26*S*sk,15*S*sk,0,0,7);x.fillStyle='rgba(0,0,0,'+(.3*sk).toFixed(2)+')';x.fill();
- const far=[],near=[];[0,1,2,3].forEach(i=>(Math.sin(A.th+AGLG[i].a)<0?far:near).push(i));
- far.forEach(i=>agLegD(x,i,B));agBodyD(x,B,now);agTV(x,B.x,ft,u,now,{eye:A.eye,lx:A.lx,ly:A.ly});near.forEach(i=>agLegD(x,i,B))}
+function agSeg(x,a,b,w,col){x.lineCap='round';x.strokeStyle='#06172b';x.lineWidth=w+2;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.strokeStyle=col;x.lineWidth=w;x.stroke();
+ x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=w*.2;x.beginPath();x.moveTo(a.x,a.y-w*.25);x.lineTo(b.x,b.y-w*.25);x.stroke()}
+function agJnt(x,p,r){x.beginPath();x.arc(p.x,p.y,r+.8,0,7);x.fillStyle=AGDK;x.fill();const g=x.createLinearGradient(0,p.y-r,0,p.y+r);g.addColorStop(0,'#fff');g.addColorStop(.5,'#9eafca');g.addColorStop(1,'#425375');
+ x.beginPath();x.arc(p.x,p.y,r,0,7);x.fillStyle=g;x.fill();x.beginPath();x.arc(p.x,p.y,r*.6,0,7);x.fillStyle=AGB;x.fill()}
+function agLegD(x,i,B){const A=AGS,S=A.S,l=A.legs[i],t=A.th+AGLG[i].a,H={x:B.x+Math.cos(t)*15*S,y:B.y+Math.sin(t)*15*S,z:B.z+2*S};let F;
+ if(A.air){const tr=A.th+AGLG[i].r;F={x:A.x+Math.cos(tr)*36*S,y:A.y+Math.sin(tr)*36*S,z:B.z-6*S}}else F={x:l.f.x,y:l.f.y,z:l.lift*(l.press?11:9)*S};
+ const q=agIK3(H,F,S),h=agP(H.x,H.y,H.z),k=agP(q.k.x,q.k.y,q.k.z),f=agP(q.f.x,q.f.y,q.f.z),m={x:k.x+(f.x-k.x)*.5,y:k.y+(f.y-k.y)*.5};
+ agSeg(x,h,k,4.6*S,'#183c73');agSeg(x,k,m,4.2*S,'#38aef3');agSeg(x,m,f,3*S,'#16355c');agJnt(x,k,3.2*S);agJnt(x,m,2.4*S);
+ x.beginPath();x.ellipse(f.x,f.y,2.7*S,2.2*S,0,0,7);x.fillStyle='#060e1a';x.fill()}
+/* the arms: s=-1 left (scissors; A.arm = hand target while cutting, A.sc = how open, A.sr = how far turned down), s=1 right (waves when A.wave) */
+function agArm(x,s,now){const A=AGS,sh=[s*31,-48];let hand;
+ if(s<0&&A.arm)hand=[A.arm.x,A.arm.y];
+ else{hand=[s*85,-67];if(Math.hypot(A.vx-A.gvx,A.vy)>5*A.S)hand[1]+=Math.sin(now/90+(s>0?Math.PI:0))*3;if(s>0&&A.wave)hand=[s*90,-96+Math.sin(now/110)*5]}
+ const el=[(sh[0]+hand[0])/2+s*12,(sh[1]+hand[1])/2+12];
+ agHR(x,sh,el,12,'#173866');agHR(x,el,hand,11,'#173866');agHJ(x,el[0],el[1],7);
+ x.save();x.translate(hand[0],hand[1]);
+ if(s<0){x.rotate(Math.PI*.85*(A.sr||0));const op=A.sc==null?1:A.sc;for(const j of [-1,1]){x.save();x.translate(0,-22);x.rotate(j*.48*(1-op));agHR(x,[j*8,16],[-j*13,-25],5,'#c6daee');agHO(x,j*8,16,9,10,'#164576');agHO(x,j*8,16,5,6,AGDK);x.restore()}agHJ(x,0,-22,4)}
+ else{x.rotate(A.wave?Math.sin(now/110)*.35:0);for(let j=-1;j<=1;j++)agHL(x,j*5,0,j*8+4,-13+Math.abs(j)*3,7,AGB)}
+ agHO(x,0,2,12,11,agHS(x,-9,22));agHL(x,-8,3,-13,-5,7,AGB);x.restore()}
+/* body, arms and head (always facing the user), drawn in the robot's own units, K = size */
+function agUpper(x,B,now){const A=AGS,K=A.K,c=agP(B.x,B.y,B.z),ox=c.x,oy=c.y+37*K;A.uc={ox:ox,oy:oy};
+ x.save();x.translate(ox,oy);x.scale(K,K);agArm(x,-1,now);agArm(x,1,now);
+ agHO(x,0,-37,41,33,agHS(x,-70,66));agHBars(x,-33,1.08);agHR(x,[0,-61],[0,-68],17,'#b6cadd');
+ x.translate(0,A.eye==='t'||A.eye==='u'?-4:A.eye==='d'?3:0);agHead(x,now,{eye:A.eye,lx:A.lx,ly:A.ly});x.restore();
+ A.hx=ox;A.hy=oy-104*K;A.htop=oy-190*K}
+function agDraw(x,now){const A=AGS,S=A.S;let lt=0;if(!A.air)A.legs.forEach(l=>{if(l.lift>0&&!l.press)lt+=l.lift});
+ const B={x:A.x,y:A.y,z:(20-lt*.6-A.dip)*S+A.jz};A.B=B;
+ const sh=agP(A.x,A.y,0),sk=1/(1+A.jz/(70*S));x.beginPath();x.ellipse(sh.x,sh.y+2*S,34*S*sk,16*S*sk,0,0,7);x.fillStyle='rgba(3,9,22,'+(.32*sk).toFixed(2)+')';x.fill();
+ if(!A.air)A.legs.forEach(l=>{x.beginPath();x.ellipse(l.f.x,l.f.y+2*S,4.5*S,1.8*S,0,0,7);x.fillStyle='rgba(3,8,20,.45)';x.fill()});
+ const far=[],near=[];AGLG.forEach((l,i)=>(Math.sin(A.th+l.a)<0?far:near).push(i));
+ far.forEach(i=>agLegD(x,i,B));if(A.arm)near.forEach(i=>agLegD(x,i,B));agUpper(x,B,now);if(!A.arm)near.forEach(i=>agLegD(x,i,B))}
 /* ---- v101: sounds, light effects, shattering (approved design: lab/helper-preview.html) ---- */
 var AGSOUND=true,AGLST=0,AGA=null;
 function agAud(){if(!AGSOUND||!AG.user)return null;try{if(!AGA)AGA=new(window.AudioContext||window.webkitAudioContext)();if(AGA.state==='suspended')AGA.resume();return AGA}catch(_){return null}}
@@ -4325,7 +4335,7 @@ function agPaint(now){const G=agLayer();if(!G)return;const x=G.x;x.clearRect(0,0
  if(A.beam&&A.hx!=null){const b=A.beam;x.beginPath();x.moveTo(A.hx,A.hy);x.lineTo(b.x,b.y0);x.lineTo(b.x,b.y1);x.closePath();x.fillStyle='rgba(90,180,240,.16)';x.fill();x.strokeStyle='rgba(200,236,255,.85)';x.lineWidth=1.6;x.beginPath();x.moveTo(b.x,b.y0-3);x.lineTo(b.x,b.y1+3);x.stroke()}
  if(A.st){const bx=-Math.cos(A.th),by_=-Math.sin(A.th),nx=-by_,ny=bx;x.strokeStyle='rgba(207,233,251,.5)';x.lineWidth=1.5;for(let i=-1;i<=1;i++){const o_=((now/90+i*7)%12)*A.S,cx=A.x+bx*(24*A.S+o_)+nx*i*9*A.S,cy=A.y-14*A.S+by_*(24*A.S+o_)+ny*i*9*A.S;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+bx*12*A.S,cy+by_*12*A.S);x.stroke()}}
  agExtra(x,now,dt);agDraw(x,now);
- if(A.gh&&A.car){const c=A.car,g=A.gh;if(c.att&&A.B){c.cx=A.B.x;c.cy=A.y;c.z=A.B.z+66*A.S}const p=agP(c.cx,c.cy,c.z);g.x=p.x-g.w/2;g.y=p.y-g.h/2;g.s=c.s;agGhostDraw(x,g)}
+ if(A.gh&&A.car){const c=A.car,g=A.gh;if(c.att){c.x=A.hx;c.y=A.htop-4-g.h*c.s/2}g.x=c.x-g.w/2;g.y=c.y-g.h/2;g.s=c.s;agGhostDraw(x,g)}
  if(A.label){x.font='600 12px system-ui,sans-serif';const t_=A.label+(A.dots?'.'.repeat(1+Math.floor(now/350)%3):''),w_=Math.min(G.w-16,x.measureText(A.label+'...').width+20),lx=Math.max(8+w_/2,Math.min(G.w-8-w_/2,A.hx!=null?A.hx:A.x)),ly=Math.max(4,Math.min(agTop()-26,A.car&&A.car.att&&A.gh?A.gh.y+A.gh.h*(1-A.gh.s)/2-26:1e9));
   x.fillStyle='rgba(17,19,21,.92)';x.beginPath();if(x.roundRect)x.roundRect(lx-w_/2,ly,w_,22,11);else x.rect(lx-w_/2,ly,w_,22);x.fill();x.strokeStyle='#30343b';x.lineWidth=1;x.stroke();
   x.fillStyle='#e8ecf0';x.textAlign='center';x.direction=/[֐-ࣿ]/.test(t_)?'rtl':'ltr';x.fillText(t_,lx,ly+15,w_-12);x.direction='ltr'}}
@@ -4342,14 +4352,14 @@ function agCY(G){return(G.top+G.bot)/2}
 function agLerp(a,b,p){return{x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}
 function agScroll(o,ms){const a=edPos(),n=edEnd();o=Math.max(0,Math.min(Math.max(0,n-.03),o));if(Math.abs(o-a)<.01)return Promise.resolve();return agTween(ms,p=>{edGo(a+(o-a)*agE(p))})}
 function agWaitSteps(){if(!AGS||AG.fast)return Promise.resolve();return new Promise(res=>{const t0=performance.now();const f=()=>{if(!AGS||!AGS.legs.some(l=>l.s)||performance.now()-t0>600)res();else requestAnimationFrame(f)};f()})}
-async function agSettle(){const A=AGS;if(!A)return;if(AG.fast){agPlantAll();return}A.mode='creep';await agWait(90);const t0=performance.now();
- while(AGS===A&&!AG.fast&&(A.legs.some(l=>l.s)||A.legs.some((l,i)=>!l.press&&agNeed(i)>6*A.S))&&performance.now()-t0<1000)await new Promise(r=>requestAnimationFrame(r))}
+async function agSettle(){const A=AGS;if(!A)return;if(AG.fast){agPlantAll();return}A.mode='creep';A.qs=1;await agWait(60);const t0=performance.now();
+ while(AGS===A&&!AG.fast&&(A.legs.some(l=>l.s)||A.legs.some((l,i)=>!l.press&&agNeed(i)>6*A.S))&&performance.now()-t0<700)await new Promise(r=>requestAnimationFrame(r));A.qs=0}
 /* turn in place: the legs step round (trot), then the feet settle */
 async function agTurn(a,ns){const A=AGS;if(!A)return;const d=agAD(a-A.th);if(Math.abs(d)<.12)return;if(AG.fast){A.th=a;agPlantAll();return}
  A.mode='trot';const t0=A.th;await agTween(Math.abs(d)/2.8*1000,p=>{A.th=t0+d*agTrap(p)});if(!ns)await agSettle()}
-/* walk: turn to where it goes first (the front legs lead), then creep or trot */
+/* walk: the robot always faces the viewer, so it walks like a crab in any direction (each foot keeps its own zone, legs never cross) */
 async function agWalk(tx,ty,mode){const A=AGS;if(!A)return;const dx=tx-A.x,dy=ty-A.y,d=Math.hypot(dx,dy);if(d<2)return;if(AG.fast){A.x=tx;A.y=ty;agPlantAll();return}
- await agTurn(Math.atan2(dy,dx),1);A.mode=mode||'creep';const sp=(mode==='trot'?95:52)*A.S,x0=A.x,y0=A.y;await agTween(Math.max(260,d/sp*1000),p=>{const e=agTrap(p);A.x=x0+dx*e;A.y=y0+dy*e});await agSettle()}
+ A.mode=mode||'creep';const sp=(mode==='trot'?90:68)*A.S,x0=A.x,y0=A.y;await agTween(Math.max(260,d/sp*1000),p=>{const e=agTrap(p);A.x=x0+dx*e;A.y=y0+dy*e});await agSettle()}
 /* jump: crouch, legs tucked in the air, land and plant the feet */
 async function agHop(tx,ty,ms,th){const A=AGS;if(!A)return;if(AG.fast){A.x=tx;A.y=ty;if(th!=null)A.th=th;A.air=false;A.jz=0;A.dip=0;agPlantAll();return}
  await agWaitSteps();const x0=A.x,y0=A.y,t0=A.th,dth=th==null?0:agAD(th-t0),arc=Math.min(80*A.S,26*A.S+Math.hypot(tx-x0,ty-y0)*.18);
@@ -4367,8 +4377,9 @@ async function agScrollW(o,ms){const A=AGS,d=Math.abs(o-edPos())*edPPS();if(!A||
  await Promise.all([agScroll(o,ms),agTween(ms,p=>{A.jz=Math.sin(Math.PI*p)*arc;A.dip=3*(1-Math.min(1,p*4))})]);
  A.jz=0;A.air=false;agPlantAll();A.sl=null;agS('land');A.dip=3;await agTween(150,p=>{A.dip=3*(1-agE(p))});A.dip=0}
 /* where the body stands so that front leg i reaches (tx,ty) when it faces th */
-function agBodyFor(i,tx,ty,th){const S=AGS?AGS.S:agScale(),t=th+AGLG[i].r;return{x:tx-Math.cos(t)*48*S,y:ty-Math.sin(t)*48*S}}
-function agHome(){const G=agGeo();return agBodyFor(3,G.px,agCY(G),Math.PI/2)}
+function agBodyFor(i,tx,ty,th){const S=AGS?AGS.S:agScale(),t=th+AGLG[i].r,d=AGLG[i].d*S;return{x:tx-Math.cos(t)*d,y:ty-Math.sin(t)*d}}
+/* home: right of the red line, so the left hand's scissors reach the clip at the red line */
+function agHome(){const G=agGeo(),S=AGS?AGS.S:agScale();return{x:G.px+44*S,y:agCY(G)+14*S}}
 async function agToTL(){const h=agHome();await agGo(h.x,h.y,Math.PI/2,true)}
 /* press with front leg i: lift it, hold it up a moment, bring it down hard on (tx,ty), then step back */
 async function agPress(i,tx,ty,onHit,q,snd){const A=AGS;if(!A){if(onHit)onHit();return}const l=A.legs[i],f=q||1;
@@ -4379,19 +4390,19 @@ async function agPress(i,tx,ty,onHit,q,snd){const A=AGS;if(!A){if(onHit)onHit();
  await agTween(Math.max(60,100*f),p=>{l.lift=1.7*(1-p*p)});l.lift=0;if(snd!==null)agS(snd||'thump');if(onHit)onHit();
  await agWait(220*f);await agTween(Math.max(80,150*f),p=>{l.lift=.8*Math.sin(Math.PI*p)});l.lift=0;l.press=false;A.eye=ey==='d'?'n':ey}
 /* walk or jump next to a target, then press it with the front leg that keeps the robot on the screen */
-async function agPressAt(tx,ty,th,onHit,onTL,q,snd){const ex=$('edx').getBoundingClientRect(),c=[3,2].map(i=>({i:i,b:agBodyFor(i,tx,ty,th)})),ok=b=>b.x>26&&b.x<ex.width-26;
+async function agPressAt(tx,ty,th,onHit,onTL,q,snd){const ex=$('edx').getBoundingClientRect(),c=[4,0].map(i=>({i:i,b:agBodyFor(i,tx,ty,th)})),ok=b=>b.x>26&&b.x<ex.width-26;
  const p=ok(c[0].b)?c[0]:ok(c[1].b)?c[1]:c[0];await agGo(p.b.x,p.b.y,th,onTL);await agPress(p.i,tx,ty,onHit,q,snd)}
 /* both front legs hold two points (grab); agRel lets go and the feet step back */
-async function agHold2(pa,pb,ms){const A=AGS;if(!A||AG.fast)return;await agWaitSteps();const a=A.legs[2],b=A.legs[3],r2=agRestP(2,false),r3=agRestP(3,false),D=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y);
+async function agHold2(pa,pb,ms){const A=AGS;if(!A||AG.fast)return;await agWaitSteps();const a=A.legs[0],b=A.legs[4],r2=agRestP(0,false),r3=agRestP(4,false),D=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y);
  if(D(r2,pa)+D(r3,pb)>D(r2,pb)+D(r3,pa)){const t=pa;pa=pb;pb=t}a.press=b.press=true;const a0={x:a.f.x,y:a.f.y},b0={x:b.f.x,y:b.f.y};
  await agTween(ms||280,p=>{const e=agE(p);a.f.x=a0.x+(pa.x-a0.x)*e;a.f.y=a0.y+(pa.y-a0.y)*e;b.f.x=b0.x+(pb.x-b0.x)*e;b.f.y=b0.y+(pb.y-b0.y)*e;a.lift=b.lift=Math.sin(Math.PI*e)*.8});a.lift=b.lift=0}
-function agRel(){if(!AGS)return;[2,3].forEach(i=>{AGS.legs[i].press=false;AGS.legs[i].lift=0})}
+function agRel(){if(!AGS)return;[0,4].forEach(i=>{AGS.legs[i].press=false;AGS.legs[i].lift=0})}
 /* stamp with both front legs (volume): rings where the feet land */
-async function agStomp(onHit){const A=AGS;if(!A||AG.fast){if(onHit)onHit();return}await agWaitSteps();const a=A.legs[2],b=A.legs[3];a.press=b.press=true;A.eye='d';
+async function agStomp(onHit){const A=AGS;if(!A||AG.fast){if(onHit)onHit();return}await agWaitSteps();const a=A.legs[0],b=A.legs[4];a.press=b.press=true;A.eye='d';
  await agTween(240,p=>{a.lift=b.lift=1.4*agE(p)});await agWait(90);await agTween(90,p=>{a.lift=b.lift=1.4*(1-p*p)});a.lift=b.lift=0;agS('thump');
  const n=performance.now();A.rp=(A.rp||[]).concat([{x:a.f.x,y:a.f.y,t:n},{x:b.f.x,y:b.f.y,t:n}]);if(onHit)onHit();await agWait(200);a.press=b.press=false;A.eye='n'}
-function agWaveOn(){if(AGS){AGS.wave=performance.now();AGS.eye='u'}}
-function agWaveOff(){const A=AGS;if(!A)return;A.wave=0;[2,3].forEach(i=>{A.legs[i].press=false;A.legs[i].lift=0});A.eye='n'}
+function agWaveOn(){if(AGS){AGS.wave=1;AGS.eye='u'}}
+function agWaveOff(){const A=AGS;if(!A)return;A.wave=0;A.eye='n'}
 /* picture of clip pieces (the timeline's own thumbnails), only the part on screen */
 function agGhost(ids){const G=agGeo(),P=[];let x0=1e9,x1=-1e9,y0=0,h=0;
  ids.forEach(i=>{const el=document.querySelector('#edtl .ecl[data-k="'+i+'"]');if(!el||!el.firstChild)return;const r=el.getBoundingClientRect(),l=Math.max(r.left-G.ex.left,G.l),rr=Math.min(r.right-G.ex.left,G.r);if(rr-l<2)return;
@@ -4401,7 +4412,12 @@ function agGhost(ids){const G=agGeo(),P=[];let x0=1e9,x1=-1e9,y0=0,h=0;
 async function agToPreview(){const c_=$('cvw').getBoundingClientRect(),ex=$('edx').getBoundingClientRect(),S=AGS.S,x=c_.left+c_.width/2-ex.left,y=Math.min(c_.bottom-ex.top-8*S,agGeo().top-70);
  await agGo(x,y,-Math.PI/2,false);return{x:x,y:y}}
 /* the cut at the red line: the front leg comes down, a light blade runs through the clip, sparks */
-async function agCutPress(act,q){const G=agGeo(),cy=agCY(G);await agPress(3,G.px,cy,()=>{const A=AGS,t=performance.now();if(A){A.bl={x:G.px,y0:G.top-6,y1:G.bot+6,t:t};A.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:t}}agS('swish');act();agS('snap');agSpark(G.px,cy,q&&q<1?5:10,q&&q<1?60:90)},q,null)}
+/* the cut at the red line: the left hand brings the scissors down, they snip (twice, or once when fast), light blade + sparks */
+async function agCutPress(act,q){const G=agGeo(),cy=agCY(G),A=AGS,f=q||1;const hit=()=>{const t=performance.now();if(AGS){AGS.bl={x:G.px,y0:G.top-6,y1:G.bot+6,t:t};AGS.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:t}}agS('swish');act();agS('snap');agSpark(G.px,cy,f<1?5:10,f<1?60:90)};
+ if(!A||AG.fast||!A.uc){hit();return}await agWaitSteps();const S=A.S,K=A.K,def={x:-85,y:-67},g={x:(G.px+6*S-A.uc.ox)/K,y:(cy-12*S-A.uc.oy)/K};A.arm={x:def.x,y:def.y};A.sc=1;A.eye='d';A.lx=-.6;
+ await agTween(400*f,p=>{const e=agE(p);A.arm.x=def.x+(g.x-def.x)*e;A.arm.y=def.y+(g.y-def.y)*e;A.sr=e});
+ const n=f<1?1:2;for(let k=0;k<n;k++){await agTween(140*f,p=>{A.sc=1-p});if(k===n-1)hit();await agTween(150*f,p=>{A.sc=p})}
+ await agWait(140*f);await agTween(360*f,p=>{const e=agE(p);A.arm.x=g.x+(def.x-g.x)*e;A.arm.y=g.y+(def.y-g.y)*e;A.sr=1-e});A.arm=null;A.sr=0;A.sc=1;A.eye='n'}
 /* ---- one run: every step is shown, then applied at the right moment ---- */
 async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;A.label=s.l;A.eye='n';
  if(typeof s.k==='number'&&!agGrp(W,s.k).length&&R.gone.indexOf(s.k)>=0){const ord=[];W.forEach(p=>{if(ord.indexOf(p._o)<0)ord.push(p._o)});if(s.k<ord.length)s.k=ord[s.k]}
@@ -4425,7 +4441,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
    ids=[];W.forEach((p,i)=>{const oo=agOrigOut(O,p),m=oo+cW(p)/2;if(oo>=0&&m>s.a&&m<s.e)ids.push(i)})}else ids=agGrp(W,s.k);
   if(!ids.length)return 0;if(W.length-ids.length<1){R.note.push('keep');return 0}
   await agToTL();await agScrollW(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);await agToTL();const G=agGeo(),g=agGhost(ids);
-  await agPress(3,G.px,agCY(G),()=>{const gone=new Set(ids);if(s.t==='del')R.gone.push(s.k);W=W.filter((p,i)=>!gone.has(i));R.W=W;set();if(g&&AGS){agShatter(g);agS('crack');agSpark(g.x+g.w/2,g.y+g.h/2,14,110)}},1,null);
+  await agPressAt(G.px,agCY(G),Math.PI/2,()=>{const gone=new Set(ids);if(s.t==='del')R.gone.push(s.k);W=W.filter((p,i)=>!gone.has(i));R.W=W;set();if(g&&AGS){agShatter(g);agS('crack');agSpark(g.x+g.w/2,g.y+g.h/2,14,110)}},true,1,null);
   await agWait(320);return 1}
  if(s.t==='move'||s.t==='copy'){/* grab with both front legs, lift onto the head, carry, put down at the red line */
   const ids=agGrp(W,s.k);if(!ids.length)return 0;
@@ -4435,14 +4451,14 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const P=ids.map(i=>W[i]);let cp=null;
   if(s.t==='copy')cp=P.map(p=>Object.assign({},p,{_o:-100-s.k,lk:p.lk?Object.assign({},p.lk):undefined}));
   else{const gone=new Set(ids);W=W.filter((p,i)=>!gone.has(i));R.W=W;set()}
-  if(g&&!AG.fast){A.gh=g;const gx=g.x+g.w/2,gy=g.y+g.h/2+20*S,s1=Math.min(1,74*S/Math.max(1,g.w));A.car={cx:gx,cy:gy,z:20*S,s:1,att:false};if(s.t==='copy')g.a=0;agS('whoosh');
-   await agTween(460,p=>{const e=agE(p),c=A.car,B=A.B||A;c.cx=gx+(B.x-gx)*e;c.cy=gy+(A.y-gy)*e;c.z=20*S+((B.z||12*S)+46*S)*e;c.s=1+(s1-1)*e;if(s.t==='copy')g.a=Math.min(1,e*1.5)});A.car.att=true}
+  if(g&&!AG.fast){A.gh=g;const gx=g.x+g.w/2,gy=g.y+g.h/2,s1=Math.min(1,74*S/Math.max(1,g.w));A.car={x:gx,y:gy,s:1,att:false};if(s.t==='copy')g.a=0;agS('whoosh');
+   await agTween(460,p=>{const e=agE(p),c=A.car,tx=A.hx,ty=A.htop-4-g.h*s1/2;c.s=1+(s1-1)*e;c.x=gx+(tx-gx)*e;c.y=gy+(ty-gy)*e-Math.sin(Math.PI*p)*14*S;if(s.t==='copy')g.a=Math.min(1,e*1.5)});A.car.att=true}
   agRel();A.trOn=true;A.eye='h';await agSettle();A.eye='n';
   if(s.t==='copy'){const at=ids[ids.length-1]+1;await agScrollW(agAt(W,at),460);W.splice(at,0,...cp);set()}
   else{const ord=[];W.forEach(p=>{if(ord.indexOf(p._o)<0)ord.push(p._o)});const t=Math.max(0,Math.min(ord.length,s.to-1));const at=t>=ord.length?W.length:W.findIndex(p=>p._o===ord[t]);
    await agScrollW(agAt(W,at),520);W.splice(at,0,...P);set()}
-  if(A.gh&&A.car){const G2=agGeo(),c=A.car,g2=A.gh;c.att=false;const sx=c.cx,sy=c.cy,sz=c.z,ss=c.s,ts=Math.min(1,90/Math.max(1,g2.w)),tx=G2.px+g2.w*ts/2,ty=agCY(G2);
-   await agTween(420,p=>{const e=agE(p);c.cx=sx+(tx-sx)*e;c.cy=sy+(ty-sy)*e;c.z=sz*(1-e)+Math.sin(Math.PI*e)*16*S;c.s=ss+(ts-ss)*e});
+  if(A.gh&&A.car){const G2=agGeo(),c=A.car,g2=A.gh;c.att=false;const sx=c.x,sy=c.y,ss=c.s,ts=Math.min(1,90/Math.max(1,g2.w)),tx=G2.px+g2.w*ts/2,ty=agCY(G2);
+   await agTween(420,p=>{const e=agE(p);c.x=sx+(tx-sx)*e;c.y=sy+(ty-sy)*e-Math.sin(Math.PI*e)*16*S;c.s=ss+(ts-ss)*e});
    agS('thump');agSpark(tx,ty,8,70);A.rp=(A.rp||[]).concat([{x:tx,y:ty,t:performance.now()}]);A.trOn=false;await agTween(180,p=>{g2.a=1-p})}
   A.gh=null;A.car=null;A.trOn=false;A.eye='h';await agWait(300);A.eye='n';return 1}
  if(s.t==='speed'||s.t==='trim'){const ids=s.k==='all'?W.map((p,i)=>i):agGrp(W,s.k);if(!ids.length)return 0;
@@ -4458,19 +4474,19 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const e2=elOf(ids[ids.length-1]),G=agGeo(),cy=agCY(G),S=A.S;
   if(e2&&!AG.fast){/* trim: it stands after the clip's end and pushes the edge back with both front legs */
    const xb=Math.min(G.r-10,elR(e2).r);await agGo(Math.min(G.r-20*S,xb+40*S),cy,Math.PI,true);await agHold2({x:xb,y:cy-12*S},{x:xb,y:cy+12*S},240);
-   const L=A.legs,a0=[L[2].f.x,L[3].f.x];let done=false;await agTween(380,p=>{const w=Math.sin(p*Math.PI)*10*S;L[2].f.x=a0[0]-w;L[3].f.x=a0[1]-w;if(!done&&p>=.5){done=true;act();agS('thump')}});
+   const L=A.legs,a0=[L[0].f.x,L[4].f.x];let done=false;await agTween(380,p=>{const w=Math.sin(p*Math.PI)*10*S;L[0].f.x=a0[0]-w;L[4].f.x=a0[1]-w;if(!done&&p>=.5){done=true;act();agS('thump')}});
    if(!done)act();agRel();await agSettle();return 1}
   act();return 1}
  if(s.t==='trans'){/* a front leg comes down on the join and a light thread stitches the two clips */
   const ids=s.k==='all'?W.map((p,i)=>i).filter(i=>i>0):agGrp(W,s.k).slice(0,1).filter(i=>i>0);if(!ids.length){R.note.push('trans');return 0}
   await agToTL();await agScrollW(agAt(W,ids[0]),420);await agToTL();const G=agGeo(),cy=agCY(G);
   const tset=i=>{W[i].tx=s.v;if(s.td)W[i].td=s.td;else if(!(W[i].td>0))W[i].td=.5};
-  await agPress(3,G.px,cy,()=>{if(AGS)AGS.thr={x:G.px,y:G.top-6,t:performance.now()};agS('ping');ids.forEach(tset);set();agSpark(G.px,cy,10,80)},1,null);await agWait(300);return 1}
+  await agPressAt(G.px,cy,Math.PI/2,()=>{if(AGS)AGS.thr={x:G.px,y:G.top-6,t:performance.now()};agS('ping');ids.forEach(tset);set();agSpark(G.px,cy,10,80)},true,1,null);await agWait(300);return 1}
  if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
   else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}if(e-a<.5){if(a+.5<=n)e=a+.5;else{a=Math.max(0,n-.5);e=n}}
   await Promise.all([agToPreview(),agScroll(a+.1,480)]);
   await agFx(FXL[s.f]?FXL[s.f][0]:'Effect',()=>{EFX.push({f:s.f,o0:a,o1:e,k:s.kk});edTL()});return 1}
- if(s.t==='look'){await agToPreview();await agFx('يصنع اللون',()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
+ if(s.t==='look'){await agToPreview();await agFx('Making the colour',()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
  if(s.t==='vol'){const hb=$('edth')&&$('edth').querySelector('button');
   if(s.v!=null){const go=()=>{EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}};if(hb&&hb.offsetParent){const r=elR(hb);await agPressAt((r.l+r.r)/2,(r.t+r.b)/2,Math.PI/2,()=>{go();agS('pop')},false)}else go()}
   if(s.m!=null){const T=await onMusic(),cur=EDMUV,go=()=>{if(T&&AGS)AGS.wv={x0:T.m.x0,x1:T.m.x1,y:T.m.y0,h:T.m.y1-T.m.y0,t:performance.now(),f0:cur,f1:s.m};EDMUV=s.m;try{edMute($('bgv'));edTH()}catch(_){}};if(T)await agStomp(go);else go()}
@@ -4520,8 +4536,8 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  if(s.t==='fmt'){/* it grabs the bottom edge of the picture and pulls */
   const c_=$('cvw').getBoundingClientRect(),e=ex_(),S=A.S,by=c_.bottom-e.top-14*S,r_=s.v===true?'fill':s.v===false?'framed':s.v,doIt=()=>{if(r_!==EDR)try{edRSet(r_)}catch(_){}};
   if(AG.fast){doIt();return 1}
-  await agHold2({x:P.x-24*S,y:by},{x:P.x+24*S,y:by},260);const L=A.legs,a0=[L[2].f.x,L[2].f.y,L[3].f.x,L[3].f.y];let done=false;A.eye='u';
-  await agTween(640,p=>{const w=Math.sin(p*Math.PI)*12*S;L[2].f.x=a0[0]+(a0[0]<P.x?-w:w);L[2].f.y=a0[1]+w*.5;L[3].f.x=a0[2]+(a0[2]<P.x?-w:w);L[3].f.y=a0[3]+w*.5;if(!done&&p>=.5){done=true;doIt();agS('pop')}});
+  await agHold2({x:P.x-24*S,y:by},{x:P.x+24*S,y:by},260);const L=A.legs,a0=[L[0].f.x,L[0].f.y,L[4].f.x,L[4].f.y];let done=false;A.eye='u';
+  await agTween(640,p=>{const w=Math.sin(p*Math.PI)*12*S;L[0].f.x=a0[0]+(a0[0]<P.x?-w:w);L[0].f.y=a0[1]+w*.5;L[4].f.x=a0[2]+(a0[2]<P.x?-w:w);L[4].f.y=a0[3]+w*.5;if(!done&&p>=.5){done=true;doIt();agS('pop')}});
   if(!done)doIt();agRel();A.eye='h';await agSettle();await agWait(200);A.eye='n';return 1}
  const doIt=()=>{
   if(s.t==='adj'){Object.assign(EDLK,s.v)}
@@ -4535,14 +4551,14 @@ async function agRun(plan){if(AG.busy||!EDON)return{done:0,note:[]};AG.busy=true
  if(!$('edpn').hidden)try{edShow(null)}catch(_){}const t0=performance.now();let done=0,snap=null,P=null;const R={W:null,O:null,note:[],gone:[]};
  const b=$('agb').getBoundingClientRect(),eR=ex.getBoundingClientRect(),bx=b.left+b.width/2-eR.left,by=b.top+b.height/2-eR.top;
  AGS={x:bx,y:by,px:bx,py:by,th:Math.PI/2,pth:Math.PI/2,w:0,vx:0,vy:0,gvx:0,S:agScale(),jz:0,dip:0,air:false,eye:'n',lx:0,ly:0,label:'',dots:false,spd:0,
-  legs:[0,1,2,3].map(()=>({f:{x:bx,y:by},s:null,lift:0,press:false})),mode:'creep',turn:0,pair:0,lastEnd:0,onTL:false,sl:null,gh:null,car:null,sp:[],fl:null,beam:null,wave:0,rp:[]};
+  legs:AGLG.map(()=>({f:{x:bx,y:by},s:null,lift:0,press:false})),mode:'creep',turn:0,pair:0,lastEnd:0,onTL:false,sl:null,gh:null,car:null,sp:[],fl:null,beam:null,wave:0,rp:[],arm:null,sc:1,sr:0,uc:null};AGS.K=.38*AGS.S;
  agPlantAll();$('agb').classList.add('out');if(!AG.loopOn){AG.loopOn=true;requestAnimationFrame(agLoop)}
  try{let got=false;const pr=Promise.resolve(typeof plan==='function'?plan():plan).then(x=>{P=x},()=>{P=null}).then(()=>{got=true});
   await agToTL();if(!got){AGS.label='Thinking';AGS.dots=true;AGS.eye='t';AGS.spd=12;while(!got)await new Promise(res=>requestAnimationFrame(()=>res()));AGS.label='';AGS.dots=false;AGS.eye='n';AGS.spd=0}
   if(P&&P.steps&&P.steps.length){msg.textContent='';snap=edSnapAg();R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));
    for(const s of P.steps){if(!EDON)AG.fast=true;let ok=0;try{ok=await agStep(s,R)}catch(e){try{bug('agent_step',s.t+' '+String((e&&e.message)||e).slice(0,140))}catch(_){}}if(ok)done++;if(done>=3)AG.ts=.6}}}
  finally{if(snap){try{edSet(R.W&&R.W.length?R.W:agW0())}catch(_){}try{edTL()}catch(_){}}if(AGS){AGS.label='';AGS.gh=null;AGS.car=null;AGS.beam=null;AGS.trOn=false;AGS.fx=null;agWaveOff();agRel()}
-  try{if(EDON&&!AG.fast&&AGS){const b2=$('agb').getBoundingClientRect(),e2=ex.getBoundingClientRect();AGS.label='';AGS.eye='n';await agHop(b2.left+b2.width/2-e2.left,b2.top+b2.height/2-e2.top,460,Math.PI/2)}}catch(_){}
+  try{if(EDON&&!AG.fast&&AGS){const b2=$('agb').getBoundingClientRect(),e2=ex.getBoundingClientRect();AGS.label='';if(done){AGS.eye='h';AGS.wave=1;await agWait(750);AGS.wave=0}AGS.eye='n';await agHop(b2.left+b2.width/2-e2.left,b2.top+b2.height/2-e2.top,460,Math.PI/2)}}catch(_){}
   AGS=null;agPaint(performance.now());$('agb').classList.remove('out');ex.classList.remove('agrun');AG.busy=false;AG.fast=false;AG.ts=1}
  if(snap&&!done&&EDUNDO[EDUNDO.length-1]===snap)EDUNDO.pop();
  if(snap){msg.textContent=done?'Assistant: done ✓ Undo brings it all back.':'Nothing was changed.';try{perf('agent','steps='+P.steps.length+' done='+done+' ms='+Math.round(performance.now()-t0))}catch(_){}}
