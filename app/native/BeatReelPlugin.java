@@ -1180,6 +1180,8 @@ public class BeatReelPlugin extends Plugin {
                     .setStartPositionMs(a).setEndPositionMs(b).build()).build();
             java.util.List<androidx.media3.common.Effect> fx = new ArrayList<>();
             if (Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
+            // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
+            if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
             fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));

@@ -1000,6 +1000,7 @@ function frameBody(){
  const vHeld=SJ==4&&!!VHOLD&&VHT>0&&performance.now()-VHT<3000;
  if(SJ==10&&!OFFX)vWatch(bv);
  if(SJ==10&&SCV&&bv.src)scanDraw();
+ else if(SJ==10&&!M3OV&&bv.src&&edPastNow()){const R=vidRect();c.fillStyle='#000';c.fillRect(R.rx,R.ry,R.rw,R.rh)}
  else if(bv.src&&bv.videoWidth&&(VFC||bv.readyState>=2&&!(vHeld&&bv.seeking))){const R=vidRect();
   if(SJ==4){const S=vidShadow();c.drawImage(S,VR.x-S.P,VR.y-S.P);vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,0,VR.r);vBorder()}
   else if(SJ==10&&M3OV){c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.restore();try{edOvl()}catch(_){}}
@@ -2126,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v113';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v114';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3167,12 +3168,12 @@ function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(S
 function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if(!n)return null;const tl=f=>(((f/FPS)%n)+n)%n;
  {const packs=[],keyOf={},runs=[];let cur=null;
   for(let f=0;f<N;f++){const k=clAt(tl(f)).k,lk=(L[k]&&L[k].lk)||EDLK;let id=-1;
-   if(lkOn(lk)){const F=(LKF[lk.f]||LKF[0])[1],u=[lk.f>0?(lk.k==null?.8:lk.k):0,F.ex||1,F.con||1,F.sat==null?1:F.sat,F.tmp||0,F.tnt||0,F.fad||0,lk.b||0,lk.c||0,lk.s||0,lk.w||0,lk.v||0].concat(F.sh||[0,0,0],F.hi||[0,0,0]);
+   if(lkOn(lk)&&f/FPS<n-1e-4){const F=(LKF[lk.f]||LKF[0])[1],u=[lk.f>0?(lk.k==null?.8:lk.k):0,F.ex||1,F.con||1,F.sat==null?1:F.sat,F.tmp||0,F.tnt||0,F.fad||0,lk.b||0,lk.c||0,lk.s||0,lk.w||0,lk.v||0].concat(F.sh||[0,0,0],F.hi||[0,0,0]);
     const key=u.join(',');if(keyOf[key]==null){keyOf[key]=packs.length;packs.push(u)}id=keyOf[key]}
    if(cur&&cur[2]===id&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1,id];runs.push(cur)}}
   const rr=runs.filter(r=>r[2]>=0);if(rr.length){o.look={fs:LKFS,packs:packs,runs:rr};any=true}}
  const fx=[];(EFX||[]).forEach(e=>{const D=FXL[e.f];if(!D||!FXSH[D[2]])return;const runs=[];let cur=null;
-  for(let f=0;f<N;f++){const x=tl(f);if(x>=e.o0&&x<e.o1){if(cur&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1];runs.push(cur)}}}
+  for(let f=0;f<N;f++){const x=tl(f);if(f/FPS<n-1e-4&&x>=e.o0&&x<e.o1){if(cur&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1];runs.push(cur)}}}
   if(runs.length)fx.push({fs:FXH+(D[2]==='rays'?FXPERLIN:'')+FXSH[D[2]],A:D[3],k:e.k==null?.8:e.k,film:D[2]==='film'?1:0,runs:runs})});
  if(fx.length){const b={P:[],Q:[],B:[],S:[],Sf:[]},r4=v=>Math.round(v*1e4)/1e4;
   for(let f=0;f<N;f++){const st=(CS||0)+f/FPS,bt=fxBeat(st);b.P.push(r4(bt.P));b.Q.push(r4(bt.Q));b.B.push(bt.i||0);b.S.push(r4((Math.floor(st*15)*.7548776)%1));b.Sf.push(r4((Math.floor(st*12)*.618034)%1))}
@@ -3181,9 +3182,12 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
   const D=Math.min(trTD(L[k]),Math.max(.1,cW(L[k])-.05));tr.push({c:+clStart(k).toFixed(4),d:+D.toFixed(4),name:gn,fs:TRHD+T.g+'\nvoid main(){gl_FragColor=transition(_uv);}',p:T.p})}
  if(tr.length){o.tr=tr;any=true}
  return any?o:null}
-/* the timeline from 0 to dur as clips of the main video (it loops like the preview when the song is longer) */
-function m3Clips(dur){const L=clList(),n=L.length,out=[];let t=0,k=0,g=0;
- while(t<dur-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,dur-t);if(use>1e-3)out.push({path:VNP,a:+q.a.toFixed(4),b:+(q.a+use*sp).toFixed(4),sp:sp});t+=use;k++}return out}
+/* the timeline from 0 to dur as clips of the main video, once; black after it when the song is longer (v114) */
+function m3Clips(dur){const L=clList(),n=L.length,out=[],vlen=Math.min(dur,clLen());let t=0,k=0,g=0;
+ while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3)out.push({path:VNP,a:+q.a.toFixed(4),b:+(q.a+use*sp).toFixed(4),sp:sp});t+=use;k++}
+ /* v114: after the video, black until the song ends: the same file turned black (Brightness -1 on the phone), so Media3 keeps one video sequence */
+ const vd=$('bgv').duration||0;while(t<dur-1e-3&&vd>.2&&g++<800){const use=Math.min(vd-.1,dur-t);out.push({path:VNP,a:0,b:+use.toFixed(4),sp:1,black:1});t+=use}
+ return out}
 async function m3Put(name,data){const b=data instanceof Blob?data:new Blob([data]),P=3*1024*1024;if(!b.size){await BRN.m3Cache({name,data:'',first:true});return}
  for(let i=0;i<b.size;i+=P)await BRN.m3Cache({name,data:await b64_(b.slice(i,i+P)),first:i===0})}
 /* the text layer of this frame: sent only when it changed (compared on a small copy) */
@@ -3544,6 +3548,7 @@ function oStraight(i){let ws=L[i].split(/\s+/).filter(Boolean);if(!ws.length)ret
  rows.forEach((r,ri)=>{const y=OF.h-62-(rows.length-1-ri)*58;orbitDraw(mk_(r[0],r[1]),{part:'shape',f:'none',nf:1,nx:.5,ny:y/OF.h,k:0,sz:sz,a:0,c:false,dx:0,dy:0},t,out,true)})}
 /* the video follows the song (play only when the user presses play) */
 function edSync(bv){if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||EDTRIM)return;const d=bv.duration;if(!(d>0))return;edMute(bv);
+ if(edPastO(Math.max(0,edT()-(CS||0)))){if(!bv.paused)bv.pause();edXPause(-1);EDSN=0;return}
  const t=edT(),A=clAt(Math.max(0,t-(CS||0))),L_=clList(),q=L_[A.k],tg=A.s,sp=A.sp||1;EDSN=A.src||0;
  if(!au.paused)try{edPrime(A,q)}catch(_){}
  if(EDSN){if(!bv.paused)bv.pause();edXPause(EDSN);edXSync(EDSN,tg,sp,q,clRun(L_,A.k));return}
@@ -3737,6 +3742,10 @@ function clLen(){let s=0;clList().forEach(q=>s+=cW(q));return s}
 function clAt(o){const L=clList(),n=clLen();if(!n)return{k:-1,s:0,o:0,src:0,sp:1};o=((o%n)+n)%n;let acc=0;
  for(let k=0;k<L.length;k++){const q=L[k],w=cW(q);if(o<acc+w||k===L.length-1)return{k:k,s:Math.max(q.a,Math.min(q.b-.001,q.a+(o-acc)*(q.sp||1))),o:acc,src:q.src||0,sp:q.sp||1};acc+=w}}
 function clSrc(o){return clAt(o).s}
+/* v114 (user's choice): when the song is longer than the video, the video plays ONCE; after its last clip the picture is black and only
+   the song goes on (nothing automatic: the user cuts the music or adds more video if he wants) */
+function edPastO(o){const n=clLen();return SJ==10&&n>0&&o>=n-1e-4}
+function edPastNow(){const n=clLen();if(!n||SJ!=10)return false;const t=OFFX?XT:edT();return t-(CS||0)>=n-1e-4}
 function clStart(k){const L=clList();let acc=0;for(let i=0;i<k&&i<L.length;i++)acc+=cW(L[i]);return acc}
 function clOut(s,src){src=src||0;const L=clList();let acc=0;for(const q of L){if((q.src||0)===src&&s>=q.a-1e-4&&s<q.b)return acc+Math.max(0,s-q.a)/(q.sp||1);acc+=cW(q)}return -1}
 function clKOf(s,src){src=src||0;const L=clList();for(let k=0;k<L.length;k++)if((L[k].src||0)===src&&s>=L[k].a-1e-4&&s<L[k].b)return k;return -1}
@@ -3752,7 +3761,7 @@ function edSet(L){CL=L.map(q=>({a:q.a,b:q.b,sp:q.sp||1,src:q.src||0,tx:q.tx,td:q
 function edFmt(x){x=Math.max(0,x);return Math.floor(x/60)+':'+(x%60).toFixed(1).padStart(4,'0')}
 function edCopyL(){return clList().map(q=>({a:q.a,b:q.b,sp:q.sp||1,src:q.src||0,tx:q.tx,td:q.td,lk:q.lk?Object.assign({},q.lk):undefined}))}
 /* ---- clip tools ---- */
-function edSplit(){const L=edCopyL();if(!L.length)return;au.pause();const A=clAt(edOut()),q=L[A.k];
+function edSplit(){const L=edCopyL();if(!L.length)return;au.pause();if(edPastO(Math.max(0,edT()-(CS||0)))){msg.textContent='There is no video at the red line.';return}const A=clAt(edOut()),q=L[A.k];
  if((A.s-q.a)/(q.sp||1)<.25||(q.b-A.s)/(q.sp||1)<.25){msg.textContent='Move the red line inside a clip to split it.';return}
  edSnap();L.splice(A.k,1,{a:q.a,b:A.s,sp:q.sp,src:q.src,tx:q.tx,td:q.td,lk:q.lk},{a:A.s,b:q.b,sp:q.sp,src:q.src,lk:q.lk?Object.assign({},q.lk):undefined});CLSEL=A.k+1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);msg.textContent='Split ✓ Clip '+(A.k+1)+' and clip '+(A.k+2)+'.';try{hit('ed_split')}catch(_){}}
 function edDel(){const L=edCopyL();if(CLSEL<0||CLSEL>=L.length){msg.textContent='Tap a clip first, then Delete.';return}
@@ -4703,7 +4712,7 @@ function edAddOvl(f,rep){const url=URL.createObjectURL(f),im=new Image();im.onlo
   else{const o0=Math.min(edOut(),Math.max(0,n-1));OVL.push({el:im,url:url,th:th,x:OF.x+OF.w/2,y:OF.y+OF.h*.3,w:Math.round(OF.w*.42),o0:o0,o1:n});EDOSEL=OVL.length-1}
   CLSEL=-1;EDMSEL=false;edTL();msg.textContent='Image added ✓ Drag it on the video with one finger, pinch to resize.';try{hit('ed_ovl')}catch(_){}};
  im.onerror=()=>{msg.textContent='This image could not be opened. Try another file.'};im.src=url}
-function edOvl(){if(SJ!=10||!OVL.length)return;const n=clLen();if(!n)return;const t=OFFX?XT:edT(),o=((Math.max(0,t-(CS||0))%n)+n)%n;
+function edOvl(){if(SJ!=10||!OVL.length)return;const n=clLen();if(!n||edPastNow())return;const t=OFFX?XT:edT(),o=((Math.max(0,t-(CS||0))%n)+n)%n;
  OVL.forEach((v,i)=>{if(o<v.o0||o>=v.o1)return;const iw=v.el.naturalWidth,ih=v.el.naturalHeight;if(!iw)return;const h=v.w*ih/iw;
   c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4;c.drawImage(v.el,v.x-v.w/2,v.y-h/2,v.w,h);c.restore();
   if(!OFFX&&EDON&&i===EDOSEL){c.save();c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(v.x-v.w/2-6,v.y-h/2-6,v.w+12,h+12);c.restore()}})}
@@ -4832,8 +4841,8 @@ function edSig(){const bv=$('bgv');return bv.src+'|'+clDur()+'|'+SH.length+'|'+S
 function edTLc(){const tl=$('edtl');if(!tl||EDTRIM||EDPINCH||EDDRAG)return;if(edSig()!==EDSIG)edTL();else if(tl.clientWidth&&tl.clientWidth!==EDW)edLay(1);
  if(EDCLK&&au.src===EDCLK.url&&curVid&&Math.abs((CE-(CS||0))-Math.min(EDCLK.len,maxLen()))>.05&&au.duration>0)initClip(au.duration);edClock()}
 /* export: which source and time for every frame; one decoder at a time (a new reader for each run of frames from one video) */
-function edXPrep(N,FPS){const F=new Array(N);for(let f=0;f<N;f++){const A=clAt(f/FPS);F[f]={src:A.src,t:A.s,k:A.k}}EDFR=F;EDXR={src:-1,seq:null,f0:0}}
-async function edXFrame(f){const fi=EDFR[f];EDSN=fi.src;EDCK=fi.k||0;const S=fi.src?SRCS[fi.src]:{t:'v',el:$('bgv')};
+function edXPrep(N,FPS){const F=new Array(N);for(let f=0;f<N;f++){if(edPastO(f/FPS)){F[f]={past:1,src:-2,t:0,k:0};continue}const A=clAt(f/FPS);F[f]={src:A.src,t:A.s,k:A.k}}EDFR=F;EDXR={src:-1,seq:null,f0:0}}
+async function edXFrame(f){const fi=EDFR[f];if(fi.past){EDSN=0;EDCK=0;VFC=null;VFT=0;if(EDXR.seq){try{EDXR.seq.stop()}catch(_){}EDXR.seq=null}EDXR.src=-2;return}EDSN=fi.src;EDCK=fi.k||0;const S=fi.src?SRCS[fi.src]:{t:'v',el:$('bgv')};
  if(fi.src!==EDXR.src){if(EDXR.seq){try{EDXR.seq.stop()}catch(_){}}EDXR.seq=null;EDXR.src=fi.src;EDXR.f0=f;
   if(S&&S.t==='v'&&S.el.videoWidth&&'requestVideoFrameCallback' in S.el&&!window.BR_SEEKEXP){const T=[];let g=f;while(g<EDFR.length&&EDFR[g].src===fi.src){T.push(EDFR[g].t);g++}EDXR.seq=vSeq(S.el,T)}}
  if(S&&S.t==='v'){if(EDXR.seq){VFC=await EDXR.seq.get(f-EDXR.f0)}else{VFC=null;await seekTo(S.el,fi.t+.002)}}else VFC=null;VFT=fi.t}
@@ -4842,7 +4851,7 @@ function edXEnd(){EDCK=0;if(EDXR&&EDXR.seq){try{if(EDXR.seq.stuck())bug('vseq','
 /* export sound: the videos' own sound, cut and sped like the clips (only when "Sound" is above 0) */
 async function edMixV(Lc,Rc,nS,SR,dur){const g=edVV();if(!(g>0))return;const L=clList(),n=clLen();if(!n)return;const bufs={};
  for(const q of L){const s=q.src||0;if(s in bufs)continue;bufs[s]=null;const S=s?SRCS[s]:{t:'v',url:$('bgv').src};if(!S||S.t!=='v')continue;try{bufs[s]=await decodeAny(S.url,SR)}catch(_){}}
- for(let base=0;base<dur-1e-6;base+=n){let acc=0;for(const q of L){const w=cW(q),b=bufs[q.src||0];if(b){const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0,len=b.length,sp=q.sp||1;
+ for(let base=0;base<Math.min(dur,n)-1e-6;base+=n){let acc=0;for(const q of L){const w=cW(q),b=bufs[q.src||0];if(b){const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0,len=b.length,sp=q.sp||1;
     const i0=Math.round((base+acc)*SR),i1=Math.min(nS,Math.round((base+acc+w)*SR));for(let i=Math.max(0,i0);i<i1;i++){const k=Math.round(q.a*SR+(i-i0)*sp);if(k>=len)break;Lc[i]+=c0[k]*g;Rc[i]+=c1[k]*g}}acc+=w}}}
 /* leaving Edit: song player sound back on, extra videos stopped, silent clock replaced by the video's sound */
 function edLeave(){edXPause(-1);const bv=$('bgv');bv.muted=true;if(bv.playbackRate!==1)bv.playbackRate=1;if(EDAUM){au.muted=false;EDAUM=false}

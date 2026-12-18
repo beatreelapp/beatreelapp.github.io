@@ -246,3 +246,8 @@ log("PHONE PREVIEW", ev("""(async()=>{try{window.__pv={};const h1=await BRN.addL
 time.sleep(1); shot("pv_open"); time.sleep(1.5); shot("pv_open2")
 sh("adb shell input keyevent 4"); time.sleep(1.5); shot("pv_closed")
 log("PHONE PREVIEW CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!document.getElementById('edx').hidden})""", 20))
+
+# 7e) v114: the song is longer than the video -> the video plays once, then black until the song ends (Media3: the same file turned black)
+log("M3 TAIL", ev("""(async()=>{try{if(!au.src||curVid)return 'no song loaded, skipped';const ad=au.duration||0,n=clLen();if(!(ad>n+1))return 'song too short '+ad+' '+n;
+ CS=0;CE=Math.min(ad,n+2.5);au.pause();const o={why:m3Why(),len:n,end:edEnd(),clips:m3Clips(edEnd()).map(c=>[c.a,c.b,c.black||0])};const t0=performance.now();o.r=await offlineExport();
+ o.secs=Math.round((performance.now()-t0)/1000);o.enc=LASTENC;o.m3bad=M3BAD;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
