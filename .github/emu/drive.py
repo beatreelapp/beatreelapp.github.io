@@ -262,7 +262,8 @@ log("OVERLAY SAVE", ev("""(async()=>{try{XQW=720;CS=0;CE=clLen();au.pause();cons
 sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/ly1_m3.mp4")
 # 7d3) the main video must play on under a layer: layer hidden (opacity 0) -> the same picture as without the layer.
 # Variants: gap before the layer (A), layer from 0 (B), filled with the layer's own file instead of gaps (C), gaps + a look (D)
-log("LYX SETUP", ev("""(()=>{CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL();const L=OVL[OVL.length-1];L.op=0;L.o0=1;L.o1=8;L.a=0;CS=0;CE=clLen();au.pause();return JSON.stringify({len:clLen(),why:m3Why()})})()""", 20))
+# only the video layer stays (the pink photo from the Edit step is removed, it is not part of these checks)
+log("LYX SETUP", ev("""(()=>{OVL=OVL.filter(v=>v.v);CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL();const L=OVL[OVL.length-1];L.op=0;L.o0=1;L.o1=8;L.a=0;CS=0;CE=clLen();au.pause();return JSON.stringify({len:clLen(),why:m3Why(),ovl:OVL.length})})()""", 20))
 def lyx(name, js, ref=False):
     if ref:
         r = ev("""(async()=>{try{%s;const keep=OVL.slice();OVL=[];M3BAD=true;const r=await offlineExport();M3BAD=false;OVL=keep;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % js, 300)
@@ -273,19 +274,28 @@ def lyx(name, js, ref=False):
     log("LYX " + name, r)
 def psnr(a, b):
     out = []
-    for t in ["0.5", "1.5", "3", "5", "7"]:
+    for t in ["0.5", "1.5", "2.5", "3.5", "4.5", "5.5", "6.5", "7.5"]:
         x = sh(f"ffmpeg -ss {t} -i shots/lyx_{a}.mp4 -ss {t} -i shots/lyx_{b}.mp4 -frames:v 1 -lavfi '[0][1]psnr' -f null - 2>&1 | grep -o 'average:[0-9.inf]*'").strip()
-        out.append(t + "=" + x.replace("average:", ""))
+        out.append(t + "=" + x.replace("average:", "")[:5])
     log("LYCMP", a, "vs", b, " ".join(out))
-lyx("ref", "EDLK=lkNew()", ref=True)
-lyx("A", "window.BR_LYFILL='gap';const L=OVL[OVL.length-1];L.o0=1;L.o1=8")
-lyx("B", "window.BR_LYFILL='gap';const L=OVL[OVL.length-1];L.o0=0;L.o1=8")
-lyx("C", "window.BR_LYFILL='self';const L=OVL[OVL.length-1];L.o0=1;L.o1=8")
-lyx("refD", "EDLK=Object.assign(lkNew(),{f:3,k:.9})", ref=True)
-lyx("D", "window.BR_LYFILL='gap';const L=OVL[OVL.length-1];L.o0=1;L.o1=8;EDLK=Object.assign(lkNew(),{f:3,k:.9})")
-for v in ["A", "B", "C"]: psnr(v, "ref")
-psnr("D", "refD")
-ev("""(()=>{window.BR_LYFILL='';EDLK=lkNew();return 1})()""", 10)
+LY = "const L=OVL[OVL.length-1];L.o0=1;L.o1=8;window.BR_LYFILL='gap'"
+# A: one clip, nothing else
+lyx("ref", "CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL()", ref=True)
+lyx("A", LY)
+# E: two clips, no transition, no effects
+lyx("refE", "CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:1,src:0}];edTL()", ref=True)
+lyx("E", LY)
+# F: two clips + a transition
+lyx("refF", "CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:1,src:0,tx:'g:CrossZoom',td:.6}];edTL()", ref=True)
+lyx("F", LY)
+# G: one clip + an effect from 1 to 3 s
+lyx("refG", "CL=[{a:0,b:8,sp:1,src:0}];edTL();const fi=FXL.findIndex(x=>/film burn/i.test(x[0]));EFX=[{f:fi>=0?fi:4,o0:1,o1:3,k:.9}]", ref=True)
+lyx("G", LY)
+# D: one clip + a look
+lyx("refD", "EFX=[];EDLK=Object.assign(lkNew(),{f:3,k:.9})", ref=True)
+lyx("D", LY)
+for v, r in [("A", "ref"), ("E", "refE"), ("F", "refF"), ("G", "refG"), ("D", "refD")]: psnr(v, r)
+ev("""(()=>{window.BR_LYFILL='';EDLK=lkNew();EFX=[];CL=[{a:0,b:8,sp:1,src:0}];edTL();return 1})()""", 10)
 sh("ffmpeg -v error -y -i shots/ly1_m3.mp4 -vf \"select='not(mod(n\\,20))',scale=180:-1,tile=6x1\" -frames:v 1 shots/ly1_sheet.jpg")
 log("LYFILE", sh("ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/ly1_m3.mp4 | tr '\\n' ' '"))
 log("OVERLAY DONE", ev("""(()=>{OVL.forEach(lyFree);OVL=[];EDOSEL=-1;edTL();return 'cleared'})()""", 20))
