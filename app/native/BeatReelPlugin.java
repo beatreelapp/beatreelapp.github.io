@@ -547,6 +547,19 @@ public class BeatReelPlugin extends Plugin {
         call.resolve();
     }
 
+    // v126: tiny touch tick (like the keyboard) when the picture snaps to the centre or the rotate ruler to 0/90/180.
+    // It follows the phone's own touch-vibration setting (like CapCut) and needs no permission.
+    @PluginMethod
+    public void haptic(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.View v = getBridge().getWebView();
+                if (v != null) v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+            } catch (Exception e) { }
+        });
+        call.resolve();
+    }
+
     // ---- share the saved video to another app ----
 
     static final String[][] SHARE_APPS = {
