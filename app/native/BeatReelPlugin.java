@@ -365,9 +365,13 @@ public class BeatReelPlugin extends Plugin {
             try {
                 ContentResolver cr = getContext().getContentResolver();
                 File dir = new File(getContext().getCacheDir(), "picked");
+                // v132: never empty the folder on a new pick: the project still plays and saves from the files picked before
+                // (the 2nd video of 'Two layers' deleted the main video's file -> ERROR_CODE_IO_FILE_NOT_FOUND on his P20).
+                // Only files older than 12 hours are removed; Android can also clear the cache when space is low.
                 if (dir.exists()) {
                     File[] old = dir.listFiles();
-                    if (old != null) for (File f : old) f.delete();
+                    long lim = System.currentTimeMillis() - 12L * 3600 * 1000;
+                    if (old != null) for (File f : old) if (f.lastModified() < lim) f.delete();
                 }
                 dir.mkdirs();
                 for (int k = 0; k < us.size(); k++) {
