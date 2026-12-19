@@ -155,7 +155,7 @@ public class BeatReelPlugin extends Plugin {
             };
             comp.add(new androidx.media3.effect.OverlayEffect(com.google.common.collect.ImmutableList.of(bo)));
         }
-        androidx.media3.transformer.EditedMediaItemSequence seq = new androidx.media3.transformer.EditedMediaItemSequence(items);
+        androidx.media3.transformer.EditedMediaItemSequence seq = new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build();
         androidx.media3.transformer.Composition composition = new androidx.media3.transformer.Composition.Builder(com.google.common.collect.ImmutableList.of(seq))
             .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)))
             .build();
@@ -1230,10 +1230,61 @@ public class BeatReelPlugin extends Plugin {
         java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
         final String fxName = call.getString("fx", "");
         if (fxName != null && !fxName.isEmpty()) brAddFx(comp, new org.json.JSONObject(brRead(new File(dir, fxName))));
-        androidx.media3.transformer.Composition composition = new androidx.media3.transformer.Composition.Builder(
-                com.google.common.collect.ImmutableList.of(new androidx.media3.transformer.EditedMediaItemSequence(items)))
-            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)))
-            .build();
+        // v131 two layers (test): a second video on top, played by the SAME chip pipeline (Media3 multi-sequence,
+        // like Google's Composition demo). The first sequence is drawn on top and leads the timing, so it loops.
+        java.util.List<androidx.media3.transformer.EditedMediaItemSequence> seqs = new ArrayList<>();
+        final JSObject lay = call.getObject("layer", null);
+        final boolean two = lay != null && lay.optString("path", "").length() > 0;
+        String layInfo = "";
+        if (two) {
+            String lp = lay.getString("path");
+            Uri lu = lp.startsWith("content:") || lp.startsWith("file:") ? Uri.parse(lp) : Uri.fromFile(new File(lp));
+            long ld = 0; int lw = 0, lh = 0, lr = 0;
+            android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+            try {
+                if (lp.startsWith("content:")) r.setDataSource(getContext(), lu); else r.setDataSource(lp.startsWith("file:") ? lu.getPath() : lp);
+                String d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+                String sw = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
+                String sh = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
+                String sr = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+                ld = d == null ? 0 : Long.parseLong(d); lw = sw == null ? 0 : Integer.parseInt(sw); lh = sh == null ? 0 : Integer.parseInt(sh); lr = sr == null ? 0 : Integer.parseInt(sr);
+            } finally { try { r.release(); } catch (Throwable e) { } }
+            if (ld <= 0 || lw <= 0 || lh <= 0) throw new Exception("layer: cannot read the video");
+            if (lr == 90 || lr == 270) { int t = lw; lw = lh; lh = t; }
+            // fit the layer inside the picture, keeping its shape (it is scaled down on screen by the compositor)
+            float asp = lw / (float) lh;
+            int ow = w, oh = Math.round(w / asp);
+            if (oh > h) { oh = h; ow = Math.round(h * asp); }
+            ow = Math.max(2, ow & ~1); oh = Math.max(2, oh & ~1);
+            androidx.media3.common.MediaItem lmi = new androidx.media3.common.MediaItem.Builder().setUri(lu).build();
+            androidx.media3.transformer.EditedMediaItem le = new androidx.media3.transformer.EditedMediaItem.Builder(lmi).setRemoveAudio(true)
+                .setDurationUs(ld * 1000)
+                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
+                    com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(ow, oh, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))))
+                .build();
+            seqs.add(new androidx.media3.transformer.EditedMediaItemSequence.Builder(com.google.common.collect.ImmutableSet.of(androidx.media3.common.C.TRACK_TYPE_VIDEO))
+                .addItems(com.google.common.collect.ImmutableList.of(le)).setIsLooping(true).build());
+            layInfo = ow + "x" + oh + " " + ld + "ms";
+        }
+        seqs.add(new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build());
+        androidx.media3.transformer.Composition.Builder cb = new androidx.media3.transformer.Composition.Builder(seqs)
+            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)));
+        if (two) {
+            final float sc = (float) lay.optDouble("s", 0.45);
+            final float mx = 1f - 2f * 28f / w, my = 1f - 2f * 28f / h;
+            final int fw = w, fh = h;
+            cb.setVideoCompositorSettings(new androidx.media3.common.VideoCompositorSettings() {
+                @Override public androidx.media3.common.util.Size getOutputSize(java.util.List<androidx.media3.common.util.Size> in) {
+                    return new androidx.media3.common.util.Size(fw, fh);
+                }
+                @Override public androidx.media3.common.OverlaySettings getOverlaySettings(int id, long t) {
+                    if (id != 0) return new androidx.media3.effect.StaticOverlaySettings.Builder().build();
+                    return new androidx.media3.effect.StaticOverlaySettings.Builder().setScale(sc, sc)
+                        .setOverlayFrameAnchor(1f, 1f).setBackgroundFrameAnchor(mx, my).build();
+                }
+            });
+        }
+        androidx.media3.transformer.Composition composition = cb.build();
         final android.app.Activity act = getActivity();
         final android.widget.FrameLayout root = new android.widget.FrameLayout(act);
         root.setBackgroundColor(0xFF000000);
@@ -1243,7 +1294,7 @@ public class BeatReelPlugin extends Plugin {
         final android.view.SurfaceView sv = new android.view.SurfaceView(act);
         root.addView(sv, new android.widget.FrameLayout.LayoutParams(Math.round(w * k), Math.round(h * k), android.view.Gravity.CENTER));
         final android.widget.TextView tag = new android.widget.TextView(act);
-        tag.setText("Phone preview · test");
+        tag.setText(two ? "Two layers · test" : "Phone preview · test");
         tag.setTextColor(0xFFE9C46A);
         tag.setTextSize(15);
         tag.setPadding(36, 36, 36, 36);
@@ -1264,7 +1315,10 @@ public class BeatReelPlugin extends Plugin {
             if (ev.getAction() == android.view.KeyEvent.ACTION_UP) { pvEnd(); notifyListeners("pvclosed", new JSObject()); }
             return true;
         });
-        final androidx.media3.transformer.CompositionPlayer p = new androidx.media3.transformer.CompositionPlayer.Builder(getContext()).build();
+        androidx.media3.transformer.CompositionPlayer.Builder pb = new androidx.media3.transformer.CompositionPlayer.Builder(getContext());
+        if (two) pb.setVideoGraphFactory(new androidx.media3.effect.MultipleInputVideoGraph.Factory());
+        final androidx.media3.transformer.CompositionPlayer p = pb.build();
+        final String layI = layInfo;
         pvP = p;
         final long t0 = android.os.SystemClock.elapsedRealtime();
         p.addListener(new androidx.media3.common.Player.Listener() {
@@ -1278,6 +1332,8 @@ public class BeatReelPlugin extends Plugin {
                 if (st == androidx.media3.common.Player.STATE_READY) {
                     JSObject o = new JSObject();
                     o.put("ms", android.os.SystemClock.elapsedRealtime() - t0);
+                    o.put("layers", two ? 2 : 1);
+                    o.put("layer", layI);
                     notifyListeners("pvready", o);
                 }
             }

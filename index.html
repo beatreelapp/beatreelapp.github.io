@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v130';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v131';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2432,7 +2432,7 @@ if(NAT&&BRN){
 /* Android app: the page's file buttons open BeatReel's own gallery (videos, photos, songs inside the app, like CapCut).
    The click on the hidden file input is stopped and the native gallery opens; the chosen files come back as event 'picked'. */
 if(NAT&&BRN){
- const GAL={f:['music',0],mf:['music',0],cvi:['image',0],vf:['video',0],edaf:['media',1],edof:['image',0]};
+ const GAL={f:['music',0],mf:['music',0],cvi:['image',0],vf:['video',0],edaf:['media',1],edof:['image',0],edlyf:['video',0]};
  document.addEventListener('click',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||!GAL[t.id])return;
   e.preventDefault();e.stopPropagation();const g=GAL[t.id];try{BRN.gallery({kind:g[0],multi:!!g[1]&&!t._rep,target:t.id})}catch(err){bug('gallery',String(err))}},true);
  try{BRN.addListener('pickprep',d=>{try{msg.textContent=d.n>1?'Opening '+d.n+' files…':'Opening the file…'}catch(_){}})}catch(_){}
@@ -4113,17 +4113,25 @@ function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL
 /* v112 Phone preview (test): the same project as the export, played by Media3 on the phone's chip (no text yet).
    It checks that a native preview is smooth on the phone before the Edit preview moves to it. */
 let PVL=[];
-async function edPvOpen(){const why=m3Why();if(why){msg.textContent='Phone preview: not for this project yet ('+why+').';return}
+async function edPvOpen(lay){lay=lay&&lay.path?lay:null;const why=m3Why();if(why){msg.textContent=(lay?'Two layers':'Phone preview')+': not for this project yet ('+why+').';return}
  try{au.pause()}catch(_){}try{edXPause()}catch(_){}
- try{msg.textContent='Opening phone preview…';const FPS=30,dur=clLen(),N=Math.max(1,Math.round(dur*FPS)),OD=EDR==='orig'&&OF.w>0?xqOrig(720):[720,1280];
+ try{msg.textContent=lay?'Opening two layers…':'Opening phone preview…';const FPS=30,dur=clLen(),N=Math.max(1,Math.round(dur*FPS)),OD=EDR==='orig'&&OF.w>0?xqOrig(720):[720,1280];
   PVL.forEach(h=>{try{h.remove()}catch(_){}});PVL=[];
   try{PVL.push(await BRN.addListener('pverr',e=>{msg.textContent='Phone preview error: '+(e&&e.e||'');bug('pv',e&&e.e)}));
-   PVL.push(await BRN.addListener('pvready',e=>{try{perf('pvready',{ms:e&&e.ms||0,n:clList().length})}catch(_){}}));
+   PVL.push(await BRN.addListener('pvready',e=>{try{perf('pvready',{ms:e&&e.ms||0,n:clList().length,layers:e&&e.layers||1,layer:e&&e.layer||''})}catch(_){}}));
    PVL.push(await BRN.addListener('pvclosed',()=>{msg.textContent=''}))}catch(_){}
   const J=m3Fx(N,FPS);if(J)await m3Put('fx.json',JSON.stringify(J));
   const d=$('bgv').duration||0,cl=m3Clips(dur).map(c=>Object.assign({},c,{d:d}));
-  await BRN.pvOpen({w:OD[0],h:OD[1],fps:FPS,clips:cl,fx:J?'fx.json':''});msg.textContent='';try{hit('ed_pv')}catch(_){}
- }catch(e){msg.textContent='Phone preview failed: '+(e&&e.message||e);bug('pv',e&&e.message||e)}}
+  const P={w:OD[0],h:OD[1],fps:FPS,clips:cl,fx:J?'fx.json':''};if(lay)P.layer={path:lay.path,s:.45};
+  await BRN.pvOpen(P);msg.textContent='';try{hit(lay?'ed_ly':'ed_pv')}catch(_){}
+ }catch(e){msg.textContent=(lay?'Two layers':'Phone preview')+' failed: '+(e&&e.message||e);bug(lay?'ly':'pv',e&&e.message||e)}}
+/* v131 Two layers (test), step 1 of video over video: a second video from the gallery plays ON TOP of the project in the
+   phone preview (Media3 multi-sequence on the phone's chip, the way Google's Composition demo does picture-in-picture).
+   It only checks that two videos play smoothly together on the phone; nothing is saved and the timeline does not change. */
+function edLyPick(){const why=m3Why();if(why){msg.textContent='Two layers: not for this project yet ('+why+').';return}
+ let i=$('edlyf');if(!i){i=document.createElement('input');i.type='file';i.id='edlyf';i.accept='video/*';i.hidden=true;document.body.appendChild(i)}
+ i.onchange=e=>{const f=e&&e.target&&e.target.files&&e.target.files[0];if(!f)return;if(!f._np){msg.textContent='Two layers: choose the video from the app gallery.';return}edPvOpen({path:f._np})};
+ try{i.value=''}catch(_){}i.click()}
 function edSoon(n){msg.textContent=n+' is coming soon in Edit.';try{hit('ed_soon_'+n.toLowerCase())}catch(_){}}
 /* ===== v100 Edit assistant. The user writes a request (any language); the chat closes at once and the helper (a blue ball
    with a sound wave inside and four legs, the first design the user liked) jumps onto the timeline and thinks while the server
@@ -4900,7 +4908,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
  else if(has){bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edauto','separator-vertical',ASBUSY?'Finding…':'Auto split',edAutoSplit,{dis:ASBUSY});bt('edadd','plus','Add',()=>edPickMedia(false));
   bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edlk','color-filter','Look',()=>{LKSC=-1;edShow('lk')});bt('edfx','star','Effects',()=>{EDFSEL=-1;edShow('fx')});
-  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>edPickOvl(false));bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',edPvOpen,{test:1})}
+  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>edPickOvl(false));bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen){bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1});bt('edly','movie','Two layers',edLyPick,{test:1})}}
  else{bt('edadv','plus','Add video',()=>{try{$('vf').value=''}catch(_){}$('vf').click()});bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
  r.innerHTML='';const mk=(id,ic,tx,fn,o)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='eti'+(o.tf?' etf':'')+(o.red?' red':'')+(o.on?' on':'')+(o.bk?' ebk':'');b.innerHTML=edIco(ic)+'<span></span>'+(o.soon?'<i class="esn">Soon</i>':'')+(o.test?'<i class="esn">Test</i>':'');b.querySelector('span').textContent=tx;if(o.soon)b.classList.add('soon');b.disabled=!!o.dis;b.onclick=fn;r.appendChild(b)};
  if(sel)mk('edbk','chevron-left','Back',()=>{CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';edTL();edBar()},{bk:1});

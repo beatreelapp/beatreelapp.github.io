@@ -102,9 +102,9 @@ if (System.getenv("KS_FILE")) {
 // v107: Media3 Transformer (Google, Apache 2.0) for the Edit export, decoded and encoded on the phone's chip like CapCut
 g += `
 dependencies {
-    implementation 'androidx.media3:media3-transformer:1.6.1'
-    implementation 'androidx.media3:media3-effect:1.6.1'
-    implementation 'androidx.media3:media3-common:1.6.1'
+    implementation 'androidx.media3:media3-transformer:1.11.1'
+    implementation 'androidx.media3:media3-effect:1.11.1'
+    implementation 'androidx.media3:media3-common:1.11.1'
 }
 android {
     lint {
@@ -114,6 +114,16 @@ android {
 }
 `;
 fs.writeFileSync(gp, g);
+// v131: Media3 1.11 needs compileSdk 36 (its AAR metadata says so); the app's target stays 35
+const vp = 'android/variables.gradle';
+let vg = fs.readFileSync(vp, 'utf8');
+must(/compileSdkVersion = 3[56]/.test(vg), 'compileSdkVersion in variables.gradle');
+vg = vg.replace(/compileSdkVersion = 35/, 'compileSdkVersion = 36');
+fs.writeFileSync(vp, vg);
+const pp = 'android/gradle.properties';
+let pg = fs.readFileSync(pp, 'utf8');
+if (!pg.includes('suppressUnsupportedCompileSdk')) pg += '\nandroid.suppressUnsupportedCompileSdk=36\n';
+fs.writeFileSync(pp, pg);
 
 // test build gets its own name so both apps can sit side by side
 fs.mkdirSync(`${A}/src/debug/res/values`, { recursive: true });
