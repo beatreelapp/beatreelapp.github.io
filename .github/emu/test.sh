@@ -39,6 +39,10 @@ adb exec-out run-as $PKG cat cache/m3/ref.mp4 > shots/ref.mp4 || true
 if [ -s shots/ref.mp4 ]; then
   echo "REFFILE $(ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/ref.mp4 | tr '\n' ' ')"
   ffmpeg -v error -y -i shots/ref.mp4 -vf "select='not(mod(n\,20))',scale=180:-1,tile=6x1" -frames:v 1 shots/ref_sheet.jpg || true
+  # v130: Media3 file vs the old way, picture by picture at fixed times (the last Media3 save is the keyframe one)
+  if [ -s shots/m3_out.mp4 ]; then for t in 0.4 1.5 2.6 3.6 4.3 5.5; do
+    echo "KFCMP $t $(ffmpeg -v info -ss $t -i shots/m3_out.mp4 -ss $t -i shots/ref.mp4 -frames:v 1 -lavfi '[0:v]scale=240:135[a];[1:v]scale=240:135[b];[a][b]psnr' -f null - 2>&1 | grep -o 'average:[0-9.inf]*')"
+  done; fi
 fi
 echo "=== gallery ==="; adb shell ls -l /sdcard/Movies/BeatReel/ 2>&1 | tee shots/gallery.txt
 echo "=== notifications ==="; adb shell dumpsys notification --noredact | grep -i -A3 "beatreel" | head -40 | tee shots/notif.txt

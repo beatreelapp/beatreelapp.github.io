@@ -240,20 +240,6 @@ log("M3 FX REF", ev("""(async()=>{try{M3BAD=true;const t0=performance.now();cons
   const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(v,0,0,160,90);return [x.getImageData(0,0,160,90).data,v.videoWidth+'x'+v.videoHeight]};
  o.cmp={};for(const t of [0.5,2,4.15,4.35,6.5]){const a=await grab(m3u,t),b=await grab(refu,t);let s=0;for(let i=0;i<a[0].length;i+=4)s+=Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2]);o.cmp[t]=+(s/(160*90*3)).toFixed(1);o.sz=a[1]+' vs '+b[1]}
  return JSON.stringify(o)}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))
-# 7c2) v128 keyframes + mirror by Media3: zoom, move, rotation past 180, opacity, mirror, a 2x clip; then the old way, compared picture by picture
-log("M3 KF", ev("""(async()=>{try{window.BR_M3KF=true;EFX=[];EDLK=lkNew();CL=[{a:0,b:4,sp:1,src:0,motion:[{t:.5,v:[100,0,0,0,100],e:1},{t:3.5,v:[150,20,-10,200,60],e:3}]},{a:4,b:8,sp:2,src:0,fl:true,motion:[{t:4.5,v:[80,0,0,-30,100],e:0},{t:7.5,v:[120,5,5,30,90],e:0}]}];edTL();
- XQW=720;CS=0;CE=clLen();au.pause();const o={why:m3Why(),len:clLen()};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
- o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.fx=M3FXN;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
-log("M3 KF REF", ev("""(async()=>{try{window.BR_M3KF=false;M3BAD=true;const t0=performance.now();const r=await offlineExport();M3BAD=false;const o={r:r,secs:Math.round((performance.now()-t0)/1000),enc:LASTENC,size:blob&&blob.size};
- if(blob)await m3Put('ref.mp4',blob);
- const P='/data/user/0/io.github.beatreelapp.twa.test/cache/m3/';const m3u=Capacitor.convertFileSrc(P+'m3_out.mp4'),refu=URL.createObjectURL(blob);
- const grab=async(src,t)=>{const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=src;await new Promise(z=>{v.onloadeddata=z;v.onerror=z;setTimeout(z,9000)});v.currentTime=t;await new Promise(z=>{v.onseeked=z;setTimeout(z,6000)});
-  const c=document.createElement('canvas');c.width=90;c.height=160;const x=c.getContext('2d');x.drawImage(v,0,0,90,160);return [x.getImageData(0,0,90,160).data,v.videoWidth+'x'+v.videoHeight]};
- o.cmp={};const T=[0.4,1.5,2.6,3.6,4.3,5.5],K=document.createElement('canvas');K.width=160*T.length;K.height=180;const kx=K.getContext('2d');
- for(let j=0;j<T.length;j++){const t=T[j],a=await grab(m3u,t),b=await grab(refu,t);let s=0;for(let i=0;i<a[0].length;i+=4)s+=Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2]);o.cmp[t]=+(s/(90*160*3)).toFixed(1);o.sz=a[1]+' vs '+b[1];
-  const ia=new ImageData(a[0],90,160),ib=new ImageData(b[0],90,160),ca=document.createElement('canvas');ca.width=90;ca.height=160;const cx=ca.getContext('2d');cx.putImageData(ia,0,0);kx.drawImage(ca,0,0,90,160,j*160,0,160,90);cx.putImageData(ib,0,0);kx.drawImage(ca,0,0,90,160,j*160,90,160,90)}
- o.img=K.toDataURL('image/jpeg',.75);
- return JSON.stringify(o)}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))
 # 7d) v112 Phone preview (test): the same project played by Media3 CompositionPlayer in a native view
 log("PHONE PREVIEW", ev("""(async()=>{try{window.__pv={};const h1=await BRN.addListener('pvready',e=>{window.__pv.ready=e.ms});const h2=await BRN.addListener('pverr',e=>{window.__pv.err=e.e});
  await edPvOpen();await new Promise(r=>setTimeout(r,6000));return JSON.stringify({pv:window.__pv,msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 60))
@@ -265,3 +251,17 @@ log("PHONE PREVIEW CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!docum
 log("M3 TAIL", ev("""(async()=>{try{if(!au.src||curVid)return 'no song loaded, skipped';const ad=au.duration||0,n=clLen();if(!(ad>n+1))return 'song too short '+ad+' '+n;
  CS=0;CE=Math.min(ad,n+2.5);au.pause();const o={why:m3Why(),len:n,end:edEnd(),clips:m3Clips(edEnd()).map(c=>[c.a,c.b,c.black||0])};const t0=performance.now();o.r=await offlineExport();
  o.secs=Math.round((performance.now()-t0)/1000);o.enc=LASTENC;o.m3bad=M3BAD;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
+# 7c2) v128 keyframes + mirror by Media3: zoom, move, rotation past 180, opacity, mirror, a 2x clip; then the old way, compared picture by picture
+log("M3 KF", ev("""(async()=>{try{EFX=[];EDLK=lkNew();CL=[{a:0,b:4,sp:1,src:0,motion:[{t:.5,v:[100,0,0,0,100],e:1},{t:3.5,v:[150,20,-10,200,60],e:3}]},{a:4,b:8,sp:2,src:0,fl:true,motion:[{t:4.5,v:[80,0,0,-30,100],e:0},{t:7.5,v:[120,5,5,30,90],e:0}]}];edTL();
+ XQW=720;CS=0;CE=clLen();au.pause();const o={why:m3Why(),len:clLen()};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
+ o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.fx=M3FXN;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
+log("M3 KF REF", ev("""(async()=>{try{window.BR_NOM3KF=true;M3BAD=true;const t0=performance.now();const r=await offlineExport();M3BAD=false;window.BR_NOM3KF=false;const o={r:r,secs:Math.round((performance.now()-t0)/1000),enc:LASTENC,size:blob&&blob.size};
+ if(blob)await m3Put('ref.mp4',blob);
+ const P='/data/user/0/io.github.beatreelapp.twa.test/cache/m3/';const m3u=Capacitor.convertFileSrc(P+'m3_out.mp4'),refu=URL.createObjectURL(blob);
+ const grab=async(src,t)=>{const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=src;await new Promise(z=>{v.onloadeddata=z;v.onerror=z;setTimeout(z,9000)});v.currentTime=t;await new Promise(z=>{v.onseeked=z;setTimeout(z,6000)});
+  const c=document.createElement('canvas');c.width=90;c.height=160;const x=c.getContext('2d');x.drawImage(v,0,0,90,160);return [x.getImageData(0,0,90,160).data,v.videoWidth+'x'+v.videoHeight]};
+ o.cmp={};const T=[0.4,1.5,2.6,3.6,4.3,5.5],K=document.createElement('canvas');K.width=160*T.length;K.height=180;const kx=K.getContext('2d');
+ for(let j=0;j<T.length;j++){const t=T[j],a=await grab(m3u,t),b=await grab(refu,t);let s=0;for(let i=0;i<a[0].length;i+=4)s+=Math.abs(a[0][i]-b[0][i])+Math.abs(a[0][i+1]-b[0][i+1])+Math.abs(a[0][i+2]-b[0][i+2]);o.cmp[t]=+(s/(90*160*3)).toFixed(1);o.sz=a[1]+' vs '+b[1];
+  const ia=new ImageData(a[0],90,160),ib=new ImageData(b[0],90,160),ca=document.createElement('canvas');ca.width=90;ca.height=160;const cx=ca.getContext('2d');cx.putImageData(ia,0,0);kx.drawImage(ca,0,0,90,160,j*160,0,160,90);cx.putImageData(ib,0,0);kx.drawImage(ca,0,0,90,160,j*160,90,160,90)}
+ o.img=K.toDataURL('image/jpeg',.75);
+ return JSON.stringify(o)}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))
