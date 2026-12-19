@@ -547,16 +547,19 @@ public class BeatReelPlugin extends Plugin {
         call.resolve();
     }
 
-    // v126: tiny touch tick (like the keyboard) when the picture snaps to the centre or the rotate ruler to 0/90/180.
-    // It follows the phone's own touch-vibration setting (like CapCut) and needs no permission.
+    // v127: short DIRECT vibration when the picture snaps in Edit (centre, frame edges, 100%, full frame, ruler at 0/90/180).
+    // The v126 touch tick followed the phone's touch-vibration setting, which is off on his Huawei, so nothing was felt.
     @PluginMethod
     public void haptic(PluginCall call) {
-        getActivity().runOnUiThread(() -> {
-            try {
-                android.view.View v = getBridge().getWebView();
-                if (v != null) v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
-            } catch (Exception e) { }
-        });
+        int ms = call.getInt("ms", 30);
+        if (ms < 5) ms = 5; if (ms > 80) ms = 80;
+        try {
+            android.os.Vibrator vb = (android.os.Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            if (vb != null && vb.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= 26) vb.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                else vb.vibrate(ms);
+            }
+        } catch (Exception e) { }
         call.resolve();
     }
 

@@ -29,6 +29,8 @@ const perms = [
   '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
   '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
   '<uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />',
+  // v127: short direct vibration when the picture snaps in Edit (normal permission, granted at install, never asked)
+  '<uses-permission android:name="android.permission.VIBRATE" />',
 ];
 for (const p of perms) if (!m.includes(p)) m = m.replace('</manifest>', `    ${p}\n</manifest>`);
 // apps we can share the finished video to (Android 11+ hides other apps unless they are listed here)
