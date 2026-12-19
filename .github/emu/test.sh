@@ -27,6 +27,15 @@ sleep 20
 adb exec-out screencap -p > shots/0_open.png
 export SONG_ID=$ID
 python3 .github/emu/drive.py 2>&1 | tee shots/drive.log
+# the virtual phone's Google services sometimes die right after start and take the app with them ("NO DEVTOOLS SOCKET"):
+# open the app again once and run the checks again
+if grep -q "NO DEVTOOLS SOCKET" shots/drive.log; then
+  echo "RETRY after an emulator flake"
+  sleep 15
+  adb shell am start -n $PKG/io.github.beatreelapp.twa.MainActivity
+  sleep 20
+  python3 .github/emu/drive.py 2>&1 | tee shots/drive.log
+fi
 # v107: the Media3 video made in step 7: size, frames, how many different pictures, sound
 adb exec-out run-as $PKG cat cache/m3/m3_out.mp4 > shots/m3_out.mp4 || true
 if [ -s shots/m3_out.mp4 ]; then
