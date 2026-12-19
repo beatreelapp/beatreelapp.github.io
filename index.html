@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v124';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v125';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5180,7 +5180,7 @@ function kInit(){
  if(g&&g.one&&e.type==='touchstart'&&e.touches.length===2)g=null;
  if(!g&&e.type==='touchstart'&&e.touches.length===2&&kState()&&($('edpn').hidden||TFON)){
  au.pause();let s=kState(),[d,x,y]=pair(e),r=$('cvw').getBoundingClientRect();
- g={d:Math.max(1,d),x,y,r,v:kValue(s.arr,s.A.s),an:twist(e),acc:0,ro:0};kSaved=false
+ g={d:Math.max(1,d),x,y,r,v:kValue(s.arr,s.A.s),an:twist(e),acc:0,ro:0};kSaved=false;KGACT=true
  }
  if(!g&&e.type==='touchstart'&&e.touches.length===1&&TFON&&kState()){au.pause();let s=kState(),t=e.touches[0];g={one:1,x:t.clientX,y:t.clientY,r:$('cvw').getBoundingClientRect(),v:kValue(s.arr,s.A.s)};kSaved=false}
  if(!g)return;
@@ -5189,14 +5189,15 @@ function kInit(){
   if(e.type!=='touchmove'||e.touches.length!==1)return;
   const t=e.touches[0],{v,r}=g,cl=n=>Math.max(-100,Math.min(100,n));let nx=cl(v[1]+(t.clientX-g.x)/r.width*100),ny=cl(v[2]+(t.clientY-g.y)/r.height*100);
   TFSX=Math.abs(nx)<2;TFSY=Math.abs(ny)<2;if(TFSX)nx=0;if(TFSY)ny=0;kGesture=[v[0],nx,ny];kEdit('slide');kGesture=null;return}
- if(e.touches.length<2||e.type==='touchcancel'){g=null;kSaved=false;timer=setTimeout(()=>$('kzoom').hidden=true,650);return}
+ if(e.touches.length<2||e.type==='touchcancel'){g=null;kSaved=false;KGACT=false;TFSX=TFSY=false;timer=setTimeout(()=>$('kzoom').hidden=true,650);return}
  if(e.type!=='touchmove'||e.touches.length!==2)return;
  let [d,x,y]=pair(e),{v,r}=g,z=Math.min(350,Math.max(30,Math.round(v[0]*d/g.d))),f=z/v[0];
  let shift=(p,a,b,c,w)=>Math.max(-100,Math.min(100,p*f+100*((b-a)+(a-c)*(1-f))/w));
  let an=twist(e),da=an-g.an;da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;g.an=an;g.acc+=da*180/Math.PI;
  if(!g.ro&&Math.abs(g.acc)>10)g.ro=Math.sign(g.acc)*10;
  let rot=g.ro?Math.round(v[3]+g.acc-g.ro):v[3];
- kGesture=[z,shift(v[1],g.x,x,r.left+r.width/2,r.width),shift(v[2],g.y,y,r.top+r.height/2,r.height),rot];
+ let sx=shift(v[1],g.x,x,r.left+r.width/2,r.width),sy=shift(v[2],g.y,y,r.top+r.height/2,r.height);TFSX=Math.abs(sx)<2;TFSY=Math.abs(sy)<2;if(TFSX)sx=0;if(TFSY)sy=0;
+ kGesture=[z,sx,sy,rot];
  kEdit('slide');kGesture=null;clearTimeout(timer);$('kzoom').hidden=false;$('kzoom').textContent=z+'%'
  }
  for(let type of ['touchstart','touchmove','touchend','touchcancel'])$('eds').addEventListener(type,gesture,{capture:true,passive:false});
@@ -5236,7 +5237,7 @@ const edBuildK0=edBuild;edBuild=function(){const had=!!$('edx');edBuildK0();if(!
    Rotate and Zoom squares, a slim ruler with lines (drag it), 90 degrees and Mirror. Values go into the clip's keyframes like the pinch
    (one keyframe holds on the whole clip). While it is open: one finger moves the picture (magnet to the centre), a white frame shows
    the picture's edges and blue lines show the centre. Mirror is a clip setting (q.fl), not a keyframe. Nothing of this is drawn in exports. */
-var TFON=false,TFP=3,TFSX=false,TFSY=false,TFD=null;
+var KGACT=false,TFON=false,TFP=3,TFSX=false,TFSY=false,TFD=null;
 function tfGet(p){const st=kState();if(!st)return p?0:100;return (st.i>=0?st.arr[st.i].v:kValue(st.arr,st.A.s))[p]}
 function tfSet(p,v){kSet={[p]:v};try{kEdit('slide')}finally{kSet=null}tfDraw()}
 function tfDraw(){const cv_=$('tfr');if(!cv_||!TFON)return;const w=cv_.clientWidth,h=cv_.clientHeight;if(!w)return;const d=window.devicePixelRatio||1;
@@ -5255,7 +5256,7 @@ function tfPanel(pn){pn.insertAdjacentHTML('beforeend','<div class="tfm"><button
  $('tf90').onclick=()=>{au.pause();kSaved=false;tfSet(3,Math.round(tfGet(3)/90)*90+90);kSaved=false};
  $('tfmi').onclick=()=>{au.pause();const st=kState();if(!st)return;edSnap();const L=edCopyL();L[st.A.k].fl=!L[st.A.k].fl;CL=L;edTL();tfDraw()};
  requestAnimationFrame(tfDraw)}
-function tfFrame(){if(!TFON||OFFX||M3OV||!EDON||SJ!=10)return;const st=kState();if(!st)return;const R=vidRect(),[z,x,y,r]=kValue(st.arr,st.A.s),cx=R.rx+R.rw/2,cy=R.ry+R.rh/2;
+function tfFrame(){if(!(TFON||KGACT)||OFFX||M3OV||!EDON||SJ!=10)return;const st=kState();if(!st)return;const R=vidRect(),[z,x,y,r]=kValue(st.arr,st.A.s),cx=R.rx+R.rw/2,cy=R.ry+R.rh/2;
  c.save();try{c.translate(cx+x*R.rw/100,cy+y*R.rh/100);c.rotate(r*Math.PI/180);c.scale(z/100,z/100);c.strokeStyle='#fff';c.lineWidth=4/(z/100);c.strokeRect(-R.rw/2,-R.rh/2,R.rw,R.rh);
   const k=10/(z/100);c.fillStyle='#fff';for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])c.fillRect(a*R.rw/2-k,b*R.rh/2-k,k*2,k*2)}finally{c.restore()}
  if(TFSX||TFSY){c.save();c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([14,10]);c.beginPath();if(TFSX){c.moveTo(cx,R.ry);c.lineTo(cx,R.ry+R.rh)}if(TFSY){c.moveTo(R.rx,cy);c.lineTo(R.rx+R.rw,cy)}c.stroke();c.restore()}}
