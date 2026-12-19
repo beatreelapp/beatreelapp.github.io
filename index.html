@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v120';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v121';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5129,7 +5129,7 @@ function kEdit(mode){
  const st=kState();if(!st)return;au.pause();let {A,i,arr}=st,L=edCopyL(),q=L[A.k];if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';
  let a=q.motion=arr.map(m=>({...m,v:m.v.slice()})),m=a[i];
  if(mode==='toggle'&&m)a.splice(i,1);
- else{if(!m){m={t:A.s,v:kValue(arr,A.s),e:0};/* v120: the first keyframe made by changing a value (pinch or slider) in the middle of a clip gets a start point 0.3 s before it with the normal values, so the video stays normal before it and the change starts there (CapCut would change the whole clip). It is a normal keyframe: it can be moved or deleted. */if(mode==='slide'&&!arr.some(k=>k.t>=q.a&&k.t<q.b)&&A.s-q.a>.05){a.push({t:Math.max(q.a,A.s-.3*A.sp),v:[100,0,0,0,100],e:3});try{msg.textContent='Keyframe ✓ The video stays normal before it.'}catch(_){}}a.push(m);a.sort((x,y)=>x.t-y.t)}
+ else{if(!m){m={t:A.s,v:kValue(arr,A.s),e:0};a.push(m);a.sort((x,y)=>x.t-y.t)}
  if(kGesture)m.v.splice(0,3,...kGesture);else if(mode==='slide')m.v[$('kprop').selectedIndex]=+$('ksl').value;
  if(mode==='curve')m.e=$('kease').selectedIndex}
  CL=L;CLSEL=A.k;EDMSEL=false;EDOSEL=EDFSEL=-1;
