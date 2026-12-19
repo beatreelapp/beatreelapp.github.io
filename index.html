@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v123';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v124';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3566,7 +3566,9 @@ function oStraight(i){let ws=L[i].split(/\s+/).filter(Boolean);if(!ws.length)ret
    on a slow phone each jump landed late, so it showed a part again and stopped early. */
 var EDBUF=null,EDBUFN=0;
 function edBufOk(bv,tg){return !bv.seeking&&bv.readyState>=2&&Math.abs(bv.currentTime-tg)<=.15}
-function edSync(bv){if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||EDTRIM)return;const d=bv.duration;if(!(d>0))return;edMute(bv);
+/* v124: while saving (XMUTE is set from the start of the save, before OFFX) the preview must not touch the video: edMute un-muted it
+   during 'Preparing the audio', so the old (playing) export path made the video's sound come out of the phone. */
+function edSync(bv){if(XMUTE)return;if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||EDTRIM)return;const d=bv.duration;if(!(d>0))return;edMute(bv);
  if(edPastO(Math.max(0,edT()-(CS||0)))){if(!bv.paused)bv.pause();edXPause(-1);EDSN=0;return}
  const t=edT(),A=clAt(Math.max(0,t-(CS||0))),L_=clList(),q=L_[A.k],tg=A.s,sp=A.sp||1;EDSN=A.src||0;
  if(!au.paused)try{edPrime(A,q)}catch(_){}
@@ -4745,13 +4747,13 @@ function edDrawX(R){const S=SRCS[EDSN];if(!S)return false;let im=S.el,iw,ih;
  c.restore();return true}
 /* keep the extra videos in step with the song (only one plays at a time: the phone may have one video decoder) */
 function edXPause(but){for(let k=1;k<SRCS.length;k++){const S=SRCS[k];if(S&&S.t==='v'&&k!==but&&!S.el.paused)try{S.el.pause()}catch(_){}}}
-function edXSync(k,tg,sp,q,rr){rr=rr||q;const S=SRCS[k];if(!S||S.t!=='v')return;const v=S.el,vv=edVV();v.muted=!(vv>0);if(vv>0)v.volume=Math.min(1,vv);
+function edXSync(k,tg,sp,q,rr){if(XMUTE)return;rr=rr||q;const S=SRCS[k];if(!S||S.t!=='v')return;const v=S.el,vv=edVV();v.muted=!(vv>0);if(vv>0)v.volume=Math.min(1,vv);
  if(au.paused){if(!v.paused)v.pause();if(Math.abs(v.currentTime-tg)>.08&&!v.seeking){try{v.currentTime=tg}catch(_){}}return}
  if(v.paused&&performance.now()-(v._pt||0)>300){v._pt=performance.now();v.play().catch(()=>{})}
  const ct=v.currentTime;if((ct<rr.a-.15||ct>rr.b+.08||Math.abs(ct-tg)>1)&&!v.seeking&&performance.now()-(v._st||0)>200){v._st=performance.now();try{v.currentTime=tg}catch(_){}return}
  const df=ct-tg,rt=v.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp;if(Math.abs(v.playbackRate-rt)>.001)v.playbackRate=rt}
 /* song: in Edit without a song, the song player is only a clock and the sound comes from the videos */
-function edMute(bv){const vv=edVV();if(SJ==10&&curVid){if(!au.muted){au.muted=true;EDAUM=true}}else if(EDAUM){au.muted=false;EDAUM=false}
+function edMute(bv){if(XMUTE)return;const vv=edVV();if(SJ==10&&curVid){if(!au.muted){au.muted=true;EDAUM=true}}else if(EDAUM){au.muted=false;EDAUM=false}
  if(SJ==10&&!curVid)au.volume=Math.max(0,Math.min(1,EDMUV));bv.muted=!(vv>0);if(vv>0)bv.volume=Math.min(1,vv)}
 function edWav(sec){const sr=8000,n=Math.max(sr,Math.ceil(sec*sr)),b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);return new Blob([b],{type:'audio/wav'})}
