@@ -246,12 +246,31 @@ log("PHONE PREVIEW", ev("""(async()=>{try{window.__pv={};const h1=await BRN.addL
 time.sleep(1); shot("pv_open"); time.sleep(1.5); shot("pv_open2")
 sh("adb shell input keyevent 4"); time.sleep(1.5); shot("pv_closed")
 log("PHONE PREVIEW CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!document.getElementById('edx').hidden})""", 20))
-# 7d2) v131 Two layers (test): a second video ON TOP in the phone preview (Media3 1.11 multi-sequence)
-log("TWO LAYERS", ev("""(async()=>{try{window.__pv={};await BRN.addListener('pvready',e=>{window.__pv.ready=e.ms;window.__pv.layers=e.layers;window.__pv.layer=e.layer});await BRN.addListener('pverr',e=>{window.__pv.err=e.e});
- await edPvOpen({path:'/data/user/0/io.github.beatreelapp.twa.test/cache/as_h264.mp4'});await new Promise(r=>setTimeout(r,6000));return JSON.stringify({pv:window.__pv,msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 60))
-time.sleep(1); shot("ly_open"); time.sleep(1.5); shot("ly_open2")
+# 7d2) v133 Overlay: a video layer (the HEVC test file) on top of the project
+PK = "io.github.beatreelapp.twa.test"
+log("OVERLAY ADD", ev("""(async()=>{try{const f=new File([new Uint8Array(8)],'lay.mp4',{type:'video/mp4'});f._np='/data/user/0/%s/cache/as_hevc.mp4';
+ edGo(1);edAddOvl(f);for(let i=0;i<80&&!(OVL.length&&OVL[OVL.length-1].px||OVL.length&&OVL[OVL.length-1].vd);i++)await new Promise(r=>setTimeout(r,250));
+ const o=OVL[OVL.length-1];o.x=OF.x+OF.w*.7;o.y=OF.y+OF.h*.3;o.w=OF.w*.45;o.r=15;o.op=1;edTL();
+ return JSON.stringify({n:OVL.length,px:o.px?{n:o.px.n,w:o.px.w,h:o.px.h}:null,vd:!!o.vd,d:o.d,o0:o.o0,o1:o.o1,why:m3Why(),msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % PK, 60))
+time.sleep(1.5); shot("ly_edit")
+log("OVERLAY PREVIEW", ev("""(async()=>{try{window.__pv={};await BRN.addListener('pvready',e=>{window.__pv.ready=e.ms;window.__pv.layers=e.layers});await BRN.addListener('pverr',e=>{window.__pv.err=e.e});
+ await edPvOpen();await new Promise(r=>setTimeout(r,7000));return JSON.stringify({pv:window.__pv,msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 60))
+time.sleep(1); shot("ly_pv")
 sh("adb shell input keyevent 4"); time.sleep(1.5)
-log("TWO LAYERS CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!document.getElementById('edx').hidden})""", 20))
+log("OVERLAY SAVE", ev("""(async()=>{try{XQW=720;CS=0;CE=clLen();au.pause();const o={why:m3Why(),layers:lyM3(720,1280,clLen(),EDR==='orig'&&OF.w>0?OF:null)};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
+ o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
+sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/ly1_m3.mp4")
+# the main picture keeps its own look when a layer is on top: layer hidden (opacity 0) + a look, Media3 vs the old way without the layer
+log("OVERLAY FX", ev("""(async()=>{try{const L=OVL[OVL.length-1];L.op=0;EDLK=Object.assign(lkNew(),{f:3,k:.9});au.pause();const o={why:m3Why()};o.r=await offlineExport();o.m3out=M3OUT;o.m3bad=M3BAD;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
+sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/ly0_m3.mp4")
+log("OVERLAY FX REF", ev("""(async()=>{try{const keep=OVL.slice();OVL=[];M3BAD=true;const r=await offlineExport();M3BAD=false;OVL=keep;if(blob)await m3Put('ref.mp4',blob);
+ const L=OVL[OVL.length-1];L.op=1;EDLK=lkNew();return JSON.stringify({r:r,enc:LASTENC,size:blob&&blob.size})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))
+sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/ly0_ref.mp4")
+for t in ["0.5", "2", "4.3"]:
+    log("LYCMP", t, sh(f"ffmpeg -v error -ss {t} -i shots/ly0_m3.mp4 -ss {t} -i shots/ly0_ref.mp4 -frames:v 1 -lavfi \"[0][1]scale2ref[a][b];[a][b]psnr\" -f null - 2>&1 | grep -o 'average:[0-9.inf]*'").strip())
+sh("ffmpeg -v error -y -i shots/ly1_m3.mp4 -vf \"select='not(mod(n\\,20))',scale=180:-1,tile=6x1\" -frames:v 1 shots/ly1_sheet.jpg")
+log("LYFILE", sh("ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/ly1_m3.mp4 | tr '\\n' ' '"))
+log("OVERLAY DONE", ev("""(()=>{OVL.forEach(lyFree);OVL=[];EDOSEL=-1;edTL();return 'cleared'})()""", 20))
 
 # 7e) v114: the song is longer than the video -> the video plays once, then black until the song ends (Media3: the same file turned black)
 log("M3 TAIL", ev("""(async()=>{try{if(!au.src||curVid)return 'no song loaded, skipped';const ad=au.duration||0,n=clLen();if(!(ad>n+1))return 'song too short '+ad+' '+n;

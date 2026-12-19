@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v132';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v133';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2432,7 +2432,7 @@ if(NAT&&BRN){
 /* Android app: the page's file buttons open BeatReel's own gallery (videos, photos, songs inside the app, like CapCut).
    The click on the hidden file input is stopped and the native gallery opens; the chosen files come back as event 'picked'. */
 if(NAT&&BRN){
- const GAL={f:['music',0],mf:['music',0],cvi:['image',0],vf:['video',0],edaf:['media',1],edof:['image',0],edlyf:['video',0]};
+ const GAL={f:['music',0],mf:['music',0],cvi:['image',0],vf:['video',0],edaf:['media',1],edof:['media',0]};
  document.addEventListener('click',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||!GAL[t.id])return;
   e.preventDefault();e.stopPropagation();const g=GAL[t.id];try{BRN.gallery({kind:g[0],multi:!!g[1]&&!t._rep,target:t.id})}catch(err){bug('gallery',String(err))}},true);
  try{BRN.addListener('pickprep',d=>{try{msg.textContent=d.n>1?'Opening '+d.n+' files…':'Opening the file…'}catch(_){}})}catch(_){}
@@ -3097,6 +3097,7 @@ async function offlineExport0(){
    if(OFFCAN)throw {cancel:1};
    if(verr)throw verr;if(aerr)throw aerr;
    XT=CS+f/FPS;XN=XBASE+f*1000/FPS;OFF={d:spec[f],sr:SR};
+   if(!M3&&SJ==10&&OVL.some(v=>v.v))await lyXFrame();
    if(M3){}else if(EDFR){await edXFrame(f)}else if(vseq){VFC=await vseq.get(f);VFT=VTS[f]}else if(vdur){await seekTo(bv,vtAt(f)+.002)}
    {const r0=oldPN();frameBody();TRND+=oldPN()-r0}
    if(M3){await m3Grab(f)}
@@ -3121,7 +3122,7 @@ async function offlineExport0(){
    const FXJ=m3Fx(N,FPS);M3FXN=FXJ?((FXJ.kf?1:0)+(FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
    let lis=null;try{lis=await BRN.addListener('m3prog',e=>{const p_=Math.max(0,Math.min(100,Math.round(e&&e.p||0)));ui_(56+Math.round(p_*.42),'Making your video on the phone: '+p_+'%. Keep this page open.');if(OFFCAN)try{BRN.m3Cancel()}catch(_){}})}catch(_){}
    const asc=mux.o.audio&&mux.o.audio.desc;let r_;
-   try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
+   try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),layers:lyM3(Wo,Hq,dur,CROPR),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
    catch(e){if(OFFCAN||/cancel/.test(String(e&&e.message||e)))throw {cancel:1};throw new Error('m3 '+String(e&&e.message||e).slice(0,200))}
    finally{try{lis&&lis.remove()}catch(_){}}
    M3OUT=true;blob=null;ext='mp4';LASTH264=true;LASTENC='phone video chip';LASTSECS=Math.round((oldPN()-t0)/1000);
@@ -3158,7 +3159,7 @@ async function offlineExport0(){
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.v&&!v.path))return 'layer';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
     v130: ON again: the files pulled from the virtual phone match the old way (mean diff < 1 at 13 times; the v128/v129 '129' came from
     seeking the files inside the WebView). window.BR_NOM3KF sends them the old way (switch for tests). */
@@ -3391,6 +3392,9 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edtl .eov canvas{width:18px!important;height:18px!important;border-radius:3px;flex:none;margin-left:1px}
 #edtl .eov span{overflow:hidden;text-overflow:ellipsis}
 #edtl .eov.on{outline:2px solid #fff;z-index:2}
+#edtl .eov.vid{background:#13324a;box-shadow:inset 0 0 0 1px rgba(90,180,240,.55);color:#bfe3fb}
+#edtl .eov.grab{outline:3px solid #e9c46a}
+#edtl .eov{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #edtl .emu .eh,#edtl .eov .eh{top:-2px;bottom:-2px;width:16px}
 #edtl .emu .eh.l,#edtl .eov .eh.l{left:-16px}
 #edtl .emu .eh.r,#edtl .eov .eh.r{right:-16px}
@@ -3604,7 +3608,7 @@ function edHold(v){try{if(!(v.readyState>=2&&v.videoWidth)||v.seeking)return;con
 /* ================= Edit screen (like CapCut): big video, timeline, Music / Text / Frame ================= */
 var EDP=null,EDON=false,EDFIT=null;const EDMV=[];
 /* Edit icons: Tabler Icons (MIT licence, (c) Pawel Kuna, https://tabler.io/icons), outline paths only */
-const EDIC={"rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\"/>","flip-vertical":"<path d=\"M12 3l0 18\"/><path d=\"M16 7l0 10l5 0l-5 -10\"/><path d=\"M8 7l0 10l-5 0l5 -10\"/>","maximize":"<path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","minimize":"<path d=\"M15 19v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M15 5v2a2 2 0 0 0 2 2h2\"/><path d=\"M5 15h2a2 2 0 0 1 2 2v2\"/><path d=\"M5 9h2a2 2 0 0 0 2 -2v-2\"/>","player-skip-back":"<path d=\"M20 5v14l-12 -7l12 -7\"/><path d=\"M4 5l0 14\"/>","player-skip-forward":"<path d=\"M4 5v14l12 -7l-12 -7\"/><path d=\"M20 5l0 14\"/>","chevron-down":"<path d=\"M6 9l6 6l6 -6\"/>","movie":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M8 4l0 16\"/><path d=\"M16 4l0 16\"/><path d=\"M4 8l4 0\"/><path d=\"M4 16l4 0\"/><path d=\"M4 12l16 0\"/><path d=\"M16 8l4 0\"/><path d=\"M16 16l4 0\"/>","volume-off":"<path d=\"M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464\"/><path d=\"M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615\"/><path d=\"M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664\"/><path d=\"M3 3l18 18\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","mood-smile":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10l.01 0\"/><path d=\"M15 10l.01 0\"/><path d=\"M9.5 15a3.5 3.5 0 0 0 5 0\"/>","badge-cc":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M10 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/><path d=\"M17 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","background":"<path d=\"M4 8l4 -4\"/><path d=\"M14 4l-10 10\"/><path d=\"M4 20l16 -16\"/><path d=\"M20 10l-10 10\"/><path d=\"M20 16l-4 4\"/>","photo":"<path d=\"M15 8h.01\"/><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\"/><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\"/>","separator-vertical":"<path d=\"M12 4l0 16\"/><path d=\"M8 8l-4 4l4 4\"/><path d=\"M16 16l4 -4l-4 -4\"/>","zoom-in":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M7 10l6 0\"/><path d=\"M10 7l0 6\"/><path d=\"M21 21l-6 -6\"/>","filters":"<path d=\"M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0\"/><path d=\"M8 11a5 5 0 1 0 3.998 1.997\"/><path d=\"M12.002 19.003a5 5 0 1 0 3.998 -8.003\"/>","circles":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M2.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M13.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/>","color-filter":"<path d=\"M13.58 13.79c.27 .68 .42 1.43 .42 2.21c0 1.77 -.77 3.37 -2 4.46a5.93 5.93 0 0 1 -4 1.54c-3.31 0 -6 -2.69 -6 -6c0 -2.76 1.88 -5.1 4.42 -5.79\"/><path d=\"M17.58 10.21c2.54 .69 4.42 3.03 4.42 5.79c0 3.31 -2.69 6 -6 6a5.93 5.93 0 0 1 -4 -1.54\"/><path d=\"M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\"/>","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/><path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.6 8.6l10.4 10.4\"/><path d=\"M8.6 15.4l10.4 -10.4\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","music":"<path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M9 17v-13h10v13\"/><path d=\"M9 8h10\"/>","typography":"<path d=\"M4 20l3 0\"/><path d=\"M14 20l7 0\"/><path d=\"M6.9 15l6.9 0\"/><path d=\"M10.2 6.3l5.8 13.7\"/><path d=\"M5 20l6 -16l2 0l7 16\"/>","photo-plus":"<path d=\"M15 8h.01\"/><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4\"/><path d=\"M14 14l1 -1c.67 -.644 1.45 -.824 2.182 -.54\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","aspect-ratio":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M7 12v-3h3\"/><path d=\"M17 12v3h-3\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\"/><path d=\"M17.7 5a9 9 0 0 1 0 14\"/><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/>","crop":"<path d=\"M8 5v10a1 1 0 0 0 1 1h10\"/><path d=\"M5 8h10a1 1 0 0 1 1 1v10\"/>","replace":"<path d=\"M3 4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M15 16a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M21 11v-3a2 2 0 0 0 -2 -2h-6l3 3m0 -6l-3 3\"/><path d=\"M3 13v3a2 2 0 0 0 2 2h6l-3 -3m0 6l3 -3\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","arrow-left":"<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>","arrow-right":"<path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","arrows-horizontal":"<path d=\"M7 8l-4 4l4 4\"/><path d=\"M17 8l4 4l-4 4\"/><path d=\"M3 12l18 0\"/>","microphone":"<path d=\"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5\"/><path d=\"M5 10a7 7 0 0 0 14 0\"/><path d=\"M8 21l8 0\"/><path d=\"M12 17l0 4\"/>","check":"<path d=\"M5 12l5 5l10 -10\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>"};
+const EDIC={"arrow-up":"<path d=\"M12 5l0 14\"/><path d=\"M18 11l-6 -6\"/><path d=\"M6 11l6 -6\"/>","arrow-down":"<path d=\"M12 5l0 14\"/><path d=\"M18 13l-6 6\"/><path d=\"M6 13l6 6\"/>","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z\"/>","rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\"/>","flip-vertical":"<path d=\"M12 3l0 18\"/><path d=\"M16 7l0 10l5 0l-5 -10\"/><path d=\"M8 7l0 10l-5 0l5 -10\"/>","maximize":"<path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"/>","minimize":"<path d=\"M15 19v-2a2 2 0 0 1 2 -2h2\"/><path d=\"M15 5v2a2 2 0 0 0 2 2h2\"/><path d=\"M5 15h2a2 2 0 0 1 2 2v2\"/><path d=\"M5 9h2a2 2 0 0 0 2 -2v-2\"/>","player-skip-back":"<path d=\"M20 5v14l-12 -7l12 -7\"/><path d=\"M4 5l0 14\"/>","player-skip-forward":"<path d=\"M4 5v14l12 -7l-12 -7\"/><path d=\"M20 5l0 14\"/>","chevron-down":"<path d=\"M6 9l6 6l6 -6\"/>","movie":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M8 4l0 16\"/><path d=\"M16 4l0 16\"/><path d=\"M4 8l4 0\"/><path d=\"M4 16l4 0\"/><path d=\"M4 12l16 0\"/><path d=\"M16 8l4 0\"/><path d=\"M16 16l4 0\"/>","volume-off":"<path d=\"M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464\"/><path d=\"M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615\"/><path d=\"M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664\"/><path d=\"M3 3l18 18\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","mood-smile":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 10l.01 0\"/><path d=\"M15 10l.01 0\"/><path d=\"M9.5 15a3.5 3.5 0 0 0 5 0\"/>","badge-cc":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M10 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/><path d=\"M17 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\"/>","stack-2":"<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"/><path d=\"M4 12l8 4l8 -4\"/><path d=\"M4 16l8 4l8 -4\"/>","background":"<path d=\"M4 8l4 -4\"/><path d=\"M14 4l-10 10\"/><path d=\"M4 20l16 -16\"/><path d=\"M20 10l-10 10\"/><path d=\"M20 16l-4 4\"/>","photo":"<path d=\"M15 8h.01\"/><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\"/><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\"/>","separator-vertical":"<path d=\"M12 4l0 16\"/><path d=\"M8 8l-4 4l4 4\"/><path d=\"M16 16l4 -4l-4 -4\"/>","zoom-in":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M7 10l6 0\"/><path d=\"M10 7l0 6\"/><path d=\"M21 21l-6 -6\"/>","filters":"<path d=\"M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0\"/><path d=\"M8 11a5 5 0 1 0 3.998 1.997\"/><path d=\"M12.002 19.003a5 5 0 1 0 3.998 -8.003\"/>","circles":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M2.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M13.5 17a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/>","color-filter":"<path d=\"M13.58 13.79c.27 .68 .42 1.43 .42 2.21c0 1.77 -.77 3.37 -2 4.46a5.93 5.93 0 0 1 -4 1.54c-3.31 0 -6 -2.69 -6 -6c0 -2.76 1.88 -5.1 4.42 -5.79\"/><path d=\"M17.58 10.21c2.54 .69 4.42 3.03 4.42 5.79c0 3.31 -2.69 6 -6 6a5.93 5.93 0 0 1 -4 -1.54\"/><path d=\"M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"/>","chevron-left":"<path d=\"M15 6l-6 6l6 6\"/>","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>","arrow-forward-up":"<path d=\"M15 14l4 -4l-4 -4\"/><path d=\"M19 10h-11a4 4 0 1 0 0 8h1\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\"/>","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/><path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.6 8.6l10.4 10.4\"/><path d=\"M8.6 15.4l10.4 -10.4\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","music":"<path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M9 17v-13h10v13\"/><path d=\"M9 8h10\"/>","typography":"<path d=\"M4 20l3 0\"/><path d=\"M14 20l7 0\"/><path d=\"M6.9 15l6.9 0\"/><path d=\"M10.2 6.3l5.8 13.7\"/><path d=\"M5 20l6 -16l2 0l7 16\"/>","photo-plus":"<path d=\"M15 8h.01\"/><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4\"/><path d=\"M14 14l1 -1c.67 -.644 1.45 -.824 2.182 -.54\"/><path d=\"M16 19h6\"/><path d=\"M19 16v6\"/>","aspect-ratio":"<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"/><path d=\"M7 12v-3h3\"/><path d=\"M17 12v3h-3\"/>","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\"/><path d=\"M17.7 5a9 9 0 0 1 0 14\"/><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"/>","crop":"<path d=\"M8 5v10a1 1 0 0 0 1 1h10\"/><path d=\"M5 8h10a1 1 0 0 1 1 1v10\"/>","replace":"<path d=\"M3 4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M15 16a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M21 11v-3a2 2 0 0 0 -2 -2h-6l3 3m0 -6l-3 3\"/><path d=\"M3 13v3a2 2 0 0 0 2 2h6l-3 -3m0 6l3 -3\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","arrow-left":"<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>","arrow-right":"<path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/>","trash":"<path d=\"M4 7l16 0\"/><path d=\"M10 11l0 6\"/><path d=\"M14 11l0 6\"/><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>","arrows-horizontal":"<path d=\"M7 8l-4 4l4 4\"/><path d=\"M17 8l4 4l-4 4\"/><path d=\"M3 12l18 0\"/>","microphone":"<path d=\"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5\"/><path d=\"M5 10a7 7 0 0 0 14 0\"/><path d=\"M8 21l8 0\"/><path d=\"M12 17l0 4\"/>","check":"<path d=\"M5 12l5 5l10 -10\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>","send":"<path d=\"M10 14l11 -11\"/><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\"/>"};
 var EDREDO=[],EDTT='',EDTH=0;
 function edIco(n){return '<svg class="eic" viewBox="0 0 24 24" aria-hidden="true">'+(EDIC[n]||'')+'</svg>'}
 /* the message line is now a small note over the picture that fades after a few seconds */
@@ -4113,25 +4117,18 @@ function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL
 /* v112 Phone preview (test): the same project as the export, played by Media3 on the phone's chip (no text yet).
    It checks that a native preview is smooth on the phone before the Edit preview moves to it. */
 let PVL=[];
-async function edPvOpen(lay){lay=lay&&lay.path?lay:null;const why=m3Why();if(why){msg.textContent=(lay?'Two layers':'Phone preview')+': not for this project yet ('+why+').';return}
+async function edPvOpen(){const why=m3Why();if(why){msg.textContent='Phone preview: not for this project yet ('+why+').';return}
  try{au.pause()}catch(_){}try{edXPause()}catch(_){}
- try{msg.textContent=lay?'Opening two layers…':'Opening phone preview…';const FPS=30,dur=clLen(),N=Math.max(1,Math.round(dur*FPS)),OD=EDR==='orig'&&OF.w>0?xqOrig(720):[720,1280];
+ try{msg.textContent='Opening phone preview…';const FPS=30,dur=clLen(),N=Math.max(1,Math.round(dur*FPS)),OD=EDR==='orig'&&OF.w>0?xqOrig(720):[720,1280];
   PVL.forEach(h=>{try{h.remove()}catch(_){}});PVL=[];
   try{PVL.push(await BRN.addListener('pverr',e=>{msg.textContent='Phone preview error: '+(e&&e.e||'');bug('pv',e&&e.e)}));
    PVL.push(await BRN.addListener('pvready',e=>{try{perf('pvready',{ms:e&&e.ms||0,n:clList().length,layers:e&&e.layers||1,layer:e&&e.layer||''})}catch(_){}}));
    PVL.push(await BRN.addListener('pvclosed',()=>{msg.textContent=''}))}catch(_){}
   const J=m3Fx(N,FPS);if(J)await m3Put('fx.json',JSON.stringify(J));
   const d=$('bgv').duration||0,cl=m3Clips(dur).map(c=>Object.assign({},c,{d:d}));
-  const P={w:OD[0],h:OD[1],fps:FPS,clips:cl,fx:J?'fx.json':''};if(lay)P.layer={path:lay.path,s:.45};
-  await BRN.pvOpen(P);msg.textContent='';try{hit(lay?'ed_ly':'ed_pv')}catch(_){}
- }catch(e){msg.textContent=(lay?'Two layers':'Phone preview')+' failed: '+(e&&e.message||e);bug(lay?'ly':'pv',e&&e.message||e)}}
-/* v131 Two layers (test), step 1 of video over video: a second video from the gallery plays ON TOP of the project in the
-   phone preview (Media3 multi-sequence on the phone's chip, the way Google's Composition demo does picture-in-picture).
-   It only checks that two videos play smoothly together on the phone; nothing is saved and the timeline does not change. */
-function edLyPick(){const why=m3Why();if(why){msg.textContent='Two layers: not for this project yet ('+why+').';return}
- let i=$('edlyf');if(!i){i=document.createElement('input');i.type='file';i.id='edlyf';i.accept='video/*';i.hidden=true;document.body.appendChild(i)}
- i.onchange=e=>{const f=e&&e.target&&e.target.files&&e.target.files[0];if(!f)return;if(!f._np){msg.textContent='Two layers: choose the video from the app gallery.';return}edPvOpen({path:f._np})};
- try{i.value=''}catch(_){}i.click()}
+  const P={w:OD[0],h:OD[1],fps:FPS,clips:cl,fx:J?'fx.json':''},LY=lyM3(OD[0],OD[1],dur,EDR==='orig'&&OF.w>0?OF:null);if(LY.length)P.layers=LY;
+  await BRN.pvOpen(P);msg.textContent='';try{hit('ed_pv')}catch(_){}
+ }catch(e){msg.textContent='Phone preview failed: '+(e&&e.message||e);bug('pv',e&&e.message||e)}}
 function edSoon(n){msg.textContent=n+' is coming soon in Edit.';try{hit('ed_soon_'+n.toLowerCase())}catch(_){}}
 /* ===== v100 Edit assistant. The user writes a request (any language); the chat closes at once and the helper (a blue ball
    with a sound wave inside and four legs, the first design the user liked) jumps onto the timeline and thinks while the server
@@ -4728,7 +4725,7 @@ function edRemoveVideo(){if(!$('bgv').src){msg.textContent='There is no video to
  if(!confirm('Remove this video and all its clips? You can add another video after.'))return;
  try{au.pause()}catch(_){}try{edSnap()}catch(_){}
  const b=$('bgv');try{b.pause();b.removeAttribute('src');b.load()}catch(_){}try{$('vf').value=''}catch(_){}
- try{OVL.forEach(o=>{try{URL.revokeObjectURL(o.url)}catch(_){}});OVL=[];EDOSEL=-1;EFX=[];EDFSEL=-1}catch(_){}
+ try{OVL.forEach(o=>{lyFree(o);try{URL.revokeObjectURL(o.url)}catch(_){}});OVL=[];EDOSEL=-1;EFX=[];EDFSEL=-1}catch(_){}
  VOK=false;SH=[];SHK='';SHSEL=0;TRK=[];TRKK='';clList();CLSEL=-1;EDMSEL=false;
  try{$('vadj').hidden=true}catch(_){}
  try{if(SJ==10)ofFit(EDFILL?9:1,EDFILL?16:1);edCrop();etBtn();edBar();edTL()}catch(_){}
@@ -4788,23 +4785,102 @@ function edMuCut(m){if(curVid||!DUR)return;au.pause();const p=edPos(),len=CE-CS,
  else{if(Math.abs(len-n)<.05){msg.textContent='The music already ends with the video.';return}if(CS+n>DUR+.05){msg.textContent='The song is shorter than the video from here. Slide the music to an earlier part first.';return}edSnap();CE=Math.min(DUR,CS+Math.min(n,maxLen()));CUSER=1;try{clipUI()}catch(_){}edTL();edGo(Math.min(p,CE-CS-.05));msg.textContent='Music ends with the video ✓ ('+(CE-CS).toFixed(1)+' s)'}
  try{hit('ed_mcut')}catch(_){}}
 /* ---- images on top (layer) ---- */
-function edPickOvl(rep){let i=$('edof');if(!i){i=document.createElement('input');i.type='file';i.id='edof';i.accept='image/*';i.hidden=true;document.body.appendChild(i);
+function edPickOvl(rep){let i=$('edof');if(!i){i=document.createElement('input');i.type='file';i.id='edof';i.accept='video/*,image/*';i.hidden=true;document.body.appendChild(i);
   i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)edAddOvl(f,i._rep);i.value=''}}
  i._rep=rep;i.value='';i.click()}
-function edAddOvl(f,rep){const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=clLen()||5,th=edThumbOf(im,im.naturalWidth,im.naturalHeight);
-  if(rep&&OVL[EDOSEL]){const o=OVL[EDOSEL];try{URL.revokeObjectURL(o.url)}catch(_){}o.el=im;o.url=url;o.th=th}
+function edAddOvl(f,rep){if(lyIsVid(f))return edAddLy(f,rep);const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=clLen()||5,th=edThumbOf(im,im.naturalWidth,im.naturalHeight);
+  if(rep&&OVL[EDOSEL]&&!OVL[EDOSEL].v){const o=OVL[EDOSEL];try{URL.revokeObjectURL(o.url)}catch(_){}o.el=im;o.url=url;o.th=th}
+  else if(rep&&OVL[EDOSEL]){const p=OVL[EDOSEL];lyFree(p);OVL[EDOSEL]={el:im,url:url,th:th,x:p.x,y:p.y,w:p.w,r:p.r||0,op:p.op==null?1:p.op,o0:p.o0,o1:p.o1}}
   else{const o0=Math.min(edOut(),Math.max(0,n-1));OVL.push({el:im,url:url,th:th,x:OF.x+OF.w/2,y:OF.y+OF.h*.3,w:Math.round(OF.w*.42),o0:o0,o1:n});EDOSEL=OVL.length-1}
   CLSEL=-1;EDMSEL=false;edTL();msg.textContent='Image added ✓ Drag it on the video with one finger, pinch to resize.';try{hit('ed_ovl')}catch(_){}};
- im.onerror=()=>{msg.textContent='This image could not be opened. Try another file.'};im.src=url}
-function edOvl(){if(SJ!=10||!OVL.length)return;const n=clLen();if(!n||edPastNow())return;const t=OFFX?XT:edT(),o=((Math.max(0,t-(CS||0))%n)+n)%n;
- OVL.forEach((v,i)=>{if(o<v.o0||o>=v.o1)return;const iw=v.el.naturalWidth,ih=v.el.naturalHeight;if(!iw)return;const h=v.w*ih/iw;
-  c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4;c.drawImage(v.el,v.x-v.w/2,v.y-h/2,v.w,h);c.restore();
-  if(!OFFX&&EDON&&i===EDOSEL){c.save();c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(v.x-v.w/2-6,v.y-h/2-6,v.w+12,h+12);c.restore()}})}
-function edOvlTouch(){const v=cv,pts=new Map();let drag=null,pd=0,pw=0;const toC=e=>{const r=v.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+ im.onerror=()=>{try{URL.revokeObjectURL(url)}catch(_){}if(!f._lytry){f._lytry=1;edAddLy(f,rep);return}msg.textContent='This file could not be opened. Try another one.'};im.src=url}
+function edOvl(){if(SJ!=10||!OVL.length)return;const n=clLen();if(!n||edPastNow()){lyPauseAll();return}const t=OFFX?XT:edT(),o=((Math.max(0,t-(CS||0))%n)+n)%n;
+ const one=(v,i)=>{const on=o>=v.o0&&o<v.o1;let src=null,w=v.w,h;
+  if(v.v){if(!on){if(v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(M3OV)return;src=lyImg(v,v.a+(o-v.o0));h=w/(v.ar||1)}
+  else{if(!on)return;const iw=v.el.naturalWidth,ih=v.el.naturalHeight;if(!iw)return;src=v.el;h=w*ih/iw}
+  c.save();c.translate(v.x,v.y);if(v.r)c.rotate(v.r*Math.PI/180);c.globalAlpha=v.op==null?1:Math.max(0,Math.min(1,v.op));
+  if(src){if(!v.v){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}
+  else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(v.err?'⚠':('Preparing… '+(v.pp||0)+'%'),0,0)}
+  if(!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}
+  c.restore()};
+ OVL.forEach((v,i)=>{if(v.v)one(v,i)});OVL.forEach((v,i)=>{if(!v.v)one(v,i)})}
+/* ===== v133 Overlay (video over video), like CapCut's Overlay: a video or photo on its own lane above the main video,
+   placed at the red line; drag it on the video, pinch to resize, turn with two fingers; opacity, order, copy, trim, slide.
+   Preview in the app: small JPEG pictures made once by the phone's own decoder (native lyProxy), because a WebView on some
+   phones cannot play a 2nd video at once (P20). In a browser: a hidden muted <video> kept in step.
+   Save in the app: Media3 draws every layer at full quality on the phone's chip (multi-sequence Composition, lyM3);
+   otherwise the page draws the same pictures frame by frame (lyXFrame). Videos are drawn under photos, both under the text. */
+var LYL=null;
+function lyIsVid(f){return /^video\//.test(f&&f.type||'')||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f&&f.name||'')}
+function lyLH(){const k=OVL.length;return k<=4?24:Math.max(14,Math.floor(96/k))}
+function lyFree(o){if(!o||!o.v)return;try{if(o.vd){o.vd.pause();o.vd.removeAttribute('src');o.vd.load()}}catch(_){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(_){}o.ic=new Map();o.gone=1}
+function lyPauseAll(){OVL.forEach(v=>{if(v.v&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}})}
+async function edAddLy(f,rep){const n=clLen()||5,old=rep&&OVL[EDOSEL]?OVL[EDOSEL]:null;
+ const o={v:1,id:'l'+Date.now().toString(36)+Math.floor(Math.random()*1e3),file:f,path:f._np||'',x:old?old.x:OF.x+OF.w/2,y:old?old.y:OF.y+OF.h/2,w:old?old.w:Math.round(OF.w*.5),ar:old&&old.v?old.ar:9/16,
+  r:old?old.r||0:0,op:old?(old.op==null?1:old.op):1,o0:old?old.o0:Math.min(edOut(),Math.max(0,n-.5)),o1:old?old.o1:n,a:0,d:0,px:null,pp:0,ic:new Map(),last:null,th:null};
+ if(old){lyFree(old);OVL[EDOSEL]=o}else{OVL.push(o);EDOSEL=OVL.length-1}
+ CLSEL=-1;EDMSEL=false;EDFSEL=-1;edTL();au.pause();msg.textContent='Preparing the video layer…';try{hit('ed_lyadd')}catch(_){}
+ const ok=()=>{if(o.gone)return;o.o1=Math.min(clLen()||n,o.o0+Math.max(.3,o.d||n));if(o.o1<=o.o0+.05)o.o0=Math.max(0,o.o1-Math.min(o.d||1,o.o1));edTL();
+  msg.textContent='Video added ✓ Drag it on the video, pinch to resize, turn with two fingers.'};
+ if(NAT&&BRN&&BRN.lyProxy&&o.path){try{
+   if(!LYL)LYL=await BRN.addListener('lyprog',e=>{const v=OVL.find(x=>x.id===(e&&e.id));if(v&&!v.px){v.pp=e.p||0;const el=document.querySelector('#edtl .eov[data-i="'+OVL.indexOf(v)+'"] span');if(el)el.textContent='Video '+(OVL.indexOf(v)+1)+' · '+v.pp+'%'}});
+   const r=await BRN.lyProxy({path:o.path,id:o.id,fps:30,long:640});if(o.gone)return;
+   o.px={dir:r.dir,n:r.n,t:r.t||[],w:r.w,h:r.h};o.ar=r.w/r.h;o.d=+r.dur||((r.t||[]).slice(-1)[0]||1);
+   const im=new Image();im.onload=()=>{o.th=edThumbOf(im,im.naturalWidth,im.naturalHeight);o.last=im;edTL()};im.src=lyU(o,0);
+   try{perf('lyproxy',{ms:r.ms,n:r.n,w:r.w,h:r.h,d:+(+o.d).toFixed(1),dec:r.dec||''})}catch(_){}ok();return}
+  catch(e){bug('ly',e&&e.message||e)}}
+ /* browser (or no phone pictures): a hidden muted video element */
+ o.url=URL.createObjectURL(f);const vd=document.createElement('video');vd.muted=true;vd.playsInline=true;vd.preload='auto';vd.setAttribute('playsinline','');
+ vd.onloadedmetadata=()=>{o.ar=(vd.videoWidth||9)/(vd.videoHeight||16);o.d=vd.duration||1;o.vd=vd;ok()};
+ vd.onloadeddata=()=>{try{o.th=edThumbOf(vd,vd.videoWidth,vd.videoHeight);edTL()}catch(_){}};
+ vd.onerror=()=>{o.err=1;msg.textContent='This video could not be opened. Try another file.';edTL()};vd.src=o.url;try{vd.load()}catch(_){}}
+function lyU(o,i){return Capacitor.convertFileSrc(o.px.dir+'/'+i+'.jpg')}
+function lyIdx(o,st){const T=o.px.t;let lo=0,hi=T.length-1,k=0;while(lo<=hi){const m=(lo+hi)>>1;if(T[m]<=st+.001){k=m;lo=m+1}else hi=m-1}return k}
+function lyGet(o,i){let im=o.ic.get(i);if(!im){im=new Image();im.decoding='async';im.src=lyU(o,i);o.ic.set(i,im);
+  if(o.ic.size>40){for(const k of o.ic.keys()){if(Math.abs(k-i)>20){o.ic.delete(k);if(o.ic.size<=30)break}}}}return im}
+const lyOk=im=>im&&im.complete&&im.naturalWidth>0;
+/* the picture of layer o at its source time st (seconds) */
+function lyImg(o,st){
+ if(o.px){const i=lyIdx(o,st),im=lyGet(o,i);if(!OFFX)for(let k=1;k<=6&&i+k<o.px.n;k++)lyGet(o,i+k);
+  if(lyOk(im)){o.last=im;return im}for(let k=1;k<=4&&i-k>=0;k++){const p=o.ic.get(i-k);if(lyOk(p))return p}return o.last}
+ const vd=o.vd;if(!vd)return null;if(!OFFX){const play=!au.paused,df=vd.currentTime-st;
+  if(play){if(vd.paused)vd.play().catch(()=>{});if(Math.abs(df)>.3&&!vd.seeking)try{vd.currentTime=st}catch(_){}}
+  else{if(!vd.paused)vd.pause();if(Math.abs(df)>.04&&!vd.seeking)try{vd.currentTime=st}catch(_){}}}
+ return vd.readyState>=2?vd:(o.last||null)}
+/* old-way save: make sure each visible layer has the exact picture of this frame before the page draws it */
+async function lyXFrame(){const n=clLen();if(!n)return;const o=((Math.max(0,XT-(CS||0))%n)+n)%n;if(XT-(CS||0)>=n)return;
+ for(const v of OVL){if(!v.v||o<v.o0||o>=v.o1)continue;const st=v.a+(o-v.o0);
+  if(v.px){const im=lyGet(v,lyIdx(v,st));if(!lyOk(im))await new Promise(r=>{const t=setTimeout(r,4000);im.addEventListener('load',()=>{clearTimeout(t);r()},{once:true});im.addEventListener('error',()=>{clearTimeout(t);r()},{once:true})});if(lyOk(im))v.last=im}
+  else if(v.vd){const vd=v.vd;try{vd.pause()}catch(_){}if(Math.abs(vd.currentTime-st)>.002){await new Promise(r=>{const t=setTimeout(r,4000);vd.addEventListener('seeked',()=>{clearTimeout(t);r()},{once:true});try{vd.currentTime=st}catch(_){clearTimeout(t);r()}})}}}}
+/* the layers for Media3, in output pixels; R = the part of the canvas that is saved (Original format) or the whole canvas */
+function lyM3(Wo,Hq,dur,R){R=R||{x:0,y:0,w:W,h:H};const n=clLen(),out=[];
+ OVL.forEach(v=>{if(!v.v||!v.path)return;const t0=Math.max(0,v.o0),t1=Math.min(v.o1,n,dur);if(t1<=t0+.02)return;
+  out.push({path:v.path,a:+(v.a||0).toFixed(4),d:+(+v.d||0).toFixed(3),t0:+t0.toFixed(4),t1:+t1.toFixed(4),total:+(+dur).toFixed(4),
+   cx:+((v.x-R.x)/R.w*Wo).toFixed(2),cy:+((v.y-R.y)/R.h*Hq).toFixed(2),pw:+(v.w/R.w*Wo).toFixed(2),ph:+((v.w/(v.ar||1))/R.h*Hq).toFixed(2),r:+(v.r||0),op:v.op==null?1:+v.op})});
+ return out}
+function lyCopy(){const o=OVL[EDOSEL];if(!o)return;const n=clLen()||5,len=o.o1-o.o0;let c_;
+ if(o.v){c_=Object.assign({},o,{id:o.id,ic:o.ic,vd:null,url:null,last:o.last});if(o.vd){c_.url=URL.createObjectURL(o.file);const vd=document.createElement('video');vd.muted=true;vd.playsInline=true;vd.preload='auto';vd.src=c_.url;c_.vd=vd}}
+ else c_=Object.assign({},o);c_.x=Math.min(W,o.x+30);c_.y=Math.min(H,o.y+30);c_.o0=Math.min(Math.max(0,n-.3),o.o0);c_.o1=Math.min(n,c_.o0+len);
+ OVL.splice(EDOSEL+1,0,c_);EDOSEL++;edTL();msg.textContent='Copied ✓ The copy is on top.'}
+function lyOrder(d){const i=EDOSEL,j=i+d;if(j<0||j>=OVL.length)return;const t=OVL[i];OVL[i]=OVL[j];OVL[j]=t;EDOSEL=j;edTL();
+ msg.textContent=d>0?'Moved forward ✓':'Moved backward ✓'+(OVL.some(v=>v.v)&&OVL.some(v=>!v.v)?' (photos always stay above videos)':'')}
+/* long press on the selected lane, then slide: the layer moves in time (keeps its length) */
+function lyDrag(el,i){let T=null,tm=0;el.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('eh'))return;const id=e.pointerId;clearTimeout(tm);T=null;el._x=e.clientX;
+  tm=setTimeout(()=>{const v=OVL[i];if(!v)return;au.pause();T={x0:el._x,o0:v.o0,o1:v.o1};EDDRAG={kind:'ob'};el._drag=true;el.classList.add('grab');try{el.setPointerCapture(id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}msg.textContent='Now slide left or right to move it in time.'},380)});
+ el.addEventListener('pointermove',e=>{if(!T){if(Math.abs(e.clientX-(el._x||0))>10)clearTimeout(tm);return}e.preventDefault();const v=OVL[i];if(!v)return;const n=clLen(),len=T.o1-T.o0;
+  let a=T.o0+(e.clientX-T.x0)/edPPS();a=Math.max(0,Math.min(Math.max(0,n-len),a));v.o0=a;v.o1=a+len;el.style.left=(EDW/2+a*edPPS())+'px';msg.textContent=(v.v?'Video ':'Image ')+(i+1)+': '+edFmt(v.o0)+' → '+edFmt(v.o1)});
+ el.addEventListener('touchmove',e=>{if(T&&e.cancelable)e.preventDefault()},{passive:false});
+ const up=()=>{clearTimeout(tm);if(!T)return;T=null;EDDRAG=null;el.classList.remove('grab');setTimeout(()=>{el._drag=false},80);edTL();try{hit('ed_lymove')}catch(_){}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+function edOvlTouch(){const v=cv,pts=new Map();let drag=null,pd=0,pw=0,ra=0,rl=0,racc=0,r0=0,rOn=false,rSnap=null;const toC=e=>{const r=v.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
  v.addEventListener('pointerdown',e=>{if(!EDON||SJ!=10||EDOSEL<0||!OVL[EDOSEL])return;const o=OVL[EDOSEL];e.stopImmediatePropagation();e.preventDefault();au.pause();pts.set(e.pointerId,toC(e));try{v.setPointerCapture(e.pointerId)}catch(_){}
-  if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);pw=o.w;drag=null}else{const p=toC(e);drag={x:p[0],y:p[1],ox:o.x,oy:o.y}}},true);
+  if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);pw=o.w;drag=null;ra=Math.atan2(b[1]-a[1],b[0]-a[0]);rl=ra;racc=0;r0=o.r||0;rOn=false}else{const p=toC(e);drag={x:p[0],y:p[1],ox:o.x,oy:o.y}}},true);
  v.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=OVL[EDOSEL];if(!o)return;e.stopImmediatePropagation();e.preventDefault();pts.set(e.pointerId,toC(e));
-  if(pts.size===2&&pd>0){const[a,b]=[...pts.values()];o.w=Math.max(60,Math.min(W*1.5,pw*Math.hypot(a[0]-b[0],a[1]-b[1])/pd))}else if(drag){const p=toC(e);o.x=Math.max(0,Math.min(W,drag.ox+p[0]-drag.x));o.y=Math.max(0,Math.min(H,drag.oy+p[1]-drag.y))}},true);
+  if(pts.size===2&&pd>0){const[a,b]=[...pts.values()];o.w=Math.max(40,Math.min(W*3,pw*Math.hypot(a[0]-b[0],a[1]-b[1])/pd));
+   /* two-finger turn: only the small change of each move is added (passes 360 and keeps its direction), starts after 8 degrees so a pinch does not tilt */
+   const an=Math.atan2(b[1]-a[1],b[0]-a[0]);let dA=an-rl;if(dA>Math.PI)dA-=2*Math.PI;if(dA<-Math.PI)dA+=2*Math.PI;rl=an;racc+=dA*180/Math.PI;if(!rOn&&Math.abs(racc)>8)rOn=true;
+   if(rOn){let r=r0+racc;const m=Math.round(r/90)*90;const sn=Math.abs(r-m)<4;if(sn)r=m;if(sn&&rSnap!==m){try{hapt()}catch(_){}}rSnap=sn?m:null;o.r=Math.round(r*10)/10;msg.textContent='Turn '+Math.round(o.r)+'°'}}else if(drag){const p=toC(e);o.x=Math.max(0,Math.min(W,drag.ox+p[0]-drag.x));o.y=Math.max(0,Math.min(H,drag.oy+p[1]-drag.y))}},true);
  const up=e=>{if(!pts.has(e.pointerId))return;e.stopImmediatePropagation();pts.delete(e.pointerId);if(pts.size<2)pd=0;if(!pts.size)drag=null};v.addEventListener('pointerup',up,true);v.addEventListener('pointercancel',up,true)}
 /* ---- drawing the rows ---- */
 function edStrip(cn,q,pps){const wpx=Math.max(4,cW(q)*pps),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.min(8000,Math.round(wpx*dp)),H_=Math.round(48*dp);
@@ -4819,7 +4895,7 @@ function edWave(cn,wpx){const dp=Math.min(2,window.devicePixelRatio||1),W_=Math.
 function edTL(){const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML='';if(ph)tl.appendChild(ph);const bv=$('bgv'),d=clDur();edHook();
  if(!bv.src||!d){if(ph)ph.style.display='none';tl.style.height='';const a=document.createElement('label');a.className='add';a.setAttribute('for','vf');a.textContent=bv.src?'Loading…':'＋ Add your video';a.addEventListener('click',()=>{try{$('vf').value=''}catch(_){}});tl.appendChild(a);edBar();edTH();EDSIG=edSig();return}
  if(ph)ph.style.display='';const L=clList(),sc=document.createElement('div');sc.id='edsc';const tk=document.createElement('div');tk.id='edtk';sc.appendChild(tk);tl.insertBefore(sc,ph);
- tl.style.height=(84+(OVL.length?24:0)+(EFX.length?24:0))+'px';
+ const LH=lyLH();tl.style.height=(84+OVL.length*LH+(EFX.length?24:0))+'px';
  L.forEach((q,k)=>{const el=document.createElement('div');el.className='ecl'+(k===CLSEL?' on':'');el.dataset.k=k;const cn=document.createElement('canvas');el.appendChild(cn);
   const bd=document.createElement('span');bd.className='ebn';bd.textContent=k+1;el.appendChild(bd);
   const bt=document.createElement('span');bt.className='ebt';bt.textContent=((q.sp||1)!==1?(q.sp+'x · '):'')+cW(q).toFixed(1)+'s';el.appendChild(bt);
@@ -4832,10 +4908,11 @@ function edTL(){const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML
   mu.onclick=e=>{if(e.target.classList.contains('eh')||mu._drag)return;EDMSEL=!EDMSEL;CLSEL=-1;EDOSEL=-1;EDFSEL=-1;EDSUB='';edTL()};
   if(EDMSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;mu.appendChild(h);edHandle(h,'m',0,s_)});edMuDrag(mu)}}
  OVL.forEach((o,i)=>{const el=document.createElement('div');el.className='eov'+(i===EDOSEL?' on':'');el.dataset.i=i;if(o.th){const im=document.createElement('canvas');im.width=40;im.height=40;im.getContext('2d').drawImage(o.th,0,0,40,40);el.appendChild(im)}
-  const sp=document.createElement('span');sp.textContent='Image '+(i+1);el.appendChild(sp);
-  if(i===EDOSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'o',i,s_)})}
-  el.onclick=e=>{if(e.target.classList.contains('eh'))return;EDOSEL=EDOSEL===i?-1:i;EDFSEL=-1;CLSEL=-1;EDMSEL=false;EDSUB='';edTL()};tk.appendChild(el)});
- const fy=OVL.length?107:83;EFX.forEach((e,i)=>{const el=document.createElement('div');el.className='efx'+(i===EDFSEL?' on':'');el.dataset.i=i;el.style.top=fy+'px';const sp=document.createElement('span');sp.textContent='✦ '+(FXL[e.f]?FXL[e.f][0]:'Effect');el.appendChild(sp);
+  if(o.v)el.classList.add('vid');el.style.top=(83+i*LH)+'px';el.style.height=(LH-4)+'px';
+  const sp=document.createElement('span');sp.textContent=(o.v?'Video ':'Image ')+(i+1)+(o.v&&!o.px&&!o.vd&&!o.err?' · '+(o.pp||0)+'%':'')+(o.err?' ⚠':'');el.appendChild(sp);
+  if(i===EDOSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'o',i,s_)});lyDrag(el,i)}
+  el.onclick=e=>{if(e.target.classList.contains('eh')||el._drag)return;EDOSEL=EDOSEL===i?-1:i;EDFSEL=-1;CLSEL=-1;EDMSEL=false;EDSUB='';edTL()};tk.appendChild(el)});
+ const fy=83+OVL.length*LH;EFX.forEach((e,i)=>{const el=document.createElement('div');el.className='efx'+(i===EDFSEL?' on':'');el.dataset.i=i;el.style.top=fy+'px';const sp=document.createElement('span');sp.textContent='✦ '+(FXL[e.f]?FXL[e.f][0]:'Effect');el.appendChild(sp);
   if(i===EDFSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'f',i,s_)})}
   el.onclick=ev=>{if(ev.target.classList.contains('eh'))return;CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EDFSEL===i?-1:i;EDSUB='';edTL()};tk.appendChild(el)});
  const se=document.createElement('div');se.id='edse';tk.appendChild(se);
@@ -4862,7 +4939,7 @@ function edLay(draw,o){const tl=$('edtl'),sc=$('edsc'),tk=$('edtk');if(!tl||!sc|
 /* white handles: c = video clip (trim), m = music (start/end of the song part), o = image on top (when it shows) */
 function edHandle(h,kind,k,side){h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();au.pause();
   const T={kind:kind,k:k,side:side,x0:e.clientX,t:0,snap:JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src})};
-  if(kind==='c'){T.L=edCopyL();T.a0=T.L[k].a;T.b0=T.L[k].b;EDTRIM=T}else{if(kind==='m'){T.cs=CS;T.ce=CE}else{const v=kind==='f'?EFX[k]:OVL[k];T.o0=v.o0;T.o1=v.o1}EDDRAG=T}
+  if(kind==='c'){T.L=edCopyL();T.a0=T.L[k].a;T.b0=T.L[k].b;EDTRIM=T}else{if(kind==='m'){T.cs=CS;T.ce=CE}else{const v=kind==='f'?EFX[k]:OVL[k];T.o0=v.o0;T.o1=v.o1;T.a0=v.a||0}EDDRAG=T}
   try{h.setPointerCapture(e.pointerId)}catch(_){}});
  h.addEventListener('pointermove',e=>{const T=kind==='c'?EDTRIM:EDDRAG;if(!T||T.k!==k||T.kind!==kind)return;e.preventDefault();const pps=edPPS(),dt=(e.clientX-T.x0)/pps;
   if(kind==='c'){const q=T.L[k],sp=q.sp||1,src=q.src||0,d=srcDur(src)||q.b,S=SRCS[src];
@@ -4874,7 +4951,7 @@ function edHandle(h,kind,k,side){h.addEventListener('pointerdown',e=>{e.stopProp
    msg.textContent='Clip '+(k+1)+': '+cW(q).toFixed(1)+' s'+(S&&S.t==='i'?'':'  ('+edFmt(q.a)+' → '+edFmt(q.b)+')')}
   else if(kind==='m'){const ml=maxLen();if(side==='l'){CS=Math.max(0,Math.min(T.ce-.5,T.cs+dt));if(CE-CS>ml)CS=CE-ml}else{CE=Math.min(DUR||T.ce,Math.max(T.cs+.5,T.ce+dt));if(CE-CS>ml)CE=CS+ml}
    CUSER=1;HKA=0;try{clipUI()}catch(_){}edLay(1);msg.textContent='Music: '+edFmt(CS)+' → '+edFmt(CE)+' ('+(CE-CS).toFixed(1)+' s)'}
-  else{const v=kind==='f'?EFX[k]:OVL[k],n=clLen();if(side==='l')v.o0=Math.max(0,Math.min(T.o1-.3,T.o0+dt));else v.o1=Math.min(n,Math.max(T.o0+.3,T.o1+dt));edLay(0,side==='l'?v.o0:v.o1-.05);msg.textContent=(kind==='f'?(FXL[v.f]?FXL[v.f][0]:'Effect'):'Image '+(k+1)+': shows')+' '+edFmt(v.o0)+' → '+edFmt(v.o1)}});
+  else{const v=kind==='f'?EFX[k]:OVL[k],n=clLen(),vid=kind==='o'&&v.v;if(side==='l'){v.o0=Math.max(vid?Math.max(0,T.o0-T.a0):0,Math.min(T.o1-.3,T.o0+dt));if(vid)v.a=Math.max(0,T.a0+(v.o0-T.o0))}else v.o1=Math.min(vid&&v.d?Math.min(n,v.o0+v.d-(v.a||0)):n,Math.max(T.o0+.3,T.o1+dt));edLay(0,side==='l'?v.o0:v.o1-.05);msg.textContent=(kind==='f'?(FXL[v.f]?FXL[v.f][0]:'Effect'):(vid?'Video ':'Image ')+(k+1)+': shows')+' '+edFmt(v.o0)+' → '+edFmt(v.o1)}});
  const up=()=>{const T=kind==='c'?EDTRIM:EDDRAG;if(!T||T.k!==k||T.kind!==kind)return;
   if(kind==='c'){EDTRIM=null;const q=T.L[k];if(JSON.stringify(T.L)!==JSON.stringify(JSON.parse(T.snap).cl)){EDREDO=[],EDUNDO.push(T.snap);if(EDUNDO.length>40)EDUNDO.shift();try{hit('ed_trim')}catch(_){}}edSet(T.L);edGo(side==='l'?clStart(k):clStart(k)+cW(q)-.05)}
   else if(kind==='m'){EDDRAG=null;if(CS!==T.cs||CE!==T.ce){EDREDO=[],EDUNDO.push(T.snap)}edTL();edGo(side==='l'?0:Math.max(0,CE-CS-.05))}
@@ -4900,7 +4977,9 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(EDFSEL>=0&&EFX[EDFSEL]){sel=true;const E=EFX[EDFSEL];bt('edfk','gauge','Strength',sub('fk'),{on:EDSUB==='fk'});bt('edfr','replace','Replace',()=>edShow('fx'));
   bt('edfc','copy','Copy',()=>{const d_=E.o1-E.o0,n=clLen(),c_=Object.assign({},E);c_.o0=Math.max(0,Math.min(E.o1,n-d_));c_.o1=Math.min(n,c_.o0+d_);EFX.push(c_);EDFSEL=EFX.length-1;edTL();msg.textContent='Effect copied ✓'});
   bt('edfd','trash','Delete',()=>{EFX.splice(EDFSEL,1);EDFSEL=-1;EDSUB='';edTL();msg.textContent='Effect removed ✓'},{red:1})}
- else if(EDOSEL>=0&&OVL[EDOSEL]){sel=true;bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];try{URL.revokeObjectURL(o.url)}catch(_){}EDOSEL=-1;EDFSEL=-1;edTL();msg.textContent='Image removed ✓'},{red:1})}
+ else if(EDOSEL>=0&&OVL[EDOSEL]){sel=true;const O=OVL[EDOSEL];bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});bt('edocp','copy','Copy',lyCopy);
+  if(EDOSEL<OVL.length-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(EDOSEL>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
+  bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);try{URL.revokeObjectURL(o.url)}catch(_){}EDOSEL=-1;EDFSEL=-1;EDSUB='';edTL();msg.textContent=(o.v?'Video':'Image')+' removed ✓'},{red:1})}
  else if(has&&CLSEL>=0&&L[CLSEL]){sel=true;const q=L[CLSEL],S=SRCS[q.src||0],img=!!(S&&S.t==='i');
   bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});if(!img)bt('edsp','gauge','Speed '+(q.sp||1)+'x',sub('sp'),{on:EDSUB==='sp'});if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
   if(!(q.src||0))bt('edzm2','zoom-in','Zoom',()=>{if($('bgv').src)openVA()});bt('edrp','replace','Replace',()=>edPickMedia(true));bt('edcp','copy','Copy',edCopy);
@@ -4908,7 +4987,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
  else if(has){bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edauto','separator-vertical',ASBUSY?'Finding…':'Auto split',edAutoSplit,{dis:ASBUSY});bt('edadd','plus','Add',()=>edPickMedia(false));
   bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edlk','color-filter','Look',()=>{LKSC=-1;edShow('lk')});bt('edfx','star','Effects',()=>{EDFSEL=-1;edShow('fx')});
-  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>edPickOvl(false));bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen){bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1});bt('edly','movie','Two layers',edLyPick,{test:1})}}
+  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>edPickOvl(false));bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1})}
  else{bt('edadv','plus','Add video',()=>{try{$('vf').value=''}catch(_){}$('vf').click()});bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
  r.innerHTML='';const mk=(id,ic,tx,fn,o)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='eti'+(o.tf?' etf':'')+(o.red?' red':'')+(o.on?' on':'')+(o.bk?' ebk':'');b.innerHTML=edIco(ic)+'<span></span>'+(o.soon?'<i class="esn">Soon</i>':'')+(o.test?'<i class="esn">Test</i>':'');b.querySelector('span').textContent=tx;if(o.soon)b.classList.add('soon');b.disabled=!!o.dis;b.onclick=fn;r.appendChild(b)};
  if(sel)mk('edbk','chevron-left','Back',()=>{CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';edTL();edBar()},{bk:1});
@@ -4916,6 +4995,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  sb.innerHTML='';sb.hidden=!EDSUB;
  if(EDSUB==='sp'&&CLSEL>=0&&L[CLSEL]){[.5,1,1.5,2,3].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v+'x';b.className=(L[CLSEL].sp||1)===v?'on':'';b.onclick=()=>{edSpeed(v)};sb.appendChild(b)})}
  else if(EDSUB==='mo'&&CLSEL>=0&&L[CLSEL]){[['← Earlier',-1,CLSEL<1],['Later →',1,CLSEL>=L.length-1]].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];b.disabled=x[2];b.onclick=()=>edMoveC(x[1]);sb.appendChild(b)})}
+ else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((E.k==null?.8:E.k)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{E.k=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='mv'&&EDMSEL)||(EDSUB==='vv'&&CLSEL>=0)){const isM=EDSUB==='mv',lb=document.createElement('span');lb.textContent=isM?'Music':'Video sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((isM?EDMUV:edVV())*100);
   const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{const v=(+i.value)/100;if(isM)EDMUV=v;else EDVV=v;try{edMute($('bgv'))}catch(_){}pc.textContent=i.value+'%'};

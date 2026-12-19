@@ -125,7 +125,14 @@ public class BeatReelPlugin extends Plugin {
         final File dir = m3Dir();
         final int w = call.getInt("w", 1080), h = call.getInt("h", 1920), kbps = call.getInt("kbps", 12000);
         final int fps = call.getInt("fps", 30);
-        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false);
+        // v133 Overlay: video layers on top of the main video. Look, effects, transitions and keyframes then belong to the
+        // main picture only (like the page draws them: main video -> look/effects -> layers -> text), so they move to the clips.
+        final JSArray lys = call.getArray("layers");
+        final boolean hasLy = lys != null && lys.length() > 0;
+        java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
+        final String fxName0 = call.getString("fx", "");
+        if (fxName0 != null && !fxName0.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName0))));
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false, hasLy ? mainFx : null);
         // text layer: PNG pictures, each one shown from its frame number until the next one
         JSArray ov = call.getArray("ovl");
         final int n = ov == null ? 0 : ov.length();
@@ -134,8 +141,7 @@ public class BeatReelPlugin extends Plugin {
         for (int i = 0; i < n; i++) { org.json.JSONObject o = ov.getJSONObject(i); ovF[i] = o.getInt("f"); ovN[i] = o.getString("n"); }
         java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
         // v110: looks, effects and transitions (our own GLSL, sent by the page), before the text layer
-        final String fxName = call.getString("fx", "");
-        if (fxName != null && !fxName.isEmpty()) brAddFx(comp, new org.json.JSONObject(brRead(new File(dir, fxName))));
+        if (!hasLy) comp.addAll(mainFx);
         if (n > 0) {
             androidx.media3.effect.BitmapOverlay bo = new androidx.media3.effect.BitmapOverlay() {
                 int cur = -1; Bitmap bmp;
@@ -155,10 +161,7 @@ public class BeatReelPlugin extends Plugin {
             };
             comp.add(new androidx.media3.effect.OverlayEffect(com.google.common.collect.ImmutableList.of(bo)));
         }
-        androidx.media3.transformer.EditedMediaItemSequence seq = new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build();
-        androidx.media3.transformer.Composition composition = new androidx.media3.transformer.Composition.Builder(com.google.common.collect.ImmutableList.of(seq))
-            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)))
-            .build();
+        androidx.media3.transformer.Composition composition = m3Compose(items, lys, w, h, false, comp);
         final File vOut = new File(dir, "m3_video.mp4");
         vOut.delete();
         final String aacName = call.getString("aac", "");
@@ -1168,7 +1171,7 @@ public class BeatReelPlugin extends Plugin {
 
     /** the clips as Media3 items (shared by the export and the phone preview). The preview player needs each
      *  item's duration BEFORE clipping (d, in seconds, from the page; read from the file if missing). */
-    private java.util.List<androidx.media3.transformer.EditedMediaItem> m3Items(JSArray clips, int w, int h, boolean forPlayer) throws Exception {
+    private java.util.List<androidx.media3.transformer.EditedMediaItem> m3Items(JSArray clips, int w, int h, boolean forPlayer, java.util.List<androidx.media3.common.Effect> extraFx) throws Exception {
         java.util.List<androidx.media3.transformer.EditedMediaItem> items = new ArrayList<>();
         java.util.HashMap<String, Long> durs = new java.util.HashMap<>();
         for (int i = 0; i < clips.length(); i++) {
@@ -1203,12 +1206,251 @@ public class BeatReelPlugin extends Plugin {
             // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
             if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
             fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
+            if (extraFx != null) fx.addAll(extraFx);
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));
             if (forPlayer && durMs > 0) eb.setDurationUs(durMs * 1000);
             items.add(eb.build());
         }
         return items;
+    }
+
+    // ===== v133 Overlay (video over video), like CapCut's Overlay: each layer is its own video sequence in the Composition
+    // (Media3 multi-sequence = official picture-in-picture, same for the preview player and the save). Every layer sequence
+    // covers the whole timeline: gap, the clip, gap (gaps are blank frames, hidden with alpha 0); the FIRST sequence is drawn
+    // on top and leads the timing, the main video is the LAST one (background). Each layer is resized to its exact pixel size
+    // on the picture (Presentation) and placed with OverlaySettings per frame time: centre, rotation, opacity, shown only
+    // between its start and end. Page sends layers bottom -> top, in output pixels: cx, cy (centre), pw, ph, r (degrees,
+    // clockwise like the canvas), op (0..1), t0, t1 (timeline s), a (source start s), d (source length s), total (timeline s).
+    private androidx.media3.transformer.Composition m3Compose(java.util.List<androidx.media3.transformer.EditedMediaItem> items, JSArray lys,
+            final int w, final int h, boolean forPlayer, java.util.List<androidx.media3.common.Effect> comp) throws Exception {
+        java.util.List<androidx.media3.transformer.EditedMediaItemSequence> seqs = new ArrayList<>();
+        final int nL = lys == null ? 0 : lys.length();
+        final long[] t0 = new long[nL], t1 = new long[nL];
+        final float[] ax = new float[nL], ay = new float[nL], rot = new float[nL], al = new float[nL];
+        for (int j = nL - 1; j >= 0; j--) {
+            org.json.JSONObject L = lys.getJSONObject(j);
+            int i = nL - 1 - j; // top first
+            String p = L.getString("path");
+            Uri u = p.startsWith("content:") || p.startsWith("file:") ? Uri.parse(p) : Uri.fromFile(new File(p));
+            long total = Math.round(L.getDouble("total") * 1e6);
+            long s0 = Math.max(0, Math.round(L.getDouble("t0") * 1e6)), s1 = Math.min(total, Math.round(L.getDouble("t1") * 1e6));
+            long a = Math.round(L.optDouble("a", 0) * 1000), len = Math.max(1, (s1 - s0) / 1000);
+            int pw = Math.max(2, (int) Math.round(L.getDouble("pw")) & ~1), ph = Math.max(2, (int) Math.round(L.getDouble("ph")) & ~1);
+            t0[i] = s0; t1[i] = s1;
+            ax[i] = (float) (L.getDouble("cx") / w * 2 - 1); ay[i] = (float) (1 - L.getDouble("cy") / h * 2);
+            rot[i] = (float) -L.optDouble("r", 0); al[i] = (float) Math.max(0, Math.min(1, L.optDouble("op", 1)));
+            androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
+                .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(a).setEndPositionMs(a + len).build()).build();
+            androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
+                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
+                    com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
+            if (forPlayer) {
+                long dMs = Math.round(L.optDouble("d", 0) * 1000);
+                if (dMs <= 0) {
+                    android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+                    try {
+                        if (p.startsWith("content:")) r.setDataSource(getContext(), u); else r.setDataSource(p.startsWith("file:") ? u.getPath() : p);
+                        String d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+                        dMs = d == null ? 0 : Long.parseLong(d);
+                    } finally { try { r.release(); } catch (Throwable e) { } }
+                }
+                if (dMs > 0) eb.setDurationUs(dMs * 1000);
+            }
+            androidx.media3.transformer.EditedMediaItemSequence.Builder sb = new androidx.media3.transformer.EditedMediaItemSequence.Builder(
+                com.google.common.collect.ImmutableSet.of(androidx.media3.common.C.TRACK_TYPE_VIDEO));
+            if (s0 > 1000) sb.addGap(s0);
+            sb.addItem(eb.build());
+            if (total - s1 > 1000) sb.addGap(total - s1);
+            seqs.add(sb.build());
+        }
+        seqs.add(new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build());
+        androidx.media3.transformer.Composition.Builder cb = new androidx.media3.transformer.Composition.Builder(seqs)
+            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)));
+        if (nL > 0) {
+            final androidx.media3.common.OverlaySettings bg = new androidx.media3.effect.StaticOverlaySettings.Builder().build();
+            final androidx.media3.common.OverlaySettings[] on = new androidx.media3.common.OverlaySettings[nL], off = new androidx.media3.common.OverlaySettings[nL];
+            for (int i = 0; i < nL; i++) {
+                on[i] = new androidx.media3.effect.StaticOverlaySettings.Builder().setOverlayFrameAnchor(0f, 0f)
+                    .setBackgroundFrameAnchor(ax[i], ay[i]).setRotationDegrees(rot[i]).setAlphaScale(al[i]).build();
+                off[i] = new androidx.media3.effect.StaticOverlaySettings.Builder().setAlphaScale(0f).build();
+            }
+            cb.setVideoCompositorSettings(new androidx.media3.common.VideoCompositorSettings() {
+                @Override public androidx.media3.common.util.Size getOutputSize(java.util.List<androidx.media3.common.util.Size> in) {
+                    return new androidx.media3.common.util.Size(w, h);
+                }
+                @Override public androidx.media3.common.OverlaySettings getOverlaySettings(int id, long t) {
+                    if (id < 0 || id >= nL) return bg;
+                    return t >= t0[id] && t < t1[id] ? on[id] : off[id];
+                }
+            });
+        }
+        return cb.build();
+    }
+
+    // Small JPEG pictures of a layer video for the Edit preview (the page cannot decode a 2nd video at once on some phones):
+    // the phone's own decoder reads every picture (no player, no seeking), keeps about 30 a second, long side 640 px,
+    // already turned upright; files cache/ly/<id>/<n>.jpg + times. Progress event 'lyprog' {id, p}.
+    private final AtomicBoolean lyStop = new AtomicBoolean(false);
+
+    @PluginMethod
+    public void lyCancel(PluginCall call) { lyStop.set(true); call.resolve(); }
+
+    @PluginMethod
+    public void lyProxy(PluginCall call) {
+        final String path = call.getString("path", ""), id = call.getString("id", "");
+        final int fpsW = call.getInt("fps", 30), longSide = call.getInt("long", 640);
+        if (!id.matches("[a-z0-9_]{1,24}")) { call.reject("bad id"); return; }
+        lyStop.set(false);
+        new Thread(() -> {
+            try { call.resolve(lyRun(path, id, fpsW, longSide)); }
+            catch (Throwable e) { call.reject("ly " + e); }
+        }).start();
+    }
+
+    private JSObject lyRun(String path, String id, int fpsW, int longSide) throws Exception {
+        long tStart = System.currentTimeMillis();
+        if (path == null || path.length() == 0 || !new File(path).exists()) throw new RuntimeException("no file");
+        File root = new File(getContext().getCacheDir(), "ly");
+        root.mkdirs();
+        long lim = System.currentTimeMillis() - 12L * 3600 * 1000;
+        File[] olds = root.listFiles();
+        if (olds != null) for (File o : olds) if (o.lastModified() < lim) { File[] fs = o.listFiles(); if (fs != null) for (File f : fs) f.delete(); o.delete(); }
+        File dir = new File(root, id);
+        if (dir.exists()) { File[] fs = dir.listFiles(); if (fs != null) for (File f : fs) f.delete(); }
+        dir.mkdirs();
+        int rot = 0; long durUs = 0;
+        try {
+            MediaMetadataRetriever mr = new MediaMetadataRetriever();
+            mr.setDataSource(path);
+            String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            if (r != null) rot = ((Integer.parseInt(r) % 360) + 360) % 360;
+            String d = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if (d != null) durUs = Long.parseLong(d) * 1000L;
+            mr.release();
+        } catch (Exception ignored) { }
+        MediaExtractor ex = new MediaExtractor();
+        MediaCodec dec = null;
+        String decName = "";
+        int vw = 0, vh = 0, ow = 0, oh = 0, n = 0;
+        JSArray times = new JSArray();
+        try {
+            ex.setDataSource(path);
+            int tr = -1; MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                String m = f.getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("video/")) { tr = i; fmt = f; break; }
+            }
+            if (tr < 0) throw new RuntimeException("no video track");
+            ex.selectTrack(tr);
+            String mime = fmt.getString(MediaFormat.KEY_MIME);
+            if (durUs <= 0 && fmt.containsKey(MediaFormat.KEY_DURATION)) durUs = fmt.getLong(MediaFormat.KEY_DURATION);
+            vw = fmt.getInteger(MediaFormat.KEY_WIDTH); vh = fmt.getInteger(MediaFormat.KEY_HEIGHT);
+            dec = MediaCodec.createDecoderByType(mime);
+            try {
+                MediaFormat f1 = ex.getTrackFormat(tr);
+                f1.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
+                f1.setInteger(MediaFormat.KEY_PRIORITY, 1);
+                f1.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE);
+                dec.configure(f1, null, null, 0);
+            } catch (Exception e) {
+                try { dec.release(); } catch (Exception ignored) { }
+                dec = MediaCodec.createDecoderByType(mime);
+                MediaFormat f2 = ex.getTrackFormat(tr);
+                f2.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
+                dec.configure(f2, null, null, 0);
+            }
+            decName = dec.getName();
+            dec.start();
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            boolean inEnd = false, outEnd = false;
+            long nextKeep = Long.MIN_VALUE, step = 1000000L / Math.max(1, Math.min(60, fpsW)) - 2000;
+            int lastPct = -1;
+            byte[] nv = null;
+            while (!outEnd) {
+                if (lyStop.get()) throw new RuntimeException("cancelled");
+                while (!inEnd) {
+                    int ii = dec.dequeueInputBuffer(0);
+                    if (ii < 0) break;
+                    ByteBuffer ib = dec.getInputBuffer(ii);
+                    int sz = ib == null ? -1 : ex.readSampleData(ib, 0);
+                    if (sz < 0) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+                    else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                int oi = dec.dequeueOutputBuffer(info, 3000);
+                if (oi < 0) continue;
+                boolean eos = (info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                long pt = info.presentationTimeUs;
+                if (info.size > 0 && pt >= nextKeep) {
+                    Image im = null;
+                    try { im = dec.getOutputImage(oi); } catch (Exception ignored) { }
+                    if (im == null) throw new RuntimeException("no picture access (" + decName + ")");
+                    Rect cr = im.getCropRect();
+                    int cw = cr.width(), ch = cr.height();
+                    boolean sw = rot == 90 || rot == 270;
+                    int dw = sw ? ch : cw, dh = sw ? cw : ch; // upright size
+                    float k = Math.min(1f, longSide / (float) Math.max(dw, dh));
+                    if (ow == 0) { ow = Math.max(2, Math.round(dw * k) & ~1); oh = Math.max(2, Math.round(dh * k) & ~1); nv = new byte[ow * oh * 3 / 2]; }
+                    lyNV21(im, nv, ow, oh, rot);
+                    im.close();
+                    File out = new File(dir, n + ".jpg");
+                    try (FileOutputStream os = new FileOutputStream(out)) {
+                        new android.graphics.YuvImage(nv, android.graphics.ImageFormat.NV21, ow, oh, null).compressToJpeg(new Rect(0, 0, ow, oh), 72, os);
+                    }
+                    times.put(Math.round(pt / 1000.0) / 1000.0);
+                    n++;
+                    nextKeep = pt + step;
+                    if (durUs > 0) { int pc = (int) Math.min(99, pt * 100 / durUs); if (pc >= lastPct + 5) { lastPct = pc; JSObject pr = new JSObject(); pr.put("id", id); pr.put("p", pc); notifyListeners("lyprog", pr, false); } }
+                }
+                dec.releaseOutputBuffer(oi, false);
+                if (eos) outEnd = true;
+            }
+        } finally {
+            try { if (dec != null) { try { dec.stop(); } catch (Exception ignored) { } dec.release(); } } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+        }
+        if (n == 0) throw new RuntimeException("no pictures");
+        JSObject r = new JSObject();
+        r.put("dir", dir.getAbsolutePath());
+        r.put("n", n); r.put("w", ow); r.put("h", oh); r.put("rot", rot);
+        r.put("dur", durUs / 1e6); r.put("t", times); r.put("ms", System.currentTimeMillis() - tStart); r.put("dec", decName);
+        return r;
+    }
+
+    // YUV420 picture -> upright NV21 of size ow x oh (nearest sample; rot = how the picture must be turned to stand upright)
+    private static void lyNV21(Image im, byte[] nv, int ow, int oh, int rot) {
+        Image.Plane[] pl = im.getPlanes();
+        Rect cr = im.getCropRect();
+        int cw = cr.width(), ch = cr.height(), x0 = cr.left, y0 = cr.top;
+        int hi = im.getFormat() == 0x36 ? 1 : 0;
+        ByteBuffer yb = pl[0].getBuffer(), ub = pl[1].getBuffer(), vb = pl[2].getBuffer();
+        int yr = pl[0].getRowStride(), yp = pl[0].getPixelStride(), ur = pl[1].getRowStride(), up = pl[1].getPixelStride(), vr = pl[2].getRowStride(), vp = pl[2].getPixelStride();
+        int ylim = yb.limit(), ulim = ub.limit(), vlim = vb.limit();
+        int[] sx = new int[ow * oh];
+        // source pixel for each output pixel (u,v): rot 90 -> (v, 1-u), 180 -> (1-u, 1-v), 270 -> (1-v, u)
+        for (int y = 0; y < oh; y++) {
+            float v = (y + .5f) / oh;
+            for (int x = 0; x < ow; x++) {
+                float u = (x + .5f) / ow, su, sv;
+                if (rot == 90) { su = v; sv = 1 - u; } else if (rot == 180) { su = 1 - u; sv = 1 - v; } else if (rot == 270) { su = 1 - v; sv = u; } else { su = u; sv = v; }
+                int px = x0 + Math.min(cw - 1, (int) (su * cw)), py = y0 + Math.min(ch - 1, (int) (sv * ch));
+                int yi = py * yr + px * yp + hi;
+                nv[y * ow + x] = yi < ylim ? yb.get(yi) : 0;
+                sx[y * ow + x] = (py << 16) | px;
+            }
+        }
+        int base = ow * oh;
+        for (int y = 0; y < oh; y += 2) {
+            for (int x = 0; x < ow; x += 2) {
+                int s = sx[y * ow + x], py = s >>> 16, px = s & 0xFFFF;
+                int ui = (py / 2) * ur + (px / 2) * up + hi, vi = (py / 2) * vr + (px / 2) * vp + hi;
+                int o = base + (y / 2) * ow + x;
+                nv[o] = vi < vlim ? vb.get(vi) : (byte) 128;
+                nv[o + 1] = ui < ulim ? ub.get(ui) : (byte) 128;
+            }
+        }
     }
 
     // ===== v112 Phone preview (test): the SAME Composition as the export (clips, speed, look, effects,
@@ -1230,65 +1472,15 @@ public class BeatReelPlugin extends Plugin {
         pvEnd();
         final File dir = m3Dir();
         final int w = call.getInt("w", 720), h = call.getInt("h", 1280);
-        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, true);
-        java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
+        // v133: the same Composition as the save, layers included (video over video on the phone's chip)
+        final JSArray lys = call.getArray("layers");
+        final boolean two = lys != null && lys.length() > 0;
+        java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
         final String fxName = call.getString("fx", "");
-        if (fxName != null && !fxName.isEmpty()) brAddFx(comp, new org.json.JSONObject(brRead(new File(dir, fxName))));
-        // v131 two layers (test): a second video on top, played by the SAME chip pipeline (Media3 multi-sequence,
-        // like Google's Composition demo). The first sequence is drawn on top and leads the timing, so it loops.
-        java.util.List<androidx.media3.transformer.EditedMediaItemSequence> seqs = new ArrayList<>();
-        final JSObject lay = call.getObject("layer", null);
-        final boolean two = lay != null && lay.optString("path", "").length() > 0;
-        String layInfo = "";
-        if (two) {
-            String lp = lay.getString("path");
-            Uri lu = lp.startsWith("content:") || lp.startsWith("file:") ? Uri.parse(lp) : Uri.fromFile(new File(lp));
-            long ld = 0; int lw = 0, lh = 0, lr = 0;
-            android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
-            try {
-                if (lp.startsWith("content:")) r.setDataSource(getContext(), lu); else r.setDataSource(lp.startsWith("file:") ? lu.getPath() : lp);
-                String d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
-                String sw = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
-                String sh = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
-                String sr = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
-                ld = d == null ? 0 : Long.parseLong(d); lw = sw == null ? 0 : Integer.parseInt(sw); lh = sh == null ? 0 : Integer.parseInt(sh); lr = sr == null ? 0 : Integer.parseInt(sr);
-            } finally { try { r.release(); } catch (Throwable e) { } }
-            if (ld <= 0 || lw <= 0 || lh <= 0) throw new Exception("layer: cannot read the video");
-            if (lr == 90 || lr == 270) { int t = lw; lw = lh; lh = t; }
-            // fit the layer inside the picture, keeping its shape (it is scaled down on screen by the compositor)
-            float asp = lw / (float) lh;
-            int ow = w, oh = Math.round(w / asp);
-            if (oh > h) { oh = h; ow = Math.round(h * asp); }
-            ow = Math.max(2, ow & ~1); oh = Math.max(2, oh & ~1);
-            androidx.media3.common.MediaItem lmi = new androidx.media3.common.MediaItem.Builder().setUri(lu).build();
-            androidx.media3.transformer.EditedMediaItem le = new androidx.media3.transformer.EditedMediaItem.Builder(lmi).setRemoveAudio(true)
-                .setDurationUs(ld * 1000)
-                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
-                    com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(ow, oh, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))))
-                .build();
-            seqs.add(new androidx.media3.transformer.EditedMediaItemSequence.Builder(com.google.common.collect.ImmutableSet.of(androidx.media3.common.C.TRACK_TYPE_VIDEO))
-                .addItems(com.google.common.collect.ImmutableList.of(le)).setIsLooping(true).build());
-            layInfo = ow + "x" + oh + " " + ld + "ms";
-        }
-        seqs.add(new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build());
-        androidx.media3.transformer.Composition.Builder cb = new androidx.media3.transformer.Composition.Builder(seqs)
-            .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(comp)));
-        if (two) {
-            final float sc = (float) lay.optDouble("s", 0.45);
-            final float mx = 1f - 2f * 28f / w, my = 1f - 2f * 28f / h;
-            final int fw = w, fh = h;
-            cb.setVideoCompositorSettings(new androidx.media3.common.VideoCompositorSettings() {
-                @Override public androidx.media3.common.util.Size getOutputSize(java.util.List<androidx.media3.common.util.Size> in) {
-                    return new androidx.media3.common.util.Size(fw, fh);
-                }
-                @Override public androidx.media3.common.OverlaySettings getOverlaySettings(int id, long t) {
-                    if (id != 0) return new androidx.media3.effect.StaticOverlaySettings.Builder().build();
-                    return new androidx.media3.effect.StaticOverlaySettings.Builder().setScale(sc, sc)
-                        .setOverlayFrameAnchor(1f, 1f).setBackgroundFrameAnchor(mx, my).build();
-                }
-            });
-        }
-        androidx.media3.transformer.Composition composition = cb.build();
+        if (fxName != null && !fxName.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName))));
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, true, two ? mainFx : null);
+        androidx.media3.transformer.Composition composition = m3Compose(items, lys, w, h, true, two ? new ArrayList<androidx.media3.common.Effect>() : mainFx);
+        final String layInfo = two ? String.valueOf(lys.length()) : "";
         final android.app.Activity act = getActivity();
         final android.widget.FrameLayout root = new android.widget.FrameLayout(act);
         root.setBackgroundColor(0xFF000000);
@@ -1298,7 +1490,7 @@ public class BeatReelPlugin extends Plugin {
         final android.view.SurfaceView sv = new android.view.SurfaceView(act);
         root.addView(sv, new android.widget.FrameLayout.LayoutParams(Math.round(w * k), Math.round(h * k), android.view.Gravity.CENTER));
         final android.widget.TextView tag = new android.widget.TextView(act);
-        tag.setText(two ? "Two layers · test" : "Phone preview · test");
+        tag.setText("Phone preview · test");
         tag.setTextColor(0xFFE9C46A);
         tag.setTextSize(15);
         tag.setPadding(36, 36, 36, 36);
@@ -1323,6 +1515,7 @@ public class BeatReelPlugin extends Plugin {
         if (two) pb.setVideoGraphFactory(new androidx.media3.effect.MultipleInputVideoGraph.Factory());
         final androidx.media3.transformer.CompositionPlayer p = pb.build();
         final String layI = layInfo;
+        final int nLy = two ? lys.length() : 0;
         pvP = p;
         final long t0 = android.os.SystemClock.elapsedRealtime();
         p.addListener(new androidx.media3.common.Player.Listener() {
@@ -1336,7 +1529,7 @@ public class BeatReelPlugin extends Plugin {
                 if (st == androidx.media3.common.Player.STATE_READY) {
                     JSObject o = new JSObject();
                     o.put("ms", android.os.SystemClock.elapsedRealtime() - t0);
-                    o.put("layers", two ? 2 : 1);
+                    o.put("layers", 1 + nLy);
                     o.put("layer", layI);
                     notifyListeners("pvready", o);
                 }
