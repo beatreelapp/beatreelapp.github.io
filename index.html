@@ -1004,10 +1004,10 @@ function frameBody(){
  else if(bv.src&&bv.videoWidth&&(VFC||bv.readyState>=2&&!(vHeld&&bv.seeking))){const R=vidRect();
   if(SJ==4){const S=vidShadow();c.drawImage(S,VR.x-S.P,VR.y-S.P);vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,0,VR.r);vBorder()}
   else if(SJ==10&&M3OV){c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.restore();try{edOvl()}catch(_){}}
-  else if(SJ==10){if(!(EDSN>0&&kDraw(c,R,()=>edDrawX(R)))){kDraw(c,R,()=>vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,0,.01));tplPost(bv);try{lookApply(R)}catch(_){}try{fxApply(R)}catch(_){}try{trFx(R,vCT())}catch(_){}}else{try{lookApply(R)}catch(_){}try{fxApply(R)}catch(_){}}try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
+  else if(SJ==10){if(!(EDSN>0&&kDraw(c,R,()=>edDrawX(R)))){kDraw(c,R,()=>vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,0,.01));tplPost(bv);try{lyDrawV()}catch(_){}try{lookApply(R)}catch(_){}try{fxApply(R)}catch(_){}try{trFx(R,vCT())}catch(_){}}else{try{lyDrawV()}catch(_){}try{lookApply(R)}catch(_){}try{fxApply(R)}catch(_){}}try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
   else vidDraw(c,bv,R.rx,R.ry,R.rw,R.rh,.28)}
  else if(vHeld&&bv.src&&!bv.error){const S=vidShadow();c.drawImage(S,VR.x-S.P,VR.y-S.P);c.drawImage(VHOLD,VR.x,VR.y);vBorder()}
- else if(SJ==10&&EDHOLD&&EDSN===0&&bv.src&&!bv.error&&performance.now()-EDHT<4000){const R=vidRect();kDraw(c,R,()=>c.drawImage(EDHOLD,R.rx,R.ry,R.rw,R.rh));try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
+ else if(SJ==10&&EDHOLD&&EDSN===0&&bv.src&&!bv.error&&performance.now()-EDHT<4000){const R=vidRect();kDraw(c,R,()=>c.drawImage(EDHOLD,R.rx,R.ry,R.rw,R.rh));try{lyDrawV()}catch(_){}try{trClip(R)}catch(_){}try{edOvl()}catch(_){}}
  if(PLON()){if(PLS)plBlur();if((SJ==12||SJ==13)&&!SFT.has())SFT.name();else{if(SJ==12||SJ==13){c.fillStyle='rgba(4,6,10,.28)';c.fillRect(-80,-80,W+160,H+160)}SFT.card()}}else if(!curVid&&SJ<5)drawRhythm();
  if(SJ==10)orbitTitle();else if(SJ==4&&ttl.value.trim())hookDraw(ttl.value.trim());else{let fs=64,t=ttl.value.toUpperCase()||' ';c.textAlign='center';
  do{c.font='bold '+fs+'px system-ui,sans-serif';fs-=4}while(c.measureText(t).width>W-60&&fs>24);
@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v133';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v134';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3159,7 +3159,7 @@ async function offlineExport0(){
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.v&&!v.path))return 'layer';
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.v&&!v.path))return 'layer';if(OVL.some(v=>v.v)&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
     v130: ON again: the files pulled from the virtual phone match the old way (mean diff < 1 at 13 times; the v128/v129 '129' came from
     seeking the files inside the WebView). window.BR_NOM3KF sends them the old way (switch for tests). */
@@ -4794,16 +4794,18 @@ function edAddOvl(f,rep){if(lyIsVid(f))return edAddLy(f,rep);const url=URL.creat
   else{const o0=Math.min(edOut(),Math.max(0,n-1));OVL.push({el:im,url:url,th:th,x:OF.x+OF.w/2,y:OF.y+OF.h*.3,w:Math.round(OF.w*.42),o0:o0,o1:n});EDOSEL=OVL.length-1}
   CLSEL=-1;EDMSEL=false;edTL();msg.textContent='Image added ✓ Drag it on the video with one finger, pinch to resize.';try{hit('ed_ovl')}catch(_){}};
  im.onerror=()=>{try{URL.revokeObjectURL(url)}catch(_){}if(!f._lytry){f._lytry=1;edAddLy(f,rep);return}msg.textContent='This file could not be opened. Try another one.'};im.src=url}
-function edOvl(){if(SJ!=10||!OVL.length)return;const n=clLen();if(!n||edPastNow()){lyPauseAll();return}const t=OFFX?XT:edT(),o=((Math.max(0,t-(CS||0))%n)+n)%n;
- const one=(v,i)=>{const on=o>=v.o0&&o<v.o1;let src=null,w=v.w,h;
-  if(v.v){if(!on){if(v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(M3OV)return;src=lyImg(v,v.a+(o-v.o0));h=w/(v.ar||1)}
+function edOvl(){lyLay(false)}
+/* video layers: under the look/effects (Media3 does the same) */
+function lyDrawV(){lyLay(true)}
+function lyLay(vids){if(SJ!=10||!OVL.length)return;const n=clLen();if(!n||edPastNow()){lyPauseAll();return}const t=OFFX?XT:edT(),o=((Math.max(0,t-(CS||0))%n)+n)%n;
+ OVL.forEach((v,i)=>{if(!!v.v!==vids&&!(v.v&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1;let src=null,w=v.w,h;
+  if(v.v){if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}h=w/(v.ar||1);if(vids){if(M3OV)return;src=lyImg(v,v.a+(o-v.o0))}}
   else{if(!on)return;const iw=v.el.naturalWidth,ih=v.el.naturalHeight;if(!iw)return;src=v.el;h=w*ih/iw}
   c.save();c.translate(v.x,v.y);if(v.r)c.rotate(v.r*Math.PI/180);c.globalAlpha=v.op==null?1:Math.max(0,Math.min(1,v.op));
-  if(src){if(!v.v){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}
+  if(v.v&&!vids){}else if(src){if(!v.v){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}
   else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(v.err?'⚠':('Preparing… '+(v.pp||0)+'%'),0,0)}
-  if(!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}
-  c.restore()};
- OVL.forEach((v,i)=>{if(v.v)one(v,i)});OVL.forEach((v,i)=>{if(!v.v)one(v,i)})}
+  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}
+  c.restore()})}
 /* ===== v133 Overlay (video over video), like CapCut's Overlay: a video or photo on its own lane above the main video,
    placed at the red line; drag it on the video, pinch to resize, turn with two fingers; opacity, order, copy, trim, slide.
    Preview in the app: small JPEG pictures made once by the phone's own decoder (native lyProxy), because a WebView on some

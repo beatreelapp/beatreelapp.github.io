@@ -278,14 +278,11 @@ def psnr(a, b):
         x = sh(f"ffmpeg -ss {t} -i shots/lyx_{a}.mp4 -ss {t} -i shots/lyx_{b}.mp4 -frames:v 1 -lavfi '[0][1]psnr' -f null - 2>&1 | grep -o 'average:[0-9.inf]*'").strip()
         out.append(t + "=" + x.replace("average:", "")[:5])
     log("LYCMP", a, "vs", b, " ".join(out))
-LY = "const L=OVL[OVL.length-1];L.o0=1;L.o1=8;window.BR_LYFILL='gap'"
+LY = "const L=OVL[OVL.length-1];L.o0=1;L.o1=8;L.op=0;window.BR_LYFILL='gap'"
 # A: one clip, nothing else
 lyx("ref", "CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL()", ref=True)
 lyx("A", LY)
-# E: two clips, no transition, no effects
-lyx("refE", "CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:1,src:0}];edTL()", ref=True)
-lyx("E", LY)
-# F: two clips + a transition
+# F: two clips + a transition (composition effect after the layers)
 lyx("refF", "CL=[{a:0,b:4,sp:1,src:0},{a:4,b:8,sp:1,src:0,tx:'g:CrossZoom',td:.6}];edTL()", ref=True)
 lyx("F", LY)
 # G: one clip + an effect from 1 to 3 s
@@ -294,7 +291,13 @@ lyx("G", LY)
 # D: one clip + a look
 lyx("refD", "EFX=[];EDLK=Object.assign(lkNew(),{f:3,k:.9})", ref=True)
 lyx("D", LY)
-for v, r in [("A", "ref"), ("E", "refE"), ("F", "refF"), ("G", "refG"), ("D", "refD")]: psnr(v, r)
+# V: the layer VISIBLE (moved, turned 15 degrees, opacity .8) with the look: Media3 vs the page drawing the same (old way, phone pictures)
+VJS = "const L=OVL[OVL.length-1];L.o0=1;L.o1=7;L.op=.8;L.r=15;L.x=OF.x+OF.w*.65;L.y=OF.y+OF.h*.45;L.w=OF.w*.3;window.BR_LYFILL='gap'"
+r = ev("""(async()=>{try{%s;M3BAD=true;const r=await offlineExport();M3BAD=false;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % VJS, 300)
+sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/lyx_refV.mp4"); log("LYX refV", r)
+lyx("V", VJS)
+for v, r in [("A", "ref"), ("F", "refF"), ("G", "refG"), ("D", "refD"), ("V", "refV")]: psnr(v, r)
+sh("for t in 0.5 1.5 3 4.5 6.5 7.5; do ffmpeg -v error -y -ss $t -i shots/lyx_V.mp4 -frames:v 1 -vf scale=240:-1 shots/lv_$t.png; ffmpeg -v error -y -ss $t -i shots/lyx_refV.mp4 -frames:v 1 -vf scale=240:-1 shots/lr_$t.png; done")
 ev("""(()=>{window.BR_LYFILL='';EDLK=lkNew();EFX=[];CL=[{a:0,b:8,sp:1,src:0}];edTL();return 1})()""", 10)
 sh("ffmpeg -v error -y -i shots/ly1_m3.mp4 -vf \"select='not(mod(n\\,20))',scale=180:-1,tile=6x1\" -frames:v 1 shots/ly1_sheet.jpg")
 log("LYFILE", sh("ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/ly1_m3.mp4 | tr '\\n' ' '"))

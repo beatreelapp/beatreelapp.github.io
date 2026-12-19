@@ -125,14 +125,15 @@ public class BeatReelPlugin extends Plugin {
         final File dir = m3Dir();
         final int w = call.getInt("w", 1080), h = call.getInt("h", 1920), kbps = call.getInt("kbps", 12000);
         final int fps = call.getInt("fps", 30);
-        // v133 Overlay: video layers on top of the main video. Look, effects, transitions and keyframes then belong to the
-        // main picture only (like the page draws them: main video -> look/effects -> layers -> text), so they move to the clips.
+        // v133 Overlay: video layers are composited on the main video FIRST, then look, effects and transitions run on the
+        // whole picture (composition effects), then the text layer. (Clip-level effects under layers made the main video
+        // run ~1 s late on the virtual phone; the composition way is exact.) The page draws in the same order.
         final JSArray lys = call.getArray("layers");
         final boolean hasLy = lys != null && lys.length() > 0;
         java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
         final String fxName0 = call.getString("fx", "");
         if (fxName0 != null && !fxName0.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName0))));
-        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false, hasLy ? mainFx : null);
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false, null);
         // text layer: PNG pictures, each one shown from its frame number until the next one
         JSArray ov = call.getArray("ovl");
         final int n = ov == null ? 0 : ov.length();
@@ -141,7 +142,7 @@ public class BeatReelPlugin extends Plugin {
         for (int i = 0; i < n; i++) { org.json.JSONObject o = ov.getJSONObject(i); ovF[i] = o.getInt("f"); ovN[i] = o.getString("n"); }
         java.util.List<androidx.media3.common.Effect> comp = new ArrayList<>();
         // v110: looks, effects and transitions (our own GLSL, sent by the page), before the text layer
-        if (!hasLy) comp.addAll(mainFx);
+        comp.addAll(mainFx);
         if (n > 0) {
             androidx.media3.effect.BitmapOverlay bo = new androidx.media3.effect.BitmapOverlay() {
                 int cur = -1; Bitmap bmp;
@@ -1494,8 +1495,8 @@ public class BeatReelPlugin extends Plugin {
         java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
         final String fxName = call.getString("fx", "");
         if (fxName != null && !fxName.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName))));
-        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, true, two ? mainFx : null);
-        androidx.media3.transformer.Composition composition = m3Compose(items, lys, w, h, true, two ? new ArrayList<androidx.media3.common.Effect>() : mainFx);
+        java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, true, null);
+        androidx.media3.transformer.Composition composition = m3Compose(items, lys, w, h, true, mainFx);
         final String layInfo = two ? String.valueOf(lys.length()) : "";
         final android.app.Activity act = getActivity();
         final android.widget.FrameLayout root = new android.widget.FrameLayout(act);
