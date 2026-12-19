@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v121';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v122';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5122,7 +5122,7 @@ function kUpdate(){
  document.querySelectorAll('#edtl .kmark').forEach(e=>e.classList.toggle('active',+e.parentNode.dataset.k===A.k&&+e.dataset.idx===i));
  if($('kfbar').hidden)return;
  let p=$('kprop').selectedIndex,sl=$('ksl'),v=at?arr[i].v:kValue(arr,A.s);
- sl.min=[30,-100,-100,-180,0][p];sl.max=[350,100,100,180,100][p];sl.value=Math.round(v[p]);$('kfval').textContent=sl.value+(p===3?'°':'%');
+ sl.min=[30,-100,-100,-720,0][p];sl.max=[350,100,100,720,100][p];sl.value=Math.round(v[p]);$('kfval').textContent=Math.round(v[p])+(p===3?'°':'%');
  let j=kSeg(st);document.querySelectorAll('.kgopt').forEach((el,k)=>{el.disabled=j<0;el.classList.toggle('chosen',j>=0&&arr[j].e===k)});
 }
 function kEdit(mode){
@@ -5130,7 +5130,7 @@ function kEdit(mode){
  let a=q.motion=arr.map(m=>({...m,v:m.v.slice()})),m=a[i];
  if(mode==='toggle'&&m)a.splice(i,1);
  else{if(!m){m={t:A.s,v:kValue(arr,A.s),e:0};a.push(m);a.sort((x,y)=>x.t-y.t)}
- if(kGesture)m.v.splice(0,3,...kGesture);else if(mode==='slide')m.v[$('kprop').selectedIndex]=+$('ksl').value;
+ if(kGesture)m.v.splice(0,kGesture.length,...kGesture);else if(mode==='slide')m.v[$('kprop').selectedIndex]=+$('ksl').value;
  if(mode==='curve')m.e=$('kease').selectedIndex}
  CL=L;CLSEL=A.k;EDMSEL=false;EDOSEL=EDFSEL=-1;
  
@@ -5157,11 +5157,15 @@ function kInit(){
  $('kg').onclick=()=>{$('kfbar').hidden=!$('kfbar').hidden;kUpdate()};
  $('eds').insertAdjacentHTML('beforeend','<output id="kzoom" hidden></output>');
  let g,timer;
+ /* v122 two-finger twist = free rotation, like CapCut. Continuous like Glaxnimate's rotation handle: each move adds only the small
+    change of the finger angle (wrapped to -180..180), so the angle can pass 360 and keep its direction. It starts after 10 degrees
+    of twist (then without a jump), so a normal pinch zoom does not tilt the picture. */
+ const twist=e=>{let [a,b]=e.touches;return Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)};
  const pair=e=>{let [a,b]=e.touches;return [Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2]};
  function gesture(e){
  if(!g&&e.type==='touchstart'&&e.touches.length===2&&kState()&&$('edpn').hidden){
  au.pause();let s=kState(),[d,x,y]=pair(e),r=$('cvw').getBoundingClientRect();
- g={d:Math.max(1,d),x,y,r,v:kValue(s.arr,s.A.s)};kSaved=false
+ g={d:Math.max(1,d),x,y,r,v:kValue(s.arr,s.A.s),an:twist(e),acc:0,ro:0};kSaved=false
  }
  if(!g)return;
  e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();
@@ -5169,7 +5173,10 @@ function kInit(){
  if(e.type!=='touchmove'||e.touches.length!==2)return;
  let [d,x,y]=pair(e),{v,r}=g,z=Math.min(350,Math.max(30,Math.round(v[0]*d/g.d))),f=z/v[0];
  let shift=(p,a,b,c,w)=>Math.max(-100,Math.min(100,p*f+100*((b-a)+(a-c)*(1-f))/w));
- kGesture=[z,shift(v[1],g.x,x,r.left+r.width/2,r.width),shift(v[2],g.y,y,r.top+r.height/2,r.height)];
+ let an=twist(e),da=an-g.an;da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;g.an=an;g.acc+=da*180/Math.PI;
+ if(!g.ro&&Math.abs(g.acc)>10)g.ro=Math.sign(g.acc)*10;
+ let rot=g.ro?Math.round(v[3]+g.acc-g.ro):v[3];
+ kGesture=[z,shift(v[1],g.x,x,r.left+r.width/2,r.width),shift(v[2],g.y,y,r.top+r.height/2,r.height),rot];
  kEdit('slide');kGesture=null;clearTimeout(timer);$('kzoom').hidden=false;$('kzoom').textContent=z+'%'
  }
  for(let type of ['touchstart','touchmove','touchend','touchcancel'])$('eds').addEventListener(type,gesture,{capture:true,passive:false});
