@@ -175,7 +175,7 @@ log("EDIT", ev("""(async()=>{try{const vf=new File([blob],'made.mp4',{type:'vide
  const o={dur:+clDur().toFixed(2),shots:SH.length,edon:EDON};edGo(2);edSplit();o.split=CL.length;CLSEL=0;edTL();edDel();o.del=CL.length;edUndo();o.undo=CL.length;
  const c2=document.createElement('canvas');c2.width=400;c2.height=500;const x=c2.getContext('2d');x.fillStyle='#ee77cc';x.fillRect(0,0,400,500);
  const pb=await new Promise(r=>c2.toBlob(r,'image/png'));CLSEL=-1;edAddMedia(new File([pb],'p.png',{type:'image/png'}),false);await new Promise(r=>setTimeout(r,1500));o.clips=CL.map(q=>q.src+':'+cW(q).toFixed(1));
- edAddOvl(new File([pb],'o.png',{type:'image/png'}));await new Promise(r=>setTimeout(r,1000));o.ovl=OVL.length;
+ edAddOvl(new File([pb],'o.png',{type:'image/png'}));await new Promise(r=>setTimeout(r,1000));o.ovl=OVL.length;{const im_=OVL[EDOSEL];if(im_){im_.w=200;im_.x=OF.x+OF.w*.75;im_.y=OF.y+OF.h*.2;im_.o1=Math.max(im_.o0+.5,clLen());lyChanged()}}
  au.pause();CE=Math.min(DUR||CE,CS+9);clipUI();o.len=+clLen().toFixed(2);o.ce=+(CE-CS).toFixed(2);return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 200))
 shot("6_edit_timeline")
 log("EDIT EXPORT", ev("""(async()=>{XQW=720;const t0=performance.now();let r;try{r=await offlineExport()}catch(e){r='ERR '+e}const o={r:r,secs:Math.round((performance.now()-t0)/1000),enc:LASTENC,size:blob&&blob.size};
@@ -249,9 +249,9 @@ log("PHONE PREVIEW CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!docum
 # 7d2) v133 Overlay: a video layer (the HEVC test file) on top of the project
 PK = "io.github.beatreelapp.twa.test"
 log("OVERLAY ADD", ev("""(async()=>{try{const f=new File([new Uint8Array(8)],'lay.mp4',{type:'video/mp4'});f._np='/data/user/0/%s/cache/as_hevc.mp4';
- edGo(1);edAddOvl(f);for(let i=0;i<80&&!(OVL.length&&OVL[OVL.length-1].px||OVL.length&&OVL[OVL.length-1].vd);i++)await new Promise(r=>setTimeout(r,250));
- const o=OVL[OVL.length-1];o.x=OF.x+OF.w*.7;o.y=OF.y+OF.h*.3;o.w=OF.w*.45;o.r=15;o.op=1;edTL();
- return JSON.stringify({n:OVL.length,px:o.px?{n:o.px.n,w:o.px.w,h:o.px.h}:null,vd:!!o.vd,d:o.d,o0:o.o0,o1:o.o1,why:m3Why(),msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % PK, 60))
+ edGo(1);edAddOvl(f);const o=OVL[EDOSEL];for(let i=0;i<80&&!(lyS(o).px||o.vd&&lyS(o).d);i++)await new Promise(r=>setTimeout(r,250));
+o.x=OF.x+OF.w*.7;o.y=OF.y+OF.h*.3;o.w=OF.w*.45;o.r=15;o.op=1;edTL();
+ const S=lyS(o);return JSON.stringify({n:OVL.length,px:S.px?{n:S.px.n,w:S.px.w,h:S.px.h}:null,vd:!!o.vd,d:S.d,o0:o.o0,o1:o.o1,w:o.w,tr:o.tr,total:edTotal(),why:m3Why(),msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % PK, 60))
 time.sleep(1.5); shot("ly_edit")
 log("OVERLAY PREVIEW", ev("""(async()=>{try{window.__pv={};await BRN.addListener('pvready',e=>{window.__pv.ready=e.ms;window.__pv.layers=e.layers});await BRN.addListener('pverr',e=>{window.__pv.err=e.e});
  await edPvOpen();await new Promise(r=>setTimeout(r,7000));return JSON.stringify({pv:window.__pv,msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 60))
@@ -263,7 +263,7 @@ sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/ly1_m3.mp4")
 # 7d3) the main video must play on under a layer: layer hidden (opacity 0) -> the same picture as without the layer.
 # Variants: gap before the layer (A), layer from 0 (B), filled with the layer's own file instead of gaps (C), gaps + a look (D)
 # only the video layer stays (the pink photo from the Edit step is removed, it is not part of these checks)
-log("LYX SETUP", ev("""(()=>{OVL=OVL.filter(v=>v.v);CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL();const L=OVL[OVL.length-1];L.op=0;L.o0=1;L.o1=8;L.a=0;CS=0;CE=clLen();au.pause();return JSON.stringify({len:clLen(),why:m3Why(),ovl:OVL.length})})()""", 20))
+log("LYX SETUP", ev("""(()=>{OVL=OVL.filter(v=>lyS(v).t==='v');EDOSEL=-1;CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL();const L=OVL[OVL.length-1];L.op=0;L.o0=1;L.o1=8;L.a=0;CS=0;CE=clLen();au.pause();return JSON.stringify({len:clLen(),why:m3Why(),ovl:OVL.length})})()""", 20))
 def lyx(name, js, ref=False):
     if ref:
         r = ev("""(async()=>{try{%s;const keep=OVL.slice();OVL=[];M3BAD=true;const r=await offlineExport();M3BAD=false;OVL=keep;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % js, 300)
