@@ -1309,6 +1309,12 @@ public class BeatReelPlugin extends Plugin {
     static final String BR_VS_COPY = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
     static final String BR_FS_COPY = "precision mediump float;varying vec2 v;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,v);}";
     static final String[] BR_LK_U = { "k", "ex", "con", "sat", "tmp", "tnt", "fad", "ab", "ac", "as", "aw", "av" };
+    // v128 keyframes (zoom, position, rotation, opacity) and mirror, like the page's kDraw: the picture is moved around the frame's
+    // centre over black. Works in height units (x scaled by a = w/h) so a rotation keeps the picture's shape. v.y = 1 is the top.
+    static final String BR_FS_KF = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
+        + "varying vec2 v;uniform sampler2D s;uniform float a,z,rr,op,mi;uniform vec2 tt;"
+        + "void main(){vec2 Q=vec2((v.x-.5)*a,v.y-.5)-tt;float c=cos(rr),n=sin(rr);Q=vec2(c*Q.x-n*Q.y,n*Q.x+c*Q.y);Q/=vec2(z*mi,z);"
+        + "vec2 u=vec2(Q.x/a+.5,Q.y+.5);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)gl_FragColor=vec4(0.,0.,0.,1.);else gl_FragColor=vec4(texture2D(s,u).rgb*op,1.);}";
     static final FloatBuffer BR_QUAD;
     static {
         FloatBuffer b = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -1398,6 +1404,8 @@ public class BeatReelPlugin extends Plugin {
 
     /** adds the effects of fx.json, in the page's order: look, then effects, then transitions (before the text layer) */
     static void brAddFx(java.util.List<androidx.media3.common.Effect> out, org.json.JSONObject F) throws org.json.JSONException {
+        // v128: keyframes first (the page moves the picture, then look, effects and transitions are drawn on it)
+        if (F.has("kf")) out.add(new BrEffect(3, F.getJSONObject("kf"), F));
         if (F.has("look")) out.add(new BrEffect(0, F.getJSONObject("look"), F));
         org.json.JSONArray fx = F.optJSONArray("fx");
         if (fx != null) for (int i = 0; i < fx.length(); i++) out.add(new BrEffect(1, fx.getJSONObject(i), F));
@@ -1437,6 +1445,9 @@ public class BeatReelPlugin extends Plugin {
         float[] tc = new float[0], td = new float[0];
         int[] tProg = new int[0], tPr = new int[0], tRa = new int[0];
         final BrEffect own;
+        // keyframes: one value per frame (page frame f = round(t * fps))
+        float[] kz = new float[0], kx, ky, kr, ko, km;
+        int kS, kA, kZ, kR, kO, kM, kT;
 
         BrProg(int kind, org.json.JSONObject o, org.json.JSONObject all, BrEffect own) throws Exception {
             super(false, 1);
@@ -1475,6 +1486,14 @@ public class BeatReelPlugin extends Plugin {
                 uK = GLES20.glGetUniformLocation(mainP, "k");
                 uB = GLES20.glGetUniformLocation(mainP, "B");
                 pageCommon(mainP);
+            } else if (kind == 3) {
+                mainP = brProgram(BR_VS_COPY, BR_FS_KF);
+                kz = brF(o.optJSONArray("z")); kx = brF(o.optJSONArray("x")); ky = brF(o.optJSONArray("y"));
+                kr = brF(o.optJSONArray("r")); ko = brF(o.optJSONArray("o")); km = brF(o.optJSONArray("m"));
+                kS = GLES20.glGetUniformLocation(mainP, "s"); kA = GLES20.glGetUniformLocation(mainP, "a");
+                kZ = GLES20.glGetUniformLocation(mainP, "z"); kR = GLES20.glGetUniformLocation(mainP, "rr");
+                kO = GLES20.glGetUniformLocation(mainP, "op"); kM = GLES20.glGetUniformLocation(mainP, "mi");
+                kT = GLES20.glGetUniformLocation(mainP, "tt");
             } else {
                 org.json.JSONArray tr = o.getJSONArray("tr");
                 int n = tr.length();
@@ -1573,7 +1592,24 @@ public class BeatReelPlugin extends Plugin {
             try {
                 float t = presentationTimeUs / 1e6f;
                 int f = Math.round(t * fps);
-                if (kind == 0) {
+                if (kind == 3) {
+                    int n = kz.length;
+                    if (f < 0 || f >= n || kx.length < n || ky.length < n || kr.length < n || ko.length < n || km.length < n) { copy(tex); return; }
+                    float z = kz[f] / 100f, x = kx[f], y = ky[f], r = kr[f], op = ko[f] / 100f;
+                    boolean mir = km[f] > .5f;
+                    if (Math.abs(z - 1f) < 1e-4f && x == 0 && y == 0 && r == 0 && op >= .9999f && !mir) { copy(tex); return; }
+                    float a = w / (float) h;
+                    GLES20.glUseProgram(mainP);
+                    brTex(0, tex);
+                    GLES20.glUniform1i(kS, 0);
+                    GLES20.glUniform1f(kA, a);
+                    GLES20.glUniform1f(kZ, Math.max(.001f, z));
+                    GLES20.glUniform1f(kR, (float) Math.toRadians(r));
+                    GLES20.glUniform1f(kO, Math.max(0f, Math.min(1f, op)));
+                    GLES20.glUniform1f(kM, mir ? -1f : 1f);
+                    GLES20.glUniform2f(kT, x / 100f * a, -y / 100f);
+                    brQuad();
+                } else if (kind == 0) {
                     int id = runAt(f);
                     if (id < 0 || id >= packs.length) { copy(tex); return; }
                     float[] u = packs[id];

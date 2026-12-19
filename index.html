@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v127';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v128';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3118,7 +3118,7 @@ async function offlineExport0(){
   if(M3){/* the phone makes the video: Media3 decodes the clips, puts the text pictures on top, encodes; our AAC sound is added */
    ui_(56,'Making your video on the phone...');const sz=M3AQ.map(d=>d.length);let tot=0;sz.forEach(n=>tot+=n);const ab=new Uint8Array(tot);{let o=0;M3AQ.forEach(d=>{ab.set(d,o);o+=d.length})}
    await m3Put('a.aac',ab);if(OFFCAN)throw {cancel:1};
-   const FXJ=m3Fx(N,FPS);M3FXN=FXJ?((FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
+   const FXJ=m3Fx(N,FPS);M3FXN=FXJ?((FXJ.kf?1:0)+(FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
    let lis=null;try{lis=await BRN.addListener('m3prog',e=>{const p_=Math.max(0,Math.min(100,Math.round(e&&e.p||0)));ui_(56+Math.round(p_*.42),'Making your video on the phone: '+p_+'%. Keep this page open.');if(OFFCAN)try{BRN.m3Cancel()}catch(_){}})}catch(_){}
    const asc=mux.o.audio&&mux.o.audio.desc;let r_;
    try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
@@ -3159,9 +3159,9 @@ async function offlineExport0(){
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
  const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';
- /* v117: keyframes (zoom, position, rotate, opacity) are drawn on the canvas: Media3 does not know them yet, so the old way saves them */
- if(L.some(q=>q.motion&&q.motion.length))return 'keyframes';
- if(L.some(q=>q.fl))return 'mirror';
+ /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 too (m3Fx 'kf', native kind 3, same maths as kDraw).
+    window.BR_NOM3KF sends them the old way again (switch for tests). */
+ if(window.BR_NOM3KF&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'keyframes';
  /* v110: looks, effects and GL transitions are made by Media3 too, with the same shaders (m3Fx); a 2D-only transition or a shot transition keeps the old way */
  if(window.BR_NOM3FX&&(EFX&&EFX.length||lkOn(EDLK)||L.some(q=>q.lk&&lkOn(q.lk))||L.some((q,k)=>k&&trKindC(k))))return 'fx-off';
  if(EFX&&EFX.some(e=>!FXL[e.f]||!FXSH[FXL[e.f][2]]))return 'effects';
@@ -3184,6 +3184,13 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
  const tr=[];for(let k=1;k<L.length;k++){const ty=trKindC(k);if(!ty)continue;const gn=trGN(ty),T=gn&&GLT&&GLT.t[gn];if(!T)return null;
   const D=Math.min(trTD(L[k]),Math.max(.1,cW(L[k])-.05));tr.push({c:+clStart(k).toFixed(4),d:+D.toFixed(4),name:gn,fs:TRHD+T.g+'\nvoid main(){gl_FragColor=transition(_uv);}',p:T.p})}
  if(tr.length){o.tr=tr;any=true}
+ /* v128: the picture's motion for every frame (kValue of the clip at that frame, at its source time, like kState/kDraw); after the video: none */
+ if(L.some(q=>q.motion&&q.motion.length||q.fl)){const K={z:[],x:[],y:[],r:[],o:[],m:[]},r3=v=>Math.round(v*1000)/1000;let anyK=false;
+  for(let f=0;f<N;f++){let v=[100,0,0,0,100],m=0;
+   if(f/FPS<n-1e-4){const A=clAt(Math.min(tl(f),n-.001)),q=L[A.k];if(q){const arr=q.motion||[];if(arr.length)v=kValue(arr,A.s);m=q.fl?1:0}}
+   K.z.push(r3(v[0]));K.x.push(r3(v[1]));K.y.push(r3(v[2]));K.r.push(r3(v[3]));K.o.push(r3(v[4]));K.m.push(m);
+   if(Math.abs(v[0]-100)>1e-3||v[1]||v[2]||v[3]||Math.abs(v[4]-100)>1e-3||m)anyK=true}
+  if(anyK){o.kf=K;any=true}}
  return any?o:null}
 /* the timeline from 0 to dur as clips of the main video, once; black after it when the song is longer (v114) */
 function m3Clips(dur){const L=clList(),n=L.length,out=[],vlen=Math.min(dur,clLen());let t=0,k=0,g=0;
