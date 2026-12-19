@@ -1260,9 +1260,12 @@ public class BeatReelPlugin extends Plugin {
             }
             androidx.media3.transformer.EditedMediaItemSequence.Builder sb = new androidx.media3.transformer.EditedMediaItemSequence.Builder(
                 com.google.common.collect.ImmutableSet.of(androidx.media3.common.C.TRACK_TYPE_VIDEO));
-            if (s0 > 1000) sb.addGap(s0);
+            // test switch (fill = "self"): the time before/after the layer is filled with the layer's own file, hidden
+            // with alpha 0, instead of a gap (blank frames). The virtual phone compares both ways.
+            String fill = L.optString("fill", "gap");
+            if (s0 > 1000) { if (fill.equals("self")) lyFill(sb, u, s0, Math.round(L.optDouble("d", 0) * 1e6)); else sb.addGap(s0); }
             sb.addItem(eb.build());
-            if (total - s1 > 1000) sb.addGap(total - s1);
+            if (total - s1 > 1000) { if (fill.equals("self")) lyFill(sb, u, total - s1, Math.round(L.optDouble("d", 0) * 1e6)); else sb.addGap(total - s1); }
             seqs.add(sb.build());
         }
         seqs.add(new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build());
@@ -1287,6 +1290,19 @@ public class BeatReelPlugin extends Plugin {
             });
         }
         return cb.build();
+    }
+
+    private static void lyFill(androidx.media3.transformer.EditedMediaItemSequence.Builder sb, Uri u, long durUs, long srcUs) {
+        long left = durUs, src = Math.max(200000, srcUs > 0 ? srcUs - 50000 : 1000000);
+        int g = 0;
+        while (left > 1000 && g++ < 200) {
+            long use = Math.min(left, src);
+            androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
+                .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(0).setEndPositionMs(use / 1000).build()).build();
+            sb.addItem(new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true).setDurationUs(srcUs > 0 ? srcUs : use).build());
+            left -= use;
+        }
     }
 
     // Small JPEG pictures of a layer video for the Edit preview (the page cannot decode a 2nd video at once on some phones):

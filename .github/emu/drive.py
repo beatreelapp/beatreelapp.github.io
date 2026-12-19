@@ -260,14 +260,32 @@ sh("adb shell input keyevent 4"); time.sleep(1.5)
 log("OVERLAY SAVE", ev("""(async()=>{try{XQW=720;CS=0;CE=clLen();au.pause();const o={why:m3Why(),layers:lyM3(720,1280,clLen(),EDR==='orig'&&OF.w>0?OF:null)};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
  o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
 sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/ly1_m3.mp4")
-# the main picture keeps its own look when a layer is on top: layer hidden (opacity 0) + a look, Media3 vs the old way without the layer
-log("OVERLAY FX", ev("""(async()=>{try{const L=OVL[OVL.length-1];L.op=0;EDLK=Object.assign(lkNew(),{f:3,k:.9});au.pause();const o={why:m3Why()};o.r=await offlineExport();o.m3out=M3OUT;o.m3bad=M3BAD;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 300))
-sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/ly0_m3.mp4")
-log("OVERLAY FX REF", ev("""(async()=>{try{const keep=OVL.slice();OVL=[];M3BAD=true;const r=await offlineExport();M3BAD=false;OVL=keep;if(blob)await m3Put('ref.mp4',blob);
- const L=OVL[OVL.length-1];L.op=1;EDLK=lkNew();return JSON.stringify({r:r,enc:LASTENC,size:blob&&blob.size})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""", 300))
-sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/ly0_ref.mp4")
-for t in ["0.5", "2", "4.3"]:
-    log("LYCMP", t, sh(f"ffmpeg -v error -ss {t} -i shots/ly0_m3.mp4 -ss {t} -i shots/ly0_ref.mp4 -frames:v 1 -lavfi \"[0][1]scale2ref[a][b];[a][b]psnr\" -f null - 2>&1 | grep -o 'average:[0-9.inf]*'").strip())
+# 7d3) the main video must play on under a layer: layer hidden (opacity 0) -> the same picture as without the layer.
+# Variants: gap before the layer (A), layer from 0 (B), filled with the layer's own file instead of gaps (C), gaps + a look (D)
+log("LYX SETUP", ev("""(()=>{CL=[{a:0,b:8,sp:1,src:0}];EFX=[];EDLK=lkNew();edTL();const L=OVL[OVL.length-1];L.op=0;L.o0=1;L.o1=8;L.a=0;CS=0;CE=clLen();au.pause();return JSON.stringify({len:clLen(),why:m3Why()})})()""", 20))
+def lyx(name, js, ref=False):
+    if ref:
+        r = ev("""(async()=>{try{%s;const keep=OVL.slice();OVL=[];M3BAD=true;const r=await offlineExport();M3BAD=false;OVL=keep;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % js, 300)
+        sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/lyx_{name}.mp4")
+    else:
+        r = ev("""(async()=>{try{%s;const r=await offlineExport();return JSON.stringify({r:r,m3out:M3OUT,m3bad:M3BAD,enc:LASTENC,ly:lyM3(1280,720,clLen(),null).map(x=>[x.t0,x.t1,x.fill])})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % js, 300)
+        sh(f"adb exec-out run-as {PK} cat cache/m3/m3_out.mp4 > shots/lyx_{name}.mp4")
+    log("LYX " + name, r)
+def psnr(a, b):
+    out = []
+    for t in ["0.5", "1.5", "3", "5", "7"]:
+        x = sh(f"ffmpeg -ss {t} -i shots/lyx_{a}.mp4 -ss {t} -i shots/lyx_{b}.mp4 -frames:v 1 -lavfi '[0][1]psnr' -f null - 2>&1 | grep -o 'average:[0-9.inf]*'").strip()
+        out.append(t + "=" + x.replace("average:", ""))
+    log("LYCMP", a, "vs", b, " ".join(out))
+lyx("ref", "EDLK=lkNew()", ref=True)
+lyx("A", "window.BR_LYFILL='gap';const L=OVL[OVL.length-1];L.o0=1;L.o1=8")
+lyx("B", "window.BR_LYFILL='gap';const L=OVL[OVL.length-1];L.o0=0;L.o1=8")
+lyx("C", "window.BR_LYFILL='self';const L=OVL[OVL.length-1];L.o0=1;L.o1=8")
+lyx("refD", "EDLK=Object.assign(lkNew(),{f:3,k:.9})", ref=True)
+lyx("D", "window.BR_LYFILL='gap';const L=OVL[OVL.length-1];L.o0=1;L.o1=8;EDLK=Object.assign(lkNew(),{f:3,k:.9})")
+for v in ["A", "B", "C"]: psnr(v, "ref")
+psnr("D", "refD")
+ev("""(()=>{window.BR_LYFILL='';EDLK=lkNew();return 1})()""", 10)
 sh("ffmpeg -v error -y -i shots/ly1_m3.mp4 -vf \"select='not(mod(n\\,20))',scale=180:-1,tile=6x1\" -frames:v 1 shots/ly1_sheet.jpg")
 log("LYFILE", sh("ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 shots/ly1_m3.mp4 | tr '\\n' ' '"))
 log("OVERLAY DONE", ev("""(()=>{OVL.forEach(lyFree);OVL=[];EDOSEL=-1;edTL();return 'cleared'})()""", 20))

@@ -4856,7 +4856,7 @@ async function lyXFrame(){const n=clLen();if(!n)return;const o=((Math.max(0,XT-(
 function lyM3(Wo,Hq,dur,R){R=R||{x:0,y:0,w:W,h:H};const n=clLen(),out=[];
  OVL.forEach(v=>{if(!v.v||!v.path)return;const t0=Math.max(0,v.o0),t1=Math.min(v.o1,n,dur);if(t1<=t0+.02)return;
   out.push({path:v.path,a:+(v.a||0).toFixed(4),d:+(+v.d||0).toFixed(3),t0:+t0.toFixed(4),t1:+t1.toFixed(4),total:+(+dur).toFixed(4),
-   cx:+((v.x-R.x)/R.w*Wo).toFixed(2),cy:+((v.y-R.y)/R.h*Hq).toFixed(2),pw:+(v.w/R.w*Wo).toFixed(2),ph:+((v.w/(v.ar||1))/R.h*Hq).toFixed(2),r:+(v.r||0),op:v.op==null?1:+v.op})});
+   cx:+((v.x-R.x)/R.w*Wo).toFixed(2),cy:+((v.y-R.y)/R.h*Hq).toFixed(2),pw:+(v.w/R.w*Wo).toFixed(2),ph:+((v.w/(v.ar||1))/R.h*Hq).toFixed(2),r:+(v.r||0),op:v.op==null?1:+v.op,fill:window.BR_LYFILL||'gap'})});
  return out}
 function lyCopy(){const o=OVL[EDOSEL];if(!o)return;const n=clLen()||5,len=o.o1-o.o0;let c_;
  if(o.v){c_=Object.assign({},o,{id:o.id,ic:o.ic,vd:null,url:null,last:o.last});if(o.vd){c_.url=URL.createObjectURL(o.file);const vd=document.createElement('video');vd.muted=true;vd.playsInline=true;vd.preload='auto';vd.src=c_.url;c_.vd=vd}}
