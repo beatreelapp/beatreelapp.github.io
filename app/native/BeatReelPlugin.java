@@ -1229,6 +1229,8 @@ public class BeatReelPlugin extends Plugin {
         final int nL = lys == null ? 0 : lys.length();
         final long[] t0 = new long[nL], t1 = new long[nL];
         final float[] ax = new float[nL], ay = new float[nL], rot = new float[nL], al = new float[nL];
+        final androidx.media3.common.OverlaySettings[][] kfS = new androidx.media3.common.OverlaySettings[nL][];
+        final int[] kfFps = new int[nL];
         for (int j = nL - 1; j >= 0; j--) {
             org.json.JSONObject L = lys.getJSONObject(j);
             int i = nL - 1 - j; // top first
@@ -1241,6 +1243,18 @@ public class BeatReelPlugin extends Plugin {
             t0[i] = s0; t1[i] = s1;
             ax[i] = (float) (L.getDouble("cx") / w * 2 - 1); ay[i] = (float) (1 - L.getDouble("cy") / h * 2);
             rot[i] = (float) -L.optDouble("r", 0); al[i] = (float) Math.max(0, Math.min(1, L.optDouble("op", 1)));
+            // v138: keyframes / mirror: one OverlaySettings per frame (centre x/y in output pixels, scale of pw, turn, opacity)
+            org.json.JSONArray kf = L.optJSONArray("kf");
+            if (kf != null && kf.length() >= 5) {
+                int nf = kf.length() / 5; kfS[i] = new androidx.media3.common.OverlaySettings[nf]; kfFps[i] = L.optInt("fps", 30);
+                for (int f = 0; f < nf; f++) {
+                    float sc = (float) kf.getDouble(f * 5 + 2);
+                    kfS[i][f] = new androidx.media3.effect.StaticOverlaySettings.Builder().setOverlayFrameAnchor(0f, 0f)
+                        .setBackgroundFrameAnchor((float) (kf.getDouble(f * 5) / w * 2 - 1), (float) (1 - kf.getDouble(f * 5 + 1) / h * 2))
+                        .setScale(sc, Math.abs(sc)).setRotationDegrees((float) -kf.getDouble(f * 5 + 3))
+                        .setAlphaScale((float) Math.max(0, Math.min(1, kf.getDouble(f * 5 + 4)))).build();
+                }
+            }
             androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
                 .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
                     .setStartPositionMs(a).setEndPositionMs(a + len).build()).build();
@@ -1286,7 +1300,9 @@ public class BeatReelPlugin extends Plugin {
                 }
                 @Override public androidx.media3.common.OverlaySettings getOverlaySettings(int id, long t) {
                     if (id < 0 || id >= nL) return bg;
-                    return t >= t0[id] && t < t1[id] ? on[id] : off[id];
+                    if (t < t0[id] || t >= t1[id]) return off[id];
+                    if (kfS[id] != null) { int f = (int) Math.round((t - t0[id]) / 1e6 * kfFps[id]); return kfS[id][Math.max(0, Math.min(kfS[id].length - 1, f))]; }
+                    return on[id];
                 }
             });
         }
