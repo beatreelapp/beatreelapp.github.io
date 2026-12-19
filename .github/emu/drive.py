@@ -246,6 +246,12 @@ log("PHONE PREVIEW", ev("""(async()=>{try{window.__pv={};const h1=await BRN.addL
 time.sleep(1); shot("pv_open"); time.sleep(1.5); shot("pv_open2")
 sh("adb shell input keyevent 4"); time.sleep(1.5); shot("pv_closed")
 log("PHONE PREVIEW CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!document.getElementById('edx').hidden})""", 20))
+# 7d2) v131 Two layers (test): a second video ON TOP in the phone preview (Media3 1.11 multi-sequence)
+log("TWO LAYERS", ev("""(async()=>{try{window.__pv={};await BRN.addListener('pvready',e=>{window.__pv.ready=e.ms;window.__pv.layers=e.layers;window.__pv.layer=e.layer});await BRN.addListener('pverr',e=>{window.__pv.err=e.e});
+ await edPvOpen({path:'/data/user/0/io.github.beatreelapp.twa.test/cache/as_h264.mp4'});await new Promise(r=>setTimeout(r,6000));return JSON.stringify({pv:window.__pv,msg:msg.textContent})}catch(e){return 'ERR '+(e&&e.stack||e)}})()""", 60))
+time.sleep(1); shot("ly_open"); time.sleep(1.5); shot("ly_open2")
+sh("adb shell input keyevent 4"); time.sleep(1.5)
+log("TWO LAYERS CLOSED", ev("""JSON.stringify({msg:msg.textContent,edx:!document.getElementById('edx').hidden})""", 20))
 
 # 7e) v114: the song is longer than the video -> the video plays once, then black until the song ends (Media3: the same file turned black)
 log("M3 TAIL", ev("""(async()=>{try{if(!au.src||curVid)return 'no song loaded, skipped';const ad=au.duration||0,n=clLen();if(!(ad>n+1))return 'song too short '+ad+' '+n;
