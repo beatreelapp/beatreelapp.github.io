@@ -125,6 +125,7 @@ public class BeatReelPlugin extends Plugin {
         final File dir = m3Dir();
         final int w = call.getInt("w", 1080), h = call.getInt("h", 1920), kbps = call.getInt("kbps", 12000);
         final int fps = call.getInt("fps", 30);
+        m3Fps = Math.max(1, fps);
         // v133 Overlay: video layers are composited on the main video FIRST, then look, effects and transitions run on the
         // whole picture (composition effects), then the text layer. (Clip-level effects under layers made the main video
         // run ~1 s late on the virtual phone; the composition way is exact.) The page draws in the same order.
@@ -1205,6 +1206,8 @@ public class BeatReelPlugin extends Plugin {
             java.util.List<androidx.media3.common.Effect> fx = new ArrayList<>();
             org.json.JSONArray st = c.optJSONArray("st");
             if (st == null && Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
+            // v145: faster than 1x gives more pictures per second than the save keeps: drop the extra ones (30 fps out)
+            if (sp > 1.01f || (st != null && stMax(st) > 1.01f)) fx.add(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps));
             // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
             if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
             fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
@@ -1265,7 +1268,10 @@ public class BeatReelPlugin extends Plugin {
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
                     lst == null && Math.abs(lsp - 1f) > 0.001f
-                        ? com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+                        ? (lsp > 1.01f ? com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+                            : com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)))
+                        : lst != null && stMax(lst) > 1.01f
+                        ? com.google.common.collect.ImmutableList.of(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
                         : com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
             if (lst != null && lst.length() >= 2) eb.setSpeed(new BrSpeed(lst)); // v143 speed curve of the layer
             if (forPlayer) {
@@ -1986,4 +1992,8 @@ public class BeatReelPlugin extends Plugin {
         @Override public float getSpeed(long timeUs) { return v[at(Math.max(0, timeUs))]; }
         @Override public long getNextSpeedChangeTimeUs(long timeUs) { int i = at(Math.max(0, timeUs)); return i + 1 < t.length ? t[i + 1] : androidx.media3.common.C.TIME_UNSET; }
     }
+
+    // v145: frame rate of the current Media3 save (FrameDropEffect target) and the fastest step of a speed curve
+    private int m3Fps = 30;
+    static float stMax(org.json.JSONArray a) { float m = 0; for (int i = 1; i < a.length(); i += 2) m = Math.max(m, (float) a.optDouble(i, 1)); return m; }
 }

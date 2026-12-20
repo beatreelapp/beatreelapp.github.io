@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v144';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v145';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3485,6 +3485,21 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edx.cvon .erl,#edx.cvon .exp,#edx.cvon #edsub,#edx.cvon #edpn,#edx.cvon #edct,#edx.cvon #edrm{display:none!important}
 #edx #cvx{flex:none;background:#16181c;border-top:1px solid #23272d;padding:8px 12px 2px}
 #edx #cvx[hidden]{display:none}
+#edx #spx{flex:none;background:#16181c;border-top:1px solid #23272d;padding:12px 12px 2px}#edx #spx[hidden],#edx #spx [hidden]{display:none}
+#edx #spx .sptb{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+#edx #spx .sptb button{display:flex;align-items:center;gap:7px;padding:10px 18px;font:600 15px system-ui,sans-serif}
+#edx #spx .sptb button.on{background:#173149;border-color:#5ab4f0;color:#fff}
+#edx #spdu{font:500 15px system-ui,sans-serif;color:#9aa3ad;text-align:center;margin:0 0 12px}#edx #spdu b{color:#e8eaed}#edx #spdu i{color:#5ab4f0;font-style:normal;padding:0 5px}
+#edx #spx .spbw{text-align:center;margin-bottom:4px}#edx #spbv{display:inline-block;background:#e8eaed;color:#111315;border-radius:8px;padding:4px 10px;font:700 14px system-ui,sans-serif}
+#edx #spsl{width:100%;height:32px;margin:0;accent-color:#5ab4f0}
+#edx #spx .sptk{position:relative;height:18px;margin:2px 11px 8px;font:500 12px system-ui,sans-serif;color:#7b838d}#edx #spx .sptk span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#edx #spc{min-height:96px}#edx #spc.cvrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}#edx #spc.cvrow::-webkit-scrollbar{display:none}
+#edx #spc button.cvb{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px!important;color:#c9d3dd;background:#1c1f24;font:600 11px system-ui,sans-serif}
+#edx #spc button.cvb.on{color:#5ab4f0;border-color:#5ab4f0;background:#16222d}
+#edx #spc button.cvb canvas{width:56px;height:28px;display:block;aspect-ratio:auto;border-radius:0;background:none}
+#edx #spc button.cvb i.cved{display:flex;flex-direction:column;align-items:center;justify-content:center;height:28px;font:700 10px system-ui,sans-serif;font-style:normal;gap:1px}
+#edx #spx .spl{color:#9aa3ad;font:500 15px system-ui,sans-serif;padding-left:6px}
+#edx #spx #spok{background:none;border:0;padding:8px 10px}
 #edx #cvx .cvt{display:flex;align-items:center;gap:10px;height:44px}
 #edx #cvdu{flex:1;color:#9aa3ad;font:500 14px system-ui,sans-serif;white-space:nowrap}#edx #cvdu b{color:#e8eaed;font-weight:600}#edx #cvdu i{color:#5ab4f0;font-style:normal;padding:0 4px}
 #edx #cvx #cvpl{width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
@@ -3492,7 +3507,7 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edx #cvx #cvab.off{background:#2a2e35;color:#6b737d}
 #edx #cvsl{height:20px;text-align:center;color:#e8eaed;font:600 13px system-ui,sans-serif}
 #edx #cvcn{display:block;width:100%;height:210px;aspect-ratio:auto;border-radius:0;background:none;touch-action:none}
-#edx #cvx .cvb2{display:flex;align-items:center;justify-content:space-between;height:52px;margin-top:6px;border-top:1px solid #23272d}
+#edx #spx .cvb2,#edx #cvx .cvb2{display:flex;align-items:center;justify-content:space-between;height:52px;margin-top:6px;border-top:1px solid #23272d}
 #edx #cvx .cvb2 button{background:none;border:0;padding:8px 6px;display:flex;align-items:center;gap:6px;color:#c9d3dd;font:500 14px system-ui,sans-serif}
 #edx #cvx #cvnm{font:700 16px system-ui,sans-serif;color:#e8eaed}
 #edx #edsub button{padding-left:1px!important;padding-right:1px!important;letter-spacing:0;white-space:nowrap;min-width:0}
@@ -3607,6 +3622,8 @@ var EDBUF=null,EDBUFN=0;
 function edBufOk(bv,tg){return !bv.seeking&&bv.readyState>=2&&Math.abs(bv.currentTime-tg)<=.15}
 /* v124: while saving (XMUTE is set from the start of the save, before OFFX) the preview must not touch the video: edMute un-muted it
    during 'Preparing the audio', so the old (playing) export path made the video's sound come out of the phone. */
+/* playbackRate the browser accepts */
+function prt(x){return Math.max(.0625,Math.min(16,x||1))}
 function edSync(bv){if(XMUTE)return;if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||EDTRIM)return;const d=bv.duration;if(!(d>0))return;edMute(bv);
  if(edPastO(Math.max(0,edT()-(CS||0)))){if(!bv.paused)bv.pause();edXPause(-1);EDSN=0;return}
  const t=edT(),A=clAt(Math.max(0,t-(CS||0))),L_=clList(),q=L_[A.k],tg=A.s,sp=A.sp||1;EDSN=A.src||0;
@@ -3615,6 +3632,7 @@ function edSync(bv){if(XMUTE)return;if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||ED
  edXPause(0);
  if(EDBUF){if(!au.paused||Math.abs(edT()-EDBUF.t)>.05)EDBUF=null;else if(edBufOk(bv,tg)||performance.now()-EDBUF.s>8000){if(!edBufOk(bv,tg))EDBUFN=performance.now()+3000;EDBUF=null;VT=performance.now();au.play().catch(()=>{});bv.play().catch(()=>{});return}}
  if(au.paused){if(!bv.paused)bv.pause();if(bv.playbackRate!==1)bv.playbackRate=1;if(Math.abs(bv.currentTime-tg)>.08&&!bv.seeking){edHold(bv);try{bv.currentTime=tg}catch(_){}}return}
+ if(sp>12){if(!bv.paused)bv.pause();if(!bv.seeking&&Math.abs(bv.currentTime-tg)>.05){edHold(bv);try{bv.currentTime=tg}catch(_){}}return}
  if(bv.paused&&performance.now()-VT>300){VT=performance.now();bv.play().catch(()=>{})}
  /* clips that follow each other in the same video play straight through: the video only jumps when the next part is elsewhere (v94) */
  const rr=q?clRun(L_,A.k)||q:null;
@@ -3622,8 +3640,8 @@ function edSync(bv){if(XMUTE)return;if(!bv.src||SHBUSY||!VOK||bv.error||vaOn||ED
  let df=bv.currentTime-tg;if(df>d/2)df-=d;else if(df<-d/2)df+=d;
  if((Math.abs(df)>1||bv.seeking&&Math.abs(df)>.25)&&performance.now()>EDBUFN){au.pause();EDBUF={t:edT(),s:performance.now()};if(!bv.paused)bv.pause();if(!bv.seeking&&Math.abs(df)>.08){edHold(bv);try{bv.currentTime=tg}catch(_){}}return}
  /* a slow phone lags a little: catch up by playing a bit faster (or slower) instead of jumping, a jump costs it a second of black */
- if(Math.abs(df)>1&&!bv.seeking&&performance.now()-TPV>1500){TPV=performance.now();edHold(bv);try{bv.currentTime=tg}catch(_){}if(bv.playbackRate!==sp)bv.playbackRate=sp;return}
- const rt=bv.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp;if(Math.abs(bv.playbackRate-rt)>.001)bv.playbackRate=rt}
+ if(Math.abs(df)>1&&!bv.seeking&&performance.now()-TPV>1500){TPV=performance.now();edHold(bv);try{bv.currentTime=tg}catch(_){}if(bv.playbackRate!==prt(sp))bv.playbackRate=prt(sp);return}
+ const rt=prt(bv.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp);if(Math.abs(bv.playbackRate-rt)>.001)bv.playbackRate=rt}
 /* the run of clips around clip k that continue each other in the same source (same speed): one straight part of the video */
 function clRun(L,k){const q=L&&L[k];if(!q)return null;const same=(x,y)=>(x.src||0)===(y.src||0)&&(x.cv||y.cv?x.cv===y.cv:(x.sp||1)===(y.sp||1))&&Math.abs(x.b-y.a)<.02;let a=q.a,b=q.b;
  for(let i=k;i>0&&same(L[i-1],L[i]);i--)a=L[i-1].a;for(let i=k;i+1<L.length&&same(L[i],L[i+1]);i++)b=L[i+1].b;return{a:a,b:b}}
@@ -3718,7 +3736,7 @@ function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id
  '<div class="erl"><div class="etm"><b id="edtm">0:00.0</b><span id="edtt2"></span></div><canvas id="edru"></canvas></div>'+
  '<div class="exp"><div id="edth"></div><div id="edtl"><div id="edph"></div></div></div><div id="edsub" hidden></div><div id="edpn" hidden></div><div id="edct"></div><div id="edrm" hidden></div>';
  document.body.appendChild(d);
- $('edb').onclick=()=>{if(CVE){cvClose();return}/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
+ $('edb').onclick=()=>{if(CVE){cvClose();return}if(SPX){spClose();return}/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
  $('edpl').onclick=()=>{if(typeof EDBUF!=='undefined'&&EDBUF){EDBUF=null;return}if(!au.src){$('f').click();return}setup();ac.resume();if(au.paused){if(au.currentTime<CS||au.currentTime>=CE-.05)au.currentTime=CS;au.play().catch(()=>{})}else au.pause()};
  $('edun').onclick=edUndo;$('edre').onclick=edRedo;$('edfs').onclick=edFull;$('edpv').onclick=()=>edJump(-1);$('ednx').onclick=()=>edJump(1);$('edrt').onclick=edRatioMenu;document.addEventListener('pointerdown',e=>{const m=$('edrm');if(m&&!m.hidden&&!e.target.closest('#edrm,#edrt'))m.hidden=true},true);
  edTouch();edLoop();try{agInit()}catch(e){try{bug('agent_init',String((e&&e.message)||e).slice(0,120))}catch(_){}}
@@ -3917,8 +3935,8 @@ function cvOpen(ly){edBuild();const i=ly?EDOSEL:CLSEL;if(i<0)return;CVE={ly:!!ly
  if(ly)CVE.span=(it.v.o1-it.v.o0)*spM(it.v);if(part)cvApply(false);
  let x=$('cvx');if(!x){x=document.createElement('div');x.id='cvx';x.innerHTML='<div class="cvt"><span id="cvdu"></span><button id="cvpl" aria-label="Play">'+edIco('player-play')+'</button><button id="cvab"></button></div><div id="cvsl"></div><canvas id="cvcn"></canvas>'+
   '<div class="cvb2"><button id="cvrs">'+edIco('rotate-clockwise')+'<span>Reset</span></button><b id="cvnm"></b><button id="cvok" aria-label="Done">'+edIco('check')+'</button></div>';$('edx').appendChild(x);cvWire()}
- x.hidden=false;$('edx').classList.add('cvon');$('cvnm').textContent=CVE.nm;au.pause();const st=it.start,pos=edPos();if(pos<st||pos>st+cW(it.q))edGo(st);cvLoop();try{hit('ed_curve_edit')}catch(_){}}
-function cvClose(){if(!CVE)return;CVE=null;const x=$('cvx');if(x)x.hidden=true;$('edx').classList.remove('cvon');au.pause();edTL();edBar()}
+ x.hidden=false;if($('spx'))$('spx').hidden=true;$('edx').classList.add('cvon');$('cvnm').textContent=CVE.nm;au.pause();const st=it.start,pos=edPos();if(pos<st||pos>st+cW(it.q))edGo(st);cvLoop();try{hit('ed_curve_edit')}catch(_){}}
+function cvClose(){if(!CVE)return;CVE=null;const x=$('cvx');if(x)x.hidden=true;au.pause();if(SPX){$('spx').hidden=false;SPX.tab='c';spRender();return}$('edx').classList.remove('cvon');edTL();edBar()}
 /* write the edited beats to the clip / layer (live = while the finger moves: no undo step, light redraw) */
 function cvApply(live){const it=cvItem();if(!it)return;const cv=CVE.cv.map(p=>[+p[0].toFixed(4),+p[1].toFixed(3)]);
  if(!CVE.ed){CVE.ed=true;if(!CVE.ly)edSnap()}
@@ -3962,6 +3980,36 @@ function cvWire(){const cn=$('cvcn');let mv=null;
  $('cvpl').onclick=()=>{if(!CVE)return;const it=cvItem();if(!it)return;if(!au.paused){au.pause();return}if(edPos()>=it.start+cW(it.q)-.05)edGo(it.start);$('edpl').click()};
  $('cvrs').onclick=()=>{if(!CVE)return;CVE.cv=CVE.base.map(p=>p.slice());cvApply(false);msg.textContent='Reset ✓'};
  $('cvok').onclick=cvClose}
+/* ===== v145 one Speed panel like CapCut (his recording): tabs Normal | Curve; Normal = a slider 0.1x..100x (marks 0.1, 1, 2, 5, 10, 100,
+   each step the same length), Curve = the curve cards; Duration a -> b on top; done (check) and the back arrow always close it. */
+let SPX=null;
+const SPM=[.1,1,2,5,10,100];
+function spFmt(v){return v<10?String(Math.round(v*100)/100):String(Math.round(v))}
+function spOfK(k){const i=Math.min(4,Math.floor(k/100)),f=(k-i*100)/100;return SPM[i]+(SPM[i+1]-SPM[i])*f}
+function spKOf(v){v=Math.max(.1,Math.min(100,v));for(let i=0;i<5;i++)if(v<=SPM[i+1]+1e-9)return i*100+100*(v-SPM[i])/(SPM[i+1]-SPM[i]);return 500}
+function spSnap(v){return v<1?Math.round(v*20)/20:v<10?Math.round(v*10)/10:Math.round(v)}
+function spItem(){if(!SPX)return null;if(SPX.ly){const v=OVL[SPX.i];if(!v)return null;return{v:v,src:(v.o1-v.o0)*spM(v),len:v.o1-v.o0,sp:v.sp||1,cv:v.cv}}const q=clList()[SPX.i];if(!q)return null;return{q:q,src:q.b-q.a,len:cW(q),sp:q.sp||1,cv:q.cv}}
+function spOpen(ly){edBuild();const i=ly?EDOSEL:CLSEL;if(i<0)return;SPX={ly:!!ly,i:i,tab:null};const it=spItem();if(!it){SPX=null;return}SPX.tab=it.cv?'c':'n';au.pause();EDSUB='';
+ let x=$('spx');if(!x){x=document.createElement('div');x.id='spx';x.innerHTML='<div class="sptb"><button id="sptn">'+edIco('gauge')+'<span>Normal</span></button><button id="sptc">'+edIco('wave-sine')+'<span>Curve</span></button></div>'+
+  '<div id="spdu"></div><div id="spn"><div class="spbw"><span id="spbv"></span></div><input type="range" id="spsl" min="0" max="500" step="1" aria-label="Speed"><div class="sptk">'+SPM.map((m,k)=>'<span style="left:'+(k*20)+'%">'+m+'x</span>').join('')+'</div></div><div id="spc"></div>'+
+  '<div class="cvb2"><span class="spl">Speed</span><button id="spok" aria-label="Done">'+edIco('check')+'</button></div>';$('edx').appendChild(x);spWire()}
+ x.hidden=false;$('edx').classList.add('cvon');spRender();try{hit('ed_speed_panel')}catch(_){}}
+function spClose(){if(!SPX)return;SPX=null;const x=$('spx');if(x)x.hidden=true;if(!CVE)$('edx').classList.remove('cvon');edTL();edBar()}
+function spRender(){if(!SPX)return;const it=spItem();if(!it){spClose();return}const c=SPX.tab==='c';$('sptn').classList.toggle('on',!c);$('sptc').classList.toggle('on',c);$('spn').hidden=c;$('spc').hidden=!c;
+ $('spdu').innerHTML='Duration: '+it.src.toFixed(1)+'s<i>→</i><b>'+it.len.toFixed(1)+'s</b>';
+ if(!c){const v=it.cv?1:it.sp;$('spsl').value=Math.round(spKOf(v));$('spbv').textContent=spFmt(v)+'x'}else{const el=$('spc');el.innerHTML='';if(SPX.ly)EDOSEL=SPX.i;else CLSEL=SPX.i;cvCards(el,SPX.ly,true)}}
+function spWire(){const sl=$('spsl');
+ $('sptn').onclick=()=>{SPX.tab='n';spRender()};$('sptc').onclick=()=>{SPX.tab='c';spRender()};
+ sl.oninput=()=>{const it=spItem();if(!it)return;const v=spSnap(spOfK(+sl.value));$('spbv').textContent=spFmt(v)+'x';$('spdu').innerHTML='Duration: '+it.src.toFixed(1)+'s<i>→</i><b>'+(it.src/v).toFixed(1)+'s</b>'};
+ sl.onchange=()=>{const v=spSnap(spOfK(+sl.value));if(SPX.ly){EDOSEL=SPX.i;lySpeed(v)}else{CLSEL=SPX.i;edSpeed(v)}spRender()};
+ $('spok').onclick=spClose}
+/* the curve cards: None, Custom, the six presets; the chosen one shows Edit (opens the beat editor) */
+function cvCards(sb,ly_,inPanel){const it=ly_?OVL[EDOSEL]:clList()[CLSEL];if(!it)return;const cur=it.cv?cvName(it.cv):'none';sb.classList.add('cvrow');
+ ['none','custom'].concat(CVK).forEach(k=>{const b=document.createElement('button');b.type='button';const on=cur===k;b.className='cvb'+(on?' on':'');
+   if(on&&k!=='none'){const e=document.createElement('i');e.className='cved';e.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>Edit';b.appendChild(e)}
+   else{const cn=document.createElement('canvas');cn.width=112;cn.height=56;cvDraw(cn,k==='none'||k==='custom'?null:CVP[k].p,on,k);b.appendChild(cn)}
+   const t=document.createElement('span');t.textContent=k==='none'?'None':k==='custom'?'Custom':CVP[k].n;b.appendChild(t);
+   b.onclick=()=>{if(on&&k!=='none'){cvOpen(ly_);return}if(k==='custom'){ly_?lyCurve('custom'):edCurve('custom');cvOpen(ly_);return}ly_?lyCurve(k):edCurve(k);if(inPanel)spRender()};sb.appendChild(b)})}
 function edCurve(k){const L=edCopyL();if(CLSEL<0||!L[CLSEL])return;const q=L[CLSEL];if(k==='custom'&&q.cv&&cvName(q.cv)==='custom')return;edSnap();if(k==='none'){q.sp=1;delete q.cv;delete q.cw}else{q.cv=k==='custom'?CVC0.map(p=>p.slice()):CVP[k].p;delete q.cw;q.sp=1}
  edSet(L);edGo(clStart(CLSEL));msg.textContent=(k==='none'?'Speed 1x':k==='custom'?'Custom':CVP[k].n)+' ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_curve')}catch(_){}}
 function edSpeed(v){const L=edCopyL();if(CLSEL<0)return;edSnap();L[CLSEL].sp=v;delete L[CLSEL].cv;delete L[CLSEL].cw;edSet(L);edGo(clStart(CLSEL));msg.textContent='Speed '+v+'x ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_sp')}catch(_){}}
@@ -4318,7 +4366,7 @@ function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
   else if(d==='delete_range'){const a=agNum(c.from,0,len),e=agNum(c.to,0,len);if(a!=null&&e!=null&&e-a>=.2)s={t:'delr',a:a,e:e,b:2,l:LB(c,'Delete a part')}}
   else if(d==='move'){k=K(c.clip);const to=Math.round(+c.to);if(k!=null&&k!=='all'&&to>=1)s={t:'move',k:k,to:Math.min(to,n),b:3,l:LB(c,'Move clip '+(k+1))}}
   else if(d==='copy'){k=K(c.clip);if(k!=null&&k!=='all')s={t:'copy',k:k,b:3,l:LB(c,'Copy clip '+(k+1))}}
-  else if(d==='speed'){k=K(c.clip==null?'all':c.clip);const x=agNum(c.x,.25,4);if(k!=null&&x)s={t:'speed',k:k,x:Math.round(x*100)/100,b:4,l:LB(c,'Speed '+(Math.round(x*100)/100)+'x')}}
+  else if(d==='speed'){k=K(c.clip==null?'all':c.clip);const x=agNum(c.x,.1,100);if(k!=null&&x)s={t:'speed',k:k,x:Math.round(x*100)/100,b:4,l:LB(c,'Speed '+(Math.round(x*100)/100)+'x')}}
   else if(d==='curve'){k=K(c.clip==null?'all':c.clip);const nm=cvFind(c.name);if(k!=null&&nm)s=nm==='none'?{t:'speed',k:k,x:1,b:4,l:LB(c,'Speed 1x')}:{t:'curve',k:k,cv:CVP[nm].p,x:1.5,b:4,l:LB(c,'Speed curve '+CVP[nm].n)}}
   else if(d==='trim'){k=K(c.clip);const v=agNum(c.len,.3,3600);if(k!=null&&k!=='all'&&v)s={t:'trim',k:k,v:v,b:4,l:LB(c,'Shorten clip '+(k+1))}}
   else if(d==='transition'){k=K(c.clip==null?'all':c.clip);const v=trFind(c.name);if(k!=null&&v){s={t:'trans',k:k,v:v,b:5,l:LB(c,'Transition')};const du=+c.duration||+c.seconds;if(du>0)s.td=Math.max(.2,Math.min(2,du))}}
@@ -4920,7 +4968,7 @@ function edXSync(k,tg,sp,q,rr){if(XMUTE)return;rr=rr||q;const S=SRCS[k];if(!S||S
  if(au.paused){if(!v.paused)v.pause();if(Math.abs(v.currentTime-tg)>.08&&!v.seeking){try{v.currentTime=tg}catch(_){}}return}
  if(v.paused&&performance.now()-(v._pt||0)>300){v._pt=performance.now();v.play().catch(()=>{})}
  const ct=v.currentTime;if((ct<rr.a-.15||ct>rr.b+.08||Math.abs(ct-tg)>1)&&!v.seeking&&performance.now()-(v._st||0)>200){v._st=performance.now();try{v.currentTime=tg}catch(_){}return}
- const df=ct-tg,rt=v.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp;if(Math.abs(v.playbackRate-rt)>.001)v.playbackRate=rt}
+ const df=ct-tg,rt=prt(v.seeking?sp:df<-.08?sp*1.12:df>.08?sp*.9:sp);if(Math.abs(v.playbackRate-rt)>.001)v.playbackRate=rt}
 /* song: in Edit without a song, the song player is only a clock and the sound comes from the videos */
 function edMute(bv){if(XMUTE)return;const vv=edVV();if(SJ==10&&curVid){if(!au.muted){au.muted=true;EDAUM=true}}else if(EDAUM){au.muted=false;EDAUM=false}
  if(SJ==10&&!curVid)au.volume=Math.max(0,Math.min(1,EDMUV));bv.muted=!(vv>0);if(vv>0)bv.volume=Math.min(1,vv)}
@@ -5051,7 +5099,7 @@ function edToLayer(){const L=edCopyL();if(CLSEL<0||!L[CLSEL])return;if(L.length<
 function lyAud(v,on,st){const S=lyS(v),g=lyVol(v);let a=v.au;
  if(OFFX||!on||!(g>0)||au.paused||!S.file){if(a&&!a.paused)try{a.pause()}catch(_){}return}
  if(!a){if(!S.url)S.url=URL.createObjectURL(S.file);a=v.au=new Audio();a.preload='auto';a.src=S.url}
- const sp=v._rt||v.sp||1;if(Math.abs(a.playbackRate-sp)>.01)try{a.playbackRate=sp;a.preservesPitch=false}catch(_){}const vol=Math.min(1,g);if(Math.abs(a.volume-vol)>.01)a.volume=vol;
+ const sp=prt(v._rt||v.sp||1);if(Math.abs(a.playbackRate-sp)>.01)try{a.playbackRate=sp;a.preservesPitch=false}catch(_){}const vol=Math.min(1,g);if(Math.abs(a.volume-vol)>.01)a.volume=vol;
  if(a.readyState>=1&&Math.abs(a.currentTime-st)>.25&&!a.seeking)try{a.currentTime=st}catch(_){}if(a.paused)a.play().catch(()=>{})}
 function lyU(S,i){return Capacitor.convertFileSrc(S.px.dir+'/'+i+'.jpg')}
 function lyIdx(S,st){const T=S.px.t;let lo=0,hi=T.length-1,k=0;while(lo<=hi){const m=(lo+hi)>>1;if(T[m]<=st+.001){k=m;lo=m+1}else hi=m-1}return k}
@@ -5063,7 +5111,7 @@ function lyImg(v,st){const S=lyS(v);if(S.t==='i')return S.el;
  if(S.px){const i=lyIdx(S,st),im=lyGet(S,i);if(!OFFX)for(let k=1;k<=6&&i+k<S.px.n;k++)lyGet(S,i+k);
   if(lyOk(im)){v.last=im;return im}for(let k=1;k<=4&&i-k>=0;k++){const p=S.ic.get(i-k);if(lyOk(p))return p}return v.last||null}
  const vd=v.vd||(S.d?lyVd(v):null);if(!vd)return null;if(!OFFX){const play=!au.paused,df=vd.currentTime-st;
-  {const r_=v._rt||v.sp||1;if(Math.abs(vd.playbackRate-r_)>.01)try{vd.playbackRate=r_}catch(_){}}if(play){if(vd.paused)vd.play().catch(()=>{});if(Math.abs(df)>.3&&!vd.seeking)try{vd.currentTime=st}catch(_){}}
+  {const r_=prt(v._rt||v.sp||1);if(Math.abs(vd.playbackRate-r_)>.01)try{vd.playbackRate=r_}catch(_){}}if(play){if(vd.paused)vd.play().catch(()=>{});if(Math.abs(df)>.3&&!vd.seeking)try{vd.currentTime=st}catch(_){}}
   else{if(!vd.paused)vd.pause();if(Math.abs(df)>.04&&!vd.seeking)try{vd.currentTime=st}catch(_){}}}
  return vd.readyState>=2?vd:(v.last||null)}
 /* old-way save: each visible layer has the exact picture of this frame before the page draws it */
@@ -5219,7 +5267,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  const has=!!($('bgv').src&&clDur()>0),L=has?clList():[],B=[];let sel=false;
  const bt=(id,ic,tx,fn,o)=>B.push([id,ic,tx,fn,o||{}]),sub=k=>()=>{EDSUB=EDSUB===k?'':k;edBar()};
  if(EDLY&&!(has&&CLSEL>=0&&L[CLSEL])){sel=true;bt('edlya','plus','Add overlay',()=>edPickOvl(false));
-  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed'+(O.cv?'':' '+(O.sp||1)+'x'),sub('lsp'),{on:EDSUB==='lsp'});bt('edlycv','wave-sine',O.cv?(CVP[cvName(O.cv)]||{n:'Custom'}).n:'Curve',sub('lcv'),{on:EDSUB==='lcv'});bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
+  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed '+(O.cv?'〰':spFmt(O.sp||1)+'x'),()=>spOpen(true));bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
    if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
    bt('edor','replace','Replace',()=>edPickOvl(true));bt('edlym','arrow-up','Main track',()=>lyToMain());
    bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}}
@@ -5232,7 +5280,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
   bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}
  else if(has&&CLSEL>=0&&L[CLSEL]){sel=true;const q=L[CLSEL],S=SRCS[q.src||0],img=!!(S&&S.t==='i');
-  bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});if(!img)bt('edsp','gauge','Speed'+(q.cv?'':' '+(q.sp||1)+'x'),sub('sp'),{on:EDSUB==='sp'});if(!img)bt('edcv','wave-sine',q.cv?(CVP[cvName(q.cv)]||{n:'Custom'}).n:'Curve',sub('cv'),{on:EDSUB==='cv'});if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
+  bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});if(!img)bt('edsp','gauge','Speed '+(q.cv?'〰':spFmt(q.sp||1)+'x'),()=>spOpen(false));if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
   if(!(q.src||0))bt('edzm2','zoom-in','Zoom',()=>{if($('bgv').src)openVA()});bt('edrp','replace','Replace',()=>edPickMedia(true));bt('edcp','copy','Copy',edCopy);
   if(L.length>1)bt('edmo','arrows-horizontal','Move',sub('mo'),{on:EDSUB==='mo'});if(L.length>1)bt('edtoly','stack-2','Overlay',edToLayer);
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
@@ -5246,12 +5294,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  sb.innerHTML='';sb.hidden=!EDSUB;sb.classList.remove('cvrow');
  if(EDSUB==='sp'&&CLSEL>=0&&L[CLSEL]){[.25,.5,1,1.5,2,3,4].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v+'x';b.className=!L[CLSEL].cv&&(L[CLSEL].sp||1)===v?'on':'';b.onclick=()=>{edSpeed(v)};sb.appendChild(b)})}
  else if(EDSUB==='mo'&&CLSEL>=0&&L[CLSEL]){[['← Earlier',-1,CLSEL<1],['Later →',1,CLSEL>=L.length-1]].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];b.disabled=x[2];b.onclick=()=>edMoveC(x[1]);sb.appendChild(b)})}
- else if((EDSUB==='cv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='lcv'&&EDOSEL>=0&&OVL[EDOSEL])){const it=EDSUB==='cv'?L[CLSEL]:OVL[EDOSEL],cur=it.cv?cvName(it.cv):'none';sb.classList.add('cvrow');
-  const ly_=EDSUB==='lcv';['none','custom'].concat(CVK).forEach(k=>{const b=document.createElement('button');b.type='button';const on=cur===k;b.className='cvb'+(on?' on':'');
-   if(on&&k!=='none'){const e=document.createElement('i');e.className='cved';e.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>Edit';b.appendChild(e)}
-   else{const cn=document.createElement('canvas');cn.width=112;cn.height=56;cvDraw(cn,k==='none'||k==='custom'?null:CVP[k].p,on,k);b.appendChild(cn)}
-   const t=document.createElement('span');t.textContent=k==='none'?'None':k==='custom'?'Custom':CVP[k].n;b.appendChild(t);
-   b.onclick=()=>{if(on&&k!=='none'){cvOpen(ly_);return}if(k==='custom'){ly_?lyCurve('custom'):edCurve('custom');cvOpen(ly_);return}ly_?lyCurve(k):edCurve(k)};sb.appendChild(b)})}
+ else if((EDSUB==='cv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='lcv'&&EDOSEL>=0&&OVL[EDOSEL])){cvCards(sb,EDSUB==='lcv')}
  else if(EDSUB==='lsp'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];[.25,.5,1,1.5,2,3,4].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+'x';b.className=!O.cv&&(O.sp||1)===x?'on':'';b.onclick=()=>lySpeed(x);sb.appendChild(b)})}
  else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}

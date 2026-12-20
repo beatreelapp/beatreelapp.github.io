@@ -829,7 +829,7 @@ const AGENT_RULES =
   '{"do":"delete_range","from":3,"to":5.5}  remove a part of the video\n' +
   '{"do":"move","clip":3,"to":1}  put clip 3 at position 1 (1 = first; last = number of clips)\n' +
   '{"do":"copy","clip":1}  duplicate clip 1 right after itself\n' +
-  '{"do":"speed","clip":1,"x":0.5}  x from 0.25 to 4; "clip":"all" for every clip\n' +
+  '{"do":"speed","clip":1,"x":0.5}  x from 0.1 to 100; "clip":"all" for every clip\n' +
   '{"do":"curve","clip":1,"name":"montage"}  speed curve inside the clip (fast/slow ramps); name from menus.curves (montage, hero, bullet, jump_cut, flash_in, flash_out) or "none"; "clip":"all" for every clip\n' +
   '{"do":"trim","clip":2,"len":1.5}  keep only the first 1.5 seconds of clip 2\n' +
   '{"do":"look","name":"Warm film","k":0.8}  colour filter for the whole video; add "clip":n for one clip; name from menus.looks\n' +
