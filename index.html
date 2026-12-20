@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v145';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v146';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3829,6 +3829,8 @@ const CVP={montage:{n:'Montage',p:[[0,.9],[.1,.9],[.5,6.8],[.65,.3],[.8,1],[1,1]
  flash_in:{n:'Flash In',p:[[0,5.2],[.4,5.2],[.6,1],[1,1]]},flash_out:{n:'Flash Out',p:[[0,1],[.4,1],[.6,5.2],[1,5.2]]}};
 /* a new custom curve: five beats at 1x */
 const CVC0=[[0,1],[.25,1],[.5,1],[.75,1],[1,1]];
+/* most beats in one curve (his trend needs 13; CapCut's own limit is not published) */
+const CVMAX=13;
 const CVK=Object.keys(CVP);
 /* which preset a curve is (null = none or a custom one) */
 function cvName(cv){if(!cv)return null;const j=JSON.stringify(cv);for(const k of CVK)if(JSON.stringify(CVP[k].p)===j)return k;return 'custom'}
@@ -3975,7 +3977,7 @@ function cvWire(){const cn=$('cvcn');let mv=null;
  cn.addEventListener('pointerup',up);cn.addEventListener('pointercancel',up);
  $('cvab').onclick=()=>{if(!CVE)return;const pu=cvPlay(),near=cvNear(pu),cv=CVE.cv.map(p=>p.slice());
   if(near>=0){if(near===0||near===cv.length-1)return;cv.splice(near,1);CVE.cv=cv;cvApply(false);msg.textContent='Beat deleted ✓';return}
-  if(cv.some(p=>Math.abs(p[0]-pu)<.02)||cv.length>=12){msg.textContent=cv.length>=12?'12 beats at most.':'Too close to a beat.';return}
+  if(cv.some(p=>Math.abs(p[0]-pu)<.02)||cv.length>=CVMAX){msg.textContent=cv.length>=CVMAX?CVMAX+' beats at most.':'Too close to a beat.';return}
   const sp=+cvDS(CVE.cv,pu).toFixed(2);cv.push([pu,sp]);cv.sort((a,b)=>a[0]-b[0]);CVE.cv=cv;cvApply(false);cvGoLater(pu);msg.textContent='Beat added ✓'};
  $('cvpl').onclick=()=>{if(!CVE)return;const it=cvItem();if(!it)return;if(!au.paused){au.pause();return}if(edPos()>=it.start+cW(it.q)-.05)edGo(it.start);$('edpl').click()};
  $('cvrs').onclick=()=>{if(!CVE)return;CVE.cv=CVE.base.map(p=>p.slice());cvApply(false);msg.textContent='Reset ✓'};
