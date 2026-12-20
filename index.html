@@ -150,8 +150,8 @@ select.pks{display:none}
 <section class="sec"><h3>3 taps.</h3>
 <div class="steps"><div><b>1</b>Add your song or your video</div><div><b>2</b>The AI writes the words on time</div><div><b>3</b>Download, ready for TikTok and Reels</div></div></section>
 <section class="sec"><h3>Free or Pro.</h3>
-<div class="plans"><div><h4>Free</h4>All scenes<br>All lyric styles<br>3 AI runs a day<br>Up to 720p<br>BeatReel watermark</div>
-<div class="pro"><h4>Pro <small>€4.99/month</small></h4>No watermark<br>2K and 4K<br>Unlimited AI<br>Longer clips<br>Cancel anytime</div></div></section>
+<div class="plans"><div><h4>Free</h4>Edit, all scenes and styles<br>Any length, up to 4K<br>No watermark<br>3 AI runs a day (with a small BeatReel logo)</div>
+<div class="pro"><h4>Pro <small>€4.99/month</small></h4>Unlimited AI<br>No logo on AI videos<br>Cancel anytime</div></div></section>
 <section class="sec" id="getapp"><h3>Get the app.</h3><p>Install BeatReel on your phone. It is free to start.</p>
 <div id="stores" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"></div>
 <div id="storesnote" style="color:#8a9098;font-size:13px;margin-top:12px;line-height:1.6;text-align:center"></div></section>
@@ -230,7 +230,7 @@ select.pks{display:none}
 <div class="gl">Video</div>
 <div class="row"><select id="bm"></select><select id="qs"></select></div>
 <div class="row" style="display:none"><select id="fm"><option value="mp4">Format: MP4 (TikTok, Instagram, gallery)</option><option value="webm">Format: WebM (not accepted by TikTok)</option></select></div>
-<div class="gl">Remove watermark</div>
+<div class="gl">Pro code</div>
 <div class="row" id="prow"><input type="text" id="code" placeholder="Pro code (BR-...)" autocomplete="off"><button id="act">Get Pro</button></div>
 </div>
 <div id="ce" hidden>
@@ -1198,7 +1198,7 @@ function tplPost(bv){if(!TPL||!bv.src)return;const R=OF;c.save();c.beginPath();c
  q.onchange=()=>{TPL=+q.value;try{localStorage.setItem('br_tpl',TPL)}catch(_){}if(TPL==2)beatScan();const bv=$('bgv');if(TPL!=2&&bv.playbackRate!==1)bv.playbackRate=1;try{TPL&&hit('tpl_'+TPL)}catch(_){}
   if(SJ==10)msg.textContent=TPL?'Template "'+TPLS[TPL]+'" ✓ Press play to see it.':'No template.'}})();
 function songName(){if(!curFile||curVid)return'';const n_=curFile.name.replace(/\.[^.]+$/,'');if(/^(shared|audio|video|\d+|[0-9a-f-]{16,})$/i.test(n_))return(typeof PLT!=='undefined'&&PLT)||'';return curFile.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s*[\(\[][^\)\]]*(official|lyrics?|audio|video|visuali[sz]er|hd|4k)[^\)\]]*[\)\]]/ig,'').replace(/\s+/g,' ').trim()}
-function sceneUI(){document.body.classList.toggle('ed',SJ==10);if(SJ==10){const b_=$('bgv');ofFit(b_.src?b_.videoWidth:1,b_.src?b_.videoHeight:1)}etBtn();if(SJ!=10)etClose();else if($('bgv').src&&SHK!==$('bgv').src)initEditClip($('bgv'));if(SJ==10)msg.textContent=$('bgv').src?'Edit ✨ PRO: choose the words in "Text".':'Edit ✨ PRO: choose your song, then tap "＋ Add your video" in the middle of the picture.';softUI()}
+function sceneUI(){document.body.classList.toggle('ed',SJ==10);if(SJ==10){const b_=$('bgv');ofFit(b_.src?b_.videoWidth:1,b_.src?b_.videoHeight:1)}etBtn();if(SJ!=10)etClose();else if($('bgv').src&&SHK!==$('bgv').src)initEditClip($('bgv'));if(SJ==10)msg.textContent=$('bgv').src?'Edit: choose the words in "Text".':'Edit: choose your song, then tap "＋ Add your video" in the middle of the picture.';softUI()}
 var EDIT=false,OH={x:.5,y:.3,r:.13},OHT=0,SH=[],SHK='',SHBUSY=false,SHSEL=0,ETOPEN=false,SHAUTO='';
 /* ---- shots: the video is cut into shots where the picture changes at once; each shot keeps its own text place ---- */
 function shotDef(){return{part:'shape',x:OH.x,y:OH.y,r:OH.r,f:'head',k:-100,a:0,c:false,sz:1,dx:0,dy:0,nx:.5,ny:.5}}
@@ -1847,11 +1847,11 @@ function drawRhythm(){
 }
 
 var CUSER=0,HKA=0,HOOK=null,CS=0,CE=1e9,DUR=0,PK=null,PKN=0,CFK=null,VS=0,VW=60,CMODE=null,CMV=false,CPV=0,GOFF=0,LX=0,CX0=0,VS0=0,CLIM=0;
-function maxLen(){return PRO?1e9:30}
+function maxLen(){return 1e9}/* v148: no clip length limit for anyone (made on the phone, costs nothing) */
 function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),x=Math.floor(t%60);return m+':'+(x<10?'0':'')+x}
 function clampVS(){VS=Math.max(0,Math.min(Math.max(0,DUR-VW),VS))}
 function initClip(d){if(!isFinite(d)||d<=0)return;CUSER=0;HKA=0;DUR=d;CS=0;CE=Math.min(d,maxLen());VW=Math.min(60,d);VS=0;$('ce').hidden=false;clipUI()}
-function clipUI(){$('ct').textContent=fmt(CS)+' - '+fmt(CE)+'  ('+Math.round(CE-CS)+'s)';$('cn').textContent=(HKA?'✨ Best part of the song picked for you. ':'')+(PRO?'Pro: no clip limit.':'Up to 30 seconds free. Pro: no limit.');$('wo').hidden=DUR<=VW+.5}
+function clipUI(){$('ct').textContent=fmt(CS)+' - '+fmt(CE)+'  ('+Math.round(CE-CS)+'s)';$('cn').textContent=(HKA?'✨ Best part of the song picked for you. ':'')+'';$('wo').hidden=DUR<=VW+.5}
 function peakAt(t0,t1){if(!PK)return .08;let a=Math.max(0,Math.floor(t0/DUR*PKN)),b=Math.min(PKN,Math.max(a+1,Math.ceil(t1/DUR*PKN))),m=0;for(let i=a;i<b;i++)if(PK[i]>m)m=PK[i];return m}
 /* ===== Best part finder: finds the strongest part of the song that comes back (usually the chorus), on the phone, no server ===== */
 function hkFFT(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
@@ -2025,8 +2025,13 @@ setInterval(()=>{wfDraw();const t=au.currentTime;
  $('cp').onclick=()=>{if(!au.src)return;setup();ac.resume();if(au.paused){if(au.currentTime<CS||au.currentTime>=CE-.05)au.currentTime=CS;au.play().catch(()=>{})}else au.pause()};
  $('cr').onclick=()=>{if(DUR){CUSER=1;HKA=0;CS=0;CE=Math.min(DUR,maxLen());VS=0;clipUI();au.currentTime=0}}})();
 var PRO=false;
+/* v148 (his rule, Dec 20 2026): everything made on the phone is free with no watermark; only the server AI (captions, lyrics, assistant,
+   AI pictures, YouTube...) is Pro, with a small free trial whose videos carry the small BeatReel logo. AIUSE = this project used a server AI. */
+var AIUSE=false;
+(()=>{try{const f0=window.fetch.bind(window),AIP=/^\/(transcribe|story|wall|clips|yt|ytget|fx|agent)(\?|$)/;
+ window.fetch=function(u,o){const p=f0(u,o);try{const url=String(u&&u.url||u);if(typeof API_URL!=='undefined'&&url.indexOf(API_URL)===0&&AIP.test(url.slice(API_URL.length)))p.then(r=>{if(r&&r.ok&&!(PRO||CPRO))AIUSE=true}).catch(()=>{})}catch(_){}return p}}catch(_){}})();
 try{PRO=localStorage.getItem('br_pro')==='1'&&localStorage.getItem('br_pro_src')==='stripe'}catch(_){}
-function wm(){if(PRO)return;c.save();c.globalAlpha=.6;c.textAlign='right';c.textBaseline='alphabetic';c.font='800 34px system-ui,sans-serif';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=6;c.fillStyle='#fff';
+function wm(){if(PRO||CPRO||!AIUSE)return;c.save();c.globalAlpha=.6;c.textAlign='right';c.textBaseline='alphabetic';c.font='800 34px system-ui,sans-serif';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=6;c.fillStyle='#fff';
  const og=SJ==10&&EDR==='orig',x=og?OF.x+OF.w-28:W-28,y=SJ==4&&ttl.value.trim()?H-36:og?OF.y+122:122;c.fillText('BeatReel',x,y);const w=c.measureText('BeatReel').width;c.shadowBlur=0;
  for(let i=0;i<4;i++){const h=[10,22,14,26][i];c.fillRect(x-w-14-(3-i)*9,y-h,6,h)}c.restore()}
 frame();
@@ -2127,7 +2132,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v147';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v148';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2161,7 +2166,7 @@ function coinUI(){const n=document.getElementById('cbn'),p=document.getElementBy
 function setPro(on,code){CPRO=!!on;if(code)CCODE=code;
  try{if(on){PRO=true;localStorage.setItem('br_pro','1');localStorage.setItem('br_pro_src','stripe');if(code)localStorage.setItem('br_pcode',code)}
   else if(localStorage.getItem('br_pro_src')==='stripe'){PRO=false;['br_pro','br_pro_src'].forEach(k=>localStorage.removeItem(k))}}catch(_){}
- try{const row=document.getElementById('prow');if(on&&row)row.innerHTML='<p style="margin:0;color:#7dffb0">Pro is active: no watermark. Thank you!</p>';if(typeof DUR!=='undefined'&&DUR)clipUI()}catch(_){}
+ try{const row=document.getElementById('prow');if(on&&row)row.innerHTML='<p style="margin:0;color:#7dffb0">Pro is active: unlimited AI. Thank you!</p>';if(typeof DUR!=='undefined'&&DUR)clipUI()}catch(_){}
  coinUI()}
 async function coinRefresh(){try{const j=await acct('/me');if(j._s!==200)return;COINS=j.coins;COINMAX=j.max||3;CRESET=Date.now()+1000*(j.reset||0);setPro(j.pro,j.code)}catch(_){}}
 async function coinJob(){try{const j=await acct('/job');if(j._s===402){COINS=0;CRESET=Date.now()+1000*(j.reset||0);coinUI();return{no:true}}
@@ -2179,14 +2184,14 @@ async function openPro(){
  if(CPRO){const a=await modal('<div class="coin big">B</div><h3>You are Pro ✓</h3><p>Your Pro code (keep it to use Pro on up to 3 devices):</p><div class="code">'+(CCODE||'')+'</div>'+
    '<button data-a="manage">Manage or cancel subscription</button><button data-a="ok">OK</button><div class="err" id="pme"></div>');
   if(a==='manage'){try{const j=await acct('/portal');if(j.url){location.href=j.url;return}}catch(_){}modal('<h3>Not available</h3><p>Could not open the subscription page. Please try again later.</p><button data-a="ok">OK</button>')}return}
- const html='<h3>BeatReel Pro</h3><p>'+PRICE_TXT+' · cancel anytime</p><ul><li>Unlimited online AI captions and lyrics</li><li>No watermark</li><li>2K and 4K export</li><li>No 30-second clip limit</li></ul>'+
+ const html='<h3>BeatReel Pro</h3><p>'+PRICE_TXT+' · cancel anytime</p><ul><li>Unlimited online AI: captions, lyrics, the assistant, AI pictures</li><li>No BeatReel logo on videos made with AI</li><li>Everything else is already free: Edit, any length, up to 4K, no watermark</li></ul>'+
   (PAYON?'<button class="pri" data-a="_buy" id="pmb">Subscribe</button>':'<button class="pri" disabled>Coming soon</button>')+
   '<p class="sm">Already Pro on another device? Enter your code:</p><input id="pmi" placeholder="BR-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button data-a="_restore">Restore Pro</button><button data-a="close">Not now</button><div class="err" id="pme"></div>';
  const p=modal(html),c=document.getElementById('pmc'),er=()=>document.getElementById('pme');
  c.querySelectorAll('[data-a="_buy"],[data-a="_restore"]').forEach(b=>b.onclick=async()=>{const buy=b.getAttribute('data-a')==='_buy';b.disabled=true;er().textContent=buy?'Opening the secure payment page...':'Checking your code...';
   try{if(buy){const j=await acct('/checkout',{},25000);if(j.url){location.href=j.url;return}er().textContent='Could not open the payment page'+(j.error?' ('+String(j.error).slice(0,90)+')':'')+'.'}
    else{const code=brCode(document.getElementById('pmi').value),j=await acct('/restore',{code});
-    if(j.pro){setPro(true,j.code);modal('<div class="coin big">B</div><h3>Pro restored ✓</h3><p>Unlimited AI and no watermark on this device.</p><button class="pri" data-a="ok">Great</button>');return}
+    if(j.pro){setPro(true,j.code);modal('<div class="coin big">B</div><h3>Pro restored ✓</h3><p>Unlimited AI and no logo on this device.</p><button class="pri" data-a="ok">Great</button>');return}
     er().textContent=j.error==='device_limit'?'This code is already used on 3 devices.':j.error==='not_active'?'This subscription is not active anymore.':'That code is not valid.'}}
   catch(_){er().textContent='No internet connection. Please try again.'}b.disabled=false});
  await p}
@@ -2194,7 +2199,7 @@ async function openPro(){
  if(q){try{history.replaceState(null,'',location.pathname)}catch(_){}
   if(q[1]==='cancel'){coinRefresh();return}
   for(let t=0;t<4;t++){try{const j=await acct('/claim',{session:decodeURIComponent(q[1])},25000);
-    if(j.pro){setPro(true,j.code);hit('pro_new');modal('<div class="coin big">B</div><h3>Welcome to Pro ✓</h3><p>Unlimited AI, no watermark, Full HD.</p><p>Your Pro code, keep it to use Pro on up to 3 devices:</p><div class="code">'+j.code+'</div><button class="pri" data-a="ok">Start creating</button>');return}
+    if(j.pro){setPro(true,j.code);hit('pro_new');modal('<div class="coin big">B</div><h3>Welcome to Pro ✓</h3><p>Unlimited AI and no logo on AI videos.</p><p>Your Pro code, keep it to use Pro on up to 3 devices:</p><div class="code">'+j.code+'</div><button class="pri" data-a="ok">Start creating</button>');return}
     if(j._s===402){await new Promise(r=>setTimeout(r,2500));continue}}catch(_){}break}
   modal('<h3>Almost there</h3><p>We could not confirm the payment yet. If you paid, open BeatReel again in a minute, or use “Restore Pro” with the code from your email.</p><button data-a="ok">OK</button>')}
  coinRefresh()})();
@@ -2477,16 +2482,16 @@ if(NAT&&BRN){
 })();
 var MODE=null;
 (()=>{const st=document.createElement('style');st.textContent='body.mv .row:has(#tr),body.mv #tx,body.mv #bm{display:none!important}';document.head.appendChild(st)})();
-function setMode(m){MODE=m;try{[...$('tc').options].forEach(o=>{o.textContent=o.textContent.replace(/^(Frame color|Color):/,m==='video'?'Frame color:':'Color:')})}catch(_){}const b=document.body;b.classList.remove('nomode','mm','mv');b.classList.add(m==='music'?'mm':'mv');tabGo(m==='video'?'ly':'sc');
+function setMode(m){if(m!==MODE)AIUSE=false;MODE=m;try{[...$('tc').options].forEach(o=>{o.textContent=o.textContent.replace(/^(Frame color|Color):/,m==='video'?'Frame color:':'Color:')})}catch(_){}const b=document.body;b.classList.remove('nomode','mm','mv');b.classList.add(m==='music'?'mm':'mv');tabGo(m==='video'?'ly':'sc');
  $('m1').classList.toggle('on',m==='music');$('m2').classList.toggle('on',m==='video');
  if(m==='video'){etClose();document.body.classList.remove('ed');SJ=4;try{$('cs').style.display='none'}catch(_){}tabGo('ly');msg.textContent=$('bgv').src?'Video mode. Change the words or style below, then download.':'Video captions: choose your video.'}
  else{if(SJ==4){SJ=EDIT?10:(+$('sj').value||0)}$('cs').style.display=SJ?'none':'';softUI();document.body.classList.toggle('ed',SJ==10);msg.textContent=curFile&&!curVid?msg.textContent:'Music video: choose a song, then a scene.'}}
 $('m1').onclick=async()=>{const sm='<span style="display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:3px">';
- const a=await modal('<h3>Musical video</h3><p>What do you want to make?</p><button class="pri" data-a="mu">🎵 Music'+sm+'Your song + an animated scene + lyrics</span></button><button data-a="ed">✂️ Edit ✨ PRO'+sm+'Your video in a frame + your song + lyrics</span></button>');
+ const a=await modal('<h3>Musical video</h3><p>What do you want to make?</p><button class="pri" data-a="mu">🎵 Music'+sm+'Your song + an animated scene + lyrics</span></button><button data-a="ed">✂️ Edit'+sm+'Your video in a frame + your song + lyrics</span></button>');
  if(a!=='mu'&&a!=='ed')return;EDIT=a==='ed';setMode('music');if(EDIT)SJ=10;else{SJ=+$('sj').value||0;if(SJ==3&&drawSpace_reset)drawSpace_reset()}$('cs').style.display=SJ?'none':'';sceneUI();
  if(!EDIT&&(!curFile||curVid))$('f').click();if(EDIT&&!(curFile&&!curVid)&&!$('bgv').src)msg.textContent='Edit: add your video and a song, in any order.'};
 /* Android start screen "Edit": open the editor empty, the user adds the video and the song in any order */
-function brEdit(){EDIT=true;setMode('music');SJ=10;$('cs').style.display='none';sceneUI();if(!(curFile&&!curVid)&&!$('bgv').src)msg.textContent='Edit: add your video and a song, in any order.'}
+function brEdit(){AIUSE=false;EDIT=true;setMode('music');SJ=10;$('cs').style.display='none';sceneUI();if(!(curFile&&!curVid)&&!$('bgv').src)msg.textContent='Edit: add your video and a song, in any order.'}
 $('m2').onclick=()=>{const had=MODE==='video';setMode('video');if(!had&&!$('bgv').src)pickVideo()};
 function setVol(){if(G1)G1.gain.value=$('vv').value/100;if(G2)G2.gain.value=$('mv').value/100;$('vvp').textContent=$('vv').value+'%';$('mvp').textContent=$('mv').value+'%'}
 $('vv').oninput=setVol;$('mv').oninput=setVol;
@@ -3239,7 +3244,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#qs{display:none!important}
  '#xql .xqr.xqc{background:#5ab4f0;border-color:#5ab4f0;color:#06233a}#xql .xqr.xqc .xqi{color:#06233a}'+
  '#xql .xqr.xqw{opacity:.6}#xql .xqr.xqn{opacity:.32}#xql .xqr.xqt{opacity:1}</style>');
 function xqClose(){const o=$('xqo');if(!o||o.hidden)return;o.classList.remove('on');setTimeout(()=>{if(!o.classList.contains('on'))o.hidden=true},240)}
-function xqPaint(ok){const L=$('xql');if(!L)return;const pro=CPRO||PRO,cur=XQW>1080&&(!pro||(ok&&!ok[XQW]))?1080:XQW;
+function xqPaint(ok){const L=$('xql');if(!L)return;const pro=true/* v148: 2K and 4K are free (made on the phone) */,cur=XQW>1080&&(!pro||(ok&&!ok[XQW]))?1080:XQW;
  L.querySelectorAll('.xqr').forEach(b=>{if(b.classList.contains('xqt'))return;const w=+b.dataset.w,big=w>1080,known=!big||!!ok,can=!big||!!(ok&&ok[w]);
   b.className='xqr'+(!known?' xqw':'')+(known&&!can?' xqn':'')+(big&&!pro&&(!known||can)?' xql':'')+(known&&can&&w===cur?' xqc':'');
   b.querySelector('.xqi').innerHTML=big&&!pro&&(!known||can)?XQIL:(known&&can&&w===cur?XQIC:'')})}
@@ -3252,7 +3257,7 @@ function xqOpen(){let o=$('xqo');
   $('xql').onclick=async e=>{const b=e.target.closest('.xqr');if(!b||b.dataset.busy)return;const w=+b.dataset.w,big=w>1080;
    if(big){b.dataset.busy=1;let ok;try{ok=await xqCaps()}catch(_){ok={}}finally{delete b.dataset.busy}xqPaint(ok);
     if(!ok[w]){xqNote(b);return}
-    if(!(CPRO||PRO)){xqClose();openPro();return}}
+    }
    XQW=w;try{localStorage.setItem('br_xq',String(w))}catch(_){}
    xqClose();xqGo()}}
  xqPaint(XQLAST);o.hidden=false;void o.offsetWidth;o.classList.add('on');
@@ -3280,7 +3285,6 @@ async function xqGo(){
 $('rec').onclick=async()=>{
  if(recording){if(OFFRUN){OFFCAN=true;CAN=true;return}return legacyRec()}
  if(!au.src){msg.textContent='Choose a song first.';return}
- if(SJ==10&&!(CPRO||PRO)){openPro();return}
  if($('fm').value==='webm'){legacyRec();return}
  xqOpen()};
 $('xc').onclick=()=>$('rec').click();
