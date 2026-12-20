@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05090f">
 <title>BeatReel — the journey</title>
 <meta name="description" content="BeatReel: a free video editor on your phone. Timeline, split, speed curves, keyframes, flash, effects, captions, auto split, export up to 4K with no watermark.">
-<link rel="preload" href="f/000.avif" as="image" type="image/avif" fetchpriority="high">
+<link rel="preload" href="f/000.webp" as="image" type="image/webp" fetchpriority="high">
 <style>
 @font-face{font-family:Audiowide;src:url(Audiowide-Regular.ttf) format("truetype");font-display:block}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -29,57 +29,37 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;font
 <a id="dl" href="https://github.com/beatreelapp/beatreelapp.github.io/releases/download/apk/BeatReel-app.apk">Download</a>
 <div class="seo"><h1>BeatReel — free video editor on your phone</h1><h2>Timeline</h2><p>A real timeline: cut, move, copy, layers.</p><h2>Split</h2><h2>Speed curves</h2><p>Hero, Montage, Bullet, Jump cut, Flash in, Flash out, or your own beats.</p><h2>Keyframes</h2><h2>Flash</h2><h2>Feel the beat</h2><h2>Effects</h2><p>116 effects and 479 transitions.</p><h2>Captions</h2><h2>Auto split</h2><h2>Export</h2><p>Up to 4K, free, no watermark.</p></div>
 <script>
-/* BeatReel journey (Dec 20 2026). Frames: ChatGPT's 1080x1920 journey, one AVIF per frame (30 per second).
-   The finger moves the journey (no page scroll, no controls); between two pictures the next one is blended in; a flick keeps going and slows down;
-   when it stops near a title it settles on it; a light vibration at each new chapter; the music starts at the city and fades out before it. */
-const N=870,FW=1080,FH=1920,PER=170;            // PER = pictures per screen height of finger travel
-const CH=[0,42,78,168,263,298,398,461,600,691,780], SNAP=[0,24,50,105,205,272,325,425,485,630,720,869], CITY=298, END=782;
+/* BeatReel journey (Dec 20 2026): ChatGPT's 1080x1920 journey, one WebP per frame (30 per second).
+   The picture follows the finger only (like ChatGPT's version): no glide, no settling, no blending. The pictures are downloaded in order and
+   decoded around the finger; until the picture under the finger is ready the last one stays (never a wrong picture). */
+const N=870,FW=1080,FH=1920,PER=200;
+const CH=[0,42,78,168,263,298,398,461,600,691,780],CITY=298,END=782;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false}),bg=document.getElementById('bg'),bx=bg.getContext('2d',{alpha:false}),
  lg=document.getElementById('logo'),lx=lg.getContext('2d'),dl=document.getElementById('dl');
-const url=i=>'f/'+String(i).padStart(3,'0')+'.avif';
-let pos=0,tgt=0,vel=0,drag=null,snapA=null,R={x:0,y:0,w:0,h:0},dpr=1,lastCh=0,dirty=true;
-/* ---- pictures: download ahead (kept compressed), decode only the few around the finger ---- */
-const blobs=new Map(),want=new Set(),bmp=new Map(),dec=new Set();let inflight=0;
-function need(i){if(i<0||i>=N||blobs.has(i)||want.has(i))return;want.add(i)}
-function pump(){
- const p=Math.round(pos),d=vel>=0?1:-1,list=[];
- for(let k=0;k<=8;k++)list.push(p+d*k);                 // the next pictures first
- for(let k=1;k<=3;k++)list.push(p-d*k);
- for(let k=10;k<=70;k+=2)list.push(p+d*k);               // then every second picture further on (15 per second)
- for(let k=9;k<=30;k+=2)list.push(p+d*k);                // and fill in the others close by
- list.forEach(need);
- const order=[...want].sort((a,b)=>Math.abs(a-p)-Math.abs(b-p));
- while(inflight<6&&order.length){const i=order.shift();want.delete(i);inflight++;
-  fetch(url(i)).then(r=>r.ok?r.blob():null).then(b=>{if(b)blobs.set(i,b)}).catch(()=>{}).finally(()=>{inflight--;decodeNear();pump()})}
- for(const k of want)if(Math.abs(k-p)>90)want.delete(k);
- if(blobs.size>420)for(const k of [...blobs.keys()])if(Math.abs(k-p)>160)blobs.delete(k);
-}
-function decodeNear(){
- const p=Math.floor(pos);
- for(let k=-2;k<=5;k++){const i=p+(vel>=0?k:-k);if(i<0||i>=N||bmp.has(i)||dec.has(i)||!blobs.has(i))continue;dec.add(i);
-  createImageBitmap(blobs.get(i)).then(b=>{dec.delete(i);if(Math.abs(i-pos)>9){b.close();return}bmp.set(i,b);dirty=true}).catch(()=>dec.delete(i))}
- for(const [k,b] of bmp)if(Math.abs(k-pos)>9){b.close();bmp.delete(k)}
-}
-function near(i){if(bmp.has(i))return i;for(let k=1;k<12;k++){if(bmp.has(i-k))return i-k;if(bmp.has(i+k))return i+k}return -1}
-/* ---- layout: the picture fills the height (or width), the rest is the same picture blurred ---- */
+const url=i=>'f/'+String(i).padStart(3,'0')+'.webp';
+let pos=0,want=0,drag=null,R={x:0,y:0,w:0,h:0},dpr=1,lastCh=0,shown=-1,dirty=true,dir=1;
+const blobs=new Map(),asked=new Set(),bmp=new Map(),dec=new Set();let inflight=0,next=0;
+function get(i){if(i<0||i>=N||blobs.has(i)||asked.has(i))return false;asked.add(i);inflight++;
+ fetch(url(i)).then(r=>r.ok?r.blob():null).then(b=>{if(b)blobs.set(i,b)}).catch(()=>{}).finally(()=>{asked.delete(i);inflight--;pump()});return true}
+function pump(){const p=want;
+ for(let k=1;k<=40&&inflight<6;k++)get(p+dir*k);        // the pictures where the finger is going first
+ while(inflight<6&&next<N){if(!blobs.has(next))get(next);next++}   // then all the others, in order
+ decode()}
+function decode(){const p=want;
+ for(let k=0,o=[0,1,2,3,-1,4,5,-2,6,7,8,-3];k<o.length&&dec.size<4;k++){const i=p+dir*o[k];if(i<0||i>=N||bmp.has(i)||dec.has(i)||!blobs.has(i))continue;dec.add(i);
+  createImageBitmap(blobs.get(i)).then(b=>{dec.delete(i);if(Math.abs(i-want)>16){b.close();return}bmp.set(i,b);step()}).catch(()=>dec.delete(i))}
+ for(const [k,b] of bmp)if(Math.abs(k-want)>16&&k!==pos){b.close();bmp.delete(k)}}
+/* show the picture under the finger as soon as it is ready (until then the last one stays: never a wrong picture) */
+function step(){if(want!==pos&&bmp.has(want)){pos=want;dirty=true}}
 function fit(){dpr=Math.min(2,devicePixelRatio||1);const W=innerWidth,H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const s=Math.min(W/FW,H/FH);R={w:FW*s,h:FH*s};R.x=(W-R.w)/2;R.y=(H-R.h)/2;
  const lh=Math.max(34,Math.min(58,R.y>40?R.y*.62:R.w*.11));lg.style.width=Math.round(lh*4.1)+'px';lg.style.height=lh+'px';lg.width=Math.round(lh*4.1*dpr);lg.height=Math.round(lh*dpr);
  lg.style.top=(R.y>40?Math.max(6,(R.y-lh)/2):R.y+10)+'px';
  const bw=R.w*.4222,bh=R.h*.0625;Object.assign(dl.style,{left:(R.x+R.w*.5-bw/2)+'px',top:(R.y+R.h*.9026-bh/2)+'px',width:bw+'px',height:bh+'px',fontSize:(bh*.42)+'px'});dirty=true}
 addEventListener('resize',fit);fit();
-let shownA=-2,shownB=-2,shownF=-1;
-function paint(){
- const p=Math.max(0,Math.min(N-1,pos)),i=Math.floor(p),f=p-i,a=near(i);if(a<0)return;
- const b=f>.02&&bmp.has(i+1)&&a===i?i+1:-1,fq=Math.round(f*20)/20;
- if(!dirty&&a===shownA&&b===shownB&&fq===shownF)return;dirty=false;shownA=a;shownB=b;shownF=fq;
- ctx.fillStyle='#05090f';ctx.fillRect(0,0,cv.width,cv.height);
- const x=R.x*dpr,y=R.y*dpr,w=R.w*dpr,h=R.h*dpr;ctx.imageSmoothingQuality='high';
- ctx.globalAlpha=1;ctx.drawImage(bmp.get(a),x,y,w,h);
- if(b>=0){ctx.globalAlpha=fq;ctx.drawImage(bmp.get(b),x,y,w,h);ctx.globalAlpha=1}
- bx.drawImage(bmp.get(a),0,0,54,96);
-}
-/* ---- the name, exactly like the app's start screen: glass Beat, R, six dancing bars, l, a shine every 3.4 s ---- */
+function paint(){if(!bmp.has(pos)||(!dirty&&shown===pos))return;dirty=false;shown=pos;const b=bmp.get(pos);
+ ctx.fillStyle='#05090f';ctx.fillRect(0,0,cv.width,cv.height);ctx.imageSmoothingQuality='high';ctx.drawImage(b,R.x*dpr,R.y*dpr,R.w*dpr,R.h*dpr);bx.drawImage(b,0,0,54,96)}
+/* the name, exactly like the app's start screen: glass Beat, R, six dancing bars, l, a shine every 3.4 s */
 const T0=performance.now();
 function logo(now){
  const H=lg.height,W=lg.width,ts=H*.74,base=H*.80,sec=(now-T0)/1000;lx.clearRect(0,0,W,H);lx.font=ts+'px Audiowide';
@@ -92,38 +72,28 @@ function logo(now){
  const F=[3.1,4.3,2.7,5.0,3.7,4.6],P=[0,1.3,2.1,.6,2.8,1.9];lx.fillStyle='#8fcaf3';
  for(let i=0;i<6;i++){const k=.35+.65*(.5+.5*Math.sin(sec*F[i]+P[i])),bh=ts*.72*k,r=bw*.3;lx.beginPath();lx.roundRect?lx.roundRect(x,base-bh,bw,bh,r):lx.rect(x,base-bh,bw,bh);lx.fill();x+=bw+bg_}
  x+=gap;glass('l',x)}
-/* ---- music: starts at the city (from the same second of the track), fades out before it ---- */
+/* music: starts at the city (from the same second of the track), fades out before it */
 const mu=new Audio('music.mp3');mu.preload='auto';try{mu.load()}catch(_){}let unlocked=false,mOn=false,fadeT=null;
 function unlock(){if(unlocked)return;unlocked=true;mu.volume=0;mu.play().then(()=>{if(!mOn)mu.pause()}).catch(()=>{unlocked=false})}
 function fade(to,ms,done){clearInterval(fadeT);const v0=mu.volume,t0=performance.now();fadeT=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/ms);mu.volume=Math.max(0,Math.min(1,v0+(to-v0)*q));if(q>=1){clearInterval(fadeT);if(done)done()}},30)}
-function music(){const w=pos>=CITY;if(w&&!mOn&&unlocked){mOn=true;const st=Math.min(28.5,Math.max(CITY/30,pos/30));if(mu.readyState>=1){try{mu.currentTime=st}catch(_){}}else mu.addEventListener('loadedmetadata',()=>{try{mu.currentTime=st}catch(_){}},{once:true});mu.play().catch(()=>{});fade(.85,700);}
+function music(){const w=pos>=CITY;if(w&&!mOn&&unlocked){mOn=true;const st=Math.min(28.5,Math.max(CITY/30,pos/30));if(mu.readyState>=1){try{mu.currentTime=st}catch(_){}}else mu.addEventListener('loadedmetadata',()=>{try{mu.currentTime=st}catch(_){}},{once:true});mu.play().catch(()=>{});fade(.85,700)}
  else if(!w&&mOn){mOn=false;fade(0,600,()=>{if(!mOn)mu.pause()})}
  if(mOn&&mu.currentTime>28.7){try{mu.currentTime=CITY/30}catch(_){}}}
-/* ---- the finger ---- */
-const clamp=v=>Math.max(0,Math.min(N-1,v));let hist=[];
-cv.parentNode.addEventListener('pointerdown',e=>{if(e.target===dl)return;drag={y:e.clientY,p:tgt};vel=0;snapA=null;hist=[[performance.now(),tgt]];try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
-addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();tgt=clamp(drag.p+(drag.y-e.clientY)*PER/innerHeight);const t=performance.now();hist.push([t,tgt]);hist=hist.filter(h=>t-h[0]<260)},{passive:false});
-function up(){if(!drag)return;drag=null;unlock();const t=performance.now();let h=hist.filter(x=>t-x[0]<220);if(h.length<2)h=hist.slice(-2);
- vel=(h.length>1&&t-h[h.length-1][0]<160)?Math.max(-9,Math.min(9,(h[h.length-1][1]-h[0][1])/Math.max(16,h[h.length-1][0]-h[0][0])*16)):0;if(!vel)trySnap()}
-addEventListener('pointerup',up);addEventListener('pointercancel',up);
-addEventListener('wheel',e=>{e.preventDefault();snapA=null;vel=0;tgt=clamp(tgt+e.deltaY*.25);wheelT=performance.now()},{passive:false});let wheelT=0;
-addEventListener('keydown',e=>{unlock();if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown'){snapTo(SNAP.find(s=>s>tgt+2)??N-1)}else if(e.key==='ArrowUp'||e.key==='PageUp'){snapTo([...SNAP].reverse().find(s=>s<tgt-2)??0)}});
+/* the finger */
+const clamp=v=>Math.max(0,Math.min(N-1,Math.round(v)));
+function setWant(v){const w=clamp(v);if(w!==want){dir=w>want?1:-1;want=w;pump();step()}}
+document.body.addEventListener('pointerdown',e=>{if(e.target===dl)return;drag={y:e.clientY,p:want};try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
+addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();setWant(drag.p+(drag.y-e.clientY)*PER/innerHeight)},{passive:false});
+const up=()=>{if(!drag)return;drag=null;unlock()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('wheel',e=>{e.preventDefault();setWant(want+e.deltaY*.25)},{passive:false});
+addEventListener('keydown',e=>{unlock();if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ')setWant(want+10);else if(e.key==='ArrowUp'||e.key==='PageUp')setWant(want-10)});
 addEventListener('click',unlock);
-function snapTo(s){snapA={a:tgt,b:s,t:performance.now(),d:Math.min(900,300+Math.abs(s-tgt)*4)}}
-function trySnap(){const s=SNAP.reduce((a,b)=>Math.abs(b-tgt)<Math.abs(a-tgt)?b:a);if(Math.abs(s-tgt)<=24&&Math.abs(s-tgt)>.3)snapTo(s)}
-let last=performance.now();
-function loop(now){const dt=Math.min(50,now-last);last=now;
- if(!drag){if(snapA){const q=Math.min(1,(now-snapA.t)/snapA.d),e=1-Math.pow(1-q,3);tgt=snapA.a+(snapA.b-snapA.a)*e;if(q>=1)snapA=null}
-  else if(Math.abs(vel)>.04){tgt=clamp(tgt+vel*dt/16);vel*=Math.pow(.94,dt/16);if(tgt<=0||tgt>=N-1)vel=0;if(Math.abs(vel)<=.04){vel=0;trySnap()}}
-  else if(wheelT&&now-wheelT>220){wheelT=0;trySnap()}}
- pos+= (tgt-pos)*Math.min(1,dt/60);if(Math.abs(tgt-pos)<.01)pos=tgt;
- let c=0;while(c<CH.length-1&&CH[c+1]<=pos+.5)c++;if(c!==lastCh){lastCh=c;try{navigator.vibrate&&navigator.vibrate(9)}catch(_){}}
- dl.classList.toggle('on',pos>=END);
- pump();decodeNear();paint();logo(now);music();requestAnimationFrame(loop)}
-document.fonts&&document.fonts.load('40px Audiowide').then(()=>{dirty=true});
+function loop(now){decode();step();let c=0;while(c<CH.length-1&&CH[c+1]<=pos)c++;if(c!==lastCh){lastCh=c;try{navigator.vibrate&&navigator.vibrate(9)}catch(_){}}
+ dl.classList.toggle('on',pos>=END);paint();logo(now);music();requestAnimationFrame(loop)}
+document.fonts&&document.fonts.load('40px Audiowide');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mOn){mOn=false;mu.pause()}});
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))dl.href='https://beatreelapp.github.io/';
-requestAnimationFrame(loop);
+pump();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
