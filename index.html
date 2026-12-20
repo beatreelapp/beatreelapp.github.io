@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v139';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v140';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3033,7 +3033,7 @@ async function offlineExport0(){
   const addBuf=(buf,startSec,gain,loop)=>{const c0=buf.getChannelData(0),c1=buf.numberOfChannels>1?buf.getChannelData(1):c0,len=buf.length;let pos=Math.round(startSec*SR);if(loop)pos=((pos%len)+len)%len;for(let i=0;i<nS;i++){let k=pos+i;if(loop)k%=len;else if(k>=len)break;L[i]+=c0[k]*gain;R[i]+=c1[k]*gain}};
   if(!(SJ==10&&curVid))try{const b=await decodeAny(au.src,SR),gn=SJ==10?EDMUV:($('vv')?$('vv').value:100)/100;
    addBuf(b,CS,gn,false)}catch(e){/* no audio track: silence */}
-  if(SJ==10){try{await edMixV(L,R,nS,SR,dur)}catch(e){try{bug('ed_mix',String(e&&e.message||e))}catch(_){}}}
+  if(SJ==10){try{await edMixV(L,R,nS,SR,dur)}catch(e){try{bug('ed_mix',String(e&&e.message||e))}catch(_){}}try{await lyMix(L,R,nS,SR)}catch(e){try{bug('ly_mix',String(e&&e.message||e))}catch(_){}}}
   const a2=$('au2');if(a2&&a2.src){try{const b2=await decodeAny(a2.src,SR);addBuf(b2,CS,($('mv')?$('mv').value:100)/100,true)}catch(e){}}
   for(let i=0;i<nS;i++){if(L[i]>1)L[i]=1;else if(L[i]<-1)L[i]=-1;if(R[i]>1)R[i]=1;else if(R[i]<-1)R[i]=-1}
   if(OFFCAN)throw {cancel:1};
@@ -4807,8 +4807,8 @@ function edOvl(){lyLay(false)}
 /* video layers: under the look/effects (Media3 does the same) */
 function lyDrawV(){lyLay(true)}
 function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS||0);
- OVL.forEach((v,i)=>{const S=lyS(v),isV=S.t==='v';if(isV!==vids&&!(isV&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1,P=lyAt(v,(v.a||0)+(o-v.o0));let src=null,w=P.w,h=P.w/(S.ar||1);
-  if(isV){if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(vids){if(M3OV)return;src=lyImg(v,v.a+(o-v.o0))}}
+ OVL.forEach((v,i)=>{const S=lyS(v),isV=S.t==='v';if(isV!==vids&&!(isV&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1,P=lyAt(v,lySt(v,o));let src=null,w=P.w,h=P.w/(S.ar||1);
+  if(isV){if(vids)lyAud(v,on,lySt(v,o));if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(vids){if(M3OV)return;src=lyImg(v,lySt(v,o))}}
   else{if(!on||!S.el)return;src=S.el}
   c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));
   if(isV&&!vids){}else if(src){if(!isV){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}
@@ -4829,8 +4829,8 @@ function lyS(v){return (v&&SRCS[v.src])||{}}
 function lyIsVid(f){return /^video\//.test(f&&f.type||'')||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f&&f.name||'')}
 function lyTotal(){let m=0;OVL.forEach(v=>{if(v.o1>m)m=v.o1});return m}
 function edTotal(){return Math.max(clLen(),lyTotal())}
-function lyFree(o){if(!o)return;try{if(o.vd){o.vd.pause();o.vd.removeAttribute('src');o.vd.load();o.vd=null}}catch(_){}o.gone=1}
-function lyPauseAll(){OVL.forEach(v=>{if(v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}})}
+function lyFree(o){if(!o)return;try{if(o.vd){o.vd.pause();o.vd.removeAttribute('src');o.vd.load();o.vd=null}}catch(_){}try{if(o.au){o.au.pause();o.au.removeAttribute('src');o.au.load();o.au=null}}catch(_){}o.gone=1}
+function lyPauseAll(){OVL.forEach(v=>{if(v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}if(v.au&&!v.au.paused)try{v.au.pause()}catch(_){}})}
 function lyRowFree(tr,a,b,skip){return !OVL.some(v=>v!==skip&&v.tr===tr&&v.o0<b-1e-3&&v.o1>a+1e-3)}
 function lyPlace(v){let tr=0;while(!lyRowFree(tr,v.o0,v.o1,v))tr++;v.tr=tr}
 /* rows without gaps, layers sorted bottom -> top (the drawing order); the selection follows its clip */
@@ -4840,6 +4840,10 @@ function lyChanged(){lyNorm();try{edClock()}catch(_){}edTL()}
 /* full picture size, keeping the layer's shape (like CapCut: the new layer covers the video under it) */
 function lyFit(ar){const R=OF;let w=R.w,h=w/ar;if(h>R.h){h=R.h;w=h*ar}return{x:R.x+R.w/2,y:R.y+R.h/2,w:Math.round(w)}}
 function lyH(v){const S=lyS(v);return v.w/(S.ar||1)}
+/* v140 speed: source time of layer clip v at timeline time o (a = start in the source, sp = speed) */
+function lySt(v,o){return (v.a||0)+(o-v.o0)*(v.sp||1)}
+/* v140 sound of a layer: 0..2 (auto = like the main video: on without a song, off with one) */
+function lyVol(v){return v.vol==null?(curVid?1:0):v.vol}
 /* placement <-> keyframe values: [zoom % of its full size, x % / y % of the picture from the centre, turn, opacity %] */
 function lyVec(v){const R=OF,fw=lyFit(lyS(v).ar||1).w||1;return[v.w/fw*100,(v.x-(R.x+R.w/2))/R.w*100,(v.y-(R.y+R.h/2))/R.h*100,v.r||0,(v.op==null?1:v.op)*100]}
 function lyUnvec(v,a){const R=OF,fw=lyFit(lyS(v).ar||1).w||1;v.w=Math.max(4,fw*a[0]/100);v.x=R.x+R.w/2+a[1]*R.w/100;v.y=R.y+R.h/2+a[2]*R.h/100;v.r=Math.round(a[3]*10)/10;v.op=Math.max(0,Math.min(1,a[4]/100))}
@@ -4867,28 +4871,36 @@ async function edAddLy(f,rep){const old=rep&&OVL[EDOSEL]?OVL[EDOSEL]:null;const 
  Object.assign(v,old?{x:old.x,y:old.y,w:old.w}:lyFit(S.ar));
  if(old){lyFree(old);OVL[EDOSEL]=v}else{OVL.push(v);lyPlace(v);EDOSEL=OVL.indexOf(v)}
  CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLY=true;lyNorm();edTL();au.pause();msg.textContent='Preparing the video layer…';try{hit('ed_lyadd')}catch(_){}
- lyLoad(k,v,()=>{if(v.gone)return;v.o1=v.o0+Math.max(.3,S.d||3);if(!old)Object.assign(v,lyFit(S.ar));if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();
+ lyLoad(k,v,()=>{if(v.gone)return;v.o1=v.o0+Math.max(.3,(S.d||3)/(v.sp||1));if(!old)Object.assign(v,lyFit(S.ar));if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();
   msg.textContent='Video added ✓ Pinch it on the video to make it smaller, drag it with one finger, turn with two fingers.'})}
 /* layer clip -> two clips at the red line (same row) */
+/* speed of a layer clip: it keeps the same part of its video, so its length on the timeline changes */
+function lySpeed(x){const v=OVL[EDOSEL];if(!v)return;const S=lyS(v),old=v.sp||1,src=(v.o1-v.o0)*old;v.sp=x;v.o1=v.o0+src/x;if(S.d)v.o1=Math.min(v.o1,v.o0+(S.d-(v.a||0))/x);
+ if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();msg.textContent='Speed '+x+'x ✓';try{hit('ed_lyspeed')}catch(_){}}
 function lySplit(){const v=OVL[EDOSEL];if(!v)return;const t=edPos();if(t<=v.o0+.1||t>=v.o1-.1){msg.textContent='Put the red line inside this layer to split it.';return}
- const w=Object.assign({},v,{vd:null,last:null,gone:0,motion:v.motion?v.motion.map(m=>({...m,v:m.v.slice()})):undefined});w.o0=t;w.a=(v.a||0)+(t-v.o0);v.o1=t;OVL.push(w);EDOSEL=OVL.indexOf(w);lyChanged();msg.textContent='Split ✓';try{hit('ed_lysplit')}catch(_){}}
+ const w=Object.assign({},v,{vd:null,au:null,last:null,gone:0,motion:v.motion?v.motion.map(m=>({...m,v:m.v.slice()})):undefined});w.o0=t;w.a=lySt(v,t);v.o1=t;OVL.push(w);EDOSEL=OVL.indexOf(w);lyChanged();msg.textContent='Split ✓';try{hit('ed_lysplit')}catch(_){}}
 /* 'Main track' (CapCut: Piste principale): the layer clip goes into the main video track, after the clip under the red line */
 function lyToMain(at){const v=OVL[EDOSEL];if(!v)return;const S=lyS(v),img=S.t==='i';if(!S.file){msg.textContent='This layer cannot go to the main track.';lyChanged();return}
  const L=clList();if(!L.length)return;const n=clLen(),t=typeof at==='number'?at:edPos();CLSEL=t<n?clAt(Math.min(t,n-.001)).k:L.length-1;const len=v.o1-v.o0,a=v.a||0;msg.textContent='Moving to the main track…';
- edAddMedia(S.file,false,img,ok_=>{if(!ok_)return;const L2=edCopyL(),q=L2[CLSEL];if(q){q.a=img?0:a;q.b=img?Math.max(.5,len):Math.min(a+len,(SRCS[q.src]||{}).d||a+len);edSet(L2)}
+ edAddMedia(S.file,false,img,ok_=>{if(!ok_)return;const L2=edCopyL(),q=L2[CLSEL];if(q){const sp_=img?1:(v.sp||1);q.a=img?0:a;q.b=img?Math.max(.5,len):Math.min(a+len*sp_,(SRCS[q.src]||{}).d||a+len*sp_);if(sp_!==1)q.sp=sp_;edSet(L2)}
   const i=OVL.indexOf(v);if(i>=0){OVL.splice(i,1);lyFree(v)}EDOSEL=-1;EDLY=false;lyChanged();edGo(clStart(CLSEL));msg.textContent='Moved to the main track ✓ It is clip '+(CLSEL+1)+'.';try{hit('ed_lytomain')}catch(_){}})}
 /* 'Overlay' on a main clip (CapCut: Superposition): the clip leaves the main track and becomes a layer at the same time */
 function edToLayer(){const L=edCopyL();if(CLSEL<0||!L[CLSEL])return;if(L.length<2){msg.textContent='The main track needs at least one clip.';return}
- const q=L[CLSEL];if((q.sp||1)!==1){msg.textContent='Set this clip to 1x first: layers have no speed yet.';return}
+ const q=L[CLSEL];
  const S0=SRCS[q.src||0];let file=null,np='',img=false;
  if(!(q.src||0)){file=vidFile;np=(typeof VNP!=='undefined'&&VNP&&VNPK===$('bgv').src)?VNP:''}else if(S0){file=S0.file||null;np=S0.np||'';img=S0.t==='i'}
  if(!file){msg.textContent='This clip cannot become a layer.';return}
  const o0=clStart(CLSEL),len=cW(q);edSnap();L.splice(CLSEL,1);CLSEL=-1;edSet(L);let v;
  if(img){const S={t:'i',ly:1,el:S0.el,url:S0.url,th:S0.th,file:file,ar:(S0.el.naturalWidth||1)/(S0.el.naturalHeight||1),d:1e9,name:S0.name||'photo'};SRCS.push(S);
   v=Object.assign({src:SRCS.length-1,a:0,o0:o0,o1:o0+len,tr:0,r:0,op:1},lyFit(S.ar));OVL.push(v);lyPlace(v)}
- else{const k=lyNewSrc(file,np),S=SRCS[k];if(S0&&S0.d)S.d=S0.d;v=Object.assign({src:k,a:q.a||0,o0:o0,o1:o0+len,tr:0,r:0,op:1},lyFit(S.ar));OVL.push(v);lyPlace(v);
+ else{const k=lyNewSrc(file,np),S=SRCS[k];if(S0&&S0.d)S.d=S0.d;v=Object.assign({src:k,a:q.a||0,o0:o0,o1:o0+len,tr:0,r:0,op:1,sp:q.sp||1},lyFit(S.ar));OVL.push(v);lyPlace(v);
   lyLoad(k,v,()=>{if(v.gone)return;Object.assign(v,lyFit(S.ar));lyChanged()})}
  EDLY=true;EDMSEL=false;EDFSEL=-1;lyNorm();EDOSEL=OVL.indexOf(v);lyChanged();msg.textContent='Moved to a layer ✓';try{hit('ed_tolayer')}catch(_){}}
+function lyAud(v,on,st){const S=lyS(v),g=lyVol(v);let a=v.au;
+ if(OFFX||!on||!(g>0)||au.paused||!S.file){if(a&&!a.paused)try{a.pause()}catch(_){}return}
+ if(!a){if(!S.url)S.url=URL.createObjectURL(S.file);a=v.au=new Audio();a.preload='auto';a.src=S.url}
+ const sp=v.sp||1;if(a.playbackRate!==sp)try{a.playbackRate=sp;a.preservesPitch=false}catch(_){}const vol=Math.min(1,g);if(Math.abs(a.volume-vol)>.01)a.volume=vol;
+ if(a.readyState>=1&&Math.abs(a.currentTime-st)>.25&&!a.seeking)try{a.currentTime=st}catch(_){}if(a.paused)a.play().catch(()=>{})}
 function lyU(S,i){return Capacitor.convertFileSrc(S.px.dir+'/'+i+'.jpg')}
 function lyIdx(S,st){const T=S.px.t;let lo=0,hi=T.length-1,k=0;while(lo<=hi){const m=(lo+hi)>>1;if(T[m]<=st+.001){k=m;lo=m+1}else hi=m-1}return k}
 function lyGet(S,i){let im=S.ic.get(i);if(!im){im=new Image();im.decoding='async';im.src=lyU(S,i);S.ic.set(i,im);
@@ -4899,27 +4911,27 @@ function lyImg(v,st){const S=lyS(v);if(S.t==='i')return S.el;
  if(S.px){const i=lyIdx(S,st),im=lyGet(S,i);if(!OFFX)for(let k=1;k<=6&&i+k<S.px.n;k++)lyGet(S,i+k);
   if(lyOk(im)){v.last=im;return im}for(let k=1;k<=4&&i-k>=0;k++){const p=S.ic.get(i-k);if(lyOk(p))return p}return v.last||null}
  const vd=v.vd||(S.d?lyVd(v):null);if(!vd)return null;if(!OFFX){const play=!au.paused,df=vd.currentTime-st;
-  if(play){if(vd.paused)vd.play().catch(()=>{});if(Math.abs(df)>.3&&!vd.seeking)try{vd.currentTime=st}catch(_){}}
+  if(vd.playbackRate!==(v.sp||1))try{vd.playbackRate=v.sp||1}catch(_){}if(play){if(vd.paused)vd.play().catch(()=>{});if(Math.abs(df)>.3&&!vd.seeking)try{vd.currentTime=st}catch(_){}}
   else{if(!vd.paused)vd.pause();if(Math.abs(df)>.04&&!vd.seeking)try{vd.currentTime=st}catch(_){}}}
  return vd.readyState>=2?vd:(v.last||null)}
 /* old-way save: each visible layer has the exact picture of this frame before the page draws it */
 async function lyXFrame(){const o=XT-(CS||0);
- for(const v of OVL){const S=lyS(v);if(S.t!=='v'||o<v.o0||o>=v.o1)continue;const st=v.a+(o-v.o0);
+ for(const v of OVL){const S=lyS(v);if(S.t!=='v'||o<v.o0||o>=v.o1)continue;const st=lySt(v,o);
   if(S.px){const im=lyGet(S,lyIdx(S,st));if(!lyOk(im))await new Promise(r=>{const t=setTimeout(r,4000);im.addEventListener('load',()=>{clearTimeout(t);r()},{once:true});im.addEventListener('error',()=>{clearTimeout(t);r()},{once:true})});if(lyOk(im))v.last=im}
   else{const vd=v.vd||lyVd(v);try{vd.pause()}catch(_){}if(vd.readyState<1)await new Promise(r=>{const t=setTimeout(r,4000);vd.addEventListener('loadedmetadata',()=>{clearTimeout(t);r()},{once:true})});
    if(Math.abs(vd.currentTime-st)>.002||vd.readyState<2){await new Promise(r=>{const t=setTimeout(r,4000);vd.addEventListener('seeked',()=>{clearTimeout(t);r()},{once:true});try{vd.currentTime=st}catch(_){clearTimeout(t);r()}})}}}}
 /* the video layers for Media3, bottom -> top, in output pixels; R = the saved part of the canvas */
 function lyM3(Wo,Hq,dur,R){R=R||{x:0,y:0,w:W,h:H};const out=[],FP=30;
  OVL.forEach(v=>{const S=lyS(v);if(S.t!=='v'||!S.np)return;const t0=Math.max(0,v.o0),t1=Math.min(v.o1,dur);if(t1<=t0+.02)return;const ar=S.ar||1;
-  const o={path:S.np,a:+(v.a||0).toFixed(4),d:+(+S.d||0).toFixed(3),t0:+t0.toFixed(4),t1:+t1.toFixed(4),total:+(+dur).toFixed(4),fill:window.BR_LYFILL||'gap'};
+  const o={path:S.np,a:+(v.a||0).toFixed(4),d:+(+S.d||0).toFixed(3),t0:+t0.toFixed(4),t1:+t1.toFixed(4),total:+(+dur).toFixed(4),sp:v.sp||1,fill:window.BR_LYFILL||'gap'};
   if((v.motion&&v.motion.length)||v.fl){/* per frame: centre x/y, scale (of pw), turn, opacity; mirror = negative scale x */
-   const P=[];let wm=1;for(let f=0,n=Math.ceil((t1-t0)*FP);f<n;f++){const q=lyAt(v,(v.a||0)+(t0+f/FP-v.o0));P.push(q);if(q.w>wm)wm=q.w}
+   const P=[];let wm=1;for(let f=0,n=Math.ceil((t1-t0)*FP);f<n;f++){const q=lyAt(v,lySt(v,t0+f/FP));P.push(q);if(q.w>wm)wm=q.w}
    o.pw=+(wm/R.w*Wo).toFixed(2);o.ph=+((wm/ar)/R.h*Hq).toFixed(2);o.cx=+((P[0].x-R.x)/R.w*Wo).toFixed(2);o.cy=+((P[0].y-R.y)/R.h*Hq).toFixed(2);o.r=+P[0].r;o.op=+P[0].op;
    o.kf=[];P.forEach(q=>{o.kf.push(+((q.x-R.x)/R.w*Wo).toFixed(1),+((q.y-R.y)/R.h*Hq).toFixed(1),+(q.w/wm*(v.fl?-1:1)).toFixed(4),+q.r.toFixed(2),+q.op.toFixed(3))});o.fps=FP}
   else{o.cx=+((v.x-R.x)/R.w*Wo).toFixed(2);o.cy=+((v.y-R.y)/R.h*Hq).toFixed(2);o.pw=+(v.w/R.w*Wo).toFixed(2);o.ph=+(lyH(v)/R.h*Hq).toFixed(2);o.r=+(v.r||0);o.op=v.op==null?1:+v.op}
   out.push(o)});
  return out}
-function lyCopy(){const o=OVL[EDOSEL];if(!o)return;const c_=Object.assign({},o,{vd:null,last:null,gone:0,motion:o.motion?o.motion.map(m=>({...m,v:m.v.slice()})):undefined});c_.o0=o.o1;c_.o1=o.o1+(o.o1-o.o0);c_.tr=o.tr;if(!lyRowFree(c_.tr,c_.o0,c_.o1,c_))lyPlace(c_);
+function lyCopy(){const o=OVL[EDOSEL];if(!o)return;const c_=Object.assign({},o,{vd:null,au:null,last:null,gone:0,motion:o.motion?o.motion.map(m=>({...m,v:m.v.slice()})):undefined});c_.o0=o.o1;c_.o1=o.o1+(o.o1-o.o0);c_.tr=o.tr;if(!lyRowFree(c_.tr,c_.o0,c_.o1,c_))lyPlace(c_);
  OVL.push(c_);EDOSEL=OVL.indexOf(c_);lyChanged();edGo(c_.o0);msg.textContent='Copied ✓ The copy comes right after it.'}
 /* order: the row of the selected layer swaps with the row above (Forward) or below (Backward) */
 function lyOrder(d){const v=OVL[EDOSEL];if(!v)return;const a=v.tr,b=a+d;if(b<0||b>=lyRows())return;OVL.forEach(x=>{if(x.tr===a)x.tr=b;else if(x.tr===b)x.tr=a});lyChanged();
@@ -4949,7 +4961,7 @@ function lyDrag(el,i){let T=null,tm=0;el.addEventListener('contextmenu',e=>e.pre
 /* film strip of a layer clip: real pictures along the clip (phone pictures), else its thumbnail repeated */
 function lyStrip(cn,v,pps){const S=lyS(v),hh=EDLY?38:34,wpx=Math.max(4,(v.o1-v.o0)*pps),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.min(8000,Math.round(wpx*dp)),H_=Math.round(hh*dp);
  if(cn.width!==W_)cn.width=W_;if(cn.height!==H_)cn.height=H_;const x=cn.getContext('2d'),kx=W_/wpx,tw=Math.max(20,Math.round(hh*(S.ar||1)));x.fillStyle='#2a3038';x.fillRect(0,0,W_,H_);let wait=false;
- for(let px=0;px<wpx;px+=tw){let im=null;if(S.t==='i')im=S.el;else if(S.px){const g=lyGet(S,lyIdx(S,v.a+(px+tw/2)/pps));if(lyOk(g))im=g;else{wait=true;g.addEventListener('load',()=>{clearTimeout(cn._rt);cn._rt=setTimeout(()=>{if(cn.isConnected)lyStrip(cn,v,edPPS())},120)},{once:true})}}else im=S.th;
+ for(let px=0;px<wpx;px+=tw){let im=null;if(S.t==='i')im=S.el;else if(S.px){const g=lyGet(S,lyIdx(S,lySt(v,v.o0+(px+tw/2)/pps)));if(lyOk(g))im=g;else{wait=true;g.addEventListener('load',()=>{clearTimeout(cn._rt);cn._rt=setTimeout(()=>{if(cn.isConnected)lyStrip(cn,v,edPPS())},120)},{once:true})}}else im=S.th;
   if(im){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=(tw*kx)/H_,cw=Math.min(iw,ih*r),ch=cw/r;try{x.drawImage(im,(iw-cw)/2,(ih-ch)/2,cw,ch,px*kx,0,tw*kx,H_)}catch(_){}}
   else{x.fillStyle='#343b45';x.fillRect(px*kx,0,(tw-1)*kx,H_)}}}
 /* timeline rows: main (5..53), layers strip (57..91, when there are layers), music, effects */
@@ -4990,7 +5002,7 @@ function edTL(){const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML
   if(EDMSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;mu.appendChild(h);edHandle(h,'m',0,s_)});edMuDrag(mu)}}
  OVL.forEach((o,i)=>{const S=lyS(o),el=document.createElement('div');el.className='eov'+(i===EDOSEL?' on':'')+(S.t==='v'?' vid':'')+(S.t==='v'&&!S.px&&!o.vd&&!S.d&&!S.err?' prep':'');el.dataset.i=i;
   el.style.top=(EDLY?57+o.tr*42:RY.ly)+'px';el.style.zIndex=i===EDOSEL?6:2+o.tr;const cn=document.createElement('canvas');el.appendChild(cn);
-  if(i===EDOSEL&&o.motion&&o.motion.length){const ln=Math.max(.01,o.o1-o.o0);o.motion.forEach((m,mi)=>{const t_=m.t-(o.a||0);if(t_<0||t_>ln)return;const e=document.createElement('span');e.className='kmark';e.dataset.idx=mi;e.style.left='clamp(9px,'+100*t_/ln+'%,calc(100% - 9px))';e.onclick=ev=>{ev.stopPropagation();au.pause();EDOSEL=i;CLSEL=-1;EDLY=true;edGo(o.o0+t_);edTL();kUpdate()};el.appendChild(e)})}
+  if(i===EDOSEL&&o.motion&&o.motion.length){const ln=Math.max(.01,o.o1-o.o0);o.motion.forEach((m,mi)=>{const t_=(m.t-(o.a||0))/(o.sp||1);if(t_<0||t_>ln)return;const e=document.createElement('span');e.className='kmark';e.dataset.idx=mi;e.style.left='clamp(9px,'+100*t_/ln+'%,calc(100% - 9px))';e.onclick=ev=>{ev.stopPropagation();au.pause();EDOSEL=i;CLSEL=-1;EDLY=true;edGo(o.o0+t_);edTL();kUpdate()};el.appendChild(e)})}
   if(el.classList.contains('prep')){const sp=document.createElement('span');sp.className='elb';sp.textContent=(S.pp||0)+'%';el.appendChild(sp)}else if(S.err){const sp=document.createElement('span');sp.className='elb';sp.textContent='⚠';el.appendChild(sp)}
   if(i===EDOSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'o',i,s_)})}if(EDLY||i===EDOSEL)lyDrag(el,i);
   el.onclick=e=>{if(e.target.classList.contains('eh')||el._drag)return;if(!EDLY){EDLY=true;EDOSEL=i}else EDOSEL=EDOSEL===i?-1:i;EDFSEL=-1;CLSEL=-1;EDMSEL=false;EDSUB='';edTL()};tk.appendChild(el)});
@@ -5033,7 +5045,7 @@ function edHandle(h,kind,k,side){h.addEventListener('pointerdown',e=>{e.stopProp
    msg.textContent='Clip '+(k+1)+': '+cW(q).toFixed(1)+' s'+(S&&S.t==='i'?'':'  ('+edFmt(q.a)+' → '+edFmt(q.b)+')')}
   else if(kind==='m'){const ml=maxLen();if(side==='l'){CS=Math.max(0,Math.min(T.ce-.5,T.cs+dt));if(CE-CS>ml)CS=CE-ml}else{CE=Math.min(DUR||T.ce,Math.max(T.cs+.5,T.ce+dt));if(CE-CS>ml)CE=CS+ml}
    CUSER=1;HKA=0;try{clipUI()}catch(_){}edLay(1);msg.textContent='Music: '+edFmt(CS)+' → '+edFmt(CE)+' ('+(CE-CS).toFixed(1)+' s)'}
-  else{const v=kind==='f'?EFX[k]:OVL[k],n=clLen(),ly=kind==='o',S=ly?lyS(v):null,vid=ly&&S.t==='v';if(side==='l'){v.o0=Math.max(vid?Math.max(0,T.o0-T.a0):0,Math.min(T.o1-.3,T.o0+dt));if(vid)v.a=Math.max(0,T.a0+(v.o0-T.o0))}else v.o1=ly?(vid&&S.d?Math.min(v.o0+S.d-(v.a||0),Math.max(T.o0+.3,T.o1+dt)):Math.max(T.o0+.3,T.o1+dt)):Math.min(n,Math.max(T.o0+.3,T.o1+dt));edLay(0,side==='l'?v.o0:v.o1-.05);msg.textContent=(kind==='f'?(FXL[v.f]?FXL[v.f][0]:'Effect'):(vid?'Video':'Photo')+': shows')+' '+edFmt(v.o0)+' → '+edFmt(v.o1)}});
+  else{const v=kind==='f'?EFX[k]:OVL[k],n=clLen(),ly=kind==='o',S=ly?lyS(v):null,vid=ly&&S.t==='v';const sp_=ly?(v.sp||1):1;if(side==='l'){v.o0=Math.max(vid?Math.max(0,T.o0-T.a0/sp_):0,Math.min(T.o1-.3,T.o0+dt));if(vid)v.a=Math.max(0,T.a0+(v.o0-T.o0)*sp_)}else v.o1=ly?(vid&&S.d?Math.min(v.o0+(S.d-(v.a||0))/sp_,Math.max(T.o0+.3,T.o1+dt)):Math.max(T.o0+.3,T.o1+dt)):Math.min(n,Math.max(T.o0+.3,T.o1+dt));edLay(0,side==='l'?v.o0:v.o1-.05);msg.textContent=(kind==='f'?(FXL[v.f]?FXL[v.f][0]:'Effect'):(vid?'Video':'Photo')+': shows')+' '+edFmt(v.o0)+' → '+edFmt(v.o1)}});
  const up=()=>{const T=kind==='c'?EDTRIM:EDDRAG;if(!T||T.k!==k||T.kind!==kind)return;
   if(kind==='c'){EDTRIM=null;const q=T.L[k];if(JSON.stringify(T.L)!==JSON.stringify(JSON.parse(T.snap).cl)){EDREDO=[],EDUNDO.push(T.snap);if(EDUNDO.length>40)EDUNDO.shift();try{hit('ed_trim')}catch(_){}}edSet(T.L);edGo(side==='l'?clStart(k):clStart(k)+cW(q)-.05)}
   else if(kind==='m'){EDDRAG=null;if(CS!==T.cs||CE!==T.ce){EDREDO=[],EDUNDO.push(T.snap)}edTL();edGo(side==='l'?0:Math.max(0,CE-CS-.05))}
@@ -5055,7 +5067,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  const has=!!($('bgv').src&&clDur()>0),L=has?clList():[],B=[];let sel=false;
  const bt=(id,ic,tx,fn,o)=>B.push([id,ic,tx,fn,o||{}]),sub=k=>()=>{EDSUB=EDSUB===k?'':k;edBar()};
  if(EDLY&&!(has&&CLSEL>=0&&L[CLSEL])){sel=true;bt('edlya','plus','Add overlay',()=>edPickOvl(false));
-  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
+  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed '+(O.sp||1)+'x',sub('lsp'),{on:EDSUB==='lsp'});bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
    if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
    bt('edor','replace','Replace',()=>edPickOvl(true));bt('edlym','arrow-up','Main track',()=>lyToMain());
    bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}}
@@ -5082,6 +5094,8 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  sb.innerHTML='';sb.hidden=!EDSUB;
  if(EDSUB==='sp'&&CLSEL>=0&&L[CLSEL]){[.5,1,1.5,2,3].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v+'x';b.className=(L[CLSEL].sp||1)===v?'on':'';b.onclick=()=>{edSpeed(v)};sb.appendChild(b)})}
  else if(EDSUB==='mo'&&CLSEL>=0&&L[CLSEL]){[['← Earlier',-1,CLSEL<1],['Later →',1,CLSEL>=L.length-1]].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];b.disabled=x[2];b.onclick=()=>edMoveC(x[1]);sb.appendChild(b)})}
+ else if(EDSUB==='lsp'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];[.25,.5,1,1.5,2,3,4].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+'x';b.className=(O.sp||1)===x?'on':'';b.onclick=()=>lySpeed(x);sb.appendChild(b)})}
+ else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((E.k==null?.8:E.k)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{E.k=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='mv'&&EDMSEL)||(EDSUB==='vv'&&CLSEL>=0)){const isM=EDSUB==='mv',lb=document.createElement('span');lb.textContent=isM?'Music':'Video sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((isM?EDMUV:edVV())*100);
@@ -5104,8 +5118,13 @@ async function edMixV(Lc,Rc,nS,SR,dur){const g=edVV();if(!(g>0))return;const L=c
  for(const q of L){const s=q.src||0;if(s in bufs)continue;bufs[s]=null;const S=s?SRCS[s]:{t:'v',url:$('bgv').src};if(!S||S.t!=='v')continue;try{bufs[s]=await decodeAny(S.url,SR)}catch(_){}}
  for(let base=0;base<Math.min(dur,n)-1e-6;base+=n){let acc=0;for(const q of L){const w=cW(q),b=bufs[q.src||0];if(b){const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0,len=b.length,sp=q.sp||1;
     const i0=Math.round((base+acc)*SR),i1=Math.min(nS,Math.round((base+acc+w)*SR));for(let i=Math.max(0,i0);i<i1;i++){const k=Math.round(q.a*SR+(i-i0)*sp);if(k>=len)break;Lc[i]+=c0[k]*g;Rc[i]+=c1[k]*g}}acc+=w}}}
+async function lyMix(Lc,Rc,nS,SR){const bufs=new Map();
+ for(const v of OVL){const S=lyS(v),g=lyVol(v);if(S.t!=='v'||!(g>0)||!S.file)continue;let b=bufs.get(S);
+  if(b===undefined){b=null;try{if(!S.url)S.url=URL.createObjectURL(S.file);b=await decodeAny(S.url,SR)}catch(_){}bufs.set(S,b)}if(!b)continue;
+  const c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0,len=b.length,sp=v.sp||1,i0=Math.max(0,Math.round(v.o0*SR)),i1=Math.min(nS,Math.round(v.o1*SR));
+  for(let i=i0;i<i1;i++){const k=Math.round(((v.a||0)+(i/SR-v.o0)*sp)*SR);if(k<0)continue;if(k>=len)break;Lc[i]+=c0[k]*g;Rc[i]+=c1[k]*g}}}
 /* leaving Edit: song player sound back on, extra videos stopped, silent clock replaced by the video's sound */
-function edLeave(){edXPause(-1);const bv=$('bgv');bv.muted=true;if(bv.playbackRate!==1)bv.playbackRate=1;if(EDAUM){au.muted=false;EDAUM=false}
+function edLeave(){edXPause(-1);try{lyPauseAll()}catch(_){}const bv=$('bgv');bv.muted=true;if(bv.playbackRate!==1)bv.playbackRate=1;if(EDAUM){au.muted=false;EDAUM=false}
  if(EDCLK&&au.src===EDCLK.url&&vidFile){const f=vidFile;EDCLK=null;loadAudio(f,"Using your video's sound.");curVid=true}}
 /* get the next clip's video ready just before it starts (seek while it is paused) */
 function edPrime(A,q){const L=clList();if(L.length<2||!q)return;const nq=L[(A.k+1)%L.length],ns=nq.src||0;if(ns===A.src)return;const rem=A.o+cW(q)-edOut();if(rem>.7||rem<0)return;
@@ -5288,7 +5307,7 @@ setInterval(()=>{if(SJ==10&&!EDON&&MODE!=='video')edOpen();if(SJ!=10&&EDON)edClo
    pinch/turn work on that layer (values [zoom % of its full size, x % and y % of the picture from the centre, turn, opacity %]);
    the main picture keeps using kStateM. */
 function kState(){if(!OFFX&&EDOSEL>=0&&OVL[EDOSEL]){const v=OVL[EDOSEL],p=edPos();if(p<v.o0-.001||p>v.o1+.001)return null;
-  const a=v.a||0,q={a:a,b:a+(v.o1-v.o0),sp:1,motion:v.motion||[],fl:v.fl,ly:v},arr=q.motion,A={k:-1,s:a+(Math.min(p,v.o1-.001)-v.o0),sp:1};
+  const a=v.a||0,sp=v.sp||1,q={a:a,b:a+(v.o1-v.o0)*sp,sp:sp,motion:v.motion||[],fl:v.fl,ly:v},arr=q.motion,A={k:-1,s:lySt(v,Math.min(p,v.o1-.001)),sp:sp};
   const i=arr.findIndex(m=>Math.abs(m.t-A.s)<=Math.max(.022,1/edPPS()));return {L:null,A:A,q:q,arr:arr,i:i,ly:v,base:lyVec(v)}}
  return kStateM()}
 function kVal(st){return st.arr.length?kValue(st.arr,st.A.s):(st.base||[100,0,0,0,100]).slice()}
@@ -5485,7 +5504,7 @@ function kArrows(){
  for(const dir of [-1,1]){
  const el=document.createElement('button');el.className='kar';el.textContent=dir<0?'‹':'›';el.setAttribute('aria-label',(dir<0?'Previous':'Next')+' keyframe');
  if(dir<0)$('kfbtn').before(el);else $('kfbtn').after(el);
- function target(){let s=kState();if(!s)return;let a=s.arr.filter((m,i)=>i!==s.i&&m.t>=s.q.a&&m.t<s.q.b&&(m.t-s.A.s)*dir>0);let m=dir<0?a.pop():a[0];if(m)return s.ly?s.ly.o0+(m.t-s.q.a):clStart(s.A.k)+(m.t-s.q.a)/s.q.sp}
+ function target(){let s=kState();if(!s)return;let a=s.arr.filter((m,i)=>i!==s.i&&m.t>=s.q.a&&m.t<s.q.b&&(m.t-s.A.s)*dir>0);let m=dir<0?a.pop():a[0];if(m)return s.ly?s.ly.o0+(m.t-s.q.a)/s.q.sp:clStart(s.A.k)+(m.t-s.q.a)/s.q.sp}
  el.onclick=()=>{let t=target();if(t!=null){au.pause();edGo(t);kUpdate()}};
  el.hidden=true;setInterval(()=>{if(EDON)el.hidden=target()==null},100)
  }

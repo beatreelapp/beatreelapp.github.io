@@ -1238,7 +1238,8 @@ public class BeatReelPlugin extends Plugin {
             Uri u = p.startsWith("content:") || p.startsWith("file:") ? Uri.parse(p) : Uri.fromFile(new File(p));
             long total = Math.round(L.getDouble("total") * 1e6);
             long s0 = Math.max(0, Math.round(L.getDouble("t0") * 1e6)), s1 = Math.min(total, Math.round(L.getDouble("t1") * 1e6));
-            long a = Math.round(L.optDouble("a", 0) * 1000), len = Math.max(1, (s1 - s0) / 1000);
+            final float lsp = (float) L.optDouble("sp", 1);
+            long a = Math.round(L.optDouble("a", 0) * 1000), len = Math.max(1, Math.round((s1 - s0) / 1000.0 * lsp));
             int pw = Math.max(2, (int) Math.round(L.getDouble("pw")) & ~1), ph = Math.max(2, (int) Math.round(L.getDouble("ph")) & ~1);
             t0[i] = s0; t1[i] = s1;
             ax[i] = (float) (L.getDouble("cx") / w * 2 - 1); ay[i] = (float) (1 - L.getDouble("cy") / h * 2);
@@ -1260,7 +1261,9 @@ public class BeatReelPlugin extends Plugin {
                     .setStartPositionMs(a).setEndPositionMs(a + len).build()).build();
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
-                    com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
+                    Math.abs(lsp - 1f) > 0.001f
+                        ? com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+                        : com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
             if (forPlayer) {
                 long dMs = Math.round(L.optDouble("d", 0) * 1000);
                 if (dMs <= 0) {

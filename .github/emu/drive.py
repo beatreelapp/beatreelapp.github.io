@@ -296,7 +296,12 @@ VJS = "const L=OVL[OVL.length-1];L.o0=1;L.o1=7;L.op=.8;L.r=15;L.x=OF.x+OF.w*.65;
 r = ev("""(async()=>{try{%s;M3BAD=true;const r=await offlineExport();M3BAD=false;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % VJS, 300)
 sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/lyx_refV.mp4"); log("LYX refV", r)
 lyx("V", VJS)
-for v, r in [("A", "ref"), ("F", "refF"), ("G", "refG"), ("D", "refD"), ("V", "refV")]: psnr(v, r)
+# VS: the same visible layer at 2x speed (Media3 SpeedChangeEffect on the layer vs the page's own pictures)
+VSJ = VJS + ";L.sp=2;L.o1=Math.min(L.o0+3,8)"
+r = ev("""(async()=>{try{%s;M3BAD=true;const r=await offlineExport();M3BAD=false;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % VSJ, 300)
+sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/lyx_refVS.mp4"); log("LYX refVS", r)
+lyx("VS", VSJ)
+for v, r in [("A", "ref"), ("F", "refF"), ("G", "refG"), ("D", "refD"), ("V", "refV"), ("VS", "refVS")]: psnr(v, r)
 sh("for t in 0.5 1.5 3 4.5 6.5 7.5; do ffmpeg -v error -y -ss $t -i shots/lyx_V.mp4 -frames:v 1 -vf scale=240:-1 shots/lv_$t.png; ffmpeg -v error -y -ss $t -i shots/lyx_refV.mp4 -frames:v 1 -vf scale=240:-1 shots/lr_$t.png; done")
 ev("""(()=>{window.BR_LYFILL='';EDLK=lkNew();EFX=[];CL=[{a:0,b:8,sp:1,src:0}];edTL();return 1})()""", 10)
 sh("ffmpeg -v error -y -i shots/ly1_m3.mp4 -vf \"select='not(mod(n\\,20))',scale=180:-1,tile=6x1\" -frames:v 1 shots/ly1_sheet.jpg")
