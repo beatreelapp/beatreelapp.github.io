@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v138';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v139';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3395,7 +3395,7 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edtl .eov.vid{background:#13324a;box-shadow:inset 0 0 0 1px rgba(90,180,240,.55);color:#bfe3fb}
 #edtl .eov{height:34px!important;padding:0;background:#2a3038;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 #edtl .eov canvas{display:block;width:100%!important;height:100%!important;border-radius:5px;margin:0;flex:none;min-width:0}
-#edtl .eov span{position:absolute;left:4px;top:8px;padding:0 4px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff;font:600 11px/18px system-ui,sans-serif}
+#edtl .eov span.elb{position:absolute;left:4px;top:8px;padding:0 4px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff;font:600 11px/18px system-ui,sans-serif}
 #edtl .eov .eh{top:-3px;bottom:-3px;width:16px}
 #edtl.lym .eov{height:38px!important}
 #edtl .eov.grab{opacity:.75;z-index:30!important;box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 0 0 2px #fff}
@@ -4851,7 +4851,7 @@ function lyNewSrc(f,np){const S={t:'v',ly:1,file:f,np:np!=null?np:(f&&f._np)||''
 /* phone pictures (app) or a hidden video (browser) for source k; ok() when its length and shape are known */
 async function lyLoad(k,v,ok){const S=SRCS[k];
  if(NAT&&BRN&&BRN.lyProxy&&S.np){try{
-   if(!LYL)LYL=await BRN.addListener('lyprog',e=>{const T=SRCS.find(x=>x&&x.ly&&x.pid===(e&&e.id));if(T&&!T.px){T.pp=e.p||0;try{document.querySelectorAll('#edtl .eov.prep span').forEach(el=>el.textContent=T.pp+'%')}catch(_){}}});
+   if(!LYL)LYL=await BRN.addListener('lyprog',e=>{const T=SRCS.find(x=>x&&x.ly&&x.pid===(e&&e.id));if(T&&!T.px){T.pp=e.p||0;try{document.querySelectorAll('#edtl .eov.prep span.elb').forEach(el=>el.textContent=T.pp+'%')}catch(_){}}});
    S.pid='l'+Date.now().toString(36)+Math.floor(Math.random()*1e3);
    const r=await BRN.lyProxy({path:S.np,id:S.pid,fps:30,long:640});
    S.px={dir:r.dir,n:r.n,t:r.t||[],w:r.w,h:r.h};S.ar=r.w/r.h;S.d=+r.dur||((r.t||[]).slice(-1)[0]||1);
@@ -4990,8 +4990,8 @@ function edTL(){const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML
   if(EDMSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;mu.appendChild(h);edHandle(h,'m',0,s_)});edMuDrag(mu)}}
  OVL.forEach((o,i)=>{const S=lyS(o),el=document.createElement('div');el.className='eov'+(i===EDOSEL?' on':'')+(S.t==='v'?' vid':'')+(S.t==='v'&&!S.px&&!o.vd&&!S.d&&!S.err?' prep':'');el.dataset.i=i;
   el.style.top=(EDLY?57+o.tr*42:RY.ly)+'px';el.style.zIndex=i===EDOSEL?6:2+o.tr;const cn=document.createElement('canvas');el.appendChild(cn);
-  if(o.motion&&o.motion.length){const ln=Math.max(.01,o.o1-o.o0);o.motion.forEach((m,mi)=>{const t_=m.t-(o.a||0);if(t_<0||t_>ln)return;const e=document.createElement('span');e.className='kmark';e.dataset.idx=mi;e.style.left='clamp(9px,'+100*t_/ln+'%,calc(100% - 9px))';e.onclick=ev=>{ev.stopPropagation();au.pause();EDOSEL=i;CLSEL=-1;EDLY=true;edGo(o.o0+t_);edTL();kUpdate()};el.appendChild(e)})}
-  if(el.classList.contains('prep')){const sp=document.createElement('span');sp.textContent=(S.pp||0)+'%';el.appendChild(sp)}else if(S.err){const sp=document.createElement('span');sp.textContent='⚠';el.appendChild(sp)}
+  if(i===EDOSEL&&o.motion&&o.motion.length){const ln=Math.max(.01,o.o1-o.o0);o.motion.forEach((m,mi)=>{const t_=m.t-(o.a||0);if(t_<0||t_>ln)return;const e=document.createElement('span');e.className='kmark';e.dataset.idx=mi;e.style.left='clamp(9px,'+100*t_/ln+'%,calc(100% - 9px))';e.onclick=ev=>{ev.stopPropagation();au.pause();EDOSEL=i;CLSEL=-1;EDLY=true;edGo(o.o0+t_);edTL();kUpdate()};el.appendChild(e)})}
+  if(el.classList.contains('prep')){const sp=document.createElement('span');sp.className='elb';sp.textContent=(S.pp||0)+'%';el.appendChild(sp)}else if(S.err){const sp=document.createElement('span');sp.className='elb';sp.textContent='⚠';el.appendChild(sp)}
   if(i===EDOSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'o',i,s_)})}if(EDLY||i===EDOSEL)lyDrag(el,i);
   el.onclick=e=>{if(e.target.classList.contains('eh')||el._drag)return;if(!EDLY){EDLY=true;EDOSEL=i}else EDOSEL=EDOSEL===i?-1:i;EDFSEL=-1;CLSEL=-1;EDMSEL=false;EDSUB='';edTL()};tk.appendChild(el)});
  const fy=RY.fx;EFX.forEach((e,i)=>{const el=document.createElement('div');el.className='efx'+(i===EDFSEL?' on':'');el.dataset.i=i;el.style.top=fy+'px';const sp=document.createElement('span');sp.textContent='✦ '+(FXL[e.f]?FXL[e.f][0]:'Effect');el.appendChild(sp);
