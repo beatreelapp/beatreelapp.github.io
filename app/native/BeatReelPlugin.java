@@ -1203,7 +1203,8 @@ public class BeatReelPlugin extends Plugin {
                 .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
                     .setStartPositionMs(a).setEndPositionMs(b).build()).build();
             java.util.List<androidx.media3.common.Effect> fx = new ArrayList<>();
-            if (Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
+            org.json.JSONArray st = c.optJSONArray("st");
+            if (st == null && Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
             // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
             if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
             fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
@@ -1211,6 +1212,7 @@ public class BeatReelPlugin extends Plugin {
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));
             if (forPlayer && durMs > 0) eb.setDurationUs(durMs * 1000);
+            if (st != null && st.length() >= 2) eb.setSpeed(new BrSpeed(st)); // v143 speed curve
             items.add(eb.build());
         }
         return items;
@@ -1239,7 +1241,8 @@ public class BeatReelPlugin extends Plugin {
             long total = Math.round(L.getDouble("total") * 1e6);
             long s0 = Math.max(0, Math.round(L.getDouble("t0") * 1e6)), s1 = Math.min(total, Math.round(L.getDouble("t1") * 1e6));
             final float lsp = (float) L.optDouble("sp", 1);
-            long a = Math.round(L.optDouble("a", 0) * 1000), len = Math.max(1, Math.round((s1 - s0) / 1000.0 * lsp));
+            final org.json.JSONArray lst = L.optJSONArray("st");
+            long a = Math.round(L.optDouble("a", 0) * 1000), len = L.has("sl") ? Math.max(1, Math.round(L.getDouble("sl") * 1000)) : Math.max(1, Math.round((s1 - s0) / 1000.0 * lsp));
             int pw = Math.max(2, (int) Math.round(L.getDouble("pw")) & ~1), ph = Math.max(2, (int) Math.round(L.getDouble("ph")) & ~1);
             t0[i] = s0; t1[i] = s1;
             ax[i] = (float) (L.getDouble("cx") / w * 2 - 1); ay[i] = (float) (1 - L.getDouble("cy") / h * 2);
@@ -1261,9 +1264,10 @@ public class BeatReelPlugin extends Plugin {
                     .setStartPositionMs(a).setEndPositionMs(a + len).build()).build();
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
-                    Math.abs(lsp - 1f) > 0.001f
+                    lst == null && Math.abs(lsp - 1f) > 0.001f
                         ? com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
                         : com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
+            if (lst != null && lst.length() >= 2) eb.setSpeed(new BrSpeed(lst)); // v143 speed curve of the layer
             if (forPlayer) {
                 long dMs = Math.round(L.optDouble("d", 0) * 1000);
                 if (dMs <= 0) {
@@ -1967,5 +1971,19 @@ public class BeatReelPlugin extends Plugin {
             for (int p : tProg) if (done.add(p)) GLES20.glDeleteProgram(p);
             // the saved picture is kept for the next clip's program (see BrEffect)
         }
+    }
+
+    // v143 speed curve: the page sends steps [source seconds from the clip start, speed, ...] (speed stays the same until the next step);
+    // Media3 moves every picture to its new time (SpeedChangingMediaSource), the effects and the text layer see the new times.
+    static final class BrSpeed implements androidx.media3.common.audio.SpeedProvider {
+        final long[] t; final float[] v;
+        BrSpeed(org.json.JSONArray a) throws org.json.JSONException {
+            int n = a.length() / 2; t = new long[n]; v = new float[n];
+            for (int i = 0; i < n; i++) { t[i] = i == 0 ? 0 : Math.round(a.getDouble(i * 2) * 1e6); v[i] = (float) Math.max(0.05, Math.min(20, a.getDouble(i * 2 + 1))); }
+            for (int i = 1; i < n; i++) if (t[i] <= t[i - 1]) t[i] = t[i - 1] + 1;
+        }
+        private int at(long us) { int lo = 0, hi = t.length - 1; while (lo < hi) { int m = (lo + hi + 1) >>> 1; if (t[m] <= us) lo = m; else hi = m - 1; } return lo; }
+        @Override public float getSpeed(long timeUs) { return v[at(Math.max(0, timeUs))]; }
+        @Override public long getNextSpeedChangeTimeUs(long timeUs) { int i = at(Math.max(0, timeUs)); return i + 1 < t.length ? t[i + 1] : androidx.media3.common.C.TIME_UNSET; }
     }
 }
