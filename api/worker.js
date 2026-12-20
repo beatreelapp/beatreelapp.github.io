@@ -831,6 +831,7 @@ const AGENT_RULES =
   '{"do":"copy","clip":1}  duplicate clip 1 right after itself\n' +
   '{"do":"speed","clip":1,"x":0.5}  x from 0.1 to 100; "clip":"all" for every clip\n' +
   '{"do":"curve","clip":1,"name":"montage"}  speed curve inside the clip (fast/slow ramps); name from menus.curves (montage, hero, bullet, jump_cut, flash_in, flash_out) or "none"; "clip":"all" for every clip\n' +
+  '{"do":"curve","clip":2,"beats":[[0,2],[0.25,0.2],[0.5,1],[0.75,0.15],[1,1]]}  your own speed curve: each beat = [place inside the clip from 0 to 1, speed from 0.1 to 10]; 2 to 13 beats; use it when the user describes fast/slow moments (velocity edits: fast between beats, very slow on the beat)\n' +
   '{"do":"trim","clip":2,"len":1.5}  keep only the first 1.5 seconds of clip 2\n' +
   '{"do":"look","name":"Warm film","k":0.8}  colour filter for the whole video; add "clip":n for one clip; name from menus.looks\n' +
   '{"do":"look_adjust","b":0.2,"c":0.1,"s":-0.1,"w":0.3,"v":0.4}  brightness, contrast, saturation, warmth (-1..1), vignette (0..1); give only the ones asked\n' +

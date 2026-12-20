@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v146';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v147';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4369,7 +4369,7 @@ function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
   else if(d==='move'){k=K(c.clip);const to=Math.round(+c.to);if(k!=null&&k!=='all'&&to>=1)s={t:'move',k:k,to:Math.min(to,n),b:3,l:LB(c,'Move clip '+(k+1))}}
   else if(d==='copy'){k=K(c.clip);if(k!=null&&k!=='all')s={t:'copy',k:k,b:3,l:LB(c,'Copy clip '+(k+1))}}
   else if(d==='speed'){k=K(c.clip==null?'all':c.clip);const x=agNum(c.x,.1,100);if(k!=null&&x)s={t:'speed',k:k,x:Math.round(x*100)/100,b:4,l:LB(c,'Speed '+(Math.round(x*100)/100)+'x')}}
-  else if(d==='curve'){k=K(c.clip==null?'all':c.clip);const nm=cvFind(c.name);if(k!=null&&nm)s=nm==='none'?{t:'speed',k:k,x:1,b:4,l:LB(c,'Speed 1x')}:{t:'curve',k:k,cv:CVP[nm].p,x:1.5,b:4,l:LB(c,'Speed curve '+CVP[nm].n)}}
+  else if(d==='curve'){k=K(c.clip==null?'all':c.clip);const cb=agBeats(c.beats),nm=cb?null:cvFind(c.name);if(k!=null&&(cb||nm))s=cb?{t:'curve',k:k,cv:cb,x:1.5,b:4,l:LB(c,'Speed curve Custom')}:nm==='none'?{t:'speed',k:k,x:1,b:4,l:LB(c,'Speed 1x')}:{t:'curve',k:k,cv:CVP[nm].p,x:1.5,b:4,l:LB(c,'Speed curve '+CVP[nm].n)}}
   else if(d==='trim'){k=K(c.clip);const v=agNum(c.len,.3,3600);if(k!=null&&k!=='all'&&v)s={t:'trim',k:k,v:v,b:4,l:LB(c,'Shorten clip '+(k+1))}}
   else if(d==='transition'){k=K(c.clip==null?'all':c.clip);const v=trFind(c.name);if(k!=null&&v){s={t:'trans',k:k,v:v,b:5,l:LB(c,'Transition')};const du=+c.duration||+c.seconds;if(du>0)s.td=Math.max(.2,Math.min(2,du))}}
   else if(d==='look'){const f=agIdx(LKF.map(x=>x[0]),c.name);k=c.clip==null?'all':K(c.clip);if(f>=0&&k!=null)s={t:'look',f:f,kk:D(agNum(c.k,0,1),.8),k:k,b:6,l:LB(c,'Look: '+LKF[f][0])}}
@@ -4690,6 +4690,47 @@ async function agCutPress(act,q){const G=agGeo(),cy=agCY(G),A=AGS,f=q||1;const h
  const n=f<1?1:2;for(let k=0;k<n;k++){await agTween(140*f,p=>{A.sc=1-p});if(k===n-1)hit();await agTween(150*f,p=>{A.sc=p})}
  await agWait(140*f);await agTween(360*f,p=>{const e=agE(p);A.arm.x=g.x+(def.x-g.x)*e;A.arm.y=g.y+(def.y-g.y)*e;A.sr=1-e});A.arm=null;A.sr=0;A.sc=1;A.eye='n'}
 /* ---- one run: every step is shown, then applied at the right moment ---- */
+/* v147 (approved by the user with a preview video, Dec 20 2026): the robot only walks and PRESSES the real buttons (the clip, Speed);
+   after that the real panel moves by itself: tabs switch, the card is chosen, the beats appear one by one and slide to their values,
+   ✓ is pressed by itself. Every control that moves by itself pulses blue so the user sees where it is. A tap = all at once (AG.fast). */
+function agPulse(el){if(!el)return;try{el.animate([{transform:'scale(1)',boxShadow:'0 0 0 0 rgba(90,180,240,.9)'},{transform:'scale(.92)',boxShadow:'0 0 0 6px rgba(90,180,240,.5)'},{transform:'scale(1)',boxShadow:'0 0 0 14px rgba(90,180,240,0)'}],{duration:420,easing:'ease-out'})}catch(_){}agS('pop')}
+async function agStand(el){const A=AGS;if(!A||!el||AG.fast)return;const r=agRect(el);if(!r.w)return;const hb=agBodyFor(4,r.x+r.w-64*A.S,r.y+3,Math.PI/2);await agHop(hb.x,hb.y,380,Math.PI/2)}
+async function agTool(id){const btn=$(id);if(!btn||!btn.offsetWidth)return false;const row=btn.parentElement;let b=agRect(btn);
+ if(row&&row.scrollWidth>row.clientWidth+2&&(b.x<4||b.x+b.w>b.ex.width-4)){const o0=row.scrollLeft,o1=Math.max(0,o0+b.cx-b.ex.width/2);await agTween(260,p=>{row.scrollLeft=o0+(o1-o0)*agE(p)});b=agRect(btn)}
+ await agPressAt(b.cx,b.cy-2,Math.PI/2,()=>btn.click(),true,.6,'pop');return true}
+/* speed / curve through the real Speed panel on one clip (i = piece in W); direct() writes the values without the show */
+async function agSpeedUI(s,R,i,direct){const A=AGS,n0=EDUNDO.length,ts0=AG.ts||1,stop=()=>{if(AG.fast||!EDON)throw 'fast'};AG.ts=Math.min(ts0,.75);
+ if(!A||AG.fast||i==null){direct();return}
+ try{edSet(R.W);await agScrollW(agAt(R.W,i)+Math.min(cW(R.W[i])/2,1.5),420);stop();
+  const el=document.querySelector('#edtl .ecl[data-k="'+i+'"]');if(!el)throw 'clip';const r=agRect(el);
+  await agPressAt(r.cx,r.cy,Math.PI/2,()=>{CLSEL=i;EDSUB='';EDMSEL=false;EDOSEL=-1;edTL();edBar()},true,.6,'pop');stop();await agWait(200);
+  if(!await agTool('edsp')||!SPX)throw 'panel';stop();await agWait(280);await agStand($('spx'));A.eye='d';stop();
+  if(s.t==='speed'){if(SPX.tab!=='n'){agPulse($('sptn'));await agWait(160);SPX.tab='n';spRender();await agWait(350)}
+   const sl=$('spsl'),k0=+sl.value,k1=Math.round(spKOf(s.x));agPulse($('spbv'));
+   await agTween(Math.min(1100,350+Math.abs(k1-k0)*4),p=>{sl.value=Math.round(k0+(k1-k0)*agE(p));try{sl.oninput()}catch(_){}});stop();
+   CLSEL=i;edSpeed(s.x);spRender();await agWait(450)}
+  else{agPulse($('sptc'));await agWait(160);SPX.tab='c';spRender();await agWait(420);stop();
+   const nm=cvName(s.cv),key=CVP[nm]?nm:'custom',cards=[...document.querySelectorAll('#spc .cvb')],card=cards[2+CVK.indexOf(key)]||cards[1],cur=clList()[i];
+   if(key!=='custom'){if(!cur.cv||cvName(cur.cv)!==key){agPulse(card);await agWait(200);card.click()}await agWait(600)}
+   else{agPulse(cards[1]);await agWait(200);cards[1].click();await agWait(250);if(!CVE){CLSEL=i;cvOpen(false)}if(!CVE)throw 'editor';stop();
+    await agStand($('cvcn'));await agWait(120);const T=s.cv.map(q=>q.slice()),U=T.map(q=>q[0]);
+    for(const u of U){const near=CVE.cv.find(q=>Math.abs(q[0]-u)<.03);if(near){near[0]=u;continue}CVE.cv.push([u,cvSpd(CVE.cv,u)]);CVE.cv.sort((a,b)=>a[0]-b[0]);cvDrawEd();agS('pop');await agWait(90);stop()}
+    CVE.cv=CVE.cv.filter(q=>U.some(u=>Math.abs(q[0]-u)<1e-6));if(CVE.cv.length!==T.length)CVE.cv=T.map(q=>[q[0],1]);cvApply(true);cvDrawEd();await agWait(220);
+    const from=CVE.cv.map(q=>Math.max(.1,q[1])),st=Math.min(.06,.5/T.length);
+    await agTween(1300,p=>{CVE.cv=T.map((q,j)=>{const e=agE(Math.max(0,Math.min(1,(p-j*st)/(1-st*(T.length-1)))));return[q[0],Math.exp(Math.log(from[j])+(Math.log(q[1])-Math.log(from[j]))*e)]});cvApply(true);cvDrawEd()});
+    CVE.cv=T;cvApply(false);cvDrawEd();await agWait(650);stop();agPulse($('cvok'));await agWait(220);$('cvok').click();await agWait(450)}}
+  stop();agPulse($('spok'));await agWait(220);$('spok').click();
+  const L=edCopyL();R.W.forEach((w,j)=>{const q=L[j];if(!q)return;w.sp=q.sp;if(q.cv){w.cv=q.cv;if(q.cw)w.cw=q.cw;else delete w.cw}else{delete w.cv;delete w.cw}});
+  direct();A.eye='n';agSpark(A.x,A.y,6,60);await agWait(200)}
+ catch(e){try{if(CVE)cvClose();if(SPX)spClose()}catch(_){}if(e!=='fast')try{bug('agspeed',String(e).slice(0,80))}catch(_){}direct()}
+ if(EDUNDO.length>n0)EDUNDO.length=n0;try{await agToTL()}catch(_){}AG.ts=ts0}
+/* a speed curve written by the assistant: [[u, speed], ...], u 0..1 inside the clip, speed 0.1..10, up to CVMAX beats, u = 0 and 1 included */
+function agBeats(b){if(!Array.isArray(b))return null;let P=b.map(x=>Array.isArray(x)?[+x[0],+x[1]]:x&&typeof x==='object'?[+(x.u!=null?x.u:x.at),+(x.x!=null?x.x:x.speed)]:null).filter(x=>x&&isFinite(x[0])&&isFinite(x[1]));
+ if(P.length<2)return null;if(P.some(x=>x[0]>1.001)){const m=Math.max(...P.map(x=>x[0]));P=P.map(x=>[x[0]/m,x[1]])}
+ P=P.map(x=>[Math.max(0,Math.min(1,x[0])),Math.max(.1,Math.min(10,x[1]))]).sort((a,c)=>a[0]-c[0]);const Q=[];P.forEach(x=>{if(!Q.length||x[0]-Q[Q.length-1][0]>=.02)Q.push(x)});
+ if(Q[0][0]>0)Q.unshift([0,Q[0][1]]);else Q[0][0]=0;if(Q[Q.length-1][0]<1)Q.push([1,Q[Q.length-1][1]]);else Q[Q.length-1][0]=1;
+ if(Q.length>CVMAX){const R_=[];for(let j=0;j<CVMAX;j++)R_.push(Q[Math.round(j*(Q.length-1)/(CVMAX-1))]);return R_.map(x=>[+x[0].toFixed(4),+x[1].toFixed(3)])}
+ return Q.map(x=>[+x[0].toFixed(4),+x[1].toFixed(3)])}
 async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;A.label=s.l;A.eye='n';
  if(typeof s.k==='number'&&!agGrp(W,s.k).length&&R.gone.indexOf(s.k)>=0){const ord=[];W.forEach(p=>{if(ord.indexOf(p._o)<0)ord.push(p._o)});if(s.k<ord.length)s.k=ord[s.k]}
  const ex_=()=>$('edx').getBoundingClientRect();
@@ -4735,12 +4776,8 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  if(s.t==='speed'||s.t==='trim'||s.t==='curve'){const ids=s.k==='all'?W.map((p,i)=>i):agGrp(W,s.k);if(!ids.length)return 0;
   const act=()=>{if(s.t==='curve')ids.forEach(i=>{if(SRCS[W[i].src||0]&&SRCS[W[i].src||0].t==='i')return;W[i].cv=s.cv;delete W[i].cw;W[i].sp=1});else if(s.t==='speed')ids.forEach(i=>{W[i].sp=s.x;delete W[i].cv;delete W[i].cw});else{let left=s.v;const keep=[];ids.forEach(i=>{const p=W[i],w=cW(p);if(left<=.05)return;if(w>left+.02){const nb=clS(p,left);p.cw=clWin(p,p.a,nb);p.b=nb}left-=Math.min(w,left);keep.push(i)});
    const drop=new Set(ids.filter(i=>keep.indexOf(i)<0));W=W.filter((p,i)=>!drop.has(i));R.W=W}set()};
-  if(s.t==='speed'||s.t==='curve'){/* the robot runs along the clip: trotting for x > 1, creeping slowly for slow motion */
-   if(s.k!=='all')await agScrollW(agAt(W,ids[0])+Math.min(cW(W[ids[0]])/2,1.5),420);
-   const e0=elOf(ids[0]),e1=elOf(ids[ids.length-1]),G=agGeo(),cy=agCY(G),S=A.S;let xa=e0?vis(G,elR(e0).l+30*S):G.l+30*S,xb=e1?vis(G,elR(e1).r-30*S):G.r-30*S;
-   if(xb-xa<60*S){xa=vis(G,G.px-60*S);xb=vis(G,G.px+60*S)}
-   await agGo(xa,cy,0,true);A.st=s.x>1;A.spd=s.x>1?14:2;A.mode=s.x>1?'trot':'creep';let done=false;const d=xb-xa,x0=A.x,dur=AG.fast?0:Math.max(600,Math.min(2200,d/((s.x>1?150:45)*S)*1000));
-   await agTween(dur,p=>{A.x=x0+d*agTrap(p);if(!done&&p>=.5){done=true;act();agS('pop')}});if(!done)act();A.st=false;A.spd=0;await agSettle();agSpark(A.x,cy,6,60);return 1}
+  if(s.t==='speed'||s.t==='curve'){/* v147: the robot presses the clip and Speed, the real panel moves by itself (first video piece; the other pieces get the same values) */
+   const ui=ids.find(i=>!(SRCS[W[i].src||0]&&SRCS[W[i].src||0].t==='i'));await agSpeedUI(s,R,ui==null?null:ui,act);return 1}
   if(s.k!=='all')await agScrollW(Math.max(0,agAt(W,ids[ids.length-1])+cW(W[ids[ids.length-1]])-.3),420);
   const e2=elOf(ids[ids.length-1]),G=agGeo(),cy=agCY(G),S=A.S;
   if(e2&&!AG.fast){/* trim: it stands after the clip's end and pushes the edge back with both front legs */
