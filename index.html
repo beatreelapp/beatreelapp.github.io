@@ -2127,7 +2127,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v143';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v144';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3480,7 +3480,21 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edx #edsub.cvrow{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}#edx #edsub.cvrow::-webkit-scrollbar{display:none}
 #edx #edsub button.cvb{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px!important;-webkit-text-fill-color:#c9d3dd!important;color:#c9d3dd!important;background-image:none!important;background-color:#1c1f24!important;font:600 11px system-ui,sans-serif!important}
 #edx #edsub button.cvb.on{-webkit-text-fill-color:#5ab4f0!important;color:#5ab4f0!important;border-color:#5ab4f0!important;background-color:#16222d!important}
-#edx #edsub button.cvb canvas{width:56px;height:28px;display:block}
+#edx #edsub button.cvb canvas{width:56px;height:28px;display:block;aspect-ratio:auto;border-radius:0;background:none}
+#edx #edsub button.cvb i.cved{display:flex;flex-direction:column;align-items:center;justify-content:center;height:28px;font:700 10px system-ui,sans-serif;font-style:normal;gap:1px}
+#edx.cvon .erl,#edx.cvon .exp,#edx.cvon #edsub,#edx.cvon #edpn,#edx.cvon #edct,#edx.cvon #edrm{display:none!important}
+#edx #cvx{flex:none;background:#16181c;border-top:1px solid #23272d;padding:8px 12px 2px}
+#edx #cvx[hidden]{display:none}
+#edx #cvx .cvt{display:flex;align-items:center;gap:10px;height:44px}
+#edx #cvdu{flex:1;color:#9aa3ad;font:500 14px system-ui,sans-serif;white-space:nowrap}#edx #cvdu b{color:#e8eaed;font-weight:600}#edx #cvdu i{color:#5ab4f0;font-style:normal;padding:0 4px}
+#edx #cvx #cvpl{width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+#edx #cvx #cvab{height:38px;padding:0 14px;border-radius:8px;background:#e8eaed;color:#111315;border:0;font:600 13px system-ui,sans-serif}
+#edx #cvx #cvab.off{background:#2a2e35;color:#6b737d}
+#edx #cvsl{height:20px;text-align:center;color:#e8eaed;font:600 13px system-ui,sans-serif}
+#edx #cvcn{display:block;width:100%;height:210px;aspect-ratio:auto;border-radius:0;background:none;touch-action:none}
+#edx #cvx .cvb2{display:flex;align-items:center;justify-content:space-between;height:52px;margin-top:6px;border-top:1px solid #23272d}
+#edx #cvx .cvb2 button{background:none;border:0;padding:8px 6px;display:flex;align-items:center;gap:6px;color:#c9d3dd;font:500 14px system-ui,sans-serif}
+#edx #cvx #cvnm{font:700 16px system-ui,sans-serif;color:#e8eaed}
 #edx #edsub button{padding-left:1px!important;padding-right:1px!important;letter-spacing:0;white-space:nowrap;min-width:0}
 #edx #edct{gap:0;padding:8px 2px 4px;border-top:1px solid #23272d;background:#0e1012}
 #edx #edct button.eti{flex:1 0 auto;min-width:40px;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor;color:#c9ced5!important;border:0!important;border-radius:10px!important;padding:5px 2px!important;font:500 11px system-ui,sans-serif!important;letter-spacing:0}
@@ -3704,7 +3718,7 @@ function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id
  '<div class="erl"><div class="etm"><b id="edtm">0:00.0</b><span id="edtt2"></span></div><canvas id="edru"></canvas></div>'+
  '<div class="exp"><div id="edth"></div><div id="edtl"><div id="edph"></div></div></div><div id="edsub" hidden></div><div id="edpn" hidden></div><div id="edct"></div><div id="edrm" hidden></div>';
  document.body.appendChild(d);
- $('edb').onclick=()=>{/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
+ $('edb').onclick=()=>{if(CVE){cvClose();return}/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
  $('edpl').onclick=()=>{if(typeof EDBUF!=='undefined'&&EDBUF){EDBUF=null;return}if(!au.src){$('f').click();return}setup();ac.resume();if(au.paused){if(au.currentTime<CS||au.currentTime>=CE-.05)au.currentTime=CS;au.play().catch(()=>{})}else au.pause()};
  $('edun').onclick=edUndo;$('edre').onclick=edRedo;$('edfs').onclick=edFull;$('edpv').onclick=()=>edJump(-1);$('ednx').onclick=()=>edJump(1);$('edrt').onclick=edRatioMenu;document.addEventListener('pointerdown',e=>{const m=$('edrm');if(m&&!m.hidden&&!e.target.closest('#edrm,#edrt'))m.hidden=true},true);
  edTouch();edLoop();try{agInit()}catch(e){try{bug('agent_init',String((e&&e.message)||e).slice(0,120))}catch(_){}}
@@ -3792,8 +3806,11 @@ function clList(){const v=$('bgv');if(CLK!==v.src){CL=null;CLK=v.src;CLSEL=-1;ED
    The curve is stretched over the clip's source a..b, so its length on the timeline is (b-a)/mean speed. */
 const CVT=new WeakMap();
 /* v143 speed curve presets: [name, points [[u 0..1 along the clip, speed]...]] */
-const CVP={montage:{n:'Montage',p:[[0,1],[.22,3],[.5,.5],[.78,3],[1,1]]},hero:{n:'Hero',p:[[0,2],[.5,.3],[1,2]]},bullet:{n:'Bullet',p:[[0,1.5],[.3,.3],[.7,.3],[1,1.5]]},
- jump_cut:{n:'Jump Cut',p:[[0,1],[.4,1],[.5,6],[.6,1],[1,1]]},flash_in:{n:'Flash In',p:[[0,5],[.5,1],[1,1]]},flash_out:{n:'Flash Out',p:[[0,1],[.5,1],[1,5]]}};
+const CVP={montage:{n:'Montage',p:[[0,.9],[.1,.9],[.5,6.8],[.65,.3],[.8,1],[1,1]]},hero:{n:'Hero',p:[[0,1],[.05,1],[.35,5.5],[.45,.5],[.55,.5],[.65,5.5],[.95,1],[1,1]]},
+ bullet:{n:'Bullet',p:[[0,5.2],[.4,5.2],[.46,.5],[.54,.5],[.6,5.2],[1,5.2]]},jump_cut:{n:'Jump Cut',p:[[0,.6],[.43,.6],[.5,6],[.57,.6],[1,.6]]},
+ flash_in:{n:'Flash In',p:[[0,5.2],[.4,5.2],[.6,1],[1,1]]},flash_out:{n:'Flash Out',p:[[0,1],[.4,1],[.6,5.2],[1,5.2]]}};
+/* a new custom curve: five beats at 1x */
+const CVC0=[[0,1],[.25,1],[.5,1],[.75,1],[1,1]];
 const CVK=Object.keys(CVP);
 /* which preset a curve is (null = none or a custom one) */
 function cvName(cv){if(!cv)return null;const j=JSON.stringify(cv);for(const k of CVK)if(JSON.stringify(CVP[k].p)===j)return k;return 'custom'}
@@ -3802,16 +3819,40 @@ function cvFind(x){if(x==null)return null;x=String(x).toLowerCase().replace(/[^a
 function clSteps(q,use){const w=Math.min(cW(q),use==null?1e9:use),n=Math.max(8,Math.min(150,Math.round(w*15))),o=[];let s0=clS(q,0);
  for(let i=0;i<n;i++){const t1=w*(i+1)/n,s1=clS(q,t1),sp=(s1-s0)/(w/n);o.push(+(s0-q.a).toFixed(6),+Math.max(.05,Math.min(20,sp)).toFixed(6));s0=s1}return o}
 /* a small picture of a curve (preset cards) */
-function cvDraw(cn,cv,on){const x=cn.getContext('2d'),W_=cn.width,H_=cn.height;x.clearRect(0,0,W_,H_);const y=s=>{const l=Math.log(Math.max(.1,Math.min(10,s)))/Math.log(10);return H_/2-l*(H_*.42)};
- x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();x.moveTo(0,H_/2);x.lineTo(W_,H_/2);x.stroke();
- x.strokeStyle=on?'#5ab4f0':'#c9d3dd';x.lineWidth=2.2;x.beginPath();for(let i=0;i<=40;i++){const u=i/40,px=3+u*(W_-6),py=cv?y(cvSpd(cv,u)):H_/2;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
- if(cv){x.fillStyle=on?'#5ab4f0':'#fff';cv.forEach(([u,s_])=>{x.beginPath();x.arc(3+u*(W_-6),y(s_),2.4,0,6.283);x.fill()})}}
-function cvSpd(cv,u){const n=cv.length;if(u<=cv[0][0])return cv[0][1];if(u>=cv[n-1][0])return cv[n-1][1];let i=1;while(i<n-1&&cv[i][0]<u)i++;
- const p=cv[i-1],q=cv[i],f=Math.max(0,Math.min(1,(u-p[0])/Math.max(1e-6,q[0]-p[0]))),e=f*f*(3-2*f),l0=Math.log(Math.max(.1,p[1])),l1=Math.log(Math.max(.1,q[1]));return Math.exp(l0+(l1-l0)*e)}
-/* H[i] = time spent (in curve units) from u=0 to u=i/n */
-function cvTab(cv){let T=CVT.get(cv);if(T)return T;const n=256,H=new Float64Array(n+1);for(let i=0;i<n;i++)H[i+1]=H[i]+1/n/Math.max(.1,Math.min(10,cvSpd(cv,(i+.5)/n)));T={n:n,H:H};CVT.set(cv,T);return T}
-function cvG(T,u){const x=Math.max(0,Math.min(1,u))*T.n,i=Math.min(T.n-1,Math.floor(x));return T.H[i]+(T.H[i+1]-T.H[i])*(x-i)}
-function cvGi(T,h){const H=T.H,n=T.n;if(h<=0)return 0;if(h>=H[n])return 1;let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1;if(H[m]<=h)lo=m;else hi=m}return(lo+(h-H[lo])/Math.max(1e-12,H[lo+1]-H[lo]))/n}
+function cvDraw(cn,cv,on,k){const x=cn.getContext('2d'),W_=cn.width,H_=cn.height;x.clearRect(0,0,W_,H_);const y=s_=>H_/2-cvY(s_)*(H_*.42);
+ if(k==='custom'){x.strokeStyle=on?'#5ab4f0':'#c9d3dd';x.lineWidth=2.4;[[.3,.3],[.5,.65],[.7,.42]].forEach(([yy,p])=>{x.beginPath();x.moveTo(W_*.22,H_*yy);x.lineTo(W_*.78,H_*yy);x.stroke();x.beginPath();x.arc(W_*(.22+.56*p),H_*yy,4,0,6.283);x.fillStyle='#1c1f24';x.fill();x.stroke()});return}
+ x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;x.setLineDash([4,4]);[.5,-.5].forEach(d=>{x.beginPath();x.moveTo(0,H_/2-d*H_*.42);x.lineTo(W_,H_/2-d*H_*.42);x.stroke()});x.setLineDash([]);
+ x.strokeStyle='rgba(255,255,255,.22)';x.beginPath();x.moveTo(0,H_/2);x.lineTo(W_,H_/2);x.stroke();
+ x.strokeStyle=on?'#5ab4f0':'#c9d3dd';x.lineWidth=2.4;x.beginPath();for(let i=0;i<=60;i++){const u=i/60,px=3+u*(W_-6),py=cv?y(cvDS(cv,u)):H_/2;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+/* v144: CapCut's speed curve, measured from his screen recordings (6 presets give Durée 5.9s -> 4.1/2.1/8.8/3.2/3.2 s and 4.2 -> 2.3 s):
+   the beats sit at places u of the clip's video; between two beats the speed ramps (eased) along the TIMELINE, so the video between
+   beats a and b lasts (its length) / ((speed a + speed b) / 2). T = dense table of the whole curve (u 0..1): U = place in the video,
+   G = time spent from u=0 (curve units: for a clip, multiply by its video length), S = speed. */
+function cvNorm(cv){const o=cv.map(p=>[Math.max(0,Math.min(1,+p[0]||0)),Math.max(.1,Math.min(10,+p[1]||1))]).sort((a,b)=>a[0]-b[0]);if(o[0][0]>0)o.unshift([0,o[0][1]]);if(o[o.length-1][0]<1)o.push([1,o[o.length-1][1]]);return o}
+function cvTab(cv){let T=CVT.get(cv);if(T)return T;const c=cvNorm(cv),K=48,U=[0],G=[0],S=[c[0][1]];let g=0;
+ for(let i=0;i<c.length-1;i++){const u0=c[i][0],L=c[i+1][0]-u0,a=c[i][1],b=c[i+1][1];if(!(L>1e-9))continue;const Ts=L/((a+b)/2);
+  for(let k=1;k<=K;k++){const f=k/K,E=f*f*f-f*f*f*f/2,e=f*f*(3-2*f);U.push(u0+a*Ts*f+(b-a)*Ts*E);G.push(g+Ts*f);S.push(a+(b-a)*e)}g+=Ts}
+ T={U:Float64Array.from(U),G:Float64Array.from(G),S:Float32Array.from(S),c:c};CVT.set(cv,T);return T}
+function cvBs(A,x){let lo=0,hi=A.length-1;if(x<=A[0])return 0;if(x>=A[hi])return hi-1;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=x)lo=m;else hi=m}return lo}
+function cvLerp(X,Y,x){const n=X.length;if(n<2)return Y[0];if(x<=X[0])return Y[0];if(x>=X[n-1])return Y[n-1];const i=cvBs(X,x),d=X[i+1]-X[i];return d>1e-15?Y[i]+(Y[i+1]-Y[i])*(x-X[i])/d:Y[i+1]}
+/* speed at place u of the video */
+function cvSpd(cv,u){const T=cvTab(cv);return cvLerp(T.U,T.S,Math.max(0,Math.min(1,u)))}
+/* time spent from the start to place u, and back */
+function cvG(T,u){return cvLerp(T.U,T.G,Math.max(0,Math.min(1,u)))}
+function cvGi(T,h){return cvLerp(T.G,T.U,h)}
+/* the part u0..u1 of a curve as its own curve (beats inside + both ends) */
+function cvSub(cv,u0,u1){const c=cvNorm(cv),d=Math.max(1e-6,u1-u0),o=[[0,+cvSpd(cv,u0).toFixed(3)]];c.forEach(p=>{if(p[0]>u0+1e-4&&p[0]<u1-1e-4)o.push([(p[0]-u0)/d,p[1]])});o.push([1,+cvSpd(cv,u1).toFixed(3)]);return o}
+/* drawing (like CapCut): between two beats, x goes with the TIMELINE time of that part (an even S between the beats);
+   d = place on the drawing 0..1 (the beats sit at their own u). cvDS = speed at d, cvD2G / cvG2D = drawing <-> time spent */
+function cvSeg(c,d){let i=0;while(i<c.length-2&&c[i+1][0]<d)i++;const L=c[i+1][0]-c[i][0];return{i:i,f:L>1e-9?Math.max(0,Math.min(1,(d-c[i][0])/L)):1}}
+/* drawn eased on the screen scale (smooth across 1x, like CapCut's drawing; the timing itself eases the speed: same ends, same beats) */
+function cvDS(cv,d){const c=cvTab(cv).c,z=cvSeg(c,d),e=z.f*z.f*(3-2*z.f),y0=cvY(c[z.i][1]),y1=cvY(c[z.i+1][1]);return cvYs(y0+(y1-y0)*e)}
+function cvGb(cv){const T=cvTab(cv);if(!T.Gb)T.Gb=T.c.map(p=>cvG(T,p[0]));return T}
+function cvD2G(cv,d){const T=cvGb(cv),z=cvSeg(T.c,d);return T.Gb[z.i]+z.f*(T.Gb[z.i+1]-T.Gb[z.i])}
+function cvG2D(cv,g){const T=cvGb(cv),c=T.c,B=T.Gb;let i=0;while(i<c.length-2&&B[i+1]<g)i++;const L=B[i+1]-B[i],f=L>1e-12?Math.max(0,Math.min(1,(g-B[i])/L)):1;return c[i][0]+f*(c[i+1][0]-c[i][0])}
+/* screen height of a speed: 10x top, 1x middle, 0.1x bottom, each half straight (like CapCut): -1..1 */
+function cvY(s){return s>=1?Math.min(1,(s-1)/9):Math.max(-1,(s-1)/.9)}
+function cvYs(d){return d>=0?1+9*Math.min(1,d):1+.9*Math.max(-1,d)}
 function clCw(q){return q.cw||[0,1]}
 /* mean speed of the clip (source seconds per timeline second): lengths and trims use it */
 function spM(q){if(!q.cv)return q.sp||1;const T=cvTab(q.cv),w=clCw(q),dg=cvG(T,w[1])-cvG(T,w[0]);return dg>1e-9?(w[1]-w[0])/dg:cvSpd(q.cv,w[0])}
@@ -3866,8 +3907,63 @@ function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}a
 function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();const u=JSON.parse(EDREDO.pop());EDUNDO.push(edUState(u.ag));edUApply(u);msg.textContent='Redone ✓'}
 function edCopy(){const L=edCopyL();if(CLSEL<0)return;edSnap();const q=L[CLSEL];L.splice(CLSEL+1,0,Object.assign({},q));CLSEL++;edSet(L);edGo(clStart(CLSEL));msg.textContent='Copied ✓ The copy is clip '+(CLSEL+1)+'.';try{hit('ed_copy')}catch(_){}}
 function edMoveC(dir){const L=edCopyL(),k=CLSEL,j=k+dir;if(k<0||j<0||j>=L.length)return;edSnap();const q=L[k];L[k]=L[j];L[j]=q;CLSEL=j;edSet(L);edGo(clStart(j));msg.textContent='Clip '+(k+1)+' is now clip '+(j+1)+' ✓';try{hit('ed_move')}catch(_){}}
-function edCurve(k){const L=edCopyL();if(CLSEL<0||!L[CLSEL])return;edSnap();const q=L[CLSEL];if(k==='none'){q.sp=1;delete q.cv;delete q.cw}else{q.cv=CVP[k].p;delete q.cw;q.sp=1}
- edSet(L);edGo(clStart(CLSEL));msg.textContent=(k==='none'?'Speed 1x':CVP[k].n)+' ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_curve')}catch(_){}}
+/* ===== v144 speed curve editor, like CapCut's Curve > Edit (his screen recordings): Duration a -> b, play, + Add beat / - Delete beat
+   at the white line; the graph (10x top, 1x middle, 0.1x bottom); drag a beat (its speed shows above); Reset, name, done.
+   Works on the selected main clip or video layer. The beats are the clip's own copy, presets stay untouched. */
+let CVE=null;
+function cvItem(){if(!CVE)return null;if(CVE.ly){const v=OVL[CVE.i];if(!v)return null;return{v:v,q:lyQ(v),start:v.o0}}const q=clList()[CVE.i];if(!q)return null;return{q:q,start:clStart(CVE.i)}}
+function cvOpen(ly){edBuild();const i=ly?EDOSEL:CLSEL;if(i<0)return;CVE={ly:!!ly,i:i,dr:-1,lt:0,ed:false};const it=cvItem();if(!it||!it.q.cv){CVE=null;return}
+ const w=clCw(it.q),part=w[0]>1e-6||w[1]<1-1e-6;CVE.cv=part?cvSub(it.q.cv,w[0],w[1]):cvNorm(it.q.cv);const nm=cvName(it.q.cv);CVE.base=(CVP[nm]?CVP[nm].p:CVC0).map(p=>p.slice());CVE.nm=CVP[nm]?CVP[nm].n:'Custom';
+ if(ly)CVE.span=(it.v.o1-it.v.o0)*spM(it.v);if(part)cvApply(false);
+ let x=$('cvx');if(!x){x=document.createElement('div');x.id='cvx';x.innerHTML='<div class="cvt"><span id="cvdu"></span><button id="cvpl" aria-label="Play">'+edIco('player-play')+'</button><button id="cvab"></button></div><div id="cvsl"></div><canvas id="cvcn"></canvas>'+
+  '<div class="cvb2"><button id="cvrs">'+edIco('rotate-clockwise')+'<span>Reset</span></button><b id="cvnm"></b><button id="cvok" aria-label="Done">'+edIco('check')+'</button></div>';$('edx').appendChild(x);cvWire()}
+ x.hidden=false;$('edx').classList.add('cvon');$('cvnm').textContent=CVE.nm;au.pause();const st=it.start,pos=edPos();if(pos<st||pos>st+cW(it.q))edGo(st);cvLoop();try{hit('ed_curve_edit')}catch(_){}}
+function cvClose(){if(!CVE)return;CVE=null;const x=$('cvx');if(x)x.hidden=true;$('edx').classList.remove('cvon');au.pause();edTL();edBar()}
+/* write the edited beats to the clip / layer (live = while the finger moves: no undo step, light redraw) */
+function cvApply(live){const it=cvItem();if(!it)return;const cv=CVE.cv.map(p=>[+p[0].toFixed(4),+p[1].toFixed(3)]);
+ if(!CVE.ed){CVE.ed=true;if(!CVE.ly)edSnap()}
+ if(CVE.ly){const v=it.v;v.cv=cv;delete v.cw;v.sp=1;v.o1=v.o0+CVE.span/spM(v);const S=lyS(v);if(S.d)v.o1=Math.min(v.o1,v.o0+(S.d-(v.a||0))/spM(v));if(live)edLay(0,v.o0);else lyChanged()}
+ else{const L=edCopyL(),q=L[CVE.i];q.cv=cv;delete q.cw;q.sp=1;if(live){CL=L;edLay(0,clStart(CVE.i))}else edSet(L)}}
+/* where the red line is inside the curve (0..1), from the timeline */
+function cvPlay(){const it=cvItem();if(!it)return 0;const q=it.q,W_=cW(q),t=Math.max(0,Math.min(W_,edPos()-it.start)),T=cvTab(CVE.cv);return cvG2D(CVE.cv,W_>0?t/W_*T.G[T.G.length-1]:0)}
+/* after a change the silent clock may be rebuilt (no song): put the red line back once it is loaded */
+function cvGoLater(d){const h=au.onloadedmetadata;if(au.readyState<1&&h){au.onloadedmetadata=e=>{try{h(e)}catch(_){}cvGoU(d)}}else cvGoU(d)}
+function cvGoU(d){const it=cvItem();if(!it)return;const q=it.q,W_=cW(q),T=cvTab(CVE.cv),g=cvD2G(CVE.cv,d);au.pause();edGo(it.start+Math.max(0,Math.min(W_-.001,g/Math.max(1e-9,T.G[T.G.length-1])*W_)))}
+function cvGeo(){const cn=$('cvcn'),r=cn.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.round(r.width*dp),H_=Math.round(r.height*dp);if(cn.width!==W_)cn.width=W_;if(cn.height!==H_)cn.height=H_;
+ const px=14*dp,py=12*dp;return{cn:cn,r:r,dp:dp,x0:px,x1:W_-px,y0:py,y1:H_-py,X:u=>px+u*(W_-2*px),Y:s_=>H_/2-cvY(s_)*(H_/2-py),U:x_=>(x_-px)/(W_-2*px),S:y_=>cvYs((H_/2-y_)/(H_/2-py))}}
+function cvDrawEd(){const G=cvGeo(),x=G.cn.getContext('2d'),W_=G.cn.width,H_=G.cn.height,dp=G.dp,cv=CVE.cv;x.clearRect(0,0,W_,H_);
+ x.strokeStyle='#3a3f47';x.lineWidth=1*dp;x.strokeRect(G.x0,G.y0,G.x1-G.x0,G.y1-G.y0);x.setLineDash([6*dp,5*dp]);x.strokeStyle='#454b54';[5.5,.55].forEach(v=>{const yy=G.Y(v);x.beginPath();x.moveTo(G.x0,yy);x.lineTo(G.x1,yy);x.stroke()});x.setLineDash([]);
+ x.strokeStyle='#4a5059';x.beginPath();x.moveTo(G.x0+34*dp,G.Y(1));x.lineTo(G.x1,G.Y(1));x.stroke();x.fillStyle='#7b838d';x.font=(12*dp)+'px system-ui,sans-serif';x.textBaseline='middle';
+ x.fillText('10x',G.x0+8*dp,G.y0+13*dp);x.fillText('1x',G.x0+8*dp,G.Y(1));x.fillText('0.1x',G.x0+8*dp,G.y1-13*dp);
+ x.strokeStyle='#5ab4f0';x.lineWidth=2.2*dp;x.beginPath();for(let i=0;i<=240;i++){const u=i/240,px=G.X(u),py=G.Y(cvDS(cv,u));i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+ const pu=cvPlay(),near=cvNear(pu);x.strokeStyle='#fff';x.lineWidth=2*dp;x.beginPath();x.moveTo(G.X(pu),G.y0);x.lineTo(G.X(pu),G.y1);x.stroke();
+ cv.forEach((p,i)=>{const on=i===CVE.dr||(CVE.dr<0&&i===near);x.beginPath();x.arc(G.X(p[0]),G.Y(p[1]),10*dp,0,6.283);x.fillStyle=on?'#fff':'#0e1012';x.fill();x.lineWidth=2.6*dp;x.strokeStyle='#fff';x.stroke()});
+ const it=cvItem();if(it){const src=CVE.ly?CVE.span:(it.q.b-it.q.a);$('cvdu').innerHTML='Duration: '+src.toFixed(1)+'s<i>→</i><b>'+cW(it.q).toFixed(1)+'s</b>'}
+ const ab=$('cvab');if(near>=0){ab.innerHTML='− Delete beat';ab.classList.toggle('off',near===0||near===cv.length-1)}else{ab.innerHTML='+ Add beat';ab.classList.remove('off')}
+ $('cvpl').innerHTML=edIco(au.paused?'player-play':'player-pause')}
+/* the beat at the white line (index or -1) */
+function cvNear(pu){const cv=CVE.cv;let b=-1,bd=.025;cv.forEach((p,i)=>{const d=Math.abs(p[0]-pu);if(d<=bd){bd=d;b=i}});return b}
+function cvLoop(){if(!CVE)return;const it=cvItem();if(!it){cvClose();return}if(!au.paused&&edPos()>=it.start+cW(it.q)-.03)au.pause();try{cvDrawEd()}catch(e){try{bug('cved',String(e&&e.message||e))}catch(_){}}requestAnimationFrame(cvLoop)}
+function cvWire(){const cn=$('cvcn');let mv=null;
+ cn.addEventListener('pointerdown',e=>{if(!CVE)return;e.preventDefault();const G=cvGeo(),x_=(e.clientX-G.r.left)*G.dp,y_=(e.clientY-G.r.top)*G.dp;let best=-1,bd=26*G.dp;
+  CVE.cv.forEach((p,i)=>{const d=Math.hypot(G.X(p[0])-x_,G.Y(p[1])-y_);if(d<bd){bd=d;best=i}});try{cn.setPointerCapture(e.pointerId)}catch(_){}au.pause();
+  if(best>=0){CVE.dr=best;mv={k:'p'}}else{mv={k:'s'};cvGoU(Math.max(0,Math.min(1,G.U(x_))))}});
+ cn.addEventListener('pointermove',e=>{if(!CVE||!mv)return;e.preventDefault();const G=cvGeo(),x_=(e.clientX-G.r.left)*G.dp,y_=(e.clientY-G.r.top)*G.dp;
+  if(mv.k==='s'){cvGoU(Math.max(0,Math.min(1,G.U(x_))));return}
+  const i=CVE.dr,cv=CVE.cv.map(p=>p.slice()),n=cv.length;let u=G.U(x_);if(i===0)u=0;else if(i===n-1)u=1;else u=Math.max(cv[i-1][0]+.02,Math.min(cv[i+1][0]-.02,u));
+  const sp=Math.max(.1,Math.min(10,G.S(y_)));cv[i]=[u,Math.round(sp*100)/100];CVE.cv=cv;$('cvsl').textContent='Speed: x'+cv[i][1].toFixed(1);
+  const now=performance.now();if(now-CVE.lt>90){CVE.lt=now;cvApply(true)}});
+ const up=e=>{if(!CVE||!mv)return;const k=mv.k;mv=null;if(k==='p'){CVE.dr=-1;$('cvsl').textContent='';cvApply(false);msg.textContent='Speed curve ✓'}};
+ cn.addEventListener('pointerup',up);cn.addEventListener('pointercancel',up);
+ $('cvab').onclick=()=>{if(!CVE)return;const pu=cvPlay(),near=cvNear(pu),cv=CVE.cv.map(p=>p.slice());
+  if(near>=0){if(near===0||near===cv.length-1)return;cv.splice(near,1);CVE.cv=cv;cvApply(false);msg.textContent='Beat deleted ✓';return}
+  if(cv.some(p=>Math.abs(p[0]-pu)<.02)||cv.length>=12){msg.textContent=cv.length>=12?'12 beats at most.':'Too close to a beat.';return}
+  const sp=+cvDS(CVE.cv,pu).toFixed(2);cv.push([pu,sp]);cv.sort((a,b)=>a[0]-b[0]);CVE.cv=cv;cvApply(false);cvGoLater(pu);msg.textContent='Beat added ✓'};
+ $('cvpl').onclick=()=>{if(!CVE)return;const it=cvItem();if(!it)return;if(!au.paused){au.pause();return}if(edPos()>=it.start+cW(it.q)-.05)edGo(it.start);$('edpl').click()};
+ $('cvrs').onclick=()=>{if(!CVE)return;CVE.cv=CVE.base.map(p=>p.slice());cvApply(false);msg.textContent='Reset ✓'};
+ $('cvok').onclick=cvClose}
+function edCurve(k){const L=edCopyL();if(CLSEL<0||!L[CLSEL])return;const q=L[CLSEL];if(k==='custom'&&q.cv&&cvName(q.cv)==='custom')return;edSnap();if(k==='none'){q.sp=1;delete q.cv;delete q.cw}else{q.cv=k==='custom'?CVC0.map(p=>p.slice()):CVP[k].p;delete q.cw;q.sp=1}
+ edSet(L);edGo(clStart(CLSEL));msg.textContent=(k==='none'?'Speed 1x':k==='custom'?'Custom':CVP[k].n)+' ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_curve')}catch(_){}}
 function edSpeed(v){const L=edCopyL();if(CLSEL<0)return;edSnap();L[CLSEL].sp=v;delete L[CLSEL].cv;delete L[CLSEL].cw;edSet(L);edGo(clStart(CLSEL));msg.textContent='Speed '+v+'x ✓ (clip '+(CLSEL+1)+': '+cW(L[CLSEL]).toFixed(1)+' s)';try{hit('ed_sp')}catch(_){}}
 function edPPS(){const tl=$('edtl'),w=(tl&&tl.clientWidth)||300,n=clLen()||1;if(!EPPS)EPPS=Math.max(12,Math.min(120,w*2/n));return EPPS}
 
@@ -4929,8 +5025,8 @@ async function edAddLy(f,rep){const old=rep&&OVL[EDOSEL]?OVL[EDOSEL]:null;const 
   msg.textContent='Video added ✓ Pinch it on the video to make it smaller, drag it with one finger, turn with two fingers.'})}
 /* layer clip -> two clips at the red line (same row) */
 /* speed of a layer clip: it keeps the same part of its video, so its length on the timeline changes */
-function lyCurve(k){const v=OVL[EDOSEL];if(!v)return;const S=lyS(v),src=(v.o1-v.o0)*spM(v);if(k==='none'){v.sp=1;delete v.cv;delete v.cw}else{v.cv=CVP[k].p;delete v.cw;v.sp=1}
- v.o1=v.o0+src/spM(v);if(S.d)v.o1=Math.min(v.o1,v.o0+(S.d-(v.a||0))/spM(v));if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();msg.textContent=(k==='none'?'Speed 1x':CVP[k].n)+' ✓';try{hit('ed_lycurve')}catch(_){}}
+function lyCurve(k){const v=OVL[EDOSEL];if(!v)return;if(k==='custom'&&v.cv&&cvName(v.cv)==='custom')return;const S=lyS(v),src=(v.o1-v.o0)*spM(v);if(k==='none'){v.sp=1;delete v.cv;delete v.cw}else{v.cv=k==='custom'?CVC0.map(p=>p.slice()):CVP[k].p;delete v.cw;v.sp=1}
+ v.o1=v.o0+src/spM(v);if(S.d)v.o1=Math.min(v.o1,v.o0+(S.d-(v.a||0))/spM(v));if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();msg.textContent=(k==='none'?'Speed 1x':k==='custom'?'Custom':CVP[k].n)+' ✓';try{hit('ed_lycurve')}catch(_){}}
 function lySpeed(x){const v=OVL[EDOSEL];if(!v)return;const S=lyS(v),old=spM(v),src=(v.o1-v.o0)*old;v.sp=x;delete v.cv;delete v.cw;v.o1=v.o0+src/x;if(S.d)v.o1=Math.min(v.o1,v.o0+(S.d-(v.a||0))/x);
  if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();msg.textContent='Speed '+x+'x ✓';try{hit('ed_lyspeed')}catch(_){}}
 function lySplit(){const v=OVL[EDOSEL];if(!v)return;const t=edPos();if(t<=v.o0+.1||t>=v.o1-.1){msg.textContent='Put the red line inside this layer to split it.';return}
@@ -5123,7 +5219,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  const has=!!($('bgv').src&&clDur()>0),L=has?clList():[],B=[];let sel=false;
  const bt=(id,ic,tx,fn,o)=>B.push([id,ic,tx,fn,o||{}]),sub=k=>()=>{EDSUB=EDSUB===k?'':k;edBar()};
  if(EDLY&&!(has&&CLSEL>=0&&L[CLSEL])){sel=true;bt('edlya','plus','Add overlay',()=>edPickOvl(false));
-  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed'+(O.cv?'':' '+(O.sp||1)+'x'),sub('lsp'),{on:EDSUB==='lsp'});bt('edlycv','wave-sine',O.cv?(CVP[cvName(O.cv)]||{n:'Curve'}).n:'Curve',sub('lcv'),{on:EDSUB==='lcv'});bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
+  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed'+(O.cv?'':' '+(O.sp||1)+'x'),sub('lsp'),{on:EDSUB==='lsp'});bt('edlycv','wave-sine',O.cv?(CVP[cvName(O.cv)]||{n:'Custom'}).n:'Curve',sub('lcv'),{on:EDSUB==='lcv'});bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
    if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
    bt('edor','replace','Replace',()=>edPickOvl(true));bt('edlym','arrow-up','Main track',()=>lyToMain());
    bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}}
@@ -5136,7 +5232,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
   bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}
  else if(has&&CLSEL>=0&&L[CLSEL]){sel=true;const q=L[CLSEL],S=SRCS[q.src||0],img=!!(S&&S.t==='i');
-  bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});if(!img)bt('edsp','gauge','Speed'+(q.cv?'':' '+(q.sp||1)+'x'),sub('sp'),{on:EDSUB==='sp'});if(!img)bt('edcv','wave-sine',q.cv?(CVP[cvName(q.cv)]||{n:'Curve'}).n:'Curve',sub('cv'),{on:EDSUB==='cv'});if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
+  bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});if(!img)bt('edsp','gauge','Speed'+(q.cv?'':' '+(q.sp||1)+'x'),sub('sp'),{on:EDSUB==='sp'});if(!img)bt('edcv','wave-sine',q.cv?(CVP[cvName(q.cv)]||{n:'Custom'}).n:'Curve',sub('cv'),{on:EDSUB==='cv'});if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
   if(!(q.src||0))bt('edzm2','zoom-in','Zoom',()=>{if($('bgv').src)openVA()});bt('edrp','replace','Replace',()=>edPickMedia(true));bt('edcp','copy','Copy',edCopy);
   if(L.length>1)bt('edmo','arrows-horizontal','Move',sub('mo'),{on:EDSUB==='mo'});if(L.length>1)bt('edtoly','stack-2','Overlay',edToLayer);
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
@@ -5151,8 +5247,11 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  if(EDSUB==='sp'&&CLSEL>=0&&L[CLSEL]){[.25,.5,1,1.5,2,3,4].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v+'x';b.className=!L[CLSEL].cv&&(L[CLSEL].sp||1)===v?'on':'';b.onclick=()=>{edSpeed(v)};sb.appendChild(b)})}
  else if(EDSUB==='mo'&&CLSEL>=0&&L[CLSEL]){[['← Earlier',-1,CLSEL<1],['Later →',1,CLSEL>=L.length-1]].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];b.disabled=x[2];b.onclick=()=>edMoveC(x[1]);sb.appendChild(b)})}
  else if((EDSUB==='cv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='lcv'&&EDOSEL>=0&&OVL[EDOSEL])){const it=EDSUB==='cv'?L[CLSEL]:OVL[EDOSEL],cur=it.cv?cvName(it.cv):'none';sb.classList.add('cvrow');
-  ['none'].concat(CVK).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='cvb'+(cur===k?' on':'');const cn=document.createElement('canvas');cn.width=112;cn.height=56;cvDraw(cn,k==='none'?null:CVP[k].p,cur===k);
-   const t=document.createElement('span');t.textContent=k==='none'?'None':CVP[k].n;b.appendChild(cn);b.appendChild(t);b.onclick=()=>{EDSUB==='cv'?edCurve(k):lyCurve(k)};sb.appendChild(b)})}
+  const ly_=EDSUB==='lcv';['none','custom'].concat(CVK).forEach(k=>{const b=document.createElement('button');b.type='button';const on=cur===k;b.className='cvb'+(on?' on':'');
+   if(on&&k!=='none'){const e=document.createElement('i');e.className='cved';e.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>Edit';b.appendChild(e)}
+   else{const cn=document.createElement('canvas');cn.width=112;cn.height=56;cvDraw(cn,k==='none'||k==='custom'?null:CVP[k].p,on,k);b.appendChild(cn)}
+   const t=document.createElement('span');t.textContent=k==='none'?'None':k==='custom'?'Custom':CVP[k].n;b.appendChild(t);
+   b.onclick=()=>{if(on&&k!=='none'){cvOpen(ly_);return}if(k==='custom'){ly_?lyCurve('custom'):edCurve('custom');cvOpen(ly_);return}ly_?lyCurve(k):edCurve(k)};sb.appendChild(b)})}
  else if(EDSUB==='lsp'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];[.25,.5,1,1.5,2,3,4].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+'x';b.className=!O.cv&&(O.sp||1)===x?'on':'';b.onclick=()=>lySpeed(x);sb.appendChild(b)})}
  else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
