@@ -83,7 +83,7 @@ function card(rq,rs){const st=rs?rs.status:'sent',cur=rs?ORDER.indexOf(rs.step):
  return h+'</div>'}
 let working=false;
 async function refresh(){const n=await issue(),cs=await comments(n),rq=[],rs={};
- for(const c of cs){let j=null;try{j=JSON.parse(c.body)}catch(_){continue}if(!j||j.id==null)continue;if(j.kind==='troie-request')rq.push(j);else if(j.kind==='troie-result')rs[j.id]=j}
+ for(const c of cs){let j=null;try{j=JSON.parse(String(c.body).trim().split('\n')[0])}catch(_){continue}if(!j||j.id==null)continue;if(j.kind==='troie-request')rq.push(j);else if(j.kind==='troie-result')rs[j.id]=j}
  rq.sort((a,b)=>b.id-a.id);working=rq.some(r=>!rs[r.id]||rs[r.id].status==='working');
  $('list').innerHTML=rq.length?rq.map(r=>card(r,rs[r.id])).join(''):'<div class="meta" style="text-align:center">لا توجد طلبات بعد.</div>'}
 $('send').onclick=async()=>{const url=$('url').value.trim(),name=$('name').value.trim();
