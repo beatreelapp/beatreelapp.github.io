@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v159';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v160';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3165,7 +3165,9 @@ async function offlineExport0(){
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t)||L.some(q=>q.mk&&q.mk.t))return 'mask';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t)||L.some(q=>q.mk&&q.mk.t))return 'mask';
+ /* v160 (temporary): with a speed curve Media3 sometimes saves pictures in the wrong order (seen on the virtual phone since v145): the page saves these. window.BR_M3CV = test switch */
+ if(!window.BR_M3CV&&(L.some(q=>q.cv)||OVL.some(v=>v.cv)))return 'curve';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
     v130: ON again: the files pulled from the virtual phone match the old way (mean diff < 1 at 13 times; the v128/v129 '129' came from
     seeking the files inside the WebView). window.BR_NOM3KF sends them the old way (switch for tests). */

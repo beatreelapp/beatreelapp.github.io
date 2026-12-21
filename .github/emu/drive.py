@@ -302,6 +302,7 @@ r = ev("""(async()=>{try{%s;M3BAD=true;const r=await offlineExport();M3BAD=false
 sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/lyx_refVS.mp4"); log("LYX refVS", r)
 lyx("VS", VSJ)
 # CV (v143): a speed curve (Hero) on the main clip: Media3 SpeedProvider vs the old way (the page picks each picture itself)
+ev("window.BR_M3CV=true;1", 10)  # v160: curves are saved by the page; the switch keeps testing Media3
 lyx("refCV", "CL=[{a:0,b:8,sp:1,src:0,cv:CVP.hero.p}];EFX=[];EDLK=lkNew();edTL();window.BR_LYFILL='gap'", ref=True)
 lyx("CV", LY)
 log("CV STEPS", ev("""(()=>{const q=clList()[0],st=clSteps(q);let o=0;for(let i=0;i<st.length;i+=2){const s1=i+2<st.length?st[i+2]:q.b-q.a;o+=(s1-st[i])/st[i+1]}return JSON.stringify({len:+clLen().toFixed(3),sum:+o.toFixed(3),n:st.length/2,why:m3Why()})})()""", 20))
@@ -310,7 +311,7 @@ CVLJ = "CL=[{a:0,b:8,sp:1,src:0}];edTL();" + VJS + ";L.sp=1;L.cv=CVP.bullet.p;de
 r = ev("""(async()=>{try{%s;M3BAD=true;const r=await offlineExport();M3BAD=false;if(blob)await m3Put('ref.mp4',blob);return JSON.stringify({r:r,enc:LASTENC})}catch(e){M3BAD=false;return 'ERR '+(e&&e.stack||e)}})()""" % CVLJ, 300)
 sh(f"adb exec-out run-as {PK} cat cache/m3/ref.mp4 > shots/lyx_refCVL.mp4"); log("LYX refCVL", r)
 lyx("CVL", CVLJ)
-ev("""(()=>{const L=OVL[OVL.length-1];delete L.cv;delete L.cw;L.sp=1;return 1})()""", 10)
+ev("""(()=>{const L=OVL[OVL.length-1];delete L.cv;delete L.cw;L.sp=1;window.BR_M3CV=false;return 1})()""", 10)
 for v, r in [("A", "ref"), ("F", "refF"), ("G", "refG"), ("D", "refD"), ("V", "refV"), ("VS", "refVS"), ("CV", "refCV"), ("CVL", "refCVL")]: psnr(v, r)
 sh("for t in 0.5 1.5 3 4.5 6.5 7.5; do ffmpeg -v error -y -ss $t -i shots/lyx_V.mp4 -frames:v 1 -vf scale=240:-1 shots/lv_$t.png; ffmpeg -v error -y -ss $t -i shots/lyx_refV.mp4 -frames:v 1 -vf scale=240:-1 shots/lr_$t.png; done")
 ev("""(()=>{window.BR_LYFILL='';EDLK=lkNew();EFX=[];CL=[{a:0,b:8,sp:1,src:0}];edTL();return 1})()""", 10)
