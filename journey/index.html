@@ -99,7 +99,9 @@ function loop(now){download();decode();advance(now);
  dl.classList.toggle('on',disp>=END);paint();logo(now);music();requestAnimationFrame(loop)}
 document.fonts&&document.fonts.load('40px Audiowide');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mOn){mOn=false;mu.pause()}});
-if(/iPhone|iPad|iPod/.test(navigator.userAgent))dl.href='https://beatreelapp.github.io/';
+/* Download: Android = the APK; iPhone and computers = the app in the browser (inside the site: the page behind this frame opens) */
+const EMB=window.parent!==window,AND=/Android/i.test(navigator.userAgent);
+if(!AND){dl.href='/';dl.addEventListener('click',e=>{if(EMB){e.preventDefault();try{parent.postMessage({br:'open-app'},location.origin)}catch(_){}}})}
 requestAnimationFrame(loop);
 </script>
 </body>
