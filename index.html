@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v156';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v157';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3165,7 +3165,7 @@ async function offlineExport0(){
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t))return 'mask';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
     v130: ON again: the files pulled from the virtual phone match the old way (mean diff < 1 at 13 times; the v128/v129 '129' came from
     seeking the files inside the WebView). window.BR_NOM3KF sends them the old way (switch for tests). */
@@ -5291,6 +5291,47 @@ function edAddOvl(f,rep){if(lyIsVid(f))return edAddLy(f,rep);const url=URL.creat
   Object.assign(v,old?{x:old.x,y:old.y,w:old.w}:lyFit(S.ar));if(old){lyFree(old);OVL[EDOSEL]=v}else{OVL.push(v);lyPlace(v);EDOSEL=OVL.indexOf(v)}
   CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLY=true;lyChanged();msg.textContent='Photo added ✓ Pinch it on the video to make it smaller, drag it with one finger.';try{hit('ed_ovl')}catch(_){}};
  im.onerror=()=>{try{URL.revokeObjectURL(url)}catch(_){}if(!f._lytry){f._lytry=1;edAddLy(f,rep);return}msg.textContent='This file could not be opened. Try another one.'};im.src=url}
+/* ---- v157: masks on layers, first shape = Line (CapCut 'Horizontal', his screen recordings Dec 21 2026; approved in lab/mask-line).
+   v.mk = {t:'line', cx, cy (0..1 inside the layer), a (degrees, turns with the layer), f (soft edge, part of the layer width), inv}.
+   The side the normal points to shows; the soft edge goes from the yellow line to the second line. 1 finger moves the line
+   anywhere (even off the picture), 2 fingers turn it, the » handle softens the edge. Drawn by the page in the preview and when
+   saving (a masked layer makes Media3 step aside, like other page-only parts). ---- */
+var MKC=null,MKG=null,MKA=0,MKF=0;
+EDIC['mask']='<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2z"/><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>';
+function mkOn(){return EDON&&SJ==10&&EDSUB==='mk'&&EDOSEL>=0&&!!OVL[EDOSEL]}
+function mkNew(){return{t:'line',cx:.5,cy:.5,a:0,f:0,inv:false}}
+/* the layer, masked: drawn alone on a canvas the size of the picture, the mask cuts it, then it goes on the picture */
+function mkDraw(v,src,w,h){const M=v.mk,cw=c.canvas.width,ch=c.canvas.height;if(!MKC)MKC=document.createElement('canvas');if(MKC.width!==cw||MKC.height!==ch){MKC.width=cw;MKC.height=ch}
+ const o=MKC.getContext('2d'),T=c.getTransform();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.clearRect(0,0,cw,ch);o.setTransform(T);o.drawImage(src,-w/2,-h/2,w,h);
+ const mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),f=Math.max(.5,(M.f||0)*w),g=o.createLinearGradient(mx,my,mx+nx*f,my+ny*f);
+ g.addColorStop(0,M.inv?'#000':'rgba(0,0,0,0)');g.addColorStop(1,M.inv?'rgba(0,0,0,0)':'#000');o.globalCompositeOperation='destination-in';o.fillStyle=g;o.fillRect(-w*2,-h*2,w*4,h*4);o.globalCompositeOperation='source-over';
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(MKC,0,0);c.restore()}
+/* canvas units per screen pixel (handles keep a finger size) */
+function mkPx(){const r=cv.getBoundingClientRect();return r.width?W/r.width:1}
+/* the yellow line, the small circle, the » handle, the second line while softening, the angle while turning (inside the layer's own turn) */
+function mkCtl(v,w,h){const M=v.mk;if(!M||!M.t)return;const s=mkPx(),mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),nx=-dy,ny=dx,R=Math.hypot(W,H)*2,now=performance.now();
+ c.save();c.globalAlpha=1;c.shadowColor='transparent';c.setLineDash([]);c.strokeStyle='#f2c21b';c.lineWidth=1.8*s;c.beginPath();c.moveTo(mx-dx*R,my-dy*R);c.lineTo(mx+dx*R,my+dy*R);c.stroke();
+ if(MKF>now){c.setLineDash([6*s,5*s]);const fw=(M.f||0)*w;c.beginPath();c.moveTo(mx+nx*fw-dx*R,my+ny*fw-dy*R);c.lineTo(mx+nx*fw+dx*R,my+ny*fw+dy*R);c.stroke();c.setLineDash([])}
+ c.lineWidth=2*s;c.beginPath();c.arc(mx,my,6*s,0,7);c.stroke();
+ const hd=26*s+(M.f||0)*w,hx=mx+nx*hd,hy=my+ny*hd;c.fillStyle='#fff';c.beginPath();c.arc(hx,hy,13*s,0,7);c.fill();c.save();c.translate(hx,hy);c.rotate(Math.atan2(ny,nx));c.strokeStyle='#111';c.lineWidth=2*s;
+ for(const o_ of [-3,3]){c.beginPath();c.moveTo((o_-3)*s,-5*s);c.lineTo((o_+2)*s,0);c.lineTo((o_-3)*s,5*s);c.stroke()}c.restore();
+ if(MKA>now){c.fillStyle='rgba(255,255,255,.92)';c.font='600 '+Math.round(15*s)+'px system-ui,sans-serif';c.textAlign='center';c.fillText(Math.round(((M.a%360)+360)%360)+'°',mx,my-22*s)}c.restore()}
+/* a point of the picture in the layer's own space (its centre, turn and mirror undone) */
+function mkLoc(v,p){const o=edPos(),P=lyAt(v,lySt(v,o)),S=lyS(v),w=P.w,h=P.w/(S.ar||1),r=-(P.r||0)*Math.PI/180;let x=p[0]-P.x,y=p[1]-P.y;const lx=x*Math.cos(r)-y*Math.sin(r),ly=x*Math.sin(r)+y*Math.cos(r);return{x:v.fl?-lx:lx,y:ly,w:w,h:h}}
+const MKP=new Map();
+function mkDown(e,p){const v=OVL[EDOSEL];if(!v)return;if(!v.mk||!v.mk.t)return;au.pause();MKP.set(e.pointerId,p);const M=v.mk;
+ if(MKP.size===1){const L=mkLoc(v,p),s=mkPx(),r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h,hd=26*s+(M.f||0)*L.w;
+  MKG=Math.hypot(L.x-(mx+nx*hd),L.y-(my+ny*hd))<36*s?{k:'f'}:{k:'m',l0:L,c0:{x:M.cx,y:M.cy}}}
+ else if(MKP.size===2){const[a,b]=[...MKP.values()];MKG={k:'r',an:Math.atan2(b[1]-a[1],b[0]-a[0]),acc:0,a0:M.a}}}
+function mkMove(e,p){if(!MKP.has(e.pointerId))return;MKP.set(e.pointerId,p);const v=OVL[EDOSEL];if(!v||!v.mk||!MKG)return;const M=v.mk,now=performance.now();
+ if(MKG.k==='m'&&MKP.size===1){const L=mkLoc(v,p);M.cx=Math.max(-.6,Math.min(1.6,MKG.c0.x+(L.x-MKG.l0.x)/L.w));M.cy=Math.max(-.6,Math.min(1.6,MKG.c0.y+(L.y-MKG.l0.y)/L.h))}
+ else if(MKG.k==='f'){const L=mkLoc(v,p),s=mkPx(),r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h;M.f=Math.max(0,Math.min(1,((L.x-mx)*nx+(L.y-my)*ny-26*s)/L.w));MKF=now+700;msg.textContent='Soft edge '+Math.round(M.f*100)}
+ else if(MKG.k==='r'&&MKP.size===2){const[a,b]=[...MKP.values()],an=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=an-MKG.an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;MKG.an=an;MKG.acc+=d*180/Math.PI;M.a=Math.round((MKG.a0+MKG.acc)*10)/10;MKA=now+900}}
+function mkUp(e){MKP.delete(e.pointerId);if(!MKP.size)MKG=null;else if(MKP.size===1&&MKG&&MKG.k==='r'){const v=OVL[EDOSEL],p=[...MKP.values()][0];if(v&&v.mk){const L=mkLoc(v,p);MKG={k:'m',l0:L,c0:{x:v.mk.cx,y:v.mk.cy}}}}}
+/* the Mask panel under the timeline: None, Line, Mirror (soon), Circle (soon), Invert, ✓ */
+function mkPanel(sb){const v=OVL[EDOSEL];if(!v)return;const M=v.mk,b_=(t,on,fn,dis)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=on?'on':'';b.disabled=!!dis;b.onclick=fn;sb.appendChild(b)};
+ b_('None',!(M&&M.t),()=>{v.mk=null;edBar()});b_('Line',M&&M.t==='line',()=>{if(!(M&&M.t==='line'))v.mk=mkNew();edBar();msg.textContent='1 finger: move the line · 2 fingers: turn it · »: soft edge'});
+ b_('Mirror',false,null,true);b_('Circle',false,null,true);b_('⇋ Invert',!!(M&&M.inv),()=>{if(v.mk){v.mk.inv=!v.mk.inv;edBar()}},!(M&&M.t));b_('✓',false,()=>{EDSUB='';edBar()})}
 function edOvl(){lyLay(false)}
 /* video layers: under the look/effects (Media3 does the same) */
 function lyDrawV(){lyLay(true)}
@@ -5299,9 +5340,9 @@ function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS
   if(isV){if(vids){v._rt=lyR(v,o);lyAud(v,on,lySt(v,o))}if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(vids){if(M3OV)return;src=lyImg(v,lySt(v,o))}}
   else{if(!on||!S.el)return;src=S.el}
   c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));
-  if(isV&&!vids){}else if(src){if(!isV){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}
+  if(isV&&!vids){}else if(src){if(v.mk&&v.mk.t){try{mkDraw(v,src,w,h)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
   else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(S.err?'⚠':('Preparing… '+(S.pp||0)+'%'),0,0)}
-  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}
+  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);if(v.fl)c.scale(-1,1);mkCtl(v,w,h)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
   c.restore()})}
 /* ===== v135 Overlay layers = tracks (step 1 of the CapCut-like layers; his CapCut videos, Dec 19 2026)
    A layer clip uses the clip model of the main track: a source in SRCS (shared by copies), a = start in the source,
@@ -5371,7 +5412,7 @@ function lyCurve(k){const v=OVL[EDOSEL];if(!v)return;if(k==='custom'&&v.cv&&cvNa
 function lySpeed(x){const v=OVL[EDOSEL];if(!v)return;const S=lyS(v),old=spM(v),src=(v.o1-v.o0)*old;v.sp=x;delete v.cv;delete v.cw;v.o1=v.o0+src/x;if(S.d)v.o1=Math.min(v.o1,v.o0+(S.d-(v.a||0))/x);
  if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged();msg.textContent='Speed '+x+'x ✓';try{hit('ed_lyspeed')}catch(_){}}
 function lySplit(){const v=OVL[EDOSEL];if(!v)return;const t=edPos();if(t<=v.o0+.1||t>=v.o1-.1){msg.textContent='Put the red line inside this layer to split it.';return}
- const w=Object.assign({},v,{vd:null,au:null,last:null,gone:0,motion:v.motion?v.motion.map(m=>({...m,v:m.v.slice()})):undefined}),Q_=lyQ(v),st_=lySt(v,t);w.o0=t;w.a=st_;if(v.cv){w.cw=clWin(Q_,st_,Q_.b);v.cw=clWin(Q_,Q_.a,st_)}v.o1=t;OVL.push(w);EDOSEL=OVL.indexOf(w);lyChanged();msg.textContent='Split ✓';try{hit('ed_lysplit')}catch(_){}}
+ const w=Object.assign({},v,{vd:null,au:null,last:null,gone:0,mk:v.mk?Object.assign({},v.mk):v.mk,motion:v.motion?v.motion.map(m=>({...m,v:m.v.slice()})):undefined}),Q_=lyQ(v),st_=lySt(v,t);w.o0=t;w.a=st_;if(v.cv){w.cw=clWin(Q_,st_,Q_.b);v.cw=clWin(Q_,Q_.a,st_)}v.o1=t;OVL.push(w);EDOSEL=OVL.indexOf(w);lyChanged();msg.textContent='Split ✓';try{hit('ed_lysplit')}catch(_){}}
 /* 'Main track' (CapCut: Piste principale): the layer clip goes into the main video track, after the clip under the red line */
 function lyToMain(at){const v=OVL[EDOSEL];if(!v)return;const S=lyS(v),img=S.t==='i';if(!S.file){msg.textContent='This layer cannot go to the main track.';lyChanged();return}
  const L=clList();if(!L.length)return;const n=clLen(),t=typeof at==='number'?at:edPos();CLSEL=t<n?clAt(Math.min(t,n-.001)).k:L.length-1;const len=v.o1-v.o0,a=v.a||0;msg.textContent='Moving to the main track…';
@@ -5424,7 +5465,7 @@ function lyM3(Wo,Hq,dur,R){R=R||{x:0,y:0,w:W,h:H};const out=[],FP=30;
   else{o.cx=+((v.x-R.x)/R.w*Wo).toFixed(2);o.cy=+((v.y-R.y)/R.h*Hq).toFixed(2);o.pw=+(v.w/R.w*Wo).toFixed(2);o.ph=+(lyH(v)/R.h*Hq).toFixed(2);o.r=+(v.r||0);o.op=v.op==null?1:+v.op}
   out.push(o)});
  return out}
-function lyCopy(){const o=OVL[EDOSEL];if(!o)return;const c_=Object.assign({},o,{vd:null,au:null,last:null,gone:0,motion:o.motion?o.motion.map(m=>({...m,v:m.v.slice()})):undefined});c_.o0=o.o1;c_.o1=o.o1+(o.o1-o.o0);c_.tr=o.tr;if(!lyRowFree(c_.tr,c_.o0,c_.o1,c_))lyPlace(c_);
+function lyCopy(){const o=OVL[EDOSEL];if(!o)return;const c_=Object.assign({},o,{vd:null,au:null,last:null,gone:0,mk:o.mk?Object.assign({},o.mk):o.mk,motion:o.motion?o.motion.map(m=>({...m,v:m.v.slice()})):undefined});c_.o0=o.o1;c_.o1=o.o1+(o.o1-o.o0);c_.tr=o.tr;if(!lyRowFree(c_.tr,c_.o0,c_.o1,c_))lyPlace(c_);
  OVL.push(c_);EDOSEL=OVL.indexOf(c_);lyChanged();edGo(c_.o0);msg.textContent='Copied ✓ The copy comes right after it.'}
 /* order: the row of the selected layer swaps with the row above (Forward) or below (Backward) */
 function lyOrder(d){const v=OVL[EDOSEL];if(!v)return;const a=v.tr,b=a+d;if(b<0||b>=lyRows())return;OVL.forEach(x=>{if(x.tr===a)x.tr=b;else if(x.tr===b)x.tr=a});lyChanged();
@@ -5460,14 +5501,14 @@ function lyStrip(cn,v,pps){const S=lyS(v),hh=EDLY?38:34,wpx=Math.max(4,(v.o1-v.o
 /* timeline rows: main (5..53), layers strip (57..91, when there are layers), music, effects */
 function edRowY(){const ly=OVL.length?57:-1,mu=OVL.length?95:57,fx=mu+26;return{ly:ly,mu:mu,fx:fx,h:mu+27+(EFX.length?24:0)}}
 function edOvlTouch(){const v=cv,pts=new Map();let drag=null,pd=0,pw=0,ra=0,rl=0,racc=0,r0=0,rOn=false,rSnap=null;const toC=e=>{const r=v.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
- v.addEventListener('pointerdown',e=>{if(!EDON||SJ!=10||EDOSEL<0||!OVL[EDOSEL])return;const o=OVL[EDOSEL];e.stopImmediatePropagation();e.preventDefault();au.pause();pts.set(e.pointerId,toC(e));try{v.setPointerCapture(e.pointerId)}catch(_){}
+ v.addEventListener('pointerdown',e=>{if(!EDON||SJ!=10||EDOSEL<0||!OVL[EDOSEL])return;if(mkOn()&&OVL[EDOSEL].mk&&OVL[EDOSEL].mk.t){e.stopImmediatePropagation();e.preventDefault();try{v.setPointerCapture(e.pointerId)}catch(_){}mkDown(e,toC(e));return}const o=OVL[EDOSEL];e.stopImmediatePropagation();e.preventDefault();au.pause();pts.set(e.pointerId,toC(e));try{v.setPointerCapture(e.pointerId)}catch(_){}
   if(pts.size===2){drag=null;if(e.pointerType==='touch'){pd=0;return}const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);pw=o.w;ra=Math.atan2(b[1]-a[1],b[0]-a[0]);rl=ra;racc=0;r0=o.r||0;rOn=false}else{const p=toC(e),st=kState();drag={x:p[0],y:p[1],ox:o.x,oy:o.y,kv:st&&st.ly&&st.arr.length?kVal(st):null}}},true);
- v.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=OVL[EDOSEL];if(!o)return;e.stopImmediatePropagation();e.preventDefault();pts.set(e.pointerId,toC(e));
+ v.addEventListener('pointermove',e=>{if(MKP.has(e.pointerId)){e.stopImmediatePropagation();e.preventDefault();mkMove(e,toC(e));return}if(!pts.has(e.pointerId))return;const o=OVL[EDOSEL];if(!o)return;e.stopImmediatePropagation();e.preventDefault();pts.set(e.pointerId,toC(e));
   if(pts.size===2&&pd>0&&!(o.motion&&o.motion.length)){const[a,b]=[...pts.values()];o.w=Math.max(20,Math.min(W*4,pw*Math.hypot(a[0]-b[0],a[1]-b[1])/pd));
    /* two-finger turn: only the small change of each move is added (passes 360 and keeps its direction), starts after 8 degrees so a pinch does not tilt */
    const an=Math.atan2(b[1]-a[1],b[0]-a[0]);let dA=an-rl;if(dA>Math.PI)dA-=2*Math.PI;if(dA<-Math.PI)dA+=2*Math.PI;rl=an;racc+=dA*180/Math.PI;if(!rOn&&Math.abs(racc)>8)rOn=true;
    if(rOn){let r=r0+racc;const m=Math.round(r/90)*90;const sn=Math.abs(r-m)<4;if(sn)r=m;if(sn&&rSnap!==m){try{hapt()}catch(_){}}rSnap=sn?m:null;o.r=Math.round(r*10)/10;msg.textContent='Turn '+Math.round(o.r)+'°'}}else if(drag){const p=toC(e);if(drag.kv){const R=OF;kGesture=[drag.kv[0],drag.kv[1]+(p[0]-drag.x)/R.w*100,drag.kv[2]+(p[1]-drag.y)/R.h*100];try{kEdit('slide')}finally{kGesture=null}}else{o.x=Math.max(0,Math.min(W,drag.ox+p[0]-drag.x));o.y=Math.max(0,Math.min(H,drag.oy+p[1]-drag.y))}}},true);
- const up=e=>{if(!pts.has(e.pointerId))return;e.stopImmediatePropagation();pts.delete(e.pointerId);if(pts.size<2)pd=0;if(!pts.size)drag=null};v.addEventListener('pointerup',up,true);v.addEventListener('pointercancel',up,true)}
+ const up=e=>{if(MKP.has(e.pointerId)){e.stopImmediatePropagation();mkUp(e);return}if(!pts.has(e.pointerId))return;e.stopImmediatePropagation();pts.delete(e.pointerId);if(pts.size<2)pd=0;if(!pts.size)drag=null};v.addEventListener('pointerup',up,true);v.addEventListener('pointercancel',up,true)}
 /* ---- drawing the rows ---- */
 function edStrip(cn,q,pps){const wpx=Math.max(4,cW(q)*pps),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.min(8000,Math.round(wpx*dp)),H_=Math.round(48*dp);
  if(cn.width!==W_)cn.width=W_;if(cn.height!==H_)cn.height=H_;const x=cn.getContext('2d'),kx=W_/wpx;x.fillStyle='#2a3038';x.fillRect(0,0,W_,H_);
@@ -5583,7 +5624,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  if(EDLY&&!(has&&CLSEL>=0&&L[CLSEL])){sel=true;bt('edlya','plus','Add overlay',()=>edPickOvl(false));
   if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed '+(O.cv?'〰':spFmt(O.sp||1)+'x'),()=>spOpen(true));bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
    if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
-   bt('edor','replace','Replace',()=>edPickOvl(true));bt('edlym','arrow-up','Main track',()=>lyToMain());
+   bt('edmk','mask','Mask',sub('mk'),{on:EDSUB==='mk'});bt('edor','replace','Replace',()=>edPickOvl(true));bt('edlym','arrow-up','Main track',()=>lyToMain());
    bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}}
  else if(EDMSEL&&edMuOn()){sel=true;bt('edmsp','scissors','Split',edMuSplit);bt('edmd','trash','Delete',edMuDelP,{red:1});bt('edmv','volume','Sound',sub('mv'),{on:EDSUB==='mv'});bt('edmb','sparkles','Best part',()=>edMuBest());
   bt('edmf','arrows-horizontal','Fit video',()=>edMuCutP(2));bt('edmal','microphone','Auto lyrics',()=>$('alb').click());bt('edmr','replace','Replace',()=>$('f').click())}
@@ -5613,6 +5654,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if((EDSUB==='cv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='lcv'&&EDOSEL>=0&&OVL[EDOSEL])){cvCards(sb,EDSUB==='lcv')}
  else if(EDSUB==='lsp'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];[.25,.5,1,1.5,2,3,4].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+'x';b.className=!O.cv&&(O.sp||1)===x?'on':'';b.onclick=()=>lySpeed(x);sb.appendChild(b)})}
  else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
+ else if(EDSUB==='mk'&&EDOSEL>=0&&OVL[EDOSEL]){mkPanel(sb)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((E.k==null?.8:E.k)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{E.k=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='vv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='mv'&&EDMSEL&&edMuOn()&&EDMU[EDMSI])){sndPanel(sb,EDSUB==='mv')}
