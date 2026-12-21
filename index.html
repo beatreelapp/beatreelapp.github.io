@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v161';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v162';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3104,6 +3104,7 @@ async function offlineExport0(){
    if(verr)throw verr;if(aerr)throw aerr;
    XT=CS+f/FPS;XN=XBASE+f*1000/FPS;OFF={d:spec[f],sr:SR};
    if(!M3&&SJ==10&&OVL.some(v=>lyS(v).t==='v'))await lyXFrame();
+   if(!M3&&SJ==10&&EFX.length)await ovXFrame();
    if(M3){}else if(EDFR){await edXFrame(f)}else if(vseq){VFC=await vseq.get(f);VFT=VTS[f]}else if(vdur){await seekTo(bv,vtAt(f)+.002)}
    {const r0=oldPN();frameBody();TRND+=oldPN()-r0}
    if(M3){await m3Grab(f)}
@@ -4160,7 +4161,7 @@ const FXSH={
 /* ===== v104 effects library: 10 tabs (Trending, Beat, Light, Retro, Glitch, Motion, Frame, Blur, Color, Art), about 110 effects.
    Some are adapted from PixiJS Filters, three.js shaders and glfx.js (all MIT); the others are BeatReel's own. Beat effects follow
    the song's beats (P = pulse on the beat, Q = seconds since it, B = beat number). Thumbnails are drawn from the user's own video. ===== */
-FXT.length=0;FXT.push('Trending','Beat','Light','Retro','Glitch','Motion','Frame','Blur','Color','Art');
+FXT.length=0;FXT.push('Trending','Beat','Light','Retro','Glitch','Motion','Frame','Blur','Color','Art','Overlays');
 [2,2,2,2,2,2,1,3,3,3,3,4,4,4,4,1,1,1,1,7,7,7,7].forEach((t,i)=>{if(FXL[i])FXL[i][1]=t});
 FXL.push(
  ['Strong zoom punch',1,'zpunch',[.16,.35,0,0]],['Zoom out punch',1,'zout',[.12,0,0,0]],['Camera kick',1,'kick',[.1,.06,0,0]],['Hard shake',1,'shake',[30,0,0,0]],
@@ -4188,7 +4189,27 @@ FXL.push(
  ['Posterize',8,'poster',[5,0,0,0]],['Red pop',8,'redpop',[0,0,0,0]],
  ['Emboss',9,'emboss',[2.2,0,0,0]],['Sketch',9,'sketch',[0,0,0,0]],['Cartoon',9,'toon',[0,0,0,0]],['Oil paint',9,'oil',[2.5,0,0,0]],
  ['Cross hatch',9,'hatch',[0,0,0,0]],['Edges',9,'edges',[0,0,0,0]],['Hexagons',9,'hexp',[16,0,0,0]],['Ink',9,'ink',[0,0,0,0]]);
-const FXTR=['Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+/* ---- v162: Overlays = filmed light over the picture (made for BeatReel by Othmane with ChatGPT, Dec 21 2026): sparks, smoke, light leak, white flash.
+   Each one is a pack of small JPEG pictures on black (/fx/ov-<id>.bin: count, sizes, pictures), laid over with Screen: black disappears, only the light stays.
+   Pictures are chosen by the project time, so the saved video has exactly the same ones. Drawn by the page (m3Why 'effects'). ay = which part
+   stays when the picture is cropped (1 = bottom), pk = seconds from its start to its strongest moment, k = strength when added. ---- */
+const OVD={sparks:{fps:30,n:90,ay:1,pk:.2,th:14,k:1},smoke:{fps:15,n:45,ay:.6,pk:0,th:4,k:.9},leak:{fps:30,n:62,ay:.5,pk:1,th:32,k:.9},flash:{fps:30,n:36,ay:.5,pk:.07,th:6,k:1,once:1}},OVP={};
+FXL.push(['Gold sparks',10,'@sparks',[0,0,0,0]],['White smoke',10,'@smoke',[0,0,0,0]],['Warm light leak',10,'@leak',[0,0,0,0]],['Cinema flash',10,'@flash',[0,0,0,0]]);
+function ovDef(f){const D=FXL[f];return D&&D[2][0]==='@'?OVD[D[2].slice(1)]:null}
+function ovLoad(id){const P=OVP[id]||(OVP[id]={B:null,ic:new Map(),last:null,p:null,er:0});if(P.B)return Promise.resolve(P);if(P.p)return P.p;if(performance.now()<P.er)return Promise.resolve(P);
+ return P.p=fetch('/fx/ov-'+id+'.bin').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).then(b=>{const d=new DataView(b),n=d.getUint32(0,true),B=[];let o=4+4*n;for(let i=0;i<n;i++){const z=d.getUint32(4+4*i,true);B.push(new Blob([new Uint8Array(b,o,z)],{type:'image/jpeg'}));o+=z}P.B=B;P.p=null;return P})
+  .catch(e=>{P.p=null;P.er=performance.now()+5000;try{bug('ov_load',id+' '+String(e&&e.message||e).slice(0,80))}catch(_){}return P})}
+/* picture i of a pack: the ready picture, or null while the phone reads it; at most 14 are kept */
+function ovGet(P,i){let q=P.ic.get(i);if(q){P.ic.delete(i);P.ic.set(i,q);return q}q={im:null,p:null};q.p=createImageBitmap(P.B[i]).then(b=>{if(q.x)b.close();else q.im=b},()=>{});P.ic.set(i,q);
+ while(P.ic.size>14){const k=P.ic.keys().next().value,z=P.ic.get(k);P.ic.delete(k);z.x=1;if(P.last===z)P.last=null;if(z.im)try{z.im.close()}catch(_){}}return q}
+function ovIdx(D,e,o){return Math.floor((o-e.o0)*D.fps+1e-6)%D.n}
+function ovNow(){const n=clLen();if(!n)return[];const o=((Math.max(0,(OFFX?XT:edT())-(CS||0))%n)+n)%n;return EFX.filter(e=>o>=e.o0&&o<e.o1&&ovDef(e.f)).map(e=>({e:e,o:o,D:ovDef(e.f),id:FXL[e.f][2].slice(1)}))}
+function ovDraw(x,im,D,k,rx,ry,rw,rh){const z=Math.max(rw/im.width,rh/im.height),w=im.width*z,h=im.height*z;x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();x.globalAlpha=k;x.globalCompositeOperation='screen';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,rx+(rw-w)/2,ry+(rh-h)*D.ay,w,h);x.restore()}
+function ovApply(P_){for(const a of ovNow()){const P=OVP[a.id];if(!P||!P.B){if(!OFFX)ovLoad(a.id);continue}const i=ovIdx(a.D,a.e,a.o),q=ovGet(P,i);if(!OFFX)for(let j=1;j<=4;j++)ovGet(P,(i+j)%a.D.n);
+  const g=q.im?q:P.last&&P.last.im?P.last:null;if(!g)continue;if(q.im)P.last=q;c.save();c.setTransform(1,0,0,1,0,0);ovDraw(c,g.im,a.D,a.e.k==null?a.D.k:a.e.k,P_[0],P_[1],P_[2],P_[3]);c.restore()}}
+/* saving: the exact picture is ready before the frame is drawn */
+async function ovXFrame(){for(const a of ovNow()){const P=await ovLoad(a.id);if(P.B)await ovGet(P,ovIdx(a.D,a.e,a.o)).p}}
+const FXTR=['Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -4307,13 +4328,15 @@ function fxDraw(g,src,ux,uy,uw,uh,ow,oh,E,P,T,S,Q,Bn){const p=fxProg(g,E.sh);if(
 /* beat pulse at song time st: P = 1 on the beat, fading; Q = seconds since the beat (120 BPM when there is no song) */
 function fxBeat(st){let since,bi;if(BEAT&&BEAT.t&&BEAT.t.length&&BEAT.key===au.src){const i=beatIdx(st);if(i<0)return{P:0,Q:9,i:0};since=st-BEAT.t[i];bi=i}else{since=((st%.5)+.5)%.5;bi=Math.floor(st/.5)}return{P:Math.exp(-since*7),Q:since,i:bi}}
 function fxApply(R){if(SJ!=10||!EFX.length||!EDON&&!OFFX)return;const n=clLen();if(!n)return;const st=OFFX?XT:edT(),o=((Math.max(0,st-(CS||0))%n)+n)%n,act=EFX.filter(e=>o>=e.o0&&o<e.o1);if(!act.length)return;
- const P_=lkPx(R);if(!P_)return;const g=lkGL();if(!g)return;const t0=performance.now(),cvs=c.canvas,W_=cvs.width,H_=cvs.height,bt=fxBeat(st),S=(Math.floor(st*15)*.7548776)%1,Sf=(Math.floor(st*12)*.618034)%1;
- act.forEach(e=>{const D=FXL[e.f];if(!D)return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:e.k==null?.8:e.k},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
+ const P_=lkPx(R);if(!P_)return;const g=act.some(e=>!ovDef(e.f))?lkGL():null;const t0=performance.now(),cvs=c.canvas,W_=cvs.width,H_=cvs.height,bt=fxBeat(st),S=(Math.floor(st*15)*.7548776)%1,Sf=(Math.floor(st*12)*.618034)%1;
+ if(g)act.forEach(e=>{const D=FXL[e.f];if(!D||D[2][0]==='@')return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:e.k==null?.8:e.k},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
   if(out){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(out,P_[0],P_[1],P_[2],P_[3]);c.restore()}});
+ ovApply(P_);
  if(!OFFX&&!FXPF.sent){FXPF.n++;FXPF.t+=performance.now()-t0;if(FXPF.n>=90){FXPF.sent=true;try{perf('fx',(FXPF.t/FXPF.n).toFixed(1)+' ms/frame '+act.map(e=>FXL[e.f]?FXL[e.f][2]:'?').join('+')+' '+P_[2]+'x'+P_[3])}catch(_){}}}}
 var FXTHN=0;
 function fxThumbs(){const box=$('fxg');if(!box||!LKRAW)return;const g=lkGL();if(!g)return;const L=[...box.querySelectorAll('canvas[data-x]')],id=++FXTHN;let i=0;
  const step=()=>{if(id!==FXTHN||!$('fxg'))return;const t0=performance.now();while(i<L.length&&performance.now()-t0<22){const cn=L[i++],D=FXL[+cn.getAttribute('data-x')];if(!D)continue;
+  if(D[2][0]==='@'){const od=OVD[D[2].slice(1)];ovLoad(D[2].slice(1)).then(P=>P.B?createImageBitmap(P.B[od.th]):null).then(im=>{if(!im)return;const x=cn.getContext('2d'),w=cn.width,h=cn.height;x.fillStyle='#000';x.fillRect(0,0,w,h);const R_=LKRAW;if(R_&&R_.width){const z=Math.max(w/R_.width,h/R_.height);x.drawImage(R_,(w-R_.width*z)/2,(h-R_.height*z)/2,R_.width*z,R_.height*z)}ovDraw(x,im,od,1,0,0,w,h);im.close()}).catch(()=>{});continue}
   try{const pk=D[1]===1,out=fxDraw(g,LKRAW,0,0,1,1,90,160,{sh:D[2],A:D[3],k:1},pk?.95:.6,1.3,.37,pk?.01:.12,1);if(out)cn.getContext('2d').drawImage(out,0,45,90,69,0,0,cn.width,cn.height)}catch(_){}}if(i<L.length)requestAnimationFrame(step)};step()}
 function fxPanel(H_){if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  H_('<div id="fxtb"></div><div id="fxg"></div><div class="sl" id="fxkr"><span>Strength</span><input type="range" id="fxk" min="0" max="100" step="1"><b class="pc" id="fxkp"></b></div><div class="lb" id="fxhint" style="text-transform:none;letter-spacing:0"></div>');
@@ -4328,9 +4351,9 @@ function fxUI(grid){if(!$('fxtb'))return;const E=EDFSEL>=0?EFX[EDFSEL]:null;$('f
  $('fxhint').textContent=E?(FXL[E.f]?FXL[E.f][0]:'Effect')+': '+edFmt(E.o0)+' → '+edFmt(E.o1)+'. Drag its white edges on the timeline to change it.':'Tap an effect to add it at the red line.'}
 /* first tap adds the effect at the red line (3 s); while it stays selected, the next taps change it */
 function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL>=0?EFX[EDFSEL]:null;
- if(E)E.f=i;else{let o0=Math.min(edPos(),Math.max(0,n-.5));const o1=Math.min(n,o0+3);if(o1-o0<.5)o0=Math.max(0,o1-.5);E={f:i,o0:o0,o1:o1,k:.8};EFX.push(E);CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EFX.length-1}
+ if(E)E.f=i;else{let o0=Math.min(edPos(),Math.max(0,n-.5));const od=ovDef(i),o1=Math.min(n,o0+(od?od.n/od.fps:3));if(o1-o0<.5)o0=Math.max(0,o1-.5);E={f:i,o0:o0,o1:o1,k:od?od.k:.8};EFX.push(E);CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EFX.length-1}
  if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
- edTL();fxUI();msg.textContent=FXL[i][0]+' ✓ '+edFmt(E.o0)+' → '+edFmt(E.o1);try{hit('ed_fx_'+FXL[i][2])}catch(_){}}
+ edTL();fxUI();msg.textContent=FXL[i][0]+' ✓ '+edFmt(E.o0)+' → '+edFmt(E.o1);try{hit('ed_fx_'+FXL[i][2].replace('@','ov_'))}catch(_){}}
 /* v112 Phone preview (test): the same project as the export, played by Media3 on the phone's chip (no text yet).
    It checks that a native preview is smooth on the phone before the Edit preview moves to it. */
 let PVL=[];
@@ -4872,15 +4895,15 @@ const RCVEL=[[0,2.8],[.22,.4],[.6,.4],[.85,2.5],[1,4]];
 const RC={
  velocity:{n:'Velocity',d:'fast, then slow, on the beat',re:/velocit|v[ée]locit|فيلوسيت|فلوسيت/i,u:1,pre:{st:2,sp:.55},post:{st:'a',cv:RCVEL},tr:['whip',.2,1],dt:['flash',.35],fx:[['Shake',0,2,.75],['Zoom punch',2,null,.5]],lk:['Cinema',.75]},
  choso:{n:'Choso',from:'Choso trend',d:'zoom in, zoom out, invert hits',re:/choso|تشوسو|شوسو/i,u:1,pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1,mv:'inout'},tr:['whip',.15,2],dt:['flash',.3],fx:[['Invert flash',0,2,.8],['Camera kick',2,null,.6],['Ripple',4,6,.5]],lk:['Noir',.35]},
- hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},dt:['flash',.3],fx:[['Hard shake',0,null,.8],['Motion blur',0,4,.5]],lk:['Cinema',.6]},
+ hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},fx:[['Hard shake',0,null,.8],['Motion blur',0,4,.5],['Cinema flash',0,null,1],['Gold sparks',0,null,.9]],lk:['Cinema',.6]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'soft shake, slow pictures',re:/chill|comfort|شيك هادئ|شيك ناعم/i,pre:{st:4,sp:.6},post:{st:2,sp:.7,mv:'drift'},tr:['blur',.3,2],fx:[['Shake',0,null,.35],['Soft glow',0,null,.35]],lk:['Faded',.6]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'zoom on every beat, whip and flash',re:/lucia|لوسيا|gta/i,u:1,pre:{st:4,sp:.7,mv:'beat'},post:{st:4,sp:.9,mv:'beat'},tr:['whip',.2,1],dt:['flash',.3],fx:[['Flash',0,1,.6]],lk:['Golden',.55]},
  ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, then zooms',re:/ural|أورال|اورال/i,u:1,pre:{st:2,sp:.6},burst:4,post:{st:2,sp:1,mv:'inout'},dt:['flash',.3],fx:[['Flash',0,1,.6],['Zoom punch',0,null,.45]],lk:['Clean',.6]},
  imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity with echo blur',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,pre:{st:2,sp:.5},post:{st:2,cv:[[0,3.4],[.25,.6],[.7,.45],[1,3.4]]},tr:['whip',.25,1],dt:['flash',.3],fx:[['Motion blur',0,4,.6],['Neon edges',0,1,.6],['Zoom blur',4,null,.4]],lk:['Night blue',.5]},
  jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['zoom',.3],fx:[['Beat wobble',0,null,.85],['Squash',4,null,.5]],lk:['Clean',.6]},
- friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['zoom',.25,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Light leak',0,null,.3]],lk:['Warm film',.7]},
+ friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['zoom',.25,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Warm light leak',0,null,.8]],lk:['Warm film',.7]},
  flash:{n:'Flash',d:'a white flash on every cut',re:/flash|فلاش|وميض/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['flash',.2,1],fx:[['Zoom punch',0,null,.5]],lk:['Clean',.7]},
- smooth:{n:'Smooth',d:'slow, soft, for calm songs',re:/smooth|slow|سموث|ناعم|هادئ|بطيء/i,pre:{st:4,sp:.55,mv:'drift'},post:{st:4,sp:.55,mv:'drift'},tr:['fade',.5,1],fx:[['Soft glow',0,null,.4]],lk:['Warm film',.65]},
+ smooth:{n:'Smooth',d:'slow, soft, for calm songs',re:/smooth|slow|سموث|ناعم|هادئ|بطيء/i,pre:{st:4,sp:.55,mv:'drift'},post:{st:4,sp:.55,mv:'drift'},tr:['fade',.5,1],fx:[['Soft glow',0,null,.4],['White smoke',-99,null,.8]],lk:['Warm film',.65]},
  colordrop:{n:'Color drop',d:'black and white, colour on the drop',re:/colou?r ?drop|لون|الوان|ألوان/i,pre:{st:2,sp:.55,lk:'Mono'},post:{st:'a',sp:1,mv:'inout'},dt:['flash',.4],fx:[['Color burst',0,2,.7],['Zoom punch',2,null,.45]]},
  glitch:{n:'Glitch',d:'broken screen, for phonk',re:/glitch|phonk|جليتش|غليتش|فونك/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['glitch',.2,2],dt:['glitch',.35],fx:[['Digital glitch',0,2,.7],['Beat RGB',2,null,.6],['VHS',0,null,.3]],lk:['Night blue',.5]},
  cube:{n:'3D cube',from:'3D cube flip transition',d:'every cut turns like a cube',re:/cube|3d|مكعب/i,pre:{st:4,sp:.7},post:{st:2,sp:1,mv:'drift'},tr:['cube',.4,1],fx:[['Zoom punch',0,null,.35]],lk:['Cinema',.6]}};
@@ -4962,7 +4985,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const tw=r.tr&&trFind(r.tr[0]),tf=r.dt&&trFind(r.dt[0]),Tn=(dk>0?post.slice(1):post.filter(i=>i>0)).filter((v,i)=>i%((r.tr&&r.tr[2])||1)===0);
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],l:'Transition: '+r.tr[0]},R);
   if(dk>0&&tf)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],l:'On the drop: '+r.dt[0]},R);
-  for(const f of r.fx||[]){const fi=al(FXL,f[0]),a=D+f[1]*P.per,e=f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)await agStep({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],l:'Effect: '+f[0]},R)}
+  for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)await agStep({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],l:'Effect: '+f[0]},R)}
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());
   if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}/* the music track is as long as the new video before the robot says it is done */

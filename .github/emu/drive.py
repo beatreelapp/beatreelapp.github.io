@@ -211,7 +211,7 @@ log("TRANS PANEL", ev("""(()=>{try{if(TRGL)TRGL.bad={};edSet([{a:0,b:2,sp:1,src:
 time.sleep(3); shot("9_transitions")
 
 # 9) Effects library (v104): every effect shader compiles in the phone's WebView
-log("FX", ev("""(()=>{const b0=bug;try{const g=lkGL();if(!g)return 'no GL';bug=()=>{};const t0=performance.now();const ids=[...new Set(FXL.map(x=>x[2]))];const bad=ids.filter(id=>!fxProg(g,id));bug=b0;return JSON.stringify({effects:FXL.length,shaders:ids.length,bad:bad,ms:Math.round(performance.now()-t0)})}catch(e){bug=b0;return 'ERR '+(e&&e.stack||e)}})()"""))
+log("FX", ev("""(()=>{const b0=bug;try{const g=lkGL();if(!g)return 'no GL';bug=()=>{};const t0=performance.now();const ids=[...new Set(FXL.map(x=>x[2]))].filter(x=>x[0]!=='@');const bad=ids.filter(id=>!fxProg(g,id));bug=b0;return JSON.stringify({effects:FXL.length,shaders:ids.length,bad:bad,ms:Math.round(performance.now()-t0)})}catch(e){bug=b0;return 'ERR '+(e&&e.stack||e)}})()"""))
 log("FX PANEL", ev("""(()=>{try{edShow('fx',1);return $('fxtb').children.length+' tabs, '+$('fxg').children.length+' in Trending'}catch(e){return 'ERR '+e}})()"""))
 time.sleep(3); shot("10_effects")
 
