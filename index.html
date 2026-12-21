@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v153';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v154';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4386,6 +4386,7 @@ function agParse(cmds){const O=clList(),n=O.length,len=clLen(),out=[],skip=[];
   else if(d==='best_part'){if(au.src&&!curVid)s={t:'best',b:8,l:LB(c,'Best part')}}
   else if(d==='clear'){const w=String(c.what||'').toLowerCase();if(/^(effects|look|title|transitions)$/.test(w))s={t:'clear',w:w,b:8,l:LB(c,'Remove '+w)}}
   else if(d==='add')s={t:'add',b:9,l:LB(c,'Add a clip')};
+  else if(d==='recipe'&&rcFind(c.name||'velocity'))s={t:'recipe',n:'velocity',b:0,l:'Velocity edit'};
   else if(d==='music_cut'){const w=String(c.at||'').toLowerCase(),m=/before/.test(w)?0:/after/.test(w)?1:-1;if(m>=0&&au.src&&!curVid)s={t:'mcut',m:m,b:9,l:LB(c,m?'Cut the music after the red line':'Cut the music before the red line')}}
   else if(d==='music_volume'){const w=String(c.dir||'').toLowerCase(),up=/up|louder|raise/.test(w)?.25:/down|lower|quieter/.test(w)?-.25:null,v=c.value!=null&&isFinite(+c.value)?+c.value:null;if(au.src&&!curVid&&(up!=null||v!=null)){const nv=v==null?null:Math.max(0,Math.min(1,v>1?v/100:v));s={t:'mvol',d:up,set:nv,b:9,l:LB(c,up>0?'Louder music':up<0?'Quieter music':'Music volume')}}}
   else if(d==='video_sound'){const o=String(c.on).toLowerCase();const on=c.on===true||o==='true'||o==='on'||o==='1',off=c.on===false||o==='false'||o==='off'||o==='0';if(on||off)s={t:'vsnd',on:on,b:9,l:LB(c,on?'Video sound on':'Video sound off')}}
@@ -4851,6 +4852,44 @@ function agBeats(b){if(!Array.isArray(b))return null;let P=b.map(x=>Array.isArra
  if(Q[0][0]>0)Q.unshift([0,Q[0][1]]);else Q[0][0]=0;if(Q[Q.length-1][0]<1)Q.push([1,Q[Q.length-1][1]]);else Q[Q.length-1][0]=1;
  if(Q.length>CVMAX){const R_=[];for(let j=0;j<CVMAX;j++)R_.push(Q[Math.round(j*(Q.length-1)/(CVMAX-1))]);return R_.map(x=>[+x[0].toFixed(4),+x[1].toFixed(3)])}
  return Q.map(x=>[+x[0].toFixed(4),+x[1].toFixed(3)])}
+/* ---- v154: recipes = edits by name. "Make me a velocity edit": the phone studies the song (beats and the drop), the robot does every
+   step on screen with the tools that exist (designed Dec 21 2026 for the ad: auto split, the part of the song around the drop, slow pieces
+   before the drop, a cut on every beat after it with a velocity speed curve, whip joins, a flash and a shake on the drop, Cinema look,
+   video sound off). Same plan for any song; nothing here calls a server. ---- */
+const RCVEL=[[0,2.8],[.22,.4],[.6,.4],[.85,2.5],[1,4]];
+function rcFind(t){t=String(t||'');return /velocit|v[ée]locit|فيلوسيت|فلوسيت|فيلوسيتي/i.test(t)?'velocity':''}
+/* the drop: where the sound gets much stronger after a quieter part (on a beat) */
+function songDrop(){const H=HOOK;if(!H||!H.en)return null;const dt=H.dt,N=H.N,E=H.en;let mx=1e-9;for(let i=0;i<N;i++)if(E[i]>mx)mx=E[i];
+ const pre=Math.round(3/dt),post=Math.round(4/dt);let best=-1,bs=0;
+ for(let i=pre;i<N-Math.round(2/dt);i++){let a=0,b=0,nb=0;for(let k=i-pre;k<i;k++)a+=E[k];for(let k=i;k<Math.min(N,i+post);k++){b+=E[k];nb++}a/=pre;b/=nb;if(b<.6*mx)continue;const sc=b/(a+.03*mx);if(sc>bs){bs=sc;best=i}}
+ if(best<0||bs<1.3)return null;let bi=best,br=-1;for(let i=Math.max(1,best-4);i<=Math.min(N-1,best+4);i++){const r=E[i]-E[i-1];if(r>br){br=r;bi=i}}let t=bi*dt;
+ if(BEAT.key===au.src&&BEAT.t.length){let nb=null;for(const x of BEAT.t)if(Math.abs(x-t)<.45&&(nb==null||Math.abs(x-t)<Math.abs(nb-t)))nb=x;if(nb!=null)t=nb}
+ return{t:t,score:bs}}
+/* the plan of a velocity edit for this song: start a few beats before the drop, about 15 s, the cut points */
+async function rcVelPlan(){if(!au.src||curVid||!DUR)return{err:'song'};try{await beatScan()}catch(_){}if(!(BEAT.key===au.src&&BEAT.t.length>8))return{err:'beats'};
+ if(!HOOK||HOOK.key!==CFK){try{await hookPrep(await decodeAny(au.src,11025),CFK)}catch(_){}}
+ const B=BEAT.t,per=BEAT.per>0?BEAT.per:.6,d=songDrop(),near=t=>{let j=0;for(let i=0;i<B.length;i++)if(Math.abs(B[i]-t)<Math.abs(B[j]-t))j=i;return j};
+ const PRE=Math.max(4,2*Math.ceil(2.6/per/2)),LEN=15;let di=d?near(d.t):-1,si;
+ if(di>=PRE)si=di-PRE;else{si=near(Math.max(0,(HOOK&&HOOK.key===CFK?(hookPick(LEN)||{s:0}).s:0)));di=-1}
+ const start=B[si];let ei=si;while(ei+1<B.length&&B[ei+1]-start<=LEN+.01)ei++;const end=ei>si+4?B[ei]:Math.min(DUR,start+LEN);
+ const every=per<.5?2:1,cuts=[];/* a piece per beat, or per two beats when the song is fast (so the slow motion can be seen) *//* timeline seconds from the start */
+ if(di>=0){for(let i=si+2;i<di;i+=2)cuts.push(B[i]-start);for(let i=di;i<ei;i+=every)if(B[i]>start+.2)cuts.push(B[i]-start)}
+ else for(let i=si+every;i<ei;i+=every)cuts.push(B[i]-start);
+ const segs=[];let a=0;cuts.concat([end-start]).forEach(c=>{if(c-a>=.25){segs.push({a:a,e:c,slow:di>=0&&c<=B[di]-start+.01});a=c}});
+ return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs}}
+/* the pieces: one shot per beat piece, in the video's order, taken from inside the shot (never across a cut) */
+function rcVelBuild(W,P){const shots=W.filter(p=>!(SRCS[p.src||0]&&SRCS[p.src||0].t==='i')&&p.b-p.a>=.5).map(p=>({p:p,off:.08}));if(!shots.length)return null;
+ const out=[];let k=0,laps=0;
+ for(const g of P.segs){const d=g.e-g.a,q0=g.slow?{sp:.55}:{sp:1,cv:RCVEL},need=d*(g.slow?.55:spM({a:0,b:1,sp:1,cv:RCVEL}));let tries=0,sh=null;
+  while(tries<shots.length*2){sh=shots[k%shots.length];if(sh.p.b-(sh.p.a+sh.off)>=need+.05)break;k++;tries++;if(k%shots.length===0){laps++;shots.forEach(s=>{s.off=.08+.3*laps})}}
+  if(!sh||sh.p.b-(sh.p.a+sh.off)<need+.05){sh=shots.reduce((m,s)=>s.p.b-s.p.a>m.p.b-m.p.a?s:m,shots[0]);sh.off=0}
+  const a=sh.p.a+sh.off,b=Math.min(sh.p.b,a+need);out.push(Object.assign({a:a,b:b,src:sh.p.src||0},q0));sh.off+=need+.35;k++}
+ return out}
+/* the song strip: the eyes look for the drop, then that part lights up */
+async function rcMusic(P,step){const A=AGS;await agToTL();await agScrollW(0,420);const n0=EDUNDO.length;CUSER=1;HKA=0;CS=P.start;CE=Math.min(DUR,P.end);
+ try{VW=Math.min(DUR,Math.max(60,(CE-CS)*1.4));VS=CS-(VW-(CE-CS))/2;clampVS();clipUI()}catch(_){}au.pause();try{au.currentTime=CS}catch(_){}try{edTL()}catch(_){}while(EDUNDO.length>n0)EDUNDO.pop();
+ const T=await step.onMusic();if(T&&!AG.fast){A.eye='d';await agTween(1100,p=>{A.beam={x:T.m.x0+(T.m.x1-T.m.x0)*p,y0:T.m.y0,y1:T.m.y1}});A.beam=null}
+ const m=step.musicRow();if(m&&AGS)AGS.gl={x:m.x0,y:m.y0,w:m.x1-m.x0,h:m.y1-m.y0,t:performance.now()};agS('reveal');A.eye='h';await agWait(700);A.eye='n';await agToTL()}
 async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;A.label=s.l;A.eye='n';
  if(typeof s.k==='number'&&!agGrp(W,s.k).length&&R.gone.indexOf(s.k)>=0){const ord=[];W.forEach(p=>{if(ord.indexOf(p._o)<0)ord.push(p._o)});if(s.k<ord.length)s.k=ord[s.k]}
  const ex_=()=>$('edx').getBoundingClientRect();
@@ -4859,6 +4898,28 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  const vis=(G,v)=>Math.max(G.l+44*A.S,Math.min(G.r-44*A.S,v));
  const musicRow=()=>{const m=document.querySelector('#edtl .emu');if(!m)return null;const e=ex_(),r=m.getBoundingClientRect(),G=agGeo();return{x0:Math.max(G.l,r.left-e.left),x1:Math.min(G.r,r.right-e.left),y0:r.top-e.top,y1:r.bottom-e.top}};
  const onMusic=async()=>{const m=musicRow();if(!m)return null;const G=agGeo(),my=(m.y0+m.y1)/2;await agGo(Math.max(m.x0+30*A.S,Math.min(m.x1-30*A.S,G.px)),my-4*A.S,0,true);return{m:m,G:G,my:my}};
+ if(s.t==='recipe'){/* a velocity edit, step by step on screen */
+  A.label='Listening to the song';A.dots=true;A.eye='t';const P=await rcVelPlan();A.dots=false;A.eye='n';
+  if(P.err){R.note.push(P.err==='song'?'song':'beats');return 0}
+  await agStep({t:'auto',l:'Auto split'},R);
+  A.label='Part of the song around the drop';await rcMusic(P,{onMusic:onMusic,musicRow:musicRow});
+  const F=rcVelBuild(R.W,P);if(!F||!F.length){R.note.push('pieces');return 0}
+  /* cut on the beat: one snip per piece, the next piece comes in each time */
+  A.label='Cut on the beat';await agToTL();const old=R.W.map(p=>Object.assign({},p));let o=0;
+  for(let j=0;j<F.length;j++){o+=cW(F[j]);const Wj=F.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},j<3?.6:.3)}
+  {const G=agGeo(),n=F.length,ids=old.map((p,i)=>n+i),g=agGhost(ids);edSet(F);if(g&&AGS&&!AG.fast){agShatter(g);agS('crack')}}
+  R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));await agWait(250);
+  const post=[],pre=[];F.forEach((p,i)=>(p.cv?post:pre).push(i));const dk=post.length?post[0]:-1;
+  if(post.length)await agStep({t:'curve',k:'all',ids:post,cv:RCVEL,x:1.5,l:'Speed curve: velocity'},R);
+  const tw=trFind('whip'),tf=trFind('flash');
+  if(post.length>1&&tw)await agStep({t:'trans',k:'all',ids:post.slice(1),v:tw,td:.2,l:'Transition: whip'},R);
+  if(dk>0&&tf)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:.35,l:'Flash on the drop'},R);
+  const fn=n=>agIdx(FXL.map(x=>x[0]),n);let fi=fn('Shake');
+  if(P.drop!=null&&fi>=0)await agStep({t:'fx',f:fi,k:null,a:P.drop,e:P.drop+2*P.per,kk:.75,l:'Shake on the drop'},R);
+  fi=fn('Zoom punch');if(P.drop!=null&&fi>=0)await agStep({t:'fx',f:fi,k:null,a:P.drop+2*P.per,e:P.end-P.start,kk:.5,l:'Zoom on the beat'},R);
+  fi=fn('Cinema');const lf=agIdx(LKF.map(x=>x[0]),'Cinema');if(lf>=0)await agStep({t:'look',f:lf,kk:.75,k:'all',l:'Look: Cinema'},R);
+  await agStep({t:'vsnd',on:false,l:'Video sound off'},R);
+  A.label='';return 1}
  if(s.t==='cut'){const c=agCutAt(W,O,s.o);if(!c)return 0;await agToTL();await agScrollW(c.o,420);await agToTL();await agCutPress(()=>{agCut(W,c);set()});return 1}
  if(s.t==='beats'){if(!au.src||curVid){R.note.push('beats');return 0}try{await beatScan()}catch(_){}if(!BEAT.t||!BEAT.t.length||BEAT.key!==au.src){R.note.push('beats');return 0}
   const n=agAt(W,W.length),a=s.a!=null?s.a:.2,e=s.e!=null?s.e:n-.2,T=[];BEAT.t.forEach((t,i)=>{if(i%s.ev)return;const o=t-(CS||0);if(o>a&&o<e)T.push(o)});
@@ -4893,7 +4954,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
    await agTween(420,p=>{const e=agE(p);c.x=sx+(tx-sx)*e;c.y=sy+(ty-sy)*e-Math.sin(Math.PI*e)*16*S;c.s=ss+(ts-ss)*e});
    agS('thump');agSpark(tx,ty,8,70);A.rp=(A.rp||[]).concat([{x:tx,y:ty,t:performance.now()}]);A.trOn=false;await agTween(180,p=>{g2.a=1-p})}
   A.gh=null;A.car=null;A.trOn=false;A.eye='h';await agWait(300);A.eye='n';return 1}
- if(s.t==='speed'||s.t==='trim'||s.t==='curve'){const ids=s.k==='all'?W.map((p,i)=>i):agGrp(W,s.k);if(!ids.length)return 0;
+ if(s.t==='speed'||s.t==='trim'||s.t==='curve'){const ids=s.ids?s.ids.filter(i=>i<W.length):s.k==='all'?W.map((p,i)=>i):agGrp(W,s.k);if(!ids.length)return 0;
   const act=()=>{if(s.t==='curve')ids.forEach(i=>{if(SRCS[W[i].src||0]&&SRCS[W[i].src||0].t==='i')return;W[i].cv=s.cv;delete W[i].cw;W[i].sp=1});else if(s.t==='speed')ids.forEach(i=>{W[i].sp=s.x;delete W[i].cv;delete W[i].cw});else{let left=s.v;const keep=[];ids.forEach(i=>{const p=W[i],w=cW(p);if(left<=.05)return;if(w>left+.02){const nb=clS(p,left);p.cw=clWin(p,p.a,nb);p.b=nb}left-=Math.min(w,left);keep.push(i)});
    const drop=new Set(ids.filter(i=>keep.indexOf(i)<0));W=W.filter((p,i)=>!drop.has(i));R.W=W}set()};
   if(s.t==='speed'||s.t==='curve'){/* v147: the robot presses the clip and Speed, the real panel moves by itself (first video piece; the other pieces get the same values) */
@@ -4906,7 +4967,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
    if(!done)act();agRel();await agSettle();return 1}
   act();return 1}
  if(s.t==='trans'){/* a front leg comes down on the join and a light thread stitches the two clips */
-  const ids=s.k==='all'?W.map((p,i)=>i).filter(i=>i>0):agGrp(W,s.k).slice(0,1).filter(i=>i>0);if(!ids.length){R.note.push('trans');return 0}
+  const ids=s.ids?s.ids.filter(i=>i>0&&i<W.length):s.k==='all'?W.map((p,i)=>i).filter(i=>i>0):agGrp(W,s.k).slice(0,1).filter(i=>i>0);if(!ids.length){R.note.push('trans');return 0}
   await agToTL();await agScrollW(agAt(W,ids[0]),420);await agToTL();const G=agGeo(),cy=agCY(G);
   const tset=i=>{W[i].tx=s.v;if(s.td)W[i].td=s.td;else if(!(W[i].td>0))W[i].td=.5};
   await agPressAt(G.px,cy,Math.PI/2,()=>{if(AGS)AGS.thr={x:G.px,y:G.top-6,t:performance.now()};agS('ping');ids.forEach(tset);set();agSpark(G.px,cy,10,80)},true,1,null);await agWait(300);return 1}
@@ -5038,7 +5099,13 @@ function agLeft(){const l=$('agl');if(!l)return;l.textContent=AG.left!=null&&AG.
 /* the chat closes as soon as the message is sent; it opens again only when there is something to read (a question, a problem) */
 async function agSend(txt){AG.user=true;const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
  box.value='';box.style.height='';agMsg('u',txt);if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
- AG.hist.push({r:'u',t:txt.slice(0,300)});AG.wait=true;try{hit('ag_send')}catch(_){}agClose();
+ AG.hist.push({r:'u',t:txt.slice(0,300)});
+ if(rcFind(txt)){/* a recipe we know: done on the phone, no server */AG.hist.push({r:'a',t:'Velocity edit'});try{hit('ag_recipe')}catch(_){}agClose();
+  const r=await agRun(()=>({steps:[{t:'recipe',n:'velocity',b:0,i:0,l:'Velocity edit'}],skip:[]})),n=r&&r.note||[];
+  if(n.indexOf('song')>=0||n.indexOf('beats')>=0){agMsg('a','A velocity edit is made on the beat of a song. Add music first (＋ Add music), then ask again.');agOpen()}
+  else if(!(r&&r.done)){agMsg('a','I could not make the velocity edit with this video. Try a longer video with more shots.');agOpen()}
+  else msg.textContent='Velocity edit ✓ Undo brings it all back.';return}
+ AG.wait=true;try{hit('ag_send')}catch(_){}agClose();
  const ask=acct('/agent',{msg:txt,state:edState(),hist:AG.hist.slice(-7,-1)},45000).catch(()=>({_s:0,error:'net'}));let j=null;
  const r=await agRun(async()=>{j=await ask;AG.wait=false;if(!j||j._s!==200||j.error)return null;AG.left=j.left;AG.kind=j.kind||'';agLeft();return agParse(j.cmds)});AG.wait=false;
  let talk=false;
