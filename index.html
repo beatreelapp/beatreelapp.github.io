@@ -1281,8 +1281,8 @@ async function edAutoSplit(){if(ASBUSY)return;const v=$('bgv'),dur=clDur();if(!v
  SH=sh;SHK=key;SHSEL=0;
  /* split every clip of the main video at the cuts (photos and extra videos stay as they are) */
  const L=edCopyL(),N=[];for(const q of L){if(q.src){N.push(q);continue}let a=q.a,first=true;
-  for(const t of cuts){if(t<=a+.25||t>=q.b-.25)continue;N.push({a:a,b:t,sp:q.sp,cv:q.cv,cw:clWin(q,a,t),src:0,motion:q.motion,fl:q.fl,tx:first?q.tx:undefined,lk:q.lk});first=false;a=t}
-  N.push({a:a,b:q.b,sp:q.sp,cv:q.cv,cw:clWin(q,a,q.b),src:0,motion:q.motion,fl:q.fl,tx:first?q.tx:undefined,lk:q.lk})}
+  for(const t of cuts){if(t<=a+.25||t>=q.b-.25)continue;N.push({a:a,b:t,sp:q.sp,cv:q.cv,cw:clWin(q,a,t),src:0,motion:q.motion,fl:q.fl,tx:first?q.tx:undefined,lk:q.lk,mk:q.mk});first=false;a=t}
+  N.push({a:a,b:q.b,sp:q.sp,cv:q.cv,cw:clWin(q,a,q.b),src:0,motion:q.motion,fl:q.fl,tx:first?q.tx:undefined,lk:q.lk,mk:q.mk})}
  const sec=((performance.now()-t0)/1000).toFixed(1);
  if(N.length>L.length){edSnap();CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(N);fin('✂️ '+sh.length+' shots ✓ found in '+sec+' s. Undo to go back.')}
  else{edTL();fin(cuts.length?'✂️ The shots are already split ✓':'✂️ No cut found: this video is one shot ('+sec+' s).')}
@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v158';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v159';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3165,7 +3165,7 @@ async function offlineExport0(){
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t))return 'mask';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t)||L.some(q=>q.mk&&q.mk.t))return 'mask';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
     v130: ON again: the files pulled from the virtual phone match the old way (mean diff < 1 at 13 times; the v128/v129 '129' came from
     seeking the files inside the WebView). window.BR_NOM3KF sends them the old way (switch for tests). */
@@ -3920,19 +3920,19 @@ function clGain(q,t){let g=edVV()*clVol(q);if(!(g>0)||!q)return 0;const w=cW(q);
 /* sound on for one clip while the master is off (a song came in): the master comes on, the other clips stay silent as they were */
 function clSoundOn(L,k,v){if(!(edVV()>0)){EDVV=1;L.forEach((q,i)=>{if(i!==k&&q.vol==null)q.vol=0})}L[k].vol=v}
 function edSnap(){EDREDO=[];EDUNDO.push(edSnapS());if(EDUNDO.length>40)EDUNDO.shift()}
-function edSet(L){CL=L.map(q=>({a:q.a,b:q.b,sp:q.sp||1,cv:q.cv,cw:q.cw,src:q.src||0,tx:q.tx,td:q.td,motion:q.motion,fl:q.fl,lk:q.lk?Object.assign({},q.lk):undefined,vol:q.vol,fi:q.fi,fo:q.fo}));OBC.clear();edTL();edClock()}
+function edSet(L){CL=L.map(q=>({a:q.a,b:q.b,sp:q.sp||1,cv:q.cv,cw:q.cw,src:q.src||0,tx:q.tx,td:q.td,motion:q.motion,fl:q.fl,lk:q.lk?Object.assign({},q.lk):undefined,vol:q.vol,fi:q.fi,fo:q.fo,mk:q.mk?Object.assign({},q.mk):undefined}));OBC.clear();edTL();edClock()}
 function edFmt(x){x=Math.max(0,x);return Math.floor(x/60)+':'+(x%60).toFixed(1).padStart(4,'0')}
-function edCopyL(){return clList().map(q=>({a:q.a,b:q.b,sp:q.sp||1,cv:q.cv,cw:q.cw,src:q.src||0,tx:q.tx,td:q.td,motion:q.motion,fl:q.fl,lk:q.lk?Object.assign({},q.lk):undefined,vol:q.vol,fi:q.fi,fo:q.fo}))}
+function edCopyL(){return clList().map(q=>({a:q.a,b:q.b,sp:q.sp||1,cv:q.cv,cw:q.cw,src:q.src||0,tx:q.tx,td:q.td,motion:q.motion,fl:q.fl,lk:q.lk?Object.assign({},q.lk):undefined,vol:q.vol,fi:q.fi,fo:q.fo,mk:q.mk?Object.assign({},q.mk):undefined}))}
 /* ---- clip tools ---- */
 function edSplit(){const L=edCopyL();if(!L.length)return;au.pause();if(edPastO(Math.max(0,edT()-(CS||0)))){msg.textContent='There is no video at the red line.';return}const A=clAt(edOut()),q=L[A.k];
  const oS=clO(q,A.s);if(oS<.25||cW(q)-oS<.25){msg.textContent='Move the red line inside a clip to split it.';return}
- edSnap();L.splice(A.k,1,{a:q.a,b:A.s,sp:q.sp,cv:q.cv,cw:clWin(q,q.a,A.s),src:q.src,tx:q.tx,td:q.td,motion:q.motion,fl:q.fl,lk:q.lk,vol:q.vol,fi:q.fi},{a:A.s,b:q.b,sp:q.sp,cv:q.cv,cw:clWin(q,A.s,q.b),src:q.src,motion:q.motion,fl:q.fl,lk:q.lk?Object.assign({},q.lk):undefined,vol:q.vol,fo:q.fo});CLSEL=A.k+1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);msg.textContent='Split ✓ Clip '+(A.k+1)+' and clip '+(A.k+2)+'.';try{hit('ed_split')}catch(_){}}
+ edSnap();L.splice(A.k,1,{a:q.a,b:A.s,sp:q.sp,cv:q.cv,cw:clWin(q,q.a,A.s),src:q.src,tx:q.tx,td:q.td,motion:q.motion,fl:q.fl,lk:q.lk,vol:q.vol,fi:q.fi,mk:q.mk},{a:A.s,b:q.b,sp:q.sp,cv:q.cv,cw:clWin(q,A.s,q.b),src:q.src,motion:q.motion,fl:q.fl,lk:q.lk?Object.assign({},q.lk):undefined,vol:q.vol,fo:q.fo,mk:q.mk?Object.assign({},q.mk):undefined});CLSEL=A.k+1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);msg.textContent='Split ✓ Clip '+(A.k+1)+' and clip '+(A.k+2)+'.';try{hit('ed_split')}catch(_){}}
 function edDel(){const L=edCopyL();if(CLSEL<0||CLSEL>=L.length){msg.textContent='Tap a clip first, then Delete.';return}
  if(L.length<2){msg.textContent='This is the only clip. Drag its white edges to make it shorter.';return}
  au.pause();edSnap();const k=CLSEL;L.splice(k,1);CLSEL=-1;edSet(L);edGo(clStart(Math.min(k,L.length-1)));msg.textContent='Clip deleted ✓ (Undo to bring it back)';try{hit('ed_del')}catch(_){}}
-function edUState(ag){const o={cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap()};if(ag)Object.assign(o,{ag:1,efx:EFX,lk:EDLK,vv:EDVV,muv:EDMUV,ttl:($('ttl')||{}).value||'',fill:!!EDFILL,r:EDR});return JSON.stringify(o)}
+function edUState(ag){const o={cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),ly:lySnapMk()};if(ag)Object.assign(o,{ag:1,efx:EFX,lk:EDLK,vv:EDVV,muv:EDMUV,ttl:($('ttl')||{}).value||'',fill:!!EDFILL,r:EDR});return JSON.stringify(o)}
 function edUApply(u){CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;if(!u.ag&&'vv' in u&&u.vv!==EDVV){EDVV=u.vv;try{edMute($('bgv'));edTH()}catch(_){}}if(u.mu&&EDSONG&&JSON.stringify(u.mu)!==JSON.stringify(EDMU)){EDMU=u.mu;EDMSI=-1;setTimeout(()=>edMuCompose(),0)}if(u.au===au.src&&u.cs!=null){CS=u.cs;CE=u.ce;try{clipUI()}catch(_){}}
- if(u.ag){EFX=u.efx||[];EDLK=u.lk||lkNew();EDVV=u.vv;EDMUV=u.muv==null?1:u.muv;try{const t=$('ttl');if(t&&t.value!==(u.ttl||'')){t.value=u.ttl||'';t.dispatchEvent(new Event('input'))}}catch(_){}if(u.r){if(u.r!==EDR)try{edRSet(u.r)}catch(_){}}else if(u.ag&&!!u.fill!==!!EDFILL)try{edFillSet(!!u.fill)}catch(_){}try{edMute($('bgv'));edTH()}catch(_){}}edSet(u.cl)}
+ if(u.ag){EFX=u.efx||[];EDLK=u.lk||lkNew();EDVV=u.vv;EDMUV=u.muv==null?1:u.muv;try{const t=$('ttl');if(t&&t.value!==(u.ttl||'')){t.value=u.ttl||'';t.dispatchEvent(new Event('input'))}}catch(_){}if(u.r){if(u.r!==EDR)try{edRSet(u.r)}catch(_){}}else if(u.ag&&!!u.fill!==!!EDFILL)try{edFillSet(!!u.fill)}catch(_){}try{edMute($('bgv'));edTH()}catch(_){}}try{lyApplyMk(u.ly)}catch(_){}edSet(u.cl)}
 function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}au.pause();const u=JSON.parse(EDUNDO.pop());EDREDO.push(edUState(u.ag));edUApply(u);msg.textContent='Undone ✓'}
 function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();const u=JSON.parse(EDREDO.pop());EDUNDO.push(edUState(u.ag));edUApply(u);msg.textContent='Redone ✓'}
 function edCopy(){const L=edCopyL();if(CLSEL<0)return;edSnap();const q=L[CLSEL];L.splice(CLSEL+1,0,Object.assign({},q));CLSEL++;edSet(L);edGo(clStart(CLSEL));msg.textContent='Copied ✓ The copy is clip '+(CLSEL+1)+'.';try{hit('ed_copy')}catch(_){}}
@@ -5224,7 +5224,10 @@ function edMuOn(){return SJ==10&&!!EDSONG&&!!EDCMP&&au.src===EDCMP.url}
 function edMuEnd(){let m=0;EDMU.forEach(p=>{m=Math.max(m,p.t+(p.e-p.s))});return m}
 function edMuNeed(){return Math.max(.5,edTotal(),edMuEnd())}
 function edMuSnap(){return EDSONG?EDMU.map(p=>Object.assign({},p)):null}
-function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV})}
+function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV,ly:lySnapMk()})}
+/* v159: layers' masks and keyframes in Undo (found again by a fixed id) */
+var LYID=0;function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);return{id:v._id,mk:v.mk||null,mo:v.motion||null}})}
+function lyApplyMk(a){if(!a)return;a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;v.mk=x.mk;if(x.mo)v.motion=x.mo;else delete v.motion})}
 async function edMuBuf(){const S=EDSONG;if(!S)return null;if(!S.buf){S.buf=await decodeAny(S.url,44100);const b=S.buf,c=b.getChannelData(0),n=4000,pk=new Float32Array(n),st=Math.max(1,Math.floor(c.length/n));let mx=1e-6;
   for(let i=0;i<n;i++){let m=0;for(let j=i*st,e=Math.min(c.length,j+st);j<e;j+=4){const v=Math.abs(c[j]);if(v>m)m=v}pk[i]=m;if(m>mx)mx=m}for(let i=0;i<n;i++)pk[i]/=mx;S.pk=pk}return S.buf}
 /* build the music track from the pieces (16-bit WAV), then the song player plays it */
@@ -5291,64 +5294,107 @@ function edAddOvl(f,rep){if(lyIsVid(f))return edAddLy(f,rep);const url=URL.creat
   Object.assign(v,old?{x:old.x,y:old.y,w:old.w}:lyFit(S.ar));if(old){lyFree(old);OVL[EDOSEL]=v}else{OVL.push(v);lyPlace(v);EDOSEL=OVL.indexOf(v)}
   CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLY=true;lyChanged();msg.textContent='Photo added ✓ Pinch it on the video to make it smaller, drag it with one finger.';try{hit('ed_ovl')}catch(_){}};
  im.onerror=()=>{try{URL.revokeObjectURL(url)}catch(_){}if(!f._lytry){f._lytry=1;edAddLy(f,rep);return}msg.textContent='This file could not be opened. Try another one.'};im.src=url}
-/* ---- v157: masks on layers, first shape = Line (CapCut 'Horizontal', his screen recordings Dec 21 2026; approved in lab/mask-line).
-   v.mk = {t:'line', cx, cy (0..1 inside the layer), a (degrees, turns with the layer), f (soft edge, part of the layer width), inv}.
-   The side the normal points to shows; the soft edge goes from the yellow line to the second line. 1 finger moves the line
-   anywhere (even off the picture), 2 fingers turn it, the » handle softens the edge. Drawn by the page in the preview and when
-   saving (a masked layer makes Media3 step aside, like other page-only parts). ---- */
-var MKC=null,MKG=null,MKA=0,MKF=0;
+/* ---- v157-v159: masks (CapCut-like; his screen recordings Dec 21 2026; first approved in lab/mask-line).
+   On a layer (v.mk) or on a clip of the main track (q.mk): {t:'line'|'mirror'|'circle', cx, cy (0..1 inside the picture),
+   a (degrees, turns with the picture), f (soft edge, part of the picture width), w (mirror: band width; circle: width, part of the
+   picture width), h (circle height, part of the picture width), inv}. Line: the side the normal points to shows. Mirror: the band
+   between the two lines shows. Circle: the inside shows. 1 finger moves, 2 fingers turn (and resize the mirror and the circle),
+   the » handle softens the edge, ⇕ / ⇔ handles set the width and the height.
+   v158: part of the normal keyframes: each keyframe also keeps [cx,cy,a,f,w,h] (m.mk), same curve as the other values.
+   Drawn by the page in the preview and when saving (a mask makes Media3 step aside). One Undo step per gesture. ---- */
+var MKC=null,MKC2=null,MKG=null,MKA=0,MKF=0,MKNEW=0,MKW=null,MKT=null,MKCP=0;
 EDIC['mask']='<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2z"/><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>';
-function mkOn(){return EDON&&SJ==10&&EDSUB==='mk'&&EDOSEL>=0&&!!OVL[EDOSEL]}
-function mkNew(){return{t:'line',cx:.5,cy:.5,a:0,f:0,inv:false}}
-/* v158: the mask is part of the layer's normal keyframes (no own button): each keyframe also keeps the line (m.mk=[cx,cy,a,f]);
-   between two keyframes the line moves with the keyframe's curve. Without keyframes the mask is fixed (v.mk). Shape and Invert are not keyframed. */
-function mkK(M){return[M.cx,M.cy,M.a,M.f||0]}
-function mkAt(v,st){const M=v.mk;if(!M||!M.t)return null;const arr=v.motion;if(!(arr&&arr.length&&arr.some(m=>m.mk)))return M;
- const base=mkK(M),g=m=>m.mk||base,j=arr.findIndex(m=>m.t>st);let r;
+/* what the Mask panel works on: the selected layer, or the selected clip of the main track */
+function mkTgt(){if(!(EDON&&SJ==10&&EDSUB==='mk'))return null;if(EDOSEL>=0&&OVL[EDOSEL])return{ly:OVL[EDOSEL]};const L=clList();if(EDOSEL<0&&CLSEL>=0&&L[CLSEL])return{q:L[CLSEL],k:CLSEL};return null}
+function mkOn(){const T=mkTgt();return !!(T&&T.ly)}
+function mkNew(t){return{t:t||'line',cx:.5,cy:.5,a:0,f:0,w:t==='circle'?.5:.3,h:.5,inv:false}}
+function mkK(M){return[M.cx,M.cy,M.a,M.f||0,M.w==null?.3:M.w,M.h==null?.5:M.h]}
+/* the mask at source time st: keyframes when they keep one, else the fixed mask */
+function mkAtA(arr,M,st){if(!M||!M.t)return null;if(!(arr&&arr.length&&arr.some(m=>m.mk)))return M;
+ const base=mkK(M),g=m=>m.mk?(m.mk.length>=6?m.mk:m.mk.concat(base.slice(m.mk.length))):base,j=arr.findIndex(m=>m.t>st);let r;
  if(j<=0)r=g(arr[j===0?0:arr.length-1]).slice();else{const a=arr[j-1],b=arr[j],u=Math.max(0,Math.min(1,(st-a.t)/((b.t-a.t)||1))),f=[u,1-(1-u)**3,u**3,u*u*(3-2*u),1-(1-u)**2,u*u][a.e||0],B=g(b);r=g(a).map((x,k)=>x+(B[k]-x)*f)}
- return{t:M.t,inv:M.inv,cx:r[0],cy:r[1],a:r[2],f:r[3]}}
-/* the mask now (at the red line) */
-function mkNow(v){return mkAt(v,lySt(v,Math.min(edPos(),v.o1-.001)))}
-/* a change made with the fingers: fixed mask without keyframes; with keyframes it goes into the keyframe at the red line (added if none) */
-function mkPut(v,W){const M=v.mk;if(!(v.motion&&v.motion.length)){M.cx=W.cx;M.cy=W.cy;M.a=W.a;M.f=W.f;return}
- const st=kState();if(!st||!st.ly)return;let m=st.i>=0?v.motion[st.i]:null;
- if(!m){m={t:st.A.s,v:kVal(st),e:0};v.motion.push(m);v.motion.sort((x,y)=>x.t-y.t);MKNEW=1}
- m.mk=mkK(W)}
-var MKNEW=0,MKW=null;
-/* the layer, masked: drawn alone on a canvas the size of the picture, the mask cuts it, then it goes on the picture */
-function mkDraw(v,src,w,h,M){M=M||v.mk;const cw=c.canvas.width,ch=c.canvas.height;if(!MKC)MKC=document.createElement('canvas');if(MKC.width!==cw||MKC.height!==ch){MKC.width=cw;MKC.height=ch}
- const o=MKC.getContext('2d'),T=c.getTransform();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.clearRect(0,0,cw,ch);o.setTransform(T);o.drawImage(src,-w/2,-h/2,w,h);
- const mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),f=Math.max(.5,(M.f||0)*w),g=o.createLinearGradient(mx,my,mx+nx*f,my+ny*f);
- g.addColorStop(0,M.inv?'#000':'rgba(0,0,0,0)');g.addColorStop(1,M.inv?'rgba(0,0,0,0)':'#000');o.globalCompositeOperation='destination-in';o.fillStyle=g;o.fillRect(-w*2,-h*2,w*4,h*4);o.globalCompositeOperation='source-over';
- c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(MKC,0,0);c.restore()}
+ return{t:M.t,inv:M.inv,cx:r[0],cy:r[1],a:r[2],f:r[3],w:r[4],h:r[5]}}
+function mkAt(v,st){return mkAtA(v.motion,v.mk,st)}
+/* cut what o holds (o's origin = the picture centre, picture w x h) */
+function mkCut(o,M,w,h){const mx=(M.cx-.5)*w,my=(M.cy-.5)*h,f=Math.max(.5,(M.f||0)*w),Sh=M.inv?'rgba(0,0,0,0)':'#000',Hd=M.inv?'#000':'rgba(0,0,0,0)',B=(w+h)*4;let g,sy=1;
+ o.save();o.globalCompositeOperation='destination-in';o.translate(mx,my);o.rotate(M.a*Math.PI/180);
+ if(M.t==='circle'){const rx=Math.max(1,(M.w==null?.5:M.w)*w/2),ry=Math.max(1,(M.h==null?.5:M.h)*w/2);sy=ry/rx;o.scale(1,sy);g=o.createRadialGradient(0,0,Math.max(0,rx-f/2),0,0,rx+f/2);g.addColorStop(0,Sh);g.addColorStop(1,Hd)}
+ else if(M.t==='mirror'){const hw=Math.max(.5,(M.w==null?.3:M.w)*w/2),e=hw+f,k=f/(2*e);g=o.createLinearGradient(0,-e,0,e);g.addColorStop(0,Hd);g.addColorStop(k,Sh);g.addColorStop(1-k,Sh);g.addColorStop(1,Hd)}
+ else{g=o.createLinearGradient(0,0,0,f);g.addColorStop(0,Hd);g.addColorStop(1,Sh)}
+ o.fillStyle=g;const By=B/Math.min(1,sy);o.fillRect(-B,-By,2*B,2*By);o.restore()}
+/* a spare canvas the size of the picture, with the same drawing position as c */
+function mkCanvas(n){const C0=c,cw=C0.canvas.width,ch=C0.canvas.height;let K=n?MKC2:MKC;if(!K){K=document.createElement('canvas');if(n)MKC2=K;else MKC=K}if(K.width!==cw||K.height!==ch){K.width=cw;K.height=ch}
+ const o=K.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.shadowColor='transparent';o.clearRect(0,0,cw,ch);o.setTransform(C0.getTransform());return o}
+/* a layer, masked */
+function mkDraw(v,src,w,h,M){const o=mkCanvas(0);o.drawImage(src,-w/2,-h/2,w,h);mkCut(o,M||v.mk,w,h);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(o.canvas,0,0);c.restore()}
+/* a clip of the main track, masked: its picture is drawn alone (c points to the spare canvas meanwhile), then cut */
+function mkWrap(R,M,fn){const C0=c,o=mkCanvas(1);let r;c=o;try{r=fn()}finally{c=C0}o.save();o.translate(R.rx+R.rw/2,R.ry+R.rh/2);mkCut(o,M,R.rw,R.rh);o.restore();C0.save();C0.setTransform(1,0,0,1,0,0);C0.drawImage(o.canvas,0,0);C0.restore();return r}
 /* canvas units per screen pixel (handles keep a finger size) */
 function mkPx(){const r=cv.getBoundingClientRect();return r.width?W/r.width:1}
-/* the yellow line, the small circle, the » handle, the second line while softening, the angle while turning (inside the layer's own turn) */
-function mkCtl(v,w,h,M){M=M||v.mk;if(!M||!M.t)return;const s=mkPx(),mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),nx=-dy,ny=dx,R=Math.hypot(W,H)*2,now=performance.now();
- c.save();c.globalAlpha=1;c.shadowColor='transparent';c.setLineDash([]);c.strokeStyle='#f2c21b';c.lineWidth=1.8*s;c.beginPath();c.moveTo(mx-dx*R,my-dy*R);c.lineTo(mx+dx*R,my+dy*R);c.stroke();
- if(MKF>now){c.setLineDash([6*s,5*s]);const fw=(M.f||0)*w;c.beginPath();c.moveTo(mx+nx*fw-dx*R,my+ny*fw-dy*R);c.lineTo(mx+nx*fw+dx*R,my+ny*fw+dy*R);c.stroke();c.setLineDash([])}
- c.lineWidth=2*s;c.beginPath();c.arc(mx,my,6*s,0,7);c.stroke();
- const hd=26*s+(M.f||0)*w,hx=mx+nx*hd,hy=my+ny*hd;c.fillStyle='#fff';c.beginPath();c.arc(hx,hy,13*s,0,7);c.fill();c.save();c.translate(hx,hy);c.rotate(Math.atan2(ny,nx));c.strokeStyle='#111';c.lineWidth=2*s;
- for(const o_ of [-3,3]){c.beginPath();c.moveTo((o_-3)*s,-5*s);c.lineTo((o_+2)*s,0);c.lineTo((o_-3)*s,5*s);c.stroke()}c.restore();
- if(MKA>now){c.fillStyle='rgba(255,255,255,.92)';c.font='600 '+Math.round(15*s)+'px system-ui,sans-serif';c.textAlign='center';c.fillText(Math.round(((M.a%360)+360)%360)+'°',mx,my-22*s)}c.restore()}
+/* handles, in the mask's own turn (u along the line, v across it) */
+function mkHd(M,w,s){const f=(M.f||0)*w,H_=[];if(M.t==='circle'){const rx=(M.w==null?.5:M.w)*w/2,ry=(M.h==null?.5:M.h)*w/2;H_.push({k:'w',u:rx+24*s,v:0},{k:'h',u:0,v:-ry-24*s},{k:'f',u:0,v:ry+28*s+f})}
+ else if(M.t==='mirror'){const hw=(M.w==null?.3:M.w)*w/2;H_.push({k:'w',u:0,v:-hw-24*s},{k:'f',u:0,v:hw+28*s+f})}else H_.push({k:'f',u:0,v:26*s+f});return H_}
+/* the yellow shape, the small circle, the handles, the soft-edge line while softening, the angle while turning (picture coords) */
+function mkCtl(M,w,h,s,fl){if(!M||!M.t)return;const now=performance.now(),mx=(M.cx-.5)*w,my=(M.cy-.5)*h,R=Math.hypot(W,H)*3,f=(M.f||0)*w;
+ c.save();c.globalAlpha=1;c.shadowColor='transparent';c.setLineDash([]);c.translate(mx,my);c.rotate(M.a*Math.PI/180);c.strokeStyle='#f2c21b';c.lineWidth=1.8*s;
+ const ln=y=>{c.beginPath();c.moveTo(-R,y);c.lineTo(R,y);c.stroke()};let rx=0,ry=0,hw=0;
+ if(M.t==='circle'){rx=(M.w==null?.5:M.w)*w/2;ry=(M.h==null?.5:M.h)*w/2;c.beginPath();c.ellipse(0,0,Math.max(1,rx),Math.max(1,ry),0,0,7);c.stroke();if(MKF>now&&f>0){c.setLineDash([6*s,5*s]);c.beginPath();c.ellipse(0,0,rx+f/2,ry+f/2,0,0,7);c.stroke();c.setLineDash([])}}
+ else if(M.t==='mirror'){hw=(M.w==null?.3:M.w)*w/2;ln(-hw);ln(hw);if(MKF>now){c.setLineDash([6*s,5*s]);ln(-hw-f);ln(hw+f);c.setLineDash([])}}
+ else{ln(0);if(MKF>now){c.setLineDash([6*s,5*s]);ln(f);c.setLineDash([])}}
+ c.lineWidth=2*s;c.beginPath();c.arc(0,0,6*s,0,7);c.stroke();
+ for(const d of mkHd(M,w,s)){c.fillStyle='#fff';c.beginPath();c.arc(d.u,d.v,13*s,0,7);c.fill();c.save();c.translate(d.u,d.v);c.strokeStyle='#111';c.lineWidth=2*s;c.lineCap='round';c.lineJoin='round';
+  if(d.k==='f'){for(const o_ of [-3,3]){c.beginPath();c.moveTo(-5*s,(o_-3)*s);c.lineTo(0,(o_+2)*s);c.lineTo(5*s,(o_-3)*s);c.stroke()}}
+  else{if(d.k==='w'&&M.t==='circle')c.rotate(Math.PI/2);c.beginPath();c.moveTo(0,-7*s);c.lineTo(0,7*s);c.moveTo(-4*s,-3*s);c.lineTo(0,-7*s);c.lineTo(4*s,-3*s);c.moveTo(-4*s,3*s);c.lineTo(0,7*s);c.lineTo(4*s,3*s);c.stroke()}c.restore()}
+ if(MKA>now){c.rotate(-M.a*Math.PI/180);if(fl)c.scale(-1,1);c.fillStyle='rgba(255,255,255,.92)';c.font='600 '+Math.round(15*s)+'px system-ui,sans-serif';c.textAlign='center';c.fillText(Math.round(((M.a%360)+360)%360)+'°',0,-22*s)}c.restore()}
+/* the main clip: where its picture is now (same moves as kDraw) */
+function mkMainXf(){const R=vidRect(),st=kStateM();if(!st)return null;const K=st.arr.length?kValue(st.arr,st.A.s):[100,0,0,0,100];return{R:R,st:st,z:Math.max(.05,K[0]/100),x:R.rx+R.rw/2+K[1]*R.rw/100,y:R.ry+R.rh/2+K[2]*R.rh/100,r:K[3],fl:!!st.q.fl}}
+function mkMainCtl(){if(OFFX)return;const T=mkTgt();if(!T||!T.q||!T.q.mk||!T.q.mk.t)return;const X=mkMainXf();if(!X||X.st.A.k!==T.k)return;const M=mkAtA(X.st.arr,T.q.mk,X.st.A.s);
+ c.save();c.translate(X.x,X.y);c.rotate(X.r*Math.PI/180);c.scale(X.z*(X.fl?-1:1),X.z);mkCtl(M,X.R.rw,X.R.rh,mkPx()/X.z,X.fl);c.restore()}
 /* a point of the picture in the layer's own space (its centre, turn and mirror undone) */
-function mkLoc(v,p){const o=edPos(),P=lyAt(v,lySt(v,o)),S=lyS(v),w=P.w,h=P.w/(S.ar||1),r=-(P.r||0)*Math.PI/180;let x=p[0]-P.x,y=p[1]-P.y;const lx=x*Math.cos(r)-y*Math.sin(r),ly=x*Math.sin(r)+y*Math.cos(r);return{x:v.fl?-lx:lx,y:ly,w:w,h:h}}
+function mkLoc(v,p){const o=edPos(),P=lyAt(v,lySt(v,o)),S=lyS(v),w=P.w,h=P.w/(S.ar||1),r=-(P.r||0)*Math.PI/180;let x=p[0]-P.x,y=p[1]-P.y;const lx=x*Math.cos(r)-y*Math.sin(r),ly=x*Math.sin(r)+y*Math.cos(r);return{x:v.fl?-lx:lx,y:ly,w:w,h:h,s:mkPx()}}
+function mkLocM(p){const X=mkMainXf();if(!X)return{x:0,y:0,w:1,h:1,s:1};const dx=p[0]-X.x,dy=p[1]-X.y,r=-X.r*Math.PI/180;let lx=(dx*Math.cos(r)-dy*Math.sin(r))/X.z;const ly=(dx*Math.sin(r)+dy*Math.cos(r))/X.z;if(X.fl)lx=-lx;return{x:lx,y:ly,w:X.R.rw,h:X.R.rh,s:mkPx()/X.z}}
+function mkLocT(T,p){return T.ly?mkLoc(T.ly,p):mkLocM(p)}
+/* the mask at the red line */
+function mkNowT(T){if(T.ly){const v=T.ly;return mkAt(v,lySt(v,Math.min(edPos(),v.o1-.001)))}const st=kStateM();if(!st||st.A.k!==T.k)return T.q.mk;return mkAtA(st.arr,T.q.mk,st.A.s)}
+function mkNow(v){return mkNowT({ly:v})}
+function mkUV(M,L){const mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h,r=M.a*Math.PI/180,dx=L.x-mx,dy=L.y-my;return{u:dx*Math.cos(r)+dy*Math.sin(r),v:-dx*Math.sin(r)+dy*Math.cos(r)}}
+/* a change made with the fingers: fixed mask without keyframes; with keyframes it goes into the keyframe at the red line (added if none) */
+function mkPutT(T,W_){const P=o=>{o.cx=W_.cx;o.cy=W_.cy;o.a=W_.a;o.f=W_.f;o.w=W_.w;o.h=W_.h};
+ if(T.ly){const v=T.ly;if(!(v.motion&&v.motion.length))return P(v.mk);const st=kState();if(!st||!st.ly)return;let m=st.i>=0?v.motion[st.i]:null;
+  if(!m){m={t:st.A.s,v:kVal(st),e:0};v.motion.push(m);v.motion.sort((x,y)=>x.t-y.t);MKNEW=1}m.mk=mkK(W_);return}
+ const q=T.q;if(!(q.motion&&q.motion.length))return P(q.mk);const st=kStateM();if(!st||st.A.k!==T.k)return;
+ if(!MKCP){q.motion=st.arr.map(m=>({...m,v:m.v.slice()}));MKCP=1}const a=q.motion;let m=st.i>=0?a[st.i]:null;
+ if(!m){m={t:st.A.s,v:kValue(a,st.A.s),e:0};a.push(m);a.sort((x,y)=>x.t-y.t);MKNEW=1}m.mk=mkK(W_)}
+function mkPut(v,W_){mkPutT({ly:v},W_)}
 const MKP=new Map();
-function mkDown(e,p){const v=OVL[EDOSEL];if(!v)return;if(!v.mk||!v.mk.t)return;au.pause();MKP.set(e.pointerId,p);if(MKP.size===1){const E=mkNow(v)||v.mk;MKW={cx:E.cx,cy:E.cy,a:E.a,f:E.f||0};MKNEW=0}const M=MKW;
- if(MKP.size===1){const L=mkLoc(v,p),s=mkPx(),r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h,hd=26*s+(M.f||0)*L.w;
-  MKG=Math.hypot(L.x-(mx+nx*hd),L.y-(my+ny*hd))<36*s?{k:'f'}:{k:'m',l0:L,c0:{x:M.cx,y:M.cy}}}
- else if(MKP.size===2){const[a,b]=[...MKP.values()];MKG={k:'r',an:Math.atan2(b[1]-a[1],b[0]-a[0]),acc:0,a0:M.a}}}
-function mkMove(e,p){if(!MKP.has(e.pointerId))return;MKP.set(e.pointerId,p);const v=OVL[EDOSEL];if(!v||!v.mk||!MKG||!MKW)return;const M=MKW,now=performance.now();
- if(MKG.k==='m'&&MKP.size===1){const L=mkLoc(v,p);M.cx=Math.max(-.6,Math.min(1.6,MKG.c0.x+(L.x-MKG.l0.x)/L.w));M.cy=Math.max(-.6,Math.min(1.6,MKG.c0.y+(L.y-MKG.l0.y)/L.h))}
- else if(MKG.k==='f'){const L=mkLoc(v,p),s=mkPx(),r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h;M.f=Math.max(0,Math.min(1,((L.x-mx)*nx+(L.y-my)*ny-26*s)/L.w));MKF=now+700;msg.textContent='Soft edge '+Math.round(M.f*100)}
- else if(MKG.k==='r'&&MKP.size===2){const[a,b]=[...MKP.values()],an=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=an-MKG.an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;MKG.an=an;MKG.acc+=d*180/Math.PI;M.a=Math.round((MKG.a0+MKG.acc)*10)/10;MKA=now+900}
- else return;mkPut(v,M)}
-function mkUp(e){MKP.delete(e.pointerId);if(!MKP.size){MKG=null;MKW=null;if(MKNEW){MKNEW=0;try{edTL()}catch(_){}}try{kUpdate()}catch(_){}}else if(MKP.size===1&&MKG&&MKG.k==='r'){const v=OVL[EDOSEL],p=[...MKP.values()][0];if(v&&v.mk&&MKW){const L=mkLoc(v,p);MKG={k:'m',l0:L,c0:{x:MKW.cx,y:MKW.cy}}}}}
-/* the Mask panel under the timeline: None, Line, Mirror (soon), Circle (soon), Invert, ✓ */
-function mkPanel(sb){const v=OVL[EDOSEL];if(!v)return;const M=v.mk,b_=(t,on,fn,dis)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=on?'on':'';b.disabled=!!dis;b.onclick=fn;sb.appendChild(b)};
- const forget=()=>{(v.motion||[]).forEach(m=>{delete m.mk})};b_('None',!(M&&M.t),()=>{v.mk=null;forget();edBar()});b_('Line',M&&M.t==='line',()=>{if(!(M&&M.t==='line')){v.mk=mkNew();forget()}edBar();msg.textContent='1 finger: move the line · 2 fingers: turn it · »: soft edge'});
- b_('Mirror',false,null,true);b_('Circle',false,null,true);b_('⇋ Invert',!!(M&&M.inv),()=>{if(v.mk){v.mk.inv=!v.mk.inv;edBar()}},!(M&&M.t));b_('✓',false,()=>{EDSUB='';edBar()})}
-function edOvl(){lyLay(false)}
+function mkDown(e,p){const T=mkTgt();if(!T)return;const o=T.ly||T.q;if(!o.mk||!o.mk.t)return;au.pause();
+ if(!MKP.size){MKT=T;edSnap();const E=mkNowT(T)||o.mk;MKW={cx:E.cx,cy:E.cy,a:E.a,f:E.f||0,w:E.w==null?.3:E.w,h:E.h==null?.5:E.h,t:o.mk.t};MKNEW=0;MKCP=0}
+ MKP.set(e.pointerId,p);const M=MKW,L=mkLocT(MKT,p);
+ if(MKP.size===1){const uv=mkUV(M,L),s=L.s,hd=mkHd(M,L.w,s).find(d=>Math.hypot(uv.u-d.u,uv.v-d.v)<34*s);MKG=hd?{k:hd.k}:{k:'m',l0:L,c0:{x:M.cx,y:M.cy}}}
+ else if(MKP.size===2){const[a,b]=[...MKP.values()];MKG={k:'r',an:Math.atan2(b[1]-a[1],b[0]-a[0]),d0:Math.hypot(b[0]-a[0],b[1]-a[1])||1,acc:0,a0:M.a,w0:M.w,h0:M.h}}}
+function mkMove(e,p){if(!MKP.has(e.pointerId))return;MKP.set(e.pointerId,p);const T=MKT;if(!T||!MKG||!MKW)return;const M=MKW,now=performance.now(),L=mkLocT(T,p),s=L.s,w=L.w;
+ if(MKG.k==='m'&&MKP.size===1){M.cx=Math.max(-.6,Math.min(1.6,MKG.c0.x+(L.x-MKG.l0.x)/L.w));M.cy=Math.max(-.6,Math.min(1.6,MKG.c0.y+(L.y-MKG.l0.y)/L.h))}
+ else if(MKG.k==='f'){const uv=mkUV(M,L),edge=M.t==='circle'?M.h*w/2+28*s:M.t==='mirror'?M.w*w/2+28*s:26*s;M.f=Math.max(0,Math.min(1,(uv.v-edge)/w));MKF=now+700;msg.textContent='Soft edge '+Math.round(M.f*100)}
+ else if(MKG.k==='w'){const uv=mkUV(M,L);if(M.t==='circle')M.w=Math.max(16*s,uv.u-24*s)*2/w;else M.w=Math.max(6*s,-uv.v-24*s)*2/w;M.w=Math.min(4,M.w)}
+ else if(MKG.k==='h'){const uv=mkUV(M,L);M.h=Math.min(4,Math.max(16*s,-uv.v-24*s)*2/w)}
+ else if(MKG.k==='r'&&MKP.size===2){const[a,b]=[...MKP.values()],an=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=an-MKG.an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;MKG.an=an;MKG.acc+=d*180/Math.PI;M.a=Math.round((MKG.a0+MKG.acc)*10)/10;MKA=now+900;
+  if(M.t!=='line'){const k=Math.hypot(b[0]-a[0],b[1]-a[1])/MKG.d0;M.w=Math.min(4,Math.max(.02,MKG.w0*k));if(M.t==='circle')M.h=Math.min(4,Math.max(.02,MKG.h0*k))}}
+ else return;mkPutT(T,M)}
+function mkUp(e){MKP.delete(e.pointerId);if(!MKP.size){MKG=null;MKW=null;MKT=null;if(MKNEW){MKNEW=0;try{edTL()}catch(_){}}try{kUpdate()}catch(_){}}
+ else if(MKP.size===1&&MKG&&MKG.k==='r'&&MKW){const p=[...MKP.values()][0],L=mkLocT(MKT,p);MKG={k:'m',l0:L,c0:{x:MKW.cx,y:MKW.cy}}}}
+/* touches on the picture for a main-track clip's mask (layers go through edOvlTouch); before every other handler */
+(function(){const want=e=>{if(e.target!==cv)return false;const T=mkTgt();return !!(T&&T.q&&T.q.mk&&T.q.mk.t)},toC=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+ window.addEventListener('pointerdown',e=>{if(!want(e))return;e.stopImmediatePropagation();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}mkDown(e,toC(e))},true);
+ window.addEventListener('pointermove',e=>{if(!MKP.has(e.pointerId)||!MKT||MKT.ly)return;e.stopImmediatePropagation();e.preventDefault();mkMove(e,toC(e))},true);
+ const up=e=>{if(!MKP.has(e.pointerId)||!MKT||MKT.ly)return;e.stopImmediatePropagation();mkUp(e)};window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true)})();
+/* the Mask panel under the timeline: None, Line, Mirror, Circle, Invert, ✓ */
+function mkPanel(sb){const T=mkTgt();if(!T)return;if(T.q&&!(CL&&CL.length))CL=clList();const T2=mkTgt();if(!T2)return;const o=T2.ly||T2.q,M=o.mk,
+ b_=(t,on,fn,dis)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=on?'on':'';b.disabled=!!dis;b.onclick=fn;sb.appendChild(b)},
+ tip={line:'1 finger: move · 2 fingers: turn · »: soft edge',mirror:'1 finger: move · 2 fingers: turn and size · ⇕: width · »: soft edge',circle:'1 finger: move · 2 fingers: turn and size · ⇔ ⇕: width, height · »: soft edge'},
+ set=t=>{if(M&&M.t===t)return;edSnap();o.mk=t?mkNew(t):null;if(t==='circle'){const hw=T2.ly?1/(lyS(T2.ly).ar||1):(()=>{const R=vidRect();return R.rh/R.rw})();o.mk.w=o.mk.h=.5*Math.min(1,hw)}if(o.motion)o.motion=o.motion.map(m=>{const n={...m,v:m.v.slice()};delete n.mk;return n});edBar();msg.textContent=t?tip[t]:'Mask removed ✓'};
+ b_('None',!(M&&M.t),()=>set(null));b_('Line',M&&M.t==='line',()=>set('line'));b_('Mirror',M&&M.t==='mirror',()=>set('mirror'));b_('Circle',M&&M.t==='circle',()=>set('circle'));
+ b_('⇋ Invert',!!(M&&M.inv),()=>{if(o.mk){edSnap();o.mk.inv=!o.mk.inv;edBar()}},!(M&&M.t));b_('✓',false,()=>{EDSUB='';edBar()})}
+function edOvl(){lyLay(false);try{mkMainCtl()}catch(_){}}
 /* video layers: under the look/effects (Media3 does the same) */
 function lyDrawV(){lyLay(true)}
 function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS||0);
@@ -5358,7 +5404,7 @@ function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS
   c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));
   if(isV&&!vids){}else if(src){if(MK){try{mkDraw(v,src,w,h,MK)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
   else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(S.err?'⚠':('Preparing… '+(S.pp||0)+'%'),0,0)}
-  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);if(v.fl)c.scale(-1,1);mkCtl(v,w,h,MK)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
+  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);mkCtl(MK,w,h,mkPx(),v.fl)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
   c.restore()})}
 /* ===== v135 Overlay layers = tracks (step 1 of the CapCut-like layers; his CapCut videos, Dec 19 2026)
    A layer clip uses the clip model of the main track: a source in SRCS (shared by copies), a = start in the source,
@@ -5653,7 +5699,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
   bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}
  else if(has&&CLSEL>=0&&L[CLSEL]){sel=true;const q=L[CLSEL],S=SRCS[q.src||0],img=!!(S&&S.t==='i');
-  bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});if(!img)bt('edsp','gauge','Speed '+(q.cv?'〰':spFmt(q.sp||1)+'x'),()=>spOpen(false));if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
+  bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edlkc','color-filter','Look',()=>{LKSC=CLSEL;edShow('lk')});bt('edmkc','mask','Mask',sub('mk'),{on:EDSUB==='mk'});if(!img)bt('edsp','gauge','Speed '+(q.cv?'〰':spFmt(q.sp||1)+'x'),()=>spOpen(false));if(!img)bt('edvs','volume','Sound',sub('vv'),{on:EDSUB==='vv'});
   if(!(q.src||0))bt('edzm2','zoom-in','Zoom',()=>{if($('bgv').src)openVA()});bt('edrp','replace','Replace',()=>edPickMedia(true));bt('edcp','copy','Copy',edCopy);
   if(L.length>1)bt('edmo','arrows-horizontal','Move',sub('mo'),{on:EDSUB==='mo'});if(L.length>1)bt('edtoly','stack-2','Overlay',edToLayer);
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
@@ -5670,7 +5716,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if((EDSUB==='cv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='lcv'&&EDOSEL>=0&&OVL[EDOSEL])){cvCards(sb,EDSUB==='lcv')}
  else if(EDSUB==='lsp'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];[.25,.5,1,1.5,2,3,4].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+'x';b.className=!O.cv&&(O.sp||1)===x?'on':'';b.onclick=()=>lySpeed(x);sb.appendChild(b)})}
  else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
- else if(EDSUB==='mk'&&EDOSEL>=0&&OVL[EDOSEL]){mkPanel(sb)}
+ else if(EDSUB==='mk'&&(EDOSEL>=0&&OVL[EDOSEL]||EDOSEL<0&&CLSEL>=0)){mkPanel(sb)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((E.k==null?.8:E.k)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{E.k=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='vv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='mv'&&EDMSEL&&edMuOn()&&EDMU[EDMSI])){sndPanel(sb,EDSUB==='mv')}
@@ -5900,9 +5946,9 @@ function kValue(arr,t){
  return a.v.map((v,k)=>v+(b.v[k]-v)*f)
 }
 function kDraw(c,R,fn){
- const st=(EDON||OFFX)&&kStateM(),fl=!!(st&&st.q.fl);if(!st||(!st.arr.length&&!fl))return fn();
+ const st=(EDON||OFFX)&&kStateM(),fl=!!(st&&st.q.fl),MK=st&&st.q.mk&&st.q.mk.t?mkAtA(st.q.motion,st.q.mk,st.A.s):null,fn2=MK?()=>mkWrap(R,MK,fn):fn;if(!st||(!st.arr.length&&!fl))return fn2();
  const [z,x,y,r,o]=kValue(st.arr,st.A.s),cx=R.rx+R.rw/2,cy=R.ry+R.rh/2;
- c.save();try{c.beginPath();c.rect(R.rx,R.ry,R.rw,R.rh);c.clip();c.fillStyle='#000';c.fillRect(R.rx,R.ry,R.rw,R.rh);c.translate(cx+x*R.rw/100,cy+y*R.rh/100);c.rotate(r*Math.PI/180);c.scale(z/100*(fl?-1:1),z/100);c.translate(-cx,-cy);c.globalAlpha*=o/100;return fn()}finally{c.restore()}
+ c.save();try{c.beginPath();c.rect(R.rx,R.ry,R.rw,R.rh);c.clip();c.fillStyle='#000';c.fillRect(R.rx,R.ry,R.rw,R.rh);c.translate(cx+x*R.rw/100,cy+y*R.rh/100);c.rotate(r*Math.PI/180);c.scale(z/100*(fl?-1:1),z/100);c.translate(-cx,-cy);c.globalAlpha*=o/100;return fn2()}finally{c.restore()}
 }
 function kMarks(el,q,k){
  el.querySelectorAll('.kmark').forEach(e=>e.remove());
@@ -5927,25 +5973,26 @@ function kUpdate(){
  let j=kSeg(st);document.querySelectorAll('.kgopt').forEach((el,k)=>{el.disabled=j<0;el.classList.toggle('chosen',j>=0&&arr[j].e===k)});
 }
 function kEdit(mode){
- const st=kState();if(!st)return;au.pause();if(st.ly)return kEditLy(st,mode);let {A,i,arr}=st,L=edCopyL(),q=L[A.k];if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';
+ const st=kState();if(!st)return;au.pause();if(st.ly)return kEditLy(st,mode);let {A,i,arr}=st,L=edCopyL(),q=L[A.k];const E0=q.mk&&q.mk.t?mkAtA(arr,q.mk,A.s):null;if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';
  let a=q.motion=arr.map(m=>({...m,v:m.v.slice()})),m=a[i];
  if(mode==='toggle'&&m)a.splice(i,1);
- else{if(!m){m={t:A.s,v:kValue(arr,A.s),e:0};a.push(m);a.sort((x,y)=>x.t-y.t)}
+ else{if(!m){m={t:A.s,v:kValue(arr,A.s),e:0};if(E0)m.mk=mkK(E0);a.push(m);a.sort((x,y)=>x.t-y.t)}
  if(kGesture)m.v.splice(0,kGesture.length,...kGesture);else if(kSet)for(const k_ in kSet)m.v[+k_]=kSet[k_];else if(mode==='slide')m.v[$('kprop').selectedIndex]=+$('ksl').value;
  if(mode==='curve')m.e=$('kease').selectedIndex}
+ if(!a.length&&E0)Object.assign(q.mk,{cx:E0.cx,cy:E0.cy,a:E0.a,f:E0.f,w:E0.w,h:E0.h});
  CL=L;CLSEL=A.k;EDMSEL=false;EDOSEL=EDFSEL=-1;
  
  if(mode!=='slide'||i<0)edTL();kUpdate()
 }
 let kSaved=false,kGesture=null,kSet=null;
 /* a layer: without keyframes the layer itself moves (like CapCut); with keyframes the value goes into the keyframe at the red line */
-function kEditLy(st,mode){const v=st.ly;let {A,i,arr}=st;if(mode==='curve'){i=kSeg(st);if(i<0)return}const E0=v.mk&&v.mk.t?mkAt(v,A.s):null;
+function kEditLy(st,mode){const v=st.ly;let {A,i,arr}=st;if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';const E0=v.mk&&v.mk.t?mkAt(v,A.s):null;
  const put=b=>{if(kGesture)b.splice(0,kGesture.length,...kGesture);else if(kSet)for(const k_ in kSet)b[+k_]=kSet[k_];else if(mode==='slide')b[$('kprop').selectedIndex]=+$('ksl').value;return b};
  if(mode==='slide'&&!arr.length){lyUnvec(v,put(st.base.slice()));kUpdate();return}
  const a=v.motion=arr.map(m=>({...m,v:m.v.slice()}));let m=a[i];
  if(mode==='toggle'&&m)a.splice(i,1);
  else{if(!m){m={t:A.s,v:kVal(st),e:0};if(E0)m.mk=mkK(E0);a.push(m);a.sort((x,y)=>x.t-y.t)}if(mode!=='toggle')put(m.v);if(mode==='curve')m.e=$('kease').selectedIndex}
- if(!a.length){lyUnvec(v,kVal(st));delete v.motion;if(E0)Object.assign(v.mk,{cx:E0.cx,cy:E0.cy,a:E0.a,f:E0.f})}
+ if(!a.length){lyUnvec(v,kVal(st));delete v.motion;if(E0)Object.assign(v.mk,{cx:E0.cx,cy:E0.cy,a:E0.a,f:E0.f,w:E0.w,h:E0.h})}
  if(mode!=='slide'||i<0)edTL();kUpdate()}
 function kInit(){
  $('edd').insertAdjacentHTML('afterend','<button id="kfbtn" class="ei" aria-label="Keyframe" hidden><svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2"><path id="kfdiamond" d="M11 4 L20 14 11 24 2 14Z" fill="none"/><path id="kplus" d="M20 1v9M15.5 5.5h9"/></svg></button>');
