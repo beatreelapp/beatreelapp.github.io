@@ -3204,7 +3204,7 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
  return any?o:null}
 /* the timeline from 0 to dur as clips of the main video, once; black after it when the song is longer (v114) */
 function m3Clips(dur){const L=clList(),n=L.length,out=[],vlen=Math.min(dur,clLen());let t=0,k=0,g=0;
- while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3){const o_={path:VNP,a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use)}out.push(o_)}t+=use;k++}
+ while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3){const o_={path:VNP,a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use);if(window.BR_OLDFD)o_.fd=1}out.push(o_)}t+=use;k++}
  /* v114: after the video, black until the song ends: the same file turned black (Brightness -1 on the phone), so Media3 keeps one video sequence */
  const vd=$('bgv').duration||0;while(t<dur-1e-3&&vd>.2&&g++<800){const use=Math.min(vd-.1,dur-t);out.push({path:VNP,a:0,b:+use.toFixed(4),sp:1,black:1});t+=use}
  return out}

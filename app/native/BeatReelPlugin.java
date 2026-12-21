@@ -1207,7 +1207,9 @@ public class BeatReelPlugin extends Plugin {
             org.json.JSONArray st = c.optJSONArray("st");
             if (st == null && Math.abs(sp - 1f) > 0.001f) fx.add(new androidx.media3.effect.SpeedChangeEffect(sp));
             // v145: faster than 1x gives more pictures per second than the save keeps: drop the extra ones (30 fps out)
-            if (sp > 1.01f || (st != null && stMax(st) > 1.01f)) fx.add(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps));
+            // v161: a curve uses setFrameRate below instead (FrameDropEffect frees its texture twice between clips; pictures came out in the wrong order); fd=1 = old way, for tests
+            boolean oldFd = c.optInt("fd", 0) == 1;
+            if ((st == null && sp > 1.01f) || (oldFd && st != null && stMax(st) > 1.01f)) fx.add(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps));
             // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
             if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
             fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
@@ -1215,7 +1217,7 @@ public class BeatReelPlugin extends Plugin {
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));
             if (forPlayer && durMs > 0) eb.setDurationUs(durMs * 1000);
-            if (st != null && st.length() >= 2) eb.setSpeed(new BrSpeed(st)); // v143 speed curve
+            if (st != null && st.length() >= 2) { eb.setSpeed(new BrSpeed(st)); if (!oldFd && stMax(st) > 1.01f) eb.setFrameRate(m3Fps); } // v143 speed curve
             items.add(eb.build());
         }
         return items;
@@ -1270,10 +1272,10 @@ public class BeatReelPlugin extends Plugin {
                     lst == null && Math.abs(lsp - 1f) > 0.001f
                         ? (lsp > 1.01f ? com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
                             : com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)))
-                        : lst != null && stMax(lst) > 1.01f
+                        : lst != null && L.optInt("fd", 0) == 1 && stMax(lst) > 1.01f
                         ? com.google.common.collect.ImmutableList.of(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
                         : com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
-            if (lst != null && lst.length() >= 2) eb.setSpeed(new BrSpeed(lst)); // v143 speed curve of the layer
+            if (lst != null && lst.length() >= 2) { eb.setSpeed(new BrSpeed(lst)); if (L.optInt("fd", 0) != 1 && stMax(lst) > 1.01f) eb.setFrameRate(m3Fps); } // v143 speed curve of the layer
             if (forPlayer) {
                 long dMs = Math.round(L.optDouble("d", 0) * 1000);
                 if (dMs <= 0) {
