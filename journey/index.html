@@ -79,12 +79,12 @@ function logo(now){
  for(let i=0;i<6;i++){const k=.35+.65*(.5+.5*Math.sin(sec*F[i]+P[i])),bh=ts*.72*k,r=bw*.3;lx.beginPath();lx.roundRect?lx.roundRect(x,base-bh,bw,bh,r):lx.rect(x,base-bh,bw,bh);lx.fill();x+=bw+bg_}
  x+=gap;glass('l',x)}
 /* music: starts at the city (from the same second of the track), fades out before it */
-const mu=new Audio('music.mp3');mu.preload='auto';try{mu.load()}catch(_){}let unlocked=false,mOn=false,fadeT=null;
+const mu=new Audio('music.mp3');mu.preload='auto';mu.loop=false;try{mu.load()}catch(_){}let unlocked=false,mOn=false,fadeT=null;
 function unlock(){if(unlocked)return;unlocked=true;mu.volume=0;mu.play().then(()=>{if(!mOn)mu.pause()}).catch(()=>{unlocked=false})}
 function fade(to,ms,done){clearInterval(fadeT);const v0=mu.volume,t0=performance.now();fadeT=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/ms);mu.volume=Math.max(0,Math.min(1,v0+(to-v0)*q));if(q>=1){clearInterval(fadeT);if(done)done()}},30)}
-function music(){const w=disp>=CITY;if(w&&!mOn&&unlocked){mOn=true;const st=Math.min(28.5,Math.max(CITY/30,disp/30));if(mu.readyState>=1){try{mu.currentTime=st}catch(_){}}else mu.addEventListener('loadedmetadata',()=>{try{mu.currentTime=st}catch(_){}},{once:true});mu.play().catch(()=>{});fade(.85,700)}
- else if(!w&&mOn){mOn=false;fade(0,600,()=>{if(!mOn)mu.pause()})}
- if(mOn&&mu.currentTime>28.7){try{mu.currentTime=CITY/30}catch(_){}}}
+/* plays once from the city (no loop); at the last screen (Download) it fades out in 1.5 s; back in the city it comes back from there */
+function music(){const w=disp>=CITY&&disp<END;if(w&&!mOn&&unlocked){mOn=true;const st=Math.min(28.5,Math.max(CITY/30,disp/30));if(mu.readyState>=1){try{mu.currentTime=st}catch(_){}}else mu.addEventListener('loadedmetadata',()=>{try{mu.currentTime=st}catch(_){}},{once:true});mu.play().catch(()=>{});fade(.85,700)}
+ else if(!w&&mOn){mOn=false;fade(0,disp>=END?1500:600,()=>{if(!mOn)mu.pause()})}}
 /* the finger: it only sets the target; the journey never goes past the last downloaded picture */
 const clampT=v=>Math.max(0,Math.min(Math.max(0,L),N-1,v));
 function setT(v){const t=clampT(v);if(t!==tgt){dir=t>tgt?1:-1;tgt=t}}
