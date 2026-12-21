@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v151';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v152';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4441,7 +4441,7 @@ function agHead(x,now,o){const ey=o.eye||'n',th=ey==='t';
   if(ey==='h'){agHL(x,cx-8,cy+3,cx,cy-5,5,'#82ffff');agHL(x,cx,cy-5,cx+8,cy+3,5,'#82ffff');continue}
   if(b<.06)continue;for(const w of [22,16,11])agHL(x,cx,cy-7*b,cx,cy+7*b,w*b,w===11?'#83ffff':'rgba(0,234,255,.09)')}}
 /* small icon (button, chat, pill): the head alone; r = old ball radius */
-function agOrb(x,cx,cy,r,now,sp){const k=r*.0148;x.save();x.translate(cx,cy+r*.06+112*k);x.scale(k,k);agHead(x,now,{eye:sp>=10?'t':'n'});x.restore()}
+function agOrb(x,cx,cy,r,now,sp){if(AG3.icN){try{x.drawImage(sp>=10?AG3.icT:AG3.icN,cx-r*1.4,cy-r*1.4,r*2.8,r*2.8);return}catch(_){}}const k=r*.0148;x.save();x.translate(cx,cy+r*.06+112*k);x.scale(k,k);agHead(x,now,{eye:sp>=10?'t':'n'});x.restore()}
 /* ---- legs: where each foot belongs, the gait, the drawing ---- */
 function agScale(){const G=agGeo();return Math.max(.62,Math.min(1,(G.bot-G.top)/58))}
 function agRestP(i,lead){const A=AGS,S=A.S,l=AGLG[i],t=A.th+l.r+(lead?A.w*.16:0),rvx=A.vx-A.gvx,rvy=A.vy,sp=Math.hypot(rvx,rvy);let ox=0,oy=0;if(lead&&sp>6*S){ox=rvx/sp*AGZR*.7*S;oy=rvy/sp*AGZR*.7*S}
@@ -4491,12 +4491,114 @@ function agUpper(x,B,now){const A=AGS,K=A.K,c=agP(B.x,B.y,B.z),ox=c.x,oy=c.y+37*
  agHO(x,0,-37,41,33,agHS(x,-70,66));agHBars(x,-33,1.08);agHR(x,[0,-61],[0,-68],17,'#b6cadd');
  x.translate(0,A.eye==='t'||A.eye==='u'?-4:A.eye==='d'?3:0);agHead(x,now,{eye:A.eye,lx:A.lx,ly:A.ly});x.restore();
  A.hx=ox;A.hy=oy-104*K;A.htop=oy-190*K}
-function agDraw(x,now){const A=AGS,S=A.S;let lt=0;if(!A.air)A.legs.forEach(l=>{if(l.lift>0&&!l.press)lt+=l.lift});
+function agDraw(x,now){if(AG3.ok){try{if(ag3Draw(x,now))return}catch(e){AG3.ok=false;AG3.st=-1;if(AG3.cv)AG3.cv.style.display='none';try{bug('ag3_draw',String((e&&e.message)||e).slice(0,140))}catch(_){}}}
+ const A=AGS,S=A.S;let lt=0;if(!A.air)A.legs.forEach(l=>{if(l.lift>0&&!l.press)lt+=l.lift});
  const B={x:A.x,y:A.y,z:(20-lt*.6-A.dip)*S+A.jz};A.B=B;
  const sh=agP(A.x,A.y,0),sk=1/(1+A.jz/(70*S));x.beginPath();x.ellipse(sh.x,sh.y+2*S,34*S*sk,16*S*sk,0,0,7);x.fillStyle='rgba(3,9,22,'+(.32*sk).toFixed(2)+')';x.fill();
  if(!A.air)A.legs.forEach(l=>{x.beginPath();x.ellipse(l.f.x,l.f.y+2*S,4.5*S,1.8*S,0,0,7);x.fillStyle='rgba(3,8,20,.45)';x.fill()});
  const far=[],near=[];AGLG.forEach((l,i)=>(Math.sin(A.th+l.a)<0?far:near).push(i));
  far.forEach(i=>agLegD(x,i,B));if(A.arm)near.forEach(i=>agLegD(x,i,B));agUpper(x,B,now);if(!A.arm)near.forEach(i=>agLegD(x,i,B))}
+/* ---- v152: the 3D robot (BeatSpider: ChatGPT's model, approved by the user on Dec 21 2026 in lab/spider3d). The brain above is unchanged
+   (positions, feet, lifts, presses, all in screen pixels); this only draws it, in its own WebGL layer under the 2D layer (labels and
+   effects stay on top). Camera: orthographic in screen pixels, tilted AG3PSI down; the ground is Y=0 and a screen point (x,y) on the
+   ground is world (x,0,y/sin). Feelings only in the eyes, drawn on the head screen (no mouth). Any problem = the 2D robot. ---- */
+var AG3={st:0,ok:false};const AG3PSI=.61,AG3U=30,AG3SN=Math.sin(AG3PSI),AG3CS=Math.cos(AG3PSI);
+const AG3F={neutral:{w:.34,h:.56,t:0,tt:0,b:0,hp:0,s:1,as:0},happy:{w:.38,h:.5,t:0,tt:0,b:0,hp:1,s:1.04,gy:-.06},think:{w:.32,h:.52,t:.12,tt:0,b:0,hp:0,s:.95,gx:.16,gy:-.16,as:.3},
+ focus:{w:.36,h:.5,t:.36,tt:0,b:.28,hp:0,s:1},surprise:{w:.38,h:.68,t:0,tt:0,b:0,hp:0,s:1.18},sad:{w:.32,h:.52,t:.34,tt:.5,b:0,hp:0,s:.95,gy:.1},
+ determined:{w:.36,h:.52,t:.36,tt:-.55,b:.08,hp:0,s:1}};
+function ag3Load(){if(AG3.st)return;AG3.st=1;
+ try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl'))){AG3.st=-1;return}}catch(_){AG3.st=-1;return}
+ Promise.all([import('./ag3/three.module.min.js'),import('./ag3/GLTFLoader.js'),import('./ag3/RoomEnvironment.js')]).then(([T,GL,RE])=>{
+  const cv=document.createElement('canvas');cv.id='ag3';cv.style.display='none';
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setClearColor(0,0);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=T.SRGBColorSpace;
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();AG3.ok=false;AG3.st=-1;cv.style.display='none'});
+  const S=new T.Scene();S.environment=new T.PMREMGenerator(R).fromScene(new RE.RoomEnvironment(),.04).texture;S.environmentIntensity=.75;
+  const key=new T.DirectionalLight(0xffffff,2.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:2000});key.shadow.radius=4;key.shadow.bias=-.0008;S.add(key,key.target);
+  const rim=new T.DirectionalLight(0x8fcaf3,1.6);rim.position.set(150,120,-180);S.add(rim);
+  const gnd=new T.Mesh(new T.PlaneGeometry(40000,40000),new T.ShadowMaterial({opacity:.34}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;S.add(gnd);
+  const cam=new T.OrthographicCamera(0,100,0,-100,1,40000);cam.rotation.x=-AG3PSI;cam.position.set(0,15000*AG3SN,15000*AG3CS);
+  /* eyes on the head screen */
+  const EC=document.createElement('canvas');EC.width=512;EC.height=256;const EG=EC.getContext('2d'),ET=new T.CanvasTexture(EC);ET.colorSpace=T.SRGBColorSpace;
+  const SCR=new T.Mesh(new T.PlaneGeometry(1.04,.52),new T.MeshBasicMaterial({map:ET,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  const GC=document.createElement('canvas');GC.width=GC.height=64;{const g=GC.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(220,250,255,1)');r.addColorStop(.25,'rgba(90,216,255,.8)');r.addColorStop(1,'rgba(90,216,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+  const ANT=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(GC),blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));ANT.scale.setScalar(.35);
+  Object.assign(AG3,{T:T,R:R,S:S,cam:cam,key:key,cv:cv,EC:EC,EG:EG,ET:ET,SCR:SCR,ANT:ANT,EF:Object.assign({gx:0,gy:0},AG3F.neutral),face:'neutral'});
+  new GL.GLTFLoader().load('ag3/BeatSpider.glb',g=>{try{
+   const BOT=g.scene,P=new T.Group(),B={},REST={};P.add(BOT);S.add(P);
+   BOT.traverse(o=>{if(o.isBone){B[o.name]=o;REST[o.name]=o.quaternion.clone()}
+    if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];
+     o.material=ms.map(m=>{if(/LED/i.test(m.name))return m;const n=new T.MeshPhysicalMaterial({color:m.color,metalness:m.metalness,roughness:m.roughness});
+      if(/Azure/i.test(m.name))Object.assign(n,{metalness:.55,roughness:.34,clearcoat:.55,clearcoatRoughness:.22});else if(/Titan/i.test(m.name))Object.assign(n,{metalness:.9,roughness:.32});
+      else if(/Carbon/i.test(m.name))Object.assign(n,{metalness:.6,roughness:.48});else if(/Visor/i.test(m.name))Object.assign(n,{metalness:.3,roughness:.12,clearcoat:1,clearcoatRoughness:.05});return n});
+     if(o.material.length===1)o.material=o.material[0]}});
+   B.Eye_L.scale.setScalar(.001);B.Eye_R.scale.setScalar(.001);B.Head.add(SCR);SCR.position.set(0,.5,.72);BOT.updateMatrixWorld(true);
+   /* lowest point of each foot and highest of the antenna, in the bone's own space */
+   const tip={},top_={};let sk0=null;BOT.traverse(o=>{if(!o.isSkinnedMesh)return;sk0=sk0||o;const P_=o.geometry.attributes.position,I=o.geometry.attributes.skinIndex,W=o.geometry.attributes.skinWeight,bs=o.skeleton.bones;
+    for(let v=0;v<P_.count;v++)for(let k=0;k<4;k++){if(W.getComponent(v,k)<.5)continue;const bi=I.getComponent(v,k),bn=bs[bi].name,y=P_.getY(v);
+     if(/Ankle$/.test(bn)&&(!tip[bn]||y<tip[bn].y))tip[bn]={y:y,p:new T.Vector3().fromBufferAttribute(P_,v).applyMatrix4(o.skeleton.boneInverses[bi])};
+     if(bn==='Antenna'&&(!top_.y||y>top_.y)){top_.y=y;top_.p=new T.Vector3().fromBufferAttribute(P_,v).applyMatrix4(o.skeleton.boneInverses[bi])}}});
+   if(top_.p){B.Antenna.add(ANT);ANT.position.copy(top_.p)}
+   const LG=[];for(let i=0;i<8;i++){const n=(i<4?'L':'R')+(i%4+1),an='Leg_'+n+'_Ankle',w=B[an].localToWorld(tip[an].p.clone());
+    LG.push({ch:['Hip','Upper','Knee'].map(s=>B['Leg_'+n+'_'+s]),an:B[an],tip:tip[an].p,home:new T.Vector3(w.x,0,w.z)})}
+   Object.assign(AG3,{P:P,B:B,REST:REST,LG:LG,v1:new T.Vector3(),v2:new T.Vector3(),v3:new T.Vector3(),q1:new T.Quaternion(),q2:new T.Quaternion(),q3:new T.Quaternion(),ax:new T.Vector3(1,0,0)});
+   ag3Icons();AG3.ok=true;AG3.st=2}catch(e){AG3.st=-1;try{bug('ag3',String((e&&e.message)||e).slice(0,140))}catch(_){}}},undefined,e=>{AG3.st=-1;try{bug('ag3_glb',String(e&&e.message||e).slice(0,120))}catch(_){}})
+ }).catch(e=>{AG3.st=-1;try{bug('ag3_js',String((e&&e.message)||e).slice(0,140))}catch(_){}})}
+/* the eyes: lids, tilt, size, gaze, blink; one eye on the left of the screen, one on the right */
+function ag3Eyes(dt,gx,gy,bl){const A3=AG3,F=AG3F[A3.face]||AG3F.neutral,E=A3.EF,k=Math.min(1,dt*10);
+ for(const n of ['w','h','t','tt','b','hp','s','as'])E[n]+=((F[n]||0)-E[n])*k;E.gx+=((F.gx||0)+gx-E.gx)*k;E.gy+=((F.gy||0)+gy-E.gy)*k;
+ const x=A3.EG,W=A3.EC.width,H=A3.EC.height;x.clearRect(0,0,W,H);
+ for(const s of [-1,1]){const cx=W/2+s*W*.245+E.gx*W*.25,cy=H/2+E.gy*H*.5,ew=E.w*W*.5*E.s,eh=E.h*H*E.s*bl,r=Math.min(ew,eh)/2,tl=(E.t+(s<0?E.as:0));
+  x.save();x.translate(cx,cy);x.shadowColor='rgba(90,216,255,.9)';x.shadowBlur=26;x.fillStyle='#bff1ff';x.beginPath();if(x.roundRect)x.roundRect(-ew/2,-eh/2,ew,Math.max(2,eh),Math.max(1,r));else x.rect(-ew/2,-eh/2,ew,Math.max(2,eh));x.fill();
+  x.shadowBlur=0;x.globalCompositeOperation='destination-out';const ti=E.tt*eh*.5*s;
+  if(tl>.01){x.beginPath();x.moveTo(-ew,-eh);x.lineTo(ew,-eh);x.lineTo(ew,-eh/2+tl*eh+ti);x.lineTo(-ew,-eh/2+tl*eh-ti);x.fill()}
+  if(E.b>.01){x.beginPath();x.rect(-ew,eh/2-E.b*eh,ew*2,eh);x.fill()}
+  if(E.hp>.01){x.beginPath();x.ellipse(0,eh*(.95-.7*E.hp),ew*.56,eh*.62,0,0,7);x.fill()}
+  x.restore();x.globalCompositeOperation='source-over'}
+ x.globalCompositeOperation='source-atop';x.fillStyle='rgba(30,140,220,.35)';for(let y=0;y<H;y+=6)x.fillRect(0,y,W,2);x.globalCompositeOperation='source-over';A3.ET.needsUpdate=true}
+/* one leg reaches a point (CCD from the model's rest pose every picture, so the knees stay up) */
+function ag3Reach(L,Tg){const A3=AG3,a=A3.v1,b=A3.v2,j=A3.v3,q=A3.q1,p=A3.q2,pi=A3.q3;for(const bn of L.ch)bn.quaternion.copy(A3.REST[bn.name]);L.ch[0].updateMatrixWorld(true);
+ for(let it=0;it<8;it++){for(let i=L.ch.length-1;i>=0;i--){const bn=L.ch[i];bn.getWorldPosition(j);L.an.localToWorld(a.copy(L.tip));a.sub(j).normalize();b.copy(Tg).sub(j).normalize();q.setFromUnitVectors(a,b);
+   bn.parent.getWorldQuaternion(p);pi.copy(p).invert();bn.quaternion.premultiply(p).premultiply(q).premultiply(pi);bn.updateMatrixWorld(true)}
+  if(L.an.localToWorld(a.copy(L.tip)).distanceTo(Tg)<.5)break}}
+function ag3Size(){const A3=AG3,ex=$('edx');if(!ex)return false;const r=ex.getBoundingClientRect(),dp=Math.min(1.5,window.devicePixelRatio||1),w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return false;
+ if(A3.w!==w||A3.h!==h||A3.dp!==dp){A3.w=w;A3.h=h;A3.dp=dp;A3.R.setPixelRatio(dp);A3.R.setSize(w,h,false);const c=A3.cam;c.left=0;c.right=w;c.top=0;c.bottom=-h;c.updateProjectionMatrix()}return true}
+/* screen y of a world point */
+function ag3SY(y,z){return z*AG3SN-y*AG3CS}
+function ag3Draw(x,now){const A=AGS,A3=AG3,T=A3.T,B=A3.B,S=A.S,s=AG3U*S;if(!A3.cv.parentNode)$('edx').appendChild(A3.cv);if(!ag3Size())return false;A3.cv.style.display='block';
+ const dt=Math.min(.05,Math.max(.001,(now-(A3.pt||now-16))/1000));A3.pt=now;
+ let lt=0;if(!A.air)A.legs.forEach(l=>{if(l.lift>0&&!l.press)lt+=l.lift});const Bz=(20-lt*.6-A.dip)*S+A.jz;A.B={x:A.x,y:A.y,z:Bz};
+ const c=agP(A.x,A.y,Bz);A.K=A.K||.38*S;A.uc={ox:c.x,oy:c.y+37*A.K};
+ const rz=A.y/AG3SN,ry=A.jz/AG3CS;A3.P.position.set(A.x,ry,rz);A3.P.scale.setScalar(s);
+ B.Body.position.y=.91-(lt*.6+A.dip)/(AG3U*AG3CS);const rv=(A.vx-A.gvx);B.Body.rotation.z=Math.max(-.15,Math.min(.15,-rv/900));
+ B.Head.rotation.set(-(A.ly||0)*.12+(A.eye==='d'?.12:A.eye==='u'||A.eye==='t'?-.1:0),(A.lx||0)*.35,0);
+ /* feelings: the brain's eye words become the screen eyes */
+ const e=A.eye;A3.face=A.arm?'determined':e==='h'?'happy':e==='t'?'think':e==='d'?'focus':e==='u'?'surprise':e==='s'?'sad':(A.label&&!A.dots?'focus':'neutral');
+ ag3Eyes(dt,(A.lx||0)*.5,(A.ly||0)*.4+(e==='d'?.25:0),e==='h'?1:Math.max(.06,agBlink(now)));
+ const th=e==='t';B.Antenna.rotation.z=Math.sin(now/1000*(th?5:2.1))*(th?.12:.06)-rv/2500;A3.ANT.scale.setScalar(.3+(th?.18+Math.sin(now/110)*.12:Math.sin(now/500)*.03));A3.ANT.material.opacity=th?.75+Math.sin(now/110)*.25:.7;
+ /* pincers: the right one (on the screen's left) holds the cut, the left one waves */
+ B.Pincer_R.quaternion.copy(A3.REST.Pincer_R).multiply(A3.q1.setFromAxisAngle(A3.ax,A.arm?-.9-(A.sr||0)*.4:-.05*Math.sin(now/600)));
+ B.Claw_R.quaternion.copy(A3.REST.Claw_R).multiply(A3.q1.setFromAxisAngle(A3.ax,A.arm?(1-(A.sc==null?1:A.sc))*.5:0));
+ B.Pincer_L.quaternion.copy(A3.REST.Pincer_L).multiply(A3.q1.setFromAxisAngle(A3.ax,A.wave?-.8+Math.sin(now/110)*.35:.05*Math.sin(now/700)));
+ A3.P.updateMatrixWorld(true);
+ /* legs: brain leg i -> model leg (0-3 = L1-L4 on the screen's right, 4-7 = R1-R4); depth taken from the brain's offsets, a pressing foot goes exactly to its point */
+ for(let i=0;i<8;i++){const l=A.legs[i],L=A3.LG[i];let X,Y,Z;
+  if(A.air){const h=L.home;X=A.x+h.x*.8*s;Y=ry+.45*s;Z=rz+h.z*.8*s}
+  else if(l.press){Y=l.lift*11*S/AG3CS;X=l.f.x;Z=(l.f.y+Y*AG3CS)/AG3SN}
+  else{Y=l.lift*9*S/AG3CS;X=A.x+(l.f.x-A.x)*1.1;Z=rz+(l.f.y-A.y)*1.14}
+  ag3Reach(L,new T.Vector3(X,Y,Z))}
+ A3.key.target.position.set(A.x,0,rz);A3.key.position.set(A.x-150,450,rz+330);A3.key.target.updateMatrixWorld();
+ A3.R.render(A3.S,A3.cam);
+ A.hx=A.x;A.hy=ag3SY(ry+1.92*s,rz);A.htop=ag3SY(ry+2.8*s,rz);return true}
+/* the head as the button / chat icon: rendered once from the 3D model (neutral and thinking) */
+function ag3Icons(){const A3=AG3,T=A3.T,R=A3.R,P=A3.P,B=A3.B;P.position.set(0,0,0);P.scale.setScalar(1);P.updateMatrixWorld(true);
+ const hp=B.Head.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,.42,0)),cam=new T.PerspectiveCamera(22,1,.1,50);cam.position.copy(hp).add(new T.Vector3(.25,.2,4.4));cam.lookAt(hp);
+ R.setPixelRatio(1);R.setSize(192,192,false);const out={};
+ for(const f of ['neutral','think']){A3.face=f;Object.assign(A3.EF,AG3F[f]);A3.EF.gx=AG3F[f].gx||0;A3.EF.gy=AG3F[f].gy||0;ag3Eyes(0,0,0,1);A3.ANT.scale.setScalar(f==='think'?.5:.3);
+  A3.key.target.position.copy(hp);A3.key.position.copy(hp).add(new T.Vector3(-3,6,5));A3.key.target.updateMatrixWorld();
+  R.render(A3.S,cam);const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.drawImage(A3.cv,0,0);
+  const m=g.createRadialGradient(96,84,60,96,84,96);m.addColorStop(0,'#000');m.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,192,192);out[f]=c}
+ A3.icN=out.neutral;A3.icT=out.think;A3.w=0;A3.face='neutral'}
 /* ---- v101: sounds, light effects, shattering (approved design: lab/helper-preview.html) ---- */
 var AGSOUND=true,AGLST=0,AGA=null;
 function agAud(){if(!AGSOUND||!AG.user)return null;try{if(!AGA)AGA=new(window.AudioContext||window.webkitAudioContext)();if(AGA.state==='suspended')AGA.resume();return AGA}catch(_){return null}}
@@ -4571,7 +4673,7 @@ function agLayer(){const ex=$('edx');if(!ex)return null;let cv_=$('agcv');if(!cv
  const R=ex.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.round(R.width*dp),H_=Math.round(R.height*dp);
  if(cv_.width!==W_||cv_.height!==H_){cv_.width=W_;cv_.height=H_}const x=cv_.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x:x,w:R.width,h:R.height,R:R}}
 /* one picture of the layer: the robot moves its legs here (one loop runs while the assistant works) */
-function agPaint(now){const G=agLayer();if(!G)return;const x=G.x;x.clearRect(0,0,G.w,G.h);if(!AGS)return;const A=AGS,dt=Math.min(.05,Math.max(.001,(now-(A.pt||now-16))/1000));A.pt=now;
+function agPaint(now){const G=agLayer();if(!G)return;const x=G.x;x.clearRect(0,0,G.w,G.h);if(!AGS){if(AG3.cv)AG3.cv.style.display='none';return}const A=AGS,dt=Math.min(.05,Math.max(.001,(now-(A.pt||now-16))/1000));A.pt=now;
  const ivx=(A.x-A.px)/dt,ivy=(A.y-A.py)/dt;A.vx=A.vx*.75+ivx*.25;A.vy=A.vy*.75+ivy*.25;A.px=A.x;A.py=A.y;const iw=agAD(A.th-A.pth)/dt;A.w=A.w*.7+iw*.3;A.pth=A.th;
  if(A.eye==='n'){const rv=Math.hypot(A.vx-A.gvx,A.vy);let tx=0,ty=0;if(rv>8){tx=(A.vx-A.gvx)/rv;ty=A.vy/rv}else if(Math.abs(A.w)>.25){tx=Math.cos(A.th);ty=Math.sin(A.th)}A.lx+=(tx-A.lx)*.12;A.ly+=(ty-A.ly)*.12}
  agGait(now,dt);
@@ -4869,7 +4971,7 @@ async function agRun(plan){if(AG.busy||!EDON)return{done:0,note:[]};AG.busy=true
  try{let got=false;const pr=Promise.resolve(typeof plan==='function'?plan():plan).then(x=>{P=x},()=>{P=null}).then(()=>{got=true});
   await agToTL();if(!got){AGS.label='Thinking';AGS.dots=true;AGS.eye='t';AGS.spd=12;while(!got)await new Promise(res=>requestAnimationFrame(()=>res()));AGS.label='';AGS.dots=false;AGS.eye='n';AGS.spd=0}
   if(P&&P.steps&&P.steps.length){msg.textContent='';snap=edSnapAg();R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));
-   for(const s of P.steps){if(!EDON)AG.fast=true;let ok=0;try{ok=await agStep(s,R)}catch(e){try{bug('agent_step',s.t+' '+String((e&&e.message)||e).slice(0,140))}catch(_){}}if(ok)done++;if(done>=3)AG.ts=.6}}}
+   for(const s of P.steps){if(!EDON)AG.fast=true;let ok=0;try{ok=await agStep(s,R)}catch(e){try{bug('agent_step',s.t+' '+String((e&&e.message)||e).slice(0,140))}catch(_){}}if(ok)done++;else if(AGS&&!AG.fast){AGS.eye='s';await agWait(650);if(AGS)AGS.eye='n'}if(done>=3)AG.ts=.6}}}
  finally{if(snap){try{edSet(R.W&&R.W.length?R.W:agW0())}catch(_){}try{edTL()}catch(_){}}if(AGS){AGS.label='';AGS.gh=null;AGS.car=null;AGS.beam=null;AGS.trOn=false;AGS.fx=null;agWaveOff();agRel()}
   try{if(EDON&&!AG.fast&&AGS){const b2=$('agb').getBoundingClientRect(),e2=ex.getBoundingClientRect();AGS.label='';if(done){AGS.eye='h';AGS.wave=1;await agWait(750);AGS.wave=0}AGS.eye='n';await agHop(b2.left+b2.width/2-e2.left,b2.top+b2.height/2-e2.top,460,Math.PI/2)}}catch(_){}
   AGS=null;agPaint(performance.now());$('agb').classList.remove('out');ex.classList.remove('agrun');AG.busy=false;AG.fast=false;AG.ts=1}
@@ -4893,14 +4995,15 @@ const AGCSS='#edx #agb{position:absolute;left:6px;bottom:8px;width:50px;height:5
  '#edx #agr{display:flex;gap:6px;align-items:flex-end;padding:8px;border-top:1px solid #2a2e34}'+
  '#edx #agin{flex:1;resize:none;min-height:40px;max-height:84px;margin:0;padding:9px 12px;border-radius:20px;background:#15181c;border:1px solid #30343b;color:#e8ecf0;font:14px/1.35 system-ui,sans-serif;box-sizing:border-box}'+
  '#edx #ags{width:40px;height:40px;flex:none;margin:0;padding:0;border-radius:50%;background:#5ab4f0;border:0;color:#06233a;display:flex;align-items:center;justify-content:center}#edx #ags .eic{width:20px;height:20px}'+
- '#edx #agcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:96;background:transparent;border-radius:0;aspect-ratio:auto}#edx.agrun #agcv{pointer-events:auto}';
+ '#edx #agcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:96;background:transparent;border-radius:0;aspect-ratio:auto}#edx.agrun #agcv{pointer-events:auto}'+
+ '#edx #ag3{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:95;background:transparent;border-radius:0;aspect-ratio:auto}';
 function agInit(){if($('agb')||!$('eds'))return;const st=document.createElement('style');st.textContent=AGCSS;document.head.appendChild(st);
  const b=document.createElement('button');b.id='agb';b.type='button';b.setAttribute('aria-label','Assistant');b.innerHTML='<canvas width="96" height="96"></canvas>';$('eds').appendChild(b);
  b.onclick=()=>{AG.user=true;if(AG.busy){AG.fast=true;return}if($('agp').classList.contains('hide'))agOpen();else agClose()};
  const p=document.createElement('div');p.id='agp';p.className='hide';p.setAttribute('role','dialog');p.setAttribute('aria-label','Assistant');
  p.innerHTML='<div id="agh"><canvas width="56" height="56"></canvas><div><b>Assistant</b><small id="agl">Tell me what to change</small></div><button id="agx" type="button" aria-label="Close">'+edIco('x')+'</button></div>'+
   '<div id="agm" aria-live="polite"></div><div id="agr"><textarea id="agin" rows="1" dir="auto" maxlength="500" placeholder="Ask for any edit"></textarea><button id="ags" type="button" aria-label="Send">'+edIco('send')+'</button></div>';
- $('edx').appendChild(p);$('agx').onclick=agClose;agSoundBtn();$('ags').onclick=()=>agSend();
+ $('edx').appendChild(p);$('agx').onclick=agClose;agSoundBtn();setTimeout(()=>{try{ag3Load()}catch(_){}},1200);$('ags').onclick=()=>agSend();
  $('agin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();agSend()}});
  $('agin').addEventListener('input',()=>{const t=$('agin');t.style.height='auto';t.style.height=Math.min(84,t.scrollHeight)+'px'});
  requestAnimationFrame(agTick)}

@@ -13,6 +13,7 @@ website footer, for example:
 - Noto Emoji and Noto Animated Emoji by Google (Apache 2.0, CC BY 4.0)
 - Tabler Icons (MIT)
 - gl-transitions (MIT), see fx/LICENSE-gl-transitions.txt
+- three.js (MIT), see ag3/LICENSE-three.txt; the BeatSpider robot model was made for BeatReel
 - Effects partly adapted from PixiJS Filters, three.js and glfx.js (MIT),
   see fx/LICENSES-effects.txt
 - Audiowide font (SIL Open Font License), see journey/OFL-Audiowide.txt
