@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>BeatSpider 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#111315;color:#e8eaed;font:14px system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#pv{flex:1 1 auto;min-height:120px;margin:10px 12px 0;border-radius:10px;background:linear-gradient(160deg,#2a3340,#151a20 60%,#0d1014);position:relative;overflow:hidden}
+#pv:after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border-left:26px solid rgba(255,255,255,.18);border-top:16px solid transparent;border-bottom:16px solid transparent;transform:translate(-40%,-50%)}
+#bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;color:#9aa3ad;font-size:13px}
+#tl{position:relative;height:300px;flex:0 0 auto}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
+#ph{position:absolute;left:50%;top:22px;bottom:18px;width:2px;background:#ff3b3b;transform:translateX(-1px);pointer-events:none;opacity:.85}
+#tools{display:flex;gap:6px;padding:8px 10px 14px;overflow-x:auto}
+#tools div{flex:0 0 auto;min-width:64px;padding:10px 6px;border-radius:10px;background:#1c1f24;border:1px solid #30343b;text-align:center;font-size:12px;color:#c9d0d8;transition:background .15s}
+#tools div.hit{background:#5ab4f0;color:#06233a}
+#msg{position:absolute;left:0;right:0;top:8px;text-align:center;color:#8fcaf3;font-size:13px;pointer-events:none}
+#err{position:fixed;left:10px;right:10px;bottom:10px;color:#ff8080;font-size:12px}
+</style></head><body>
+<div id="app">
+ <div id="pv"><div id="msg"></div></div>
+ <div id="bar"><span>00:04 / 00:18</span><span>↶ ↷</span></div>
+ <div id="tl"><canvas id="cv"></canvas><div id="ph"></div></div>
+ <div id="tools"><div data-t="split">✂️ Split</div><div data-t="speed">⏩ Speed</div><div>🎨 Look</div><div>✨ Effects</div><div>🔊 Sound</div></div>
+</div>
+<div id="err"></div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from './addons/environments/RoomEnvironment.js';
+window.onerror=(m)=>{document.getElementById('err').textContent=m};
+const cv=document.getElementById('cv'),tl=document.getElementById('tl'),MSG=document.getElementById('msg');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.55;
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-4,9,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+Object.assign(key.shadow.camera,{left:-9,right:9,top:6,bottom:-6,near:1,far:30});key.shadow.radius=4;key.shadow.bias=-.0005;S.add(key,key.target);
+const rim=new THREE.DirectionalLight(0x8fcaf3,1.6);rim.position.set(5,4,-6);S.add(rim);
+const CAM=new THREE.PerspectiveCamera(24,1,.1,100);
+// ---- the clips strip (top of the slab = ground y 0) ----
+const CL=[[-13,-8.6],[-8.4,-3.2],[-3,1.8],[2,7.4],[7.6,13]],HUE=[[42,78,110],[110,70,50],[40,90,70],[150,110,40],[30,95,110]];
+function thumbs(w,h,top){const c=document.createElement('canvas');c.width=2048;c.height=top?256:160;const g=c.getContext('2d');g.fillStyle='#0d0f12';g.fillRect(0,0,c.width,c.height);
+ CL.forEach(([a,b],i)=>{const x0=(a+13)/26*c.width,x1=(b+13)/26*c.width,[r,gg,bb]=HUE[i];const gr=g.createLinearGradient(x0,0,x1,c.height);gr.addColorStop(0,`rgb(${r},${gg},${bb})`);gr.addColorStop(1,`rgb(${r*.4|0},${gg*.4|0},${bb*.5|0})`);
+  g.fillStyle=gr;g.beginPath();g.roundRect(x0,top?18:10,x1-x0,c.height-(top?36:20),12);g.fill();
+  for(let k=0;k<6;k++){g.fillStyle=`rgba(255,255,255,${.04+.05*Math.sin(i*3+k)})`;g.beginPath();g.ellipse(x0+(x1-x0)*(k+.5)/6,c.height*.55,18,30,0,0,7);g.fill()}
+  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=3;g.beginPath();g.roundRect(x0,top?18:10,x1-x0,c.height-(top?36:20),12);g.stroke()});
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const slabMat=[new THREE.MeshStandardMaterial({color:0x15181c}),new THREE.MeshStandardMaterial({color:0x15181c}),
+ new THREE.MeshStandardMaterial({map:thumbs(0,0,1),roughness:.8}),new THREE.MeshStandardMaterial({color:0x0d0f12}),
+ new THREE.MeshStandardMaterial({map:thumbs(),roughness:.75}),new THREE.MeshStandardMaterial({color:0x15181c})];
+const slab=new THREE.Mesh(new THREE.BoxGeometry(26,1.1,4.6),slabMat);slab.position.set(0,-.55,0);slab.receiveShadow=true;S.add(slab);
+const cutFx=new THREE.Mesh(new THREE.PlaneGeometry(.12,4.6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));cutFx.rotation.x=-Math.PI/2;cutFx.position.y=.01;S.add(cutFx);
+// ---- the robot ----
+const LEGS=['L1','L2','L3','L4','R1','R2','R3','R4'],GA=new Set(['L1','R2','L3','R4']);
+let BOT,B={},REST={},LG=[],eyeMat,antMat,ready=false;
+new GLTFLoader().load('BeatSpider.glb',g=>{
+ BOT=g.scene;S.add(BOT);
+ BOT.traverse(o=>{if(o.isBone){B[o.name]=o;REST[o.name]=o.quaternion.clone()}
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];
+   ms.forEach(m=>{if(/LED/i.test(m.name)){eyeMat=m;m.emissiveIntensity=1.6}})}});
+ BOT.updateMatrixWorld(true);
+ const sk=BOT.getObjectByProperty('type','SkinnedMesh'),geo=sk.geometry,P=geo.attributes.position,SI=geo.attributes.skinIndex,SW=geo.attributes.skinWeight,bones=sk.skeleton.bones;
+ const tip={};// lowest point of each foot, in the ankle's own space
+ for(let v=0;v<P.count;v++)for(let k=0;k<4;k++){if(SW.getComponent(v,k)<.5)continue;const bn=bones[SI.getComponent(v,k)].name;if(!/Ankle$/.test(bn))continue;
+  const y=P.getY(v);if(!tip[bn]||y<tip[bn].y)tip[bn]={y,v}}
+ for(const n of LEGS){const an='Leg_'+n+'_Ankle',bi=bones.findIndex(b=>b.name===an);
+  const p=new THREE.Vector3().fromBufferAttribute(P,tip[an].v).applyMatrix4(sk.skeleton.boneInverses[bi]);
+  const w=B[an].localToWorld(p.clone());
+  LG.push({n,ch:['Hip','Upper','Knee'].map(s=>B['Leg_'+n+'_'+s]),an:B[an],tip:p,home:new THREE.Vector3(w.x,0,w.z),pl:new THREE.Vector3(w.x,0,w.z),sw:null,grp:GA.has(n)?0:1})}
+ ready=true;fit();
+},undefined,e=>{document.getElementById('err').textContent='glb: '+e});
+// ---- IK: CCD from the rest pose every frame, so the knees stay up like in the model ----
+const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_j=new THREE.Vector3(),_q=new THREE.Quaternion(),_p=new THREE.Quaternion(),_pi=new THREE.Quaternion();
+function reach(L,T){for(const b of L.ch)b.quaternion.copy(REST[b.name]);L.ch[0].updateMatrixWorld(true);
+ for(let it=0;it<10;it++){for(let i=L.ch.length-1;i>=0;i--){const b=L.ch[i];b.getWorldPosition(_j);L.an.localToWorld(_a.copy(L.tip));
+   _a.sub(_j).normalize();_b.copy(T).sub(_j).normalize();_q.setFromUnitVectors(_a,_b);
+   b.parent.getWorldQuaternion(_p);_pi.copy(_p).invert();b.quaternion.premultiply(_p).premultiply(_q).premultiply(_pi);b.updateMatrixWorld(true)}
+  if(L.an.localToWorld(_a.copy(L.tip)).distanceTo(T)<.01)break}}
+// ---- what it does (a show that loops) ----
+let X=-2.6,V=0,goal=-2.6,act=0,T0=0,look=0,lookT=0,blinkT=1.5,pinch=0,ant=0,bob=0;
+const PLAN=[['wait',1.2],['say','يمشي إلى الخط الأحمر…'],['go',0],['say','يقص ✂️'],['press','split'],['cut',1.2],['say',''],['wait',.6],['go',2.6],['look',1],['wait',1.6],['say','يرجع ويضغط Speed ⏩'],['go',-1.2],['press','speed'],['wait',1],['say',''],['go',-2.6],['wait',1]];
+let pi=0,pt=0;
+function step(dt){const p=PLAN[pi];pt+=dt;let done=false;
+ if(p[0]==='wait')done=pt>=p[1];
+ else if(p[0]==='say'){MSG.textContent=p[1];done=true}
+ else if(p[0]==='go'){goal=p[1];done=Math.abs(X-goal)<.03&&LG.every(l=>!l.sw)}
+ else if(p[0]==='look'){look=p[1];lookT=1.2;done=true}
+ else if(p[0]==='press'){pinch=Math.min(1,pt/.35);if(pt>.35&&!p.hit){p.hit=1;const el=document.querySelector('#tools [data-t='+p[1]+']');el&&el.classList.add('hit');setTimeout(()=>el&&el.classList.remove('hit'),450)}
+  if(pt>.7){pinch=0;p.hit=0;done=true}}
+ else if(p[0]==='cut'){cutFx.position.x=X+.0;cutFx.material.opacity=Math.max(0,1-pt/p[1]);done=pt>=p[1]}
+ if(done){pi=(pi+1)%PLAN.length;pt=0}}
+function frame(dt,t){
+ step(dt);
+ const d=goal-X,vt=Math.sign(d)*Math.min(1.9,Math.abs(d)*2.5);V+=(vt-V)*Math.min(1,dt*6);if(Math.abs(d)<.02&&Math.abs(V)<.05)V=0;X+=V*dt;
+ const moving=Math.abs(V)>.05;bob+=dt*(moving?11:2);
+ BOT.position.set(X,0,0);
+ B.Body.position.y=.91+(moving?Math.sin(bob)*.025:Math.sin(bob)*.012);B.Body.rotation.z=-V*.025;
+ // head: looks where it walks, at the camera when still, blinks
+ lookT=Math.max(0,lookT-dt);const ly=lookT>0?Math.sin((1.2-lookT)*5)*.45:moving?Math.sign(V)*.35:0;
+ B.Head.rotation.y+=(ly-B.Head.rotation.y)*Math.min(1,dt*6);
+ blinkT-=dt;let bl=1;if(blinkT<0){bl=Math.abs(blinkT+.06)/.06;if(blinkT<-.12){blinkT=2+Math.random()*2.5;bl=1}}
+ B.Eye_L.scale.y=B.Eye_R.scale.y=Math.max(.08,bl);
+ // antenna sways, pulses while it 'thinks' (message shown)
+ B.Antenna.rotation.z=Math.sin(t*2.1)*.06-V*.05;if(eyeMat)eyeMat.emissiveIntensity=1.4+(MSG.textContent?Math.sin(t*6)*.4:0);
+ // pincers: the right one presses / cuts
+ const pr=REST.Pincer_R;B.Pincer_R.quaternion.copy(pr).multiply(_q.setFromAxisAngle(new THREE.Vector3(1,0,0),-pinch*.9));
+ B.Pincer_L.quaternion.copy(REST.Pincer_L).multiply(_q.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.sin(t*1.7)*.05));
+ BOT.updateMatrixWorld(true);
+ // legs: two groups of four take turns, like a real spider (L1 R2 L3 R4 / R1 L2 R3 L4); a group steps when its feet lag behind
+ const SW=moving?.2:.26,lead=V*(SW*1.45),tgt=l=>new THREE.Vector3(X+l.home.x+lead,0,l.home.z);
+ if(!LG.some(l=>l.sw)){const need=[0,0];for(const l of LG)need[l.grp]=Math.max(need[l.grp],l.pl.distanceTo(tgt(l)));
+  const g=need[0]>=need[1]?0:1;if(need[g]>(moving?.3:.05))for(const l of LG)if(l.grp===g)l.sw={t:0,f:l.pl.clone()}}
+ for(const l of LG){if(l.sw){l.sw.t+=dt/SW;const k=Math.min(1,l.sw.t),e=k*k*(3-2*k);l.pl.lerpVectors(l.sw.f,tgt(l),e);l.pl.y=Math.sin(Math.PI*k)*(moving?.42:.25);if(k>=1){l.pl.y=0;l.sw=null}}
+  reach(l,l.pl)}
+}
+function fit(){const w=tl.clientWidth,h=tl.clientHeight;R.setSize(w,h,false);CAM.aspect=w/h;// about 14 units across the screen
+ const dist=4.6/(Math.tan(THREE.MathUtils.degToRad(CAM.fov/2))*CAM.aspect);CAM.position.set(0,dist*.3,dist);CAM.lookAt(0,1.1,0);CAM.updateProjectionMatrix()}
+addEventListener('resize',fit);
+let last=performance.now(),tt=0;window.__step=(dt)=>{tt+=dt;frame(dt,tt);R.render(S,CAM)};
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(ready&&!window.__manual){tt+=dt;frame(dt,tt);R.render(S,CAM)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);window.__ready=()=>ready;window.__dbg=()=>LG.map(l=>{const e=l.an.localToWorld(l.tip.clone());return [l.n,+(l.pl.x-X-l.home.x).toFixed(2),+e.distanceTo(l.pl).toFixed(2),!!l.sw]});window.__X=()=>[X,V];
+</script></body></html>
