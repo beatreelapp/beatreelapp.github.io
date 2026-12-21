@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex"><title>Mask: line (preview)</title>
+<style>
+html,body{margin:0;height:100%;background:#111315;color:#e8eaed;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#9aa3ad}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 10px}
+#cv{display:block;max-width:100%;max-height:100%;border-radius:6px;background:#000;touch-action:none}
+#bar{display:flex;gap:10px;padding:12px 12px 6px;overflow-x:auto}
+.mb{flex:0 0 auto;width:70px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#9aa3ad;font-size:12px;background:none;border:0;padding:0}
+.mb i{width:62px;height:56px;border-radius:12px;background:#1c1f24;border:1px solid #30343b;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:#c9d0d8}
+.mb.on i{border:2px solid #e8eaed}.mb.soon{opacity:.45}
+#foot{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 18px}
+#inv{background:none;border:0;color:#c9d0d8;font-size:14px;display:flex;gap:6px;align-items:center;padding:8px 4px}
+#inv.on{color:#5ab4f0}
+#foot b{font-weight:600}
+#hint{position:absolute;left:0;right:0;top:44px;text-align:center;color:#8fcaf3;font-size:12px;pointer-events:none}
+</style></head><body>
+<div id="app">
+ <div id="top"><span>✕</span><span>Mask preview</span><span style="color:#5ab4f0">Line</span></div>
+ <div id="hint">1 finger: move · 2 fingers: turn · » : soft edge</div>
+ <div id="stage"><canvas id="cv"></canvas></div>
+ <div id="bar">
+  <button class="mb" id="mNone"><i>⦸</i>None</button>
+  <button class="mb on" id="mLine"><i>⎯</i>Line</button>
+  <button class="mb soon"><i>▤</i>Mirror</button>
+  <button class="mb soon"><i>◯</i>Circle</button>
+ </div>
+ <div id="foot"><button id="inv">⇋ Invert</button><b>Mask</b><span style="color:#5ab4f0;font-size:20px">✓</span></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+let W=0,H=0,DP=1;
+/* the two layers, drawn in code (moving, so it looks like video): bottom = the main clip, top = the layer with the mask */
+const B=document.createElement('canvas'),T=document.createElement('canvas'),bx=B.getContext('2d'),tx=T.getContext('2d');
+function drawLayers(t){const w=B.width,h=B.height;
+ let g=bx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1d4e89');g.addColorStop(1,'#0f2a45');bx.fillStyle=g;bx.fillRect(0,0,w,h);
+ bx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<9;i++)for(let j=0;j<16;j++){bx.beginPath();bx.roundRect(18+i*w/9.3,30+j*h/16.5,w/12,w/12,10);bx.fill()}
+ bx.fillStyle='rgba(255,255,255,.85)';bx.font='700 '+Math.round(w*.07)+'px system-ui';bx.textAlign='center';bx.fillText('BOTTOM CLIP',w/2,h*.93);
+ g=tx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#c06a2c');g.addColorStop(1,'#3b1410');tx.fillStyle=g;tx.fillRect(0,0,w,h);
+ for(let k=0;k<7;k++){const a=t/1400+k,r=w*(.12+.05*Math.sin(a*1.3+k));tx.fillStyle='hsla('+(20+k*9)+',90%,'+(55+10*Math.sin(a))+'%,.55)';tx.beginPath();tx.arc(w*(.5+.32*Math.sin(a*.7+k*2)),h*(.45+.3*Math.cos(a*.5+k)),r,0,7);tx.fill()}
+ tx.fillStyle='#fff';tx.font='800 '+Math.round(w*.09)+'px system-ui';tx.textAlign='center';tx.fillText('TOP LAYER',w/2,h*.12)}
+/* the mask: a line through C at angle A (degrees); the side 'after' the line shows; F = soft edge width (px); I = invert */
+const M={on:true,cx:.5,cy:.42,a:0,f:0,inv:false};
+function fit(){const st=document.getElementById('stage').getBoundingClientRect();DP=Math.min(2,devicePixelRatio||1);let h=st.height-6,w=h*9/16;if(w>st.width-6){w=st.width-6;h=w*16/9}
+ cv.style.width=w+'px';cv.style.height=h+'px';W=w;H=h;cv.width=Math.round(w*DP);cv.height=Math.round(h*DP);B.width=T.width=cv.width;B.height=T.height=cv.height}
+addEventListener('resize',fit);fit();
+const L=document.createElement('canvas'),lx=L.getContext('2d');
+function nrm(){const r=M.a*Math.PI/180;return{dx:Math.cos(r),dy:Math.sin(r),nx:-Math.sin(r),ny:Math.cos(r)}}
+let drag=null,showAng=0,showF=0;
+function frame(t){requestAnimationFrame(frame);drawLayers(t);const w=cv.width,h=cv.height;x.setTransform(1,0,0,1,0,0);x.drawImage(B,0,0);
+ if(!M.on){x.drawImage(T,0,0)}else{if(L.width!==w){L.width=w;L.height=h}lx.globalCompositeOperation='source-over';lx.clearRect(0,0,w,h);lx.drawImage(T,0,0);
+  const {nx,ny}=nrm(),cx=M.cx*w,cy=M.cy*h,f=Math.max(1,M.f*DP),g=lx.createLinearGradient(cx,cy,cx+nx*f,cy+ny*f);/* the soft edge goes from the yellow line to the second line */
+  g.addColorStop(0,M.inv?'rgba(0,0,0,1)':'rgba(0,0,0,0)');g.addColorStop(1,M.inv?'rgba(0,0,0,0)':'rgba(0,0,0,1)');lx.globalCompositeOperation='destination-in';lx.fillStyle=g;lx.fillRect(0,0,w,h);x.drawImage(L,0,0)}
+ if(!M.on)return;
+ /* the controls drawn over the picture, like CapCut: yellow line, small circle, » handle, second line while the edge is softened, angle */
+ x.setTransform(DP,0,0,DP,0,0);const {dx,dy,nx,ny}=nrm(),cx=M.cx*W,cy=M.cy*H,R=Math.hypot(W,H);
+ x.strokeStyle='#f2c21b';x.lineWidth=1.6;x.beginPath();x.moveTo(cx-dx*R,cy-dy*R);x.lineTo(cx+dx*R,cy+dy*R);x.stroke();
+ if(drag&&drag.k==='f'||showF>t){x.setLineDash([5,4]);x.beginPath();x.moveTo(cx+nx*M.f-dx*R,cy+ny*M.f-dy*R);x.lineTo(cx+nx*M.f+dx*R,cy+ny*M.f+dy*R);x.stroke();x.setLineDash([])}
+ x.beginPath();x.arc(cx,cy,6,0,7);x.lineWidth=2;x.stroke();
+ const hp=hand();x.fillStyle='#fff';x.beginPath();x.arc(hp.x,hp.y,13,0,7);x.fill();x.save();x.translate(hp.x,hp.y);x.rotate(Math.atan2(ny,nx));x.strokeStyle='#111';x.lineWidth=2;
+ for(const o of [-3,3]){x.beginPath();x.moveTo(o-3,-5);x.lineTo(o+2,0);x.lineTo(o-3,5);x.stroke()}x.restore();
+ if(showAng>t){x.fillStyle='rgba(255,255,255,.9)';x.font='600 15px system-ui';x.textAlign='center';x.fillText(Math.round(((M.a%360)+360)%360)+'°',cx,cy-22)}}
+function hand(){const {nx,ny}=nrm(),d=26+M.f;return{x:M.cx*W+nx*d,y:M.cy*H+ny*d}}
+requestAnimationFrame(frame);
+/* touch: » = soft edge; 1 finger anywhere = move the line; 2 fingers = turn it */
+const P=new Map();function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);P.set(e.pointerId,p);if(!M.on)return;
+ if(P.size===1){const h=hand();drag=Math.hypot(p.x-h.x,p.y-h.y)<24?{k:'f',f0:M.f}:{k:'m',p0:p,c0:{x:M.cx,y:M.cy}}}
+ else if(P.size===2){const [a,b]=[...P.values()];drag={k:'r',a0:Math.atan2(b.y-a.y,b.x-a.x),m0:M.a}}});
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=pos(e);P.set(e.pointerId,p);if(!drag)return;const now=performance.now();
+ if(drag.k==='m'&&P.size===1){M.cx=Math.max(-.2,Math.min(1.2,drag.c0.x+(p.x-drag.p0.x)/W));M.cy=Math.max(-.2,Math.min(1.2,drag.c0.y+(p.y-drag.p0.y)/H))}
+ else if(drag.k==='f'){const {nx,ny}=nrm();M.f=Math.max(0,Math.min(W*.8,(p.x-M.cx*W)*nx+(p.y-M.cy*H)*ny-26));showF=now+600}
+ else if(drag.k==='r'&&P.size===2){const [a,b]=[...P.values()],an=Math.atan2(b.y-a.y,b.x-a.x);M.a=drag.m0+(an-drag.a0)*180/Math.PI;showAng=now+900}});
+const up=e=>{P.delete(e.pointerId);if(P.size===0)drag=null;else if(P.size===1&&drag&&drag.k==='r'){const p=[...P.values()][0];drag={k:'m',p0:p,c0:{x:M.cx,y:M.cy}}}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+/* desktop: mouse wheel turns the line */
+cv.addEventListener('wheel',e=>{e.preventDefault();M.a+=e.deltaY>0?3:-3;showAng=performance.now()+900},{passive:false});
+document.getElementById('inv').onclick=()=>{M.inv=!M.inv;document.getElementById('inv').classList.toggle('on',M.inv)};
+document.getElementById('mNone').onclick=()=>{M.on=false;document.getElementById('mNone').classList.add('on');document.getElementById('mLine').classList.remove('on')};
+document.getElementById('mLine').onclick=()=>{M.on=true;document.getElementById('mLine').classList.add('on');document.getElementById('mNone').classList.remove('on')};
+window.__M=M;
+</script></body></html>
