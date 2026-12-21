@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>طروادة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111315;color:#e8eaed;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#111315ee;border-bottom:1px solid #23272d}
+header b{font-size:19px}header small{color:#8a9098}
+header button{margin-inline-start:auto;background:#1c1f24;border:1px solid #30343b;color:#e8eaed;border-radius:12px;padding:6px 12px;font-size:16px}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:#1c1f24;border:1px solid #30343b;border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;color:#a9b1bb;font-size:13px;margin:8px 0 4px}
+input{width:100%;background:#111315;border:1px solid #30343b;color:#e8eaed;border-radius:12px;padding:12px;font-size:16px;direction:ltr;text-align:left}
+input.n{direction:auto;text-align:start}
+.go{width:100%;margin-top:12px;background:#5ab4f0;color:#06233a;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:800}
+.go:disabled{opacity:.5}
+#msg{margin-top:8px;font-size:14px;min-height:20px}
+.red{color:#ff7b72}.ok{color:#7ee787}
+h3{margin:0 0 6px;font-size:17px}
+.meta{color:#a9b1bb;font-size:13px;word-break:break-word}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.steps span{font-size:12px;padding:4px 9px;border-radius:12px;background:#111315;border:1px solid #30343b;color:#8a9098}
+.steps span.d{color:#7ee787;border-color:#2c5a36}.steps span.w{color:#5ab4f0;border-color:#2f86c2}
+details{margin-top:8px}summary{cursor:pointer;color:#5ab4f0;font-weight:700}
+.ln{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #23272d;font-size:14px}
+.ln i{font-style:normal;color:#5ab4f0;min-width:48px;direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.ln span{direction:auto;flex:1;word-break:break-word}
+.tag{display:inline-block;background:#111315;border:1px solid #30343b;border-radius:10px;padding:2px 8px;margin:2px;font-size:12px;direction:ltr}
+dialog{background:#1c1f24;color:#e8eaed;border:1px solid #30343b;border-radius:16px;max-width:92vw}
+dialog button{background:#5ab4f0;color:#06233a;border:0;border-radius:10px;padding:10px 16px;font-weight:700}
+</style>
+</head>
+<body>
+<header><b>🐴 طروادة</b><small>رابط توتوريال ← وصفة</small><button id="key" title="مفتاح GitHub">🔑</button></header>
+<main>
+ <div class="card">
+  <label>رابط التوتوريال من TikTok</label>
+  <input id="url" type="url" inputmode="url" placeholder="https://vm.tiktok.com/...">
+  <label>اسم الترند</label>
+  <input id="name" class="n" placeholder="مثلًا Lucia">
+  <button class="go" id="send">أرسل إلى طروادة</button>
+  <div id="msg"></div>
+ </div>
+ <div id="list"></div>
+</main>
+<dialog id="kd"><form method="dialog">
+ <p>نفس مفتاح GitHub الذي تستعمله في شات روبن. يُحفظ في هذا الهاتف فقط.</p>
+ <input id="kv" type="password" autocomplete="off" placeholder="github_pat_...">
+ <p style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" style="background:#30343b;color:#e8eaed">إلغاء</button><button id="ks" value="ok">حفظ</button></p>
+</form></dialog>
+<script>
+/* Troie page (Dec 21 2026): posts {"kind":"troie-request",...} in the issue 'Troie · recettes' of beatreelapp/---- (same GitHub key as the
+   Robin chat page, same origin); the workflow troie-chat.yml answers with one comment {"kind":"troie-result",...} that it updates while it works. */
+const $=id=>document.getElementById(id),REPO='beatreelapp/----',API='https://api.github.com/repos/'+REPO,TK='robin-chat-github-token',ISK='troie-issue',TITLE='Troie · recettes';
+const STEP={received:'وصل الطلب',download:'تحميل الفيديو',gate:'فحص شاشة CapCut',voice:'سماع الشرح',screen:'قراءة الشاشة',done:'الوصفة جاهزة'},ORDER=['received','download','gate','voice','screen','done'];
+function tell(t,cls){$('msg').textContent=t||'';$('msg').className=cls||''}
+async function gh(path,method='GET',data){const tok=localStorage.getItem(TK);if(!tok){$('kd').showModal();throw Error('ضع مفتاح GitHub أولًا (زر 🔑). لم يُرسل شيء.')}
+ let r;try{r=await fetch(API+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:'Bearer '+tok},body:data?JSON.stringify(data):undefined})}
+ catch(_){throw Error('لا يوجد اتصال بالإنترنت أو GitHub لا يرد.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(r.status===401?'المفتاح غير صالح أو انتهت صلاحيته (زر 🔑).':'GitHub رفض الطلب ('+r.status+'): '+(j.message||''));return j}
+async function issue(){let n=+localStorage.getItem(ISK)||0;if(n)return n;
+ const all=await gh('/issues?state=all&per_page=100');const f=all.find(i=>i.title===TITLE&&!i.pull_request);
+ n=f?f.number:(await gh('/issues','POST',{title:TITLE,body:'Troie requests and recipes (private page: beatreelapp.github.io/troie).'})).number;localStorage.setItem(ISK,n);return n}
+async function comments(n){const out=[];for(let p=1;;p++){const b=await gh('/issues/'+n+'/comments?per_page=100&page='+p);out.push(...b);if(b.length<100)return out}}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN=n=>n==null?'—':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
+const ts=t=>{t=+t||0;return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+function card(rq,rs){const st=rs?rs.status:'sent',cur=rs?ORDER.indexOf(rs.step):-1;
+ let h='<div class="card"><h3>'+esc(rq.name||'ترند')+'</h3><div class="meta" dir="ltr">'+esc(rq.url)+'</div><div class="meta">'+new Date(rq.id).toLocaleString('ar')+'</div>';
+ h+='<div class="steps">'+ORDER.map((k,i)=>'<span class="'+(st==='done'||i<cur?'d':i===cur&&st==='working'?'w':'')+'">'+(st==='done'||i<cur?'✅ ':i===cur&&st==='working'?'⏳ ':'')+STEP[k]+'</span>').join('')+'</div>';
+ if(!rs)h+='<div class="meta">⏳ أُرسل الطلب، ينتظر أن يبدأ طروادة (حتى دقيقة).</div>';
+ if(rs&&st==='failed')h+='<div class="red">🔴 '+esc(rs.reason||'فشل')+'</div>';
+ if(rs&&rs.meta){const m=rs.meta;h+='<div class="meta">👤 @'+esc(m.author)+' · 🎵 '+esc((m.music||{}).title)+' — '+esc((m.music||{}).author)+' · 👁 '+fmtN(m.views)+' · ❤️ '+fmtN(m.likes)+'</div>';
+  if(m.hashtags&&m.hashtags.length)h+='<div>'+m.hashtags.map(t=>'<span class="tag">#'+esc(t)+'</span>').join('')+'</div>'}
+ if(rs&&rs.gate)h+='<div class="'+(rs.gate.with_capcut>=2?'ok':'red')+'" style="margin-top:6px">'+(rs.gate.with_capcut>=2?'✅':'🔴')+' شاشة CapCut في '+rs.gate.with_capcut+' من '+rs.gate.frames+' لقطات'+(rs.gate.words&&rs.gate.words.length?' <span class="meta" dir="ltr">('+esc(rs.gate.words.join(', '))+')</span>':'')+'</div>';
+ if(rs&&rs.voice&&rs.voice.length)h+='<details'+(st==='done'?' open':'')+'><summary>🗣️ ما قاله في الشرح ('+rs.voice.length+')</summary>'+rs.voice.map(v=>'<div class="ln"><i>'+ts(v.t)+'</i><span>'+esc(v.text)+'</span></div>').join('')+'</details>';
+ if(rs&&rs.screen&&rs.screen.length)h+='<details><summary>📱 ما ظهر على شاشة CapCut ('+rs.screen.length+')</summary>'+rs.screen.map(v=>'<div class="ln"><i>'+ts(v.t)+'</i><span dir="ltr">'+esc(v.text)+'</span></div>').join('')+'</details>';
+ if(rs&&rs.numbers&&rs.numbers.length)h+='<details><summary>🔢 الأرقام ('+rs.numbers.length+')</summary>'+rs.numbers.map(v=>'<span class="tag">'+ts(v.t)+' · '+esc(v.n)+'</span>').join('')+'</details>';
+ return h+'</div>'}
+let working=false;
+async function refresh(){const n=await issue(),cs=await comments(n),rq=[],rs={};
+ for(const c of cs){let j=null;try{j=JSON.parse(c.body)}catch(_){continue}if(!j||j.id==null)continue;if(j.kind==='troie-request')rq.push(j);else if(j.kind==='troie-result')rs[j.id]=j}
+ rq.sort((a,b)=>b.id-a.id);working=rq.some(r=>!rs[r.id]||rs[r.id].status==='working');
+ $('list').innerHTML=rq.length?rq.map(r=>card(r,rs[r.id])).join(''):'<div class="meta" style="text-align:center">لا توجد طلبات بعد.</div>'}
+$('send').onclick=async()=>{const url=$('url').value.trim(),name=$('name').value.trim();
+ if(!/^https?:\/\/([a-z]+\.)?tiktok\.com\//i.test(url)){tell('🔴 الصق رابط TikTok صحيحًا.','red');return}
+ if(!name){tell('🔴 اكتب اسم الترند.','red');return}
+ $('send').disabled=true;tell('⏳ يرسل...');
+ try{const n=await issue();await gh('/issues/'+n+'/comments','POST',{body:JSON.stringify({kind:'troie-request',id:Date.now(),url,name})});
+  tell('✅ وصل الطلب. طروادة يعمل الآن (حوالي 6 دقائق). يمكنك إغلاق الصفحة والعودة لاحقًا.','ok');$('url').value='';$('name').value='';await refresh()}
+ catch(e){tell('🔴 '+e.message,'red')}finally{$('send').disabled=false}};
+$('key').onclick=()=>{$('kv').value='';$('kd').showModal()};
+$('kd').addEventListener('close',()=>{if($('kd').returnValue==='ok'&&$('kv').value.trim()){localStorage.setItem(TK,$('kv').value.trim());tell('✅ حُفظ المفتاح في هذا الهاتف.','ok');refresh().catch(e=>tell('🔴 '+e.message,'red'))}});
+refresh().catch(e=>tell('🔴 '+e.message,'red'));
+let tick=0;setInterval(()=>{tick++;if(document.hidden)return;if(working||tick%10===0)refresh().catch(()=>{})},3000);
+</script>
+</body>
+</html>
