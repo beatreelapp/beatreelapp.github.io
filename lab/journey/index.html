@@ -29,35 +29,41 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;font
 <a id="dl" href="https://github.com/beatreelapp/beatreelapp.github.io/releases/download/apk/BeatReel-app.apk">Download</a>
 <div class="seo"><h1>BeatReel — free video editor on your phone</h1><h2>Timeline</h2><p>A real timeline: cut, move, copy, layers.</p><h2>Split</h2><h2>Speed curves</h2><p>Hero, Montage, Bullet, Jump cut, Flash in, Flash out, or your own beats.</p><h2>Keyframes</h2><h2>Flash</h2><h2>Feel the beat</h2><h2>Effects</h2><p>116 effects and 479 transitions.</p><h2>Captions</h2><h2>Auto split</h2><h2>Export</h2><p>Up to 4K, free, no watermark.</p></div>
 <script>
-/* BeatReel journey (Dec 20 2026): ChatGPT's 1080x1920 journey, one WebP per frame (30 per second).
-   The picture follows the finger only (like ChatGPT's version): no glide, no settling, no blending. The pictures are downloaded in order and
-   decoded around the finger; until the picture under the finger is ready the last one stays (never a wrong picture). */
+/* BeatReel journey (Dec 21 2026): ChatGPT's 1080x1920 flight, one WebP per frame (30 per second), full quality.
+   The finger sets where the journey goes; the picture follows it like a video: frame after frame when the finger is slow, bigger steps when it is
+   fast, and it reaches the finger within about 0.15 s (no glide after release, no settling, no blending, never a wrong picture).
+   Pictures are downloaded in order (8 at a time); the journey never goes past the last downloaded picture, it waits for it. */
 const N=870,FW=1080,FH=1920,PER=200;
-const CH=[0,42,78,168,263,298,398,461,600,691,780],CITY=298,END=782;
+const CH=[0,45,75,185,262,300,400,465,615,695,770],CITY=297,END=778;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false}),bg=document.getElementById('bg'),bx=bg.getContext('2d',{alpha:false}),
  lg=document.getElementById('logo'),lx=lg.getContext('2d'),dl=document.getElementById('dl');
 const url=i=>'f/'+String(i).padStart(3,'0')+'.webp';
-let pos=0,want=0,drag=null,R={x:0,y:0,w:0,h:0},dpr=1,lastCh=0,shown=-1,dirty=true,dir=1;
-const blobs=new Map(),asked=new Set(),bmp=new Map(),dec=new Set();let inflight=0,next=0;
-function get(i){if(i<0||i>=N||blobs.has(i)||asked.has(i))return false;asked.add(i);inflight++;
- fetch(url(i)).then(r=>r.ok?r.blob():null).then(b=>{if(b)blobs.set(i,b)}).catch(()=>{}).finally(()=>{asked.delete(i);inflight--;pump()});return true}
-function pump(){const p=want;
- for(let k=1;k<=40&&inflight<6;k++)get(p+dir*k);        // the pictures where the finger is going first
- while(inflight<6&&next<N){if(!blobs.has(next))get(next);next++}   // then all the others, in order
- decode()}
-function decode(){const p=want;
- for(let k=0,o=[0,1,2,3,-1,4,5,-2,6,7,8,-3];k<o.length&&dec.size<4;k++){const i=p+dir*o[k];if(i<0||i>=N||bmp.has(i)||dec.has(i)||!blobs.has(i))continue;dec.add(i);
-  createImageBitmap(blobs.get(i)).then(b=>{dec.delete(i);if(Math.abs(i-want)>16){b.close();return}bmp.set(i,b);step()}).catch(()=>dec.delete(i))}
- for(const [k,b] of bmp)if(Math.abs(k-want)>16&&k!==pos){b.close();bmp.delete(k)}}
-/* show the picture under the finger as soon as it is ready (until then the last one stays: never a wrong picture) */
-function step(){if(want!==pos&&bmp.has(want)){pos=want;dirty=true}}
+let tgt=0,disp=0,drag=null,R={x:0,y:0,w:0,h:0},dpr=1,lastCh=0,shown=-1,dirty=true,dir=1,holdT=0;
+const have=new Set(),blobs=new Map(),asking=new Set(),bmp=new Map(),dec=new Set();let L=-1,nextDl=0;
+function fetchBlob(i){if(i<0||i>=N||blobs.has(i)||asking.has(i))return;asking.add(i);
+ fetch(url(i)).then(r=>r.ok?r.blob():null).then(b=>{if(b){blobs.set(i,b);have.add(i);while(have.has(L+1))L++}}).catch(()=>{}).finally(()=>{asking.delete(i)})}
+function download(){while(asking.size<8&&nextDl<N){if(!have.has(nextDl))fetchBlob(nextDl);nextDl++}
+ for(const k of blobs.keys())if(k<disp-60||k>disp+140){if(Math.abs(k-tgt)>40)blobs.delete(k)}}
+function decodeOne(i){if(i<0||i>=N||bmp.has(i)||dec.has(i)||dec.size>=8)return;if(!blobs.has(i)){if(have.has(i))fetchBlob(i);return}dec.add(i);
+ createImageBitmap(blobs.get(i)).then(b=>{dec.delete(i);bmp.set(i,b)}).catch(()=>dec.delete(i))}
+function decode(){const t=Math.round(tgt),d=t>=disp?1:-1,g=Math.abs(t-disp);decodeOne(t);
+ if(g>14){const st=Math.ceil(g/10);for(let k=1;k<=6;k++)decodeOne(disp+d*k*st)}   // far from the finger: frames spread on the way, to catch up fast
+ for(let k=1;k<=14;k++)decodeOne(disp+d*k);              // the frames on the way to the finger
+ for(let k=1;k<=4;k++){decodeOne(t+dir*k);decodeOne(disp-d*k)}
+ for(const [k,b] of bmp){const keep=(k>=Math.min(disp,t)-8&&k<=Math.max(disp,t)+20);if(!keep&&k!==disp){b.close();bmp.delete(k)}}}
+/* one step toward the finger per screen refresh */
+function advance(now){const t=Math.round(tgt),gap=t-disp;if(!gap){holdT=0;return}
+ const d=Math.sign(gap),want=disp+d*Math.min(Math.abs(gap),Math.max(1,Math.ceil(Math.abs(gap)*.35)));
+ let best=-1;for(let k=disp+d;d>0?k<=want:k>=want;k+=d)if(bmp.has(k))best=k;
+ if(best<0&&holdT&&now-holdT>120){for(let k=want+d;d>0?k<=t:k>=t;k+=d)if(bmp.has(k)){best=k;break}}
+ if(best>=0){disp=best;dirty=true;holdT=0}else if(!holdT)holdT=now}
 function fit(){dpr=Math.min(2,devicePixelRatio||1);const W=innerWidth,H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const s=Math.min(W/FW,H/FH);R={w:FW*s,h:FH*s};R.x=(W-R.w)/2;R.y=(H-R.h)/2;
  const lh=Math.max(34,Math.min(58,R.y>40?R.y*.62:R.w*.11));lg.style.width=Math.round(lh*4.1)+'px';lg.style.height=lh+'px';lg.width=Math.round(lh*4.1*dpr);lg.height=Math.round(lh*dpr);
  lg.style.top=(R.y>40?Math.max(6,(R.y-lh)/2):R.y+10)+'px';
  const bw=R.w*.4222,bh=R.h*.0625;Object.assign(dl.style,{left:(R.x+R.w*.5-bw/2)+'px',top:(R.y+R.h*.9026-bh/2)+'px',width:bw+'px',height:bh+'px',fontSize:(bh*.42)+'px'});dirty=true}
 addEventListener('resize',fit);fit();
-function paint(){if(!bmp.has(pos)||(!dirty&&shown===pos))return;dirty=false;shown=pos;const b=bmp.get(pos);
+function paint(){if(!bmp.has(disp)||(!dirty&&shown===disp))return;dirty=false;shown=disp;const b=bmp.get(disp);
  ctx.fillStyle='#05090f';ctx.fillRect(0,0,cv.width,cv.height);ctx.imageSmoothingQuality='high';ctx.drawImage(b,R.x*dpr,R.y*dpr,R.w*dpr,R.h*dpr);bx.drawImage(b,0,0,54,96)}
 /* the name, exactly like the app's start screen: glass Beat, R, six dancing bars, l, a shine every 3.4 s */
 const T0=performance.now();
@@ -76,24 +82,25 @@ function logo(now){
 const mu=new Audio('music.mp3');mu.preload='auto';try{mu.load()}catch(_){}let unlocked=false,mOn=false,fadeT=null;
 function unlock(){if(unlocked)return;unlocked=true;mu.volume=0;mu.play().then(()=>{if(!mOn)mu.pause()}).catch(()=>{unlocked=false})}
 function fade(to,ms,done){clearInterval(fadeT);const v0=mu.volume,t0=performance.now();fadeT=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/ms);mu.volume=Math.max(0,Math.min(1,v0+(to-v0)*q));if(q>=1){clearInterval(fadeT);if(done)done()}},30)}
-function music(){const w=pos>=CITY;if(w&&!mOn&&unlocked){mOn=true;const st=Math.min(28.5,Math.max(CITY/30,pos/30));if(mu.readyState>=1){try{mu.currentTime=st}catch(_){}}else mu.addEventListener('loadedmetadata',()=>{try{mu.currentTime=st}catch(_){}},{once:true});mu.play().catch(()=>{});fade(.85,700)}
+function music(){const w=disp>=CITY;if(w&&!mOn&&unlocked){mOn=true;const st=Math.min(28.5,Math.max(CITY/30,disp/30));if(mu.readyState>=1){try{mu.currentTime=st}catch(_){}}else mu.addEventListener('loadedmetadata',()=>{try{mu.currentTime=st}catch(_){}},{once:true});mu.play().catch(()=>{});fade(.85,700)}
  else if(!w&&mOn){mOn=false;fade(0,600,()=>{if(!mOn)mu.pause()})}
  if(mOn&&mu.currentTime>28.7){try{mu.currentTime=CITY/30}catch(_){}}}
-/* the finger */
-const clamp=v=>Math.max(0,Math.min(N-1,Math.round(v)));
-function setWant(v){const w=clamp(v);if(w!==want){dir=w>want?1:-1;want=w;pump();step()}}
-document.body.addEventListener('pointerdown',e=>{if(e.target===dl)return;drag={y:e.clientY,p:want};try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
-addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();setWant(drag.p+(drag.y-e.clientY)*PER/innerHeight)},{passive:false});
+/* the finger: it only sets the target; the journey never goes past the last downloaded picture */
+const clampT=v=>Math.max(0,Math.min(Math.max(0,L),N-1,v));
+function setT(v){const t=clampT(v);if(t!==tgt){dir=t>tgt?1:-1;tgt=t}}
+document.body.addEventListener('pointerdown',e=>{if(e.target===dl)return;drag={y:e.clientY,t:tgt};try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
+addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();setT(drag.t+(drag.y-e.clientY)*PER/innerHeight)},{passive:false});
 const up=()=>{if(!drag)return;drag=null;unlock()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
-addEventListener('wheel',e=>{e.preventDefault();setWant(want+e.deltaY*.25)},{passive:false});
-addEventListener('keydown',e=>{unlock();if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ')setWant(want+10);else if(e.key==='ArrowUp'||e.key==='PageUp')setWant(want-10)});
+addEventListener('wheel',e=>{e.preventDefault();setT(tgt+e.deltaY*.25)},{passive:false});
+addEventListener('keydown',e=>{unlock();if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ')setT(tgt+15);else if(e.key==='ArrowUp'||e.key==='PageUp')setT(tgt-15)});
 addEventListener('click',unlock);
-function loop(now){decode();step();let c=0;while(c<CH.length-1&&CH[c+1]<=pos)c++;if(c!==lastCh){lastCh=c;try{navigator.vibrate&&navigator.vibrate(9)}catch(_){}}
- dl.classList.toggle('on',pos>=END);paint();logo(now);music();requestAnimationFrame(loop)}
+function loop(now){download();decode();advance(now);
+ let c=0;while(c<CH.length-1&&CH[c+1]<=disp)c++;if(c!==lastCh){lastCh=c;try{navigator.vibrate&&navigator.vibrate(9)}catch(_){}}
+ dl.classList.toggle('on',disp>=END);paint();logo(now);music();requestAnimationFrame(loop)}
 document.fonts&&document.fonts.load('40px Audiowide');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mOn){mOn=false;mu.pause()}});
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))dl.href='https://beatreelapp.github.io/';
-pump();requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
