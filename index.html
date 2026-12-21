@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v157';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v158';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5300,8 +5300,23 @@ var MKC=null,MKG=null,MKA=0,MKF=0;
 EDIC['mask']='<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2z"/><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>';
 function mkOn(){return EDON&&SJ==10&&EDSUB==='mk'&&EDOSEL>=0&&!!OVL[EDOSEL]}
 function mkNew(){return{t:'line',cx:.5,cy:.5,a:0,f:0,inv:false}}
+/* v158: the mask is part of the layer's normal keyframes (no own button): each keyframe also keeps the line (m.mk=[cx,cy,a,f]);
+   between two keyframes the line moves with the keyframe's curve. Without keyframes the mask is fixed (v.mk). Shape and Invert are not keyframed. */
+function mkK(M){return[M.cx,M.cy,M.a,M.f||0]}
+function mkAt(v,st){const M=v.mk;if(!M||!M.t)return null;const arr=v.motion;if(!(arr&&arr.length&&arr.some(m=>m.mk)))return M;
+ const base=mkK(M),g=m=>m.mk||base,j=arr.findIndex(m=>m.t>st);let r;
+ if(j<=0)r=g(arr[j===0?0:arr.length-1]).slice();else{const a=arr[j-1],b=arr[j],u=Math.max(0,Math.min(1,(st-a.t)/((b.t-a.t)||1))),f=[u,1-(1-u)**3,u**3,u*u*(3-2*u),1-(1-u)**2,u*u][a.e||0],B=g(b);r=g(a).map((x,k)=>x+(B[k]-x)*f)}
+ return{t:M.t,inv:M.inv,cx:r[0],cy:r[1],a:r[2],f:r[3]}}
+/* the mask now (at the red line) */
+function mkNow(v){return mkAt(v,lySt(v,Math.min(edPos(),v.o1-.001)))}
+/* a change made with the fingers: fixed mask without keyframes; with keyframes it goes into the keyframe at the red line (added if none) */
+function mkPut(v,W){const M=v.mk;if(!(v.motion&&v.motion.length)){M.cx=W.cx;M.cy=W.cy;M.a=W.a;M.f=W.f;return}
+ const st=kState();if(!st||!st.ly)return;let m=st.i>=0?v.motion[st.i]:null;
+ if(!m){m={t:st.A.s,v:kVal(st),e:0};v.motion.push(m);v.motion.sort((x,y)=>x.t-y.t);MKNEW=1}
+ m.mk=mkK(W)}
+var MKNEW=0,MKW=null;
 /* the layer, masked: drawn alone on a canvas the size of the picture, the mask cuts it, then it goes on the picture */
-function mkDraw(v,src,w,h){const M=v.mk,cw=c.canvas.width,ch=c.canvas.height;if(!MKC)MKC=document.createElement('canvas');if(MKC.width!==cw||MKC.height!==ch){MKC.width=cw;MKC.height=ch}
+function mkDraw(v,src,w,h,M){M=M||v.mk;const cw=c.canvas.width,ch=c.canvas.height;if(!MKC)MKC=document.createElement('canvas');if(MKC.width!==cw||MKC.height!==ch){MKC.width=cw;MKC.height=ch}
  const o=MKC.getContext('2d'),T=c.getTransform();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.clearRect(0,0,cw,ch);o.setTransform(T);o.drawImage(src,-w/2,-h/2,w,h);
  const mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),f=Math.max(.5,(M.f||0)*w),g=o.createLinearGradient(mx,my,mx+nx*f,my+ny*f);
  g.addColorStop(0,M.inv?'#000':'rgba(0,0,0,0)');g.addColorStop(1,M.inv?'rgba(0,0,0,0)':'#000');o.globalCompositeOperation='destination-in';o.fillStyle=g;o.fillRect(-w*2,-h*2,w*4,h*4);o.globalCompositeOperation='source-over';
@@ -5309,7 +5324,7 @@ function mkDraw(v,src,w,h){const M=v.mk,cw=c.canvas.width,ch=c.canvas.height;if(
 /* canvas units per screen pixel (handles keep a finger size) */
 function mkPx(){const r=cv.getBoundingClientRect();return r.width?W/r.width:1}
 /* the yellow line, the small circle, the » handle, the second line while softening, the angle while turning (inside the layer's own turn) */
-function mkCtl(v,w,h){const M=v.mk;if(!M||!M.t)return;const s=mkPx(),mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),nx=-dy,ny=dx,R=Math.hypot(W,H)*2,now=performance.now();
+function mkCtl(v,w,h,M){M=M||v.mk;if(!M||!M.t)return;const s=mkPx(),mx=(M.cx-.5)*w,my=(M.cy-.5)*h,r=M.a*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),nx=-dy,ny=dx,R=Math.hypot(W,H)*2,now=performance.now();
  c.save();c.globalAlpha=1;c.shadowColor='transparent';c.setLineDash([]);c.strokeStyle='#f2c21b';c.lineWidth=1.8*s;c.beginPath();c.moveTo(mx-dx*R,my-dy*R);c.lineTo(mx+dx*R,my+dy*R);c.stroke();
  if(MKF>now){c.setLineDash([6*s,5*s]);const fw=(M.f||0)*w;c.beginPath();c.moveTo(mx+nx*fw-dx*R,my+ny*fw-dy*R);c.lineTo(mx+nx*fw+dx*R,my+ny*fw+dy*R);c.stroke();c.setLineDash([])}
  c.lineWidth=2*s;c.beginPath();c.arc(mx,my,6*s,0,7);c.stroke();
@@ -5319,30 +5334,31 @@ function mkCtl(v,w,h){const M=v.mk;if(!M||!M.t)return;const s=mkPx(),mx=(M.cx-.5
 /* a point of the picture in the layer's own space (its centre, turn and mirror undone) */
 function mkLoc(v,p){const o=edPos(),P=lyAt(v,lySt(v,o)),S=lyS(v),w=P.w,h=P.w/(S.ar||1),r=-(P.r||0)*Math.PI/180;let x=p[0]-P.x,y=p[1]-P.y;const lx=x*Math.cos(r)-y*Math.sin(r),ly=x*Math.sin(r)+y*Math.cos(r);return{x:v.fl?-lx:lx,y:ly,w:w,h:h}}
 const MKP=new Map();
-function mkDown(e,p){const v=OVL[EDOSEL];if(!v)return;if(!v.mk||!v.mk.t)return;au.pause();MKP.set(e.pointerId,p);const M=v.mk;
+function mkDown(e,p){const v=OVL[EDOSEL];if(!v)return;if(!v.mk||!v.mk.t)return;au.pause();MKP.set(e.pointerId,p);if(MKP.size===1){const E=mkNow(v)||v.mk;MKW={cx:E.cx,cy:E.cy,a:E.a,f:E.f||0};MKNEW=0}const M=MKW;
  if(MKP.size===1){const L=mkLoc(v,p),s=mkPx(),r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h,hd=26*s+(M.f||0)*L.w;
   MKG=Math.hypot(L.x-(mx+nx*hd),L.y-(my+ny*hd))<36*s?{k:'f'}:{k:'m',l0:L,c0:{x:M.cx,y:M.cy}}}
  else if(MKP.size===2){const[a,b]=[...MKP.values()];MKG={k:'r',an:Math.atan2(b[1]-a[1],b[0]-a[0]),acc:0,a0:M.a}}}
-function mkMove(e,p){if(!MKP.has(e.pointerId))return;MKP.set(e.pointerId,p);const v=OVL[EDOSEL];if(!v||!v.mk||!MKG)return;const M=v.mk,now=performance.now();
+function mkMove(e,p){if(!MKP.has(e.pointerId))return;MKP.set(e.pointerId,p);const v=OVL[EDOSEL];if(!v||!v.mk||!MKG||!MKW)return;const M=MKW,now=performance.now();
  if(MKG.k==='m'&&MKP.size===1){const L=mkLoc(v,p);M.cx=Math.max(-.6,Math.min(1.6,MKG.c0.x+(L.x-MKG.l0.x)/L.w));M.cy=Math.max(-.6,Math.min(1.6,MKG.c0.y+(L.y-MKG.l0.y)/L.h))}
  else if(MKG.k==='f'){const L=mkLoc(v,p),s=mkPx(),r=M.a*Math.PI/180,nx=-Math.sin(r),ny=Math.cos(r),mx=(M.cx-.5)*L.w,my=(M.cy-.5)*L.h;M.f=Math.max(0,Math.min(1,((L.x-mx)*nx+(L.y-my)*ny-26*s)/L.w));MKF=now+700;msg.textContent='Soft edge '+Math.round(M.f*100)}
- else if(MKG.k==='r'&&MKP.size===2){const[a,b]=[...MKP.values()],an=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=an-MKG.an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;MKG.an=an;MKG.acc+=d*180/Math.PI;M.a=Math.round((MKG.a0+MKG.acc)*10)/10;MKA=now+900}}
-function mkUp(e){MKP.delete(e.pointerId);if(!MKP.size)MKG=null;else if(MKP.size===1&&MKG&&MKG.k==='r'){const v=OVL[EDOSEL],p=[...MKP.values()][0];if(v&&v.mk){const L=mkLoc(v,p);MKG={k:'m',l0:L,c0:{x:v.mk.cx,y:v.mk.cy}}}}}
+ else if(MKG.k==='r'&&MKP.size===2){const[a,b]=[...MKP.values()],an=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=an-MKG.an;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;MKG.an=an;MKG.acc+=d*180/Math.PI;M.a=Math.round((MKG.a0+MKG.acc)*10)/10;MKA=now+900}
+ else return;mkPut(v,M)}
+function mkUp(e){MKP.delete(e.pointerId);if(!MKP.size){MKG=null;MKW=null;if(MKNEW){MKNEW=0;try{edTL()}catch(_){}}try{kUpdate()}catch(_){}}else if(MKP.size===1&&MKG&&MKG.k==='r'){const v=OVL[EDOSEL],p=[...MKP.values()][0];if(v&&v.mk&&MKW){const L=mkLoc(v,p);MKG={k:'m',l0:L,c0:{x:MKW.cx,y:MKW.cy}}}}}
 /* the Mask panel under the timeline: None, Line, Mirror (soon), Circle (soon), Invert, ✓ */
 function mkPanel(sb){const v=OVL[EDOSEL];if(!v)return;const M=v.mk,b_=(t,on,fn,dis)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=on?'on':'';b.disabled=!!dis;b.onclick=fn;sb.appendChild(b)};
- b_('None',!(M&&M.t),()=>{v.mk=null;edBar()});b_('Line',M&&M.t==='line',()=>{if(!(M&&M.t==='line'))v.mk=mkNew();edBar();msg.textContent='1 finger: move the line · 2 fingers: turn it · »: soft edge'});
+ const forget=()=>{(v.motion||[]).forEach(m=>{delete m.mk})};b_('None',!(M&&M.t),()=>{v.mk=null;forget();edBar()});b_('Line',M&&M.t==='line',()=>{if(!(M&&M.t==='line')){v.mk=mkNew();forget()}edBar();msg.textContent='1 finger: move the line · 2 fingers: turn it · »: soft edge'});
  b_('Mirror',false,null,true);b_('Circle',false,null,true);b_('⇋ Invert',!!(M&&M.inv),()=>{if(v.mk){v.mk.inv=!v.mk.inv;edBar()}},!(M&&M.t));b_('✓',false,()=>{EDSUB='';edBar()})}
 function edOvl(){lyLay(false)}
 /* video layers: under the look/effects (Media3 does the same) */
 function lyDrawV(){lyLay(true)}
 function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS||0);
- OVL.forEach((v,i)=>{const S=lyS(v),isV=S.t==='v';if(isV!==vids&&!(isV&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1,P=lyAt(v,lySt(v,o));let src=null,w=P.w,h=P.w/(S.ar||1);
+ OVL.forEach((v,i)=>{const S=lyS(v),isV=S.t==='v';if(isV!==vids&&!(isV&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1,P=lyAt(v,lySt(v,o)),MK=v.mk&&v.mk.t?mkAt(v,lySt(v,o)):null;let src=null,w=P.w,h=P.w/(S.ar||1);
   if(isV){if(vids){v._rt=lyR(v,o);lyAud(v,on,lySt(v,o))}if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(vids){if(M3OV)return;src=lyImg(v,lySt(v,o))}}
   else{if(!on||!S.el)return;src=S.el}
   c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));
-  if(isV&&!vids){}else if(src){if(v.mk&&v.mk.t){try{mkDraw(v,src,w,h)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
+  if(isV&&!vids){}else if(src){if(MK){try{mkDraw(v,src,w,h,MK)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
   else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(S.err?'⚠':('Preparing… '+(S.pp||0)+'%'),0,0)}
-  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);if(v.fl)c.scale(-1,1);mkCtl(v,w,h)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
+  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);if(v.fl)c.scale(-1,1);mkCtl(v,w,h,MK)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
   c.restore()})}
 /* ===== v135 Overlay layers = tracks (step 1 of the CapCut-like layers; his CapCut videos, Dec 19 2026)
    A layer clip uses the clip model of the main track: a source in SRCS (shared by copies), a = start in the source,
@@ -5923,13 +5939,13 @@ function kEdit(mode){
 }
 let kSaved=false,kGesture=null,kSet=null;
 /* a layer: without keyframes the layer itself moves (like CapCut); with keyframes the value goes into the keyframe at the red line */
-function kEditLy(st,mode){const v=st.ly;let {A,i,arr}=st;if(mode==='curve'){i=kSeg(st);if(i<0)return}
+function kEditLy(st,mode){const v=st.ly;let {A,i,arr}=st;if(mode==='curve'){i=kSeg(st);if(i<0)return}const E0=v.mk&&v.mk.t?mkAt(v,A.s):null;
  const put=b=>{if(kGesture)b.splice(0,kGesture.length,...kGesture);else if(kSet)for(const k_ in kSet)b[+k_]=kSet[k_];else if(mode==='slide')b[$('kprop').selectedIndex]=+$('ksl').value;return b};
  if(mode==='slide'&&!arr.length){lyUnvec(v,put(st.base.slice()));kUpdate();return}
  const a=v.motion=arr.map(m=>({...m,v:m.v.slice()}));let m=a[i];
  if(mode==='toggle'&&m)a.splice(i,1);
- else{if(!m){m={t:A.s,v:kVal(st),e:0};a.push(m);a.sort((x,y)=>x.t-y.t)}if(mode!=='toggle')put(m.v);if(mode==='curve')m.e=$('kease').selectedIndex}
- if(!a.length){lyUnvec(v,kVal(st));delete v.motion}
+ else{if(!m){m={t:A.s,v:kVal(st),e:0};if(E0)m.mk=mkK(E0);a.push(m);a.sort((x,y)=>x.t-y.t)}if(mode!=='toggle')put(m.v);if(mode==='curve')m.e=$('kease').selectedIndex}
+ if(!a.length){lyUnvec(v,kVal(st));delete v.motion;if(E0)Object.assign(v.mk,{cx:E0.cx,cy:E0.cy,a:E0.a,f:E0.f})}
  if(mode!=='slide'||i<0)edTL();kUpdate()}
 function kInit(){
  $('edd').insertAdjacentHTML('afterend','<button id="kfbtn" class="ei" aria-label="Keyframe" hidden><svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2"><path id="kfdiamond" d="M11 4 L20 14 11 24 2 14Z" fill="none"/><path id="kplus" d="M20 1v9M15.5 5.5h9"/></svg></button>');
