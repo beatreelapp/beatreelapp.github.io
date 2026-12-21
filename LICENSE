@@ -1,0 +1,22 @@
+Copyright (c) 2026 BeatReel (beatreel.app@gmail.com). All rights reserved.
+
+BeatReel's code, design, texts, pictures, videos and assets in this repository
+(the website https://beatreelapp.github.io and the BeatReel Android app) are the
+property of BeatReel. No permission is given to copy, modify, publish,
+distribute, sublicense, sell, or present them as your own, in whole or in part,
+without written permission from BeatReel.
+
+The repository being public on GitHub does not give any license to its content.
+
+Third-party parts keep their own licenses, as named in their files and in the
+website footer, for example:
+- Noto Emoji and Noto Animated Emoji by Google (Apache 2.0, CC BY 4.0)
+- Tabler Icons (MIT)
+- gl-transitions (MIT), see fx/LICENSE-gl-transitions.txt
+- Effects partly adapted from PixiJS Filters, three.js and glfx.js (MIT),
+  see fx/LICENSES-effects.txt
+- Audiowide font (SIL Open Font License), see journey/OFL-Audiowide.txt
+- AndroidX Media3, Capacitor and other libraries used by the Android app
+  (Apache 2.0 / MIT)
+
+Contact: beatreel.app@gmail.com
