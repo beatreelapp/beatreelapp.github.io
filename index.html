@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v164';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v165';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4968,14 +4968,20 @@ async function rcVelPlan(r){r=r||RC.velocity;if(!au.src||curVid||!DUR)return{err
  else for(let i=si+po;i<ei;i+=po)cuts.push(B[i]-start);
  const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
  return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs}}
-/* the pieces: one shot per beat piece, in the video's order, taken from inside the shot (never across a cut) */
-function rcVelBuild(W,P,r,k0){r=r||RC.velocity;const shots=W.filter(p=>!(SRCS[p.src||0]&&SRCS[p.src||0].t==='i')&&p.b-p.a>=.5).map(p=>({p:p,off:.08}));if(!shots.length)return null;
- const out=[];let k=(k0||0)%shots.length,laps=0,nf=0;
- for(const g of P.segs){const d=g.e-g.a,o=g.slow?r.pre:r.post,q0=g.burst?{sp:1}:o.cv?{sp:1,cv:o.cv}:{sp:o.sp||1},need=d*(q0.cv?spM({a:0,b:1,sp:1,cv:q0.cv}):q0.sp);let tries=0,sh=null;
-  while(tries<shots.length*2){sh=shots[k%shots.length];if(sh.p.b-(sh.p.a+sh.off)>=need+.05)break;k++;tries++;if(k%shots.length===0){laps++;shots.forEach(s=>{s.off=.08+.3*laps})}}
-  if(!sh||sh.p.b-(sh.p.a+sh.off)<need+.05){sh=shots.reduce((m,s)=>s.p.b-s.p.a>m.p.b-m.p.a?s:m,shots[0]);sh.off=0}
-  const a=sh.p.a+sh.off,b=Math.min(sh.p.b,a+need);const p=Object.assign({a:a,b:b,src:sh.p.src||0},q0),mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;if(g.burst&&nf++%2)p.fl=true;
-  if(!g.burst&&o.lk){const lf=LKF.findIndex(x=>x[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p);sh.off+=need+.35;k++}
+/* the pieces: one shot per beat piece, in the video's order, taken from inside the shot (never across a cut).
+   v165: a video made of short shots used to give the same long shot again and again: now every shot is used before one comes back;
+   a shot shorter than its beat is slowed down to fill it, and a long beat piece is shared by two shots when even that is not enough. */
+function rcVelBuild(W,P,r,k0){r=r||RC.velocity;const L_=W.filter(p=>!(SRCS[p.src||0]&&SRCS[p.src||0].t==='i')),mk=m=>L_.filter(p=>p.b-p.a>=m).map(p=>({p:p,off:Math.min(.08,(p.b-p.a)*.1),n:0}));
+ let shots=mk(.5);if(shots.length<P.segs.length&&mk(.3).length>shots.length)shots=mk(.3);if(!shots.length)return null;
+ const out=[],N=shots.length,Q=P.segs.slice();let k=(k0||0)%N,nf=0,laps=0;const left=x=>x.p.b-.02-(x.p.a+x.off);
+ while(Q.length){const g=Q.shift(),d=g.e-g.a,o=g.slow?r.pre:r.post;let q0=g.burst?{sp:1}:o.cv?{sp:1,cv:o.cv}:{sp:o.sp||1},need=d*(q0.cv?spM({a:0,b:1,sp:1,cv:q0.cv}):q0.sp),sh=null;
+  for(let lap=0;lap<2&&!sh;lap++){for(let t=0;t<N;t++){const x=shots[(k+t)%N];if(left(x)>=need||(!x.n&&left(x)>=Math.max(.25,d*.4))){sh=x;k=(k+t)%N;break}}
+   if(!sh&&lap===0&&d>=.8&&shots.some(x=>!x.n))break;/* unused short shots: two of them share this piece */
+   if(!sh&&lap===0){laps++;shots.forEach(x=>{const w=x.p.b-x.p.a;x.n=0;x.off=w>need+.6?.08+(.37*laps)%Math.max(.1,w-need-.1):Math.min(.08,w*.1)})}}
+  if(!sh){if(d>=.5){const m=g.a+d/2,h=Math.max(1,Math.round(g.n/2));Q.unshift(Object.assign({},g,{e:m,n:h}),Object.assign({},g,{a:m,n:h}));continue}sh=shots.reduce((m,x)=>left(x)>left(m)?x:m,shots[0])}
+  if(left(sh)<need){need=Math.max(.05,left(sh));q0={sp:Math.max(.1,need/d)};need=q0.sp*d}
+  const a=sh.p.a+sh.off,p=Object.assign({a:a,b:Math.min(sh.p.b,a+need),src:sh.p.src||0},q0),mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;if(g.burst&&nf++%2)p.fl=true;
+  if(!g.burst&&o.lk){const lf=LKF.findIndex(x=>x[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p);sh.off+=need+.35;sh.n++;k=(k+1)%N}
  return out}
 /* the song strip: the eyes look for the drop, then that part lights up */
 async function rcMusic(P,step){const A=AGS;await agToTL();await agScrollW(0,420);const n0=EDUNDO.length;CUSER=1;HKA=0;
@@ -5006,7 +5012,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   {const G=agGeo(),n=F.length,ids=old.map((p,i)=>n+i),g=agGhost(ids);edSet(F);if(g&&AGS&&!AG.fast){agShatter(g);agS('crack')}}
   R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));await agWait(250);
   const post=[];ST.forEach((v,i)=>{if(v===2)post.push(i)});const dk=P.drop!=null&&post.length?post[0]:-1,D=P.drop||0,E=P.end-P.start,al=(L,n)=>agIdx(L.map(x=>x[0]),n);
-  if(post.length&&r.post.cv)await agStep({t:'curve',k:'all',ids:post,cv:r.post.cv,x:1.5,l:'Speed curve'},R);
+  const pcv=post.filter(i=>F[i].cv);if(pcv.length)await agStep({t:'curve',k:'all',ids:pcv,cv:r.post.cv,x:1.5,l:'Speed curve'},R);
   if(r.pre.mv||r.post.mv){A.label='Keyframes';agPulse($('kfbtn'));agS('reveal');await agWait(500)}
   const tw=r.tr&&trFind(r.tr[0]),tf=r.dt&&trFind(r.dt[0]),Tn=(dk>0?post.slice(1):post.filter(i=>i>0)).filter((v,i)=>i%((r.tr&&r.tr[2])||1)===0);
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],l:'Transition: '+r.tr[0]},R);
