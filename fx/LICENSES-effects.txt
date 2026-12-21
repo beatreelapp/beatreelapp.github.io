@@ -67,4 +67,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Zoom shake, Beat motion blur, Shake combo: made for BeatReel (shader maths by ChatGPT, Dec 2026).
+Zoom shake, Beat motion blur, Shake combo, Pixel stretch, Oblique blur, Omniflexion: made for BeatReel (shader maths by ChatGPT, Dec 2026).

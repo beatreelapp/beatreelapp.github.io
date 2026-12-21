@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v163';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v164';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4210,6 +4210,17 @@ FXL.push(['Zoom shake',1,'zshake',[.56,0,0,0]],['Beat motion blur',1,'zblur',[.5
  `;Object.assign(FXSH,{zshake:Z+`void main(){if(Q>=A.x){gl_FragColor=tex(u);return;}gl_FragColor=tex(zu(zc(),zp(Q)));}`,
  zblur:Z+`void main(){if(Q>=A.x){gl_FragColor=tex(u);return;}float l=.059*A.y*k*za(Q/A.x)*min(1.,res.x/res.y);gl_FragColor=zt(u,vec2(l*cos(A.z)/(res.x/res.y),-l*sin(A.z)));}`,
  zcombo:Z+`void main(){if(Q>=A.x+.01){gl_FragColor=tex(u);return;}vec2 p=zc();vec4 m=zp(Q),d=(zp(Q+1./120.)-zp(Q-1./120.))*A.y;vec2 a=zu(p,m);gl_FragColor=zt(a,zu(p,m+d)-a);}`})}
+/* v164: Pixel stretch (jelly), Oblique blur, Omniflexion (ChatGPT's BeatReel-Motion-2 pack, Dec 22 2026): same rules, .6 s, the side changes on every beat */
+FXL.push(['Pixel stretch',1,'pstretch',[0,0,0,0]],['Oblique blur',1,'oblique',[0,0,0,0]],['Omniflexion',1,'omni',[0,0,0,0]]);
+{const Z=`float w_(float v){return 1.-abs(mod(v,2.)-1.);}
+ vec4 q_(vec2 v){return tex(vec2(w_(v.x),1.-w_(v.y)));}
+ float g_(){return clamp(k,0.,1.)*(1.-smoothstep(.3,.6,Q));}
+ float s_(){return 1.-2.*mod(floor(B+.5),2.);}
+ vec2 n_(){return min(res.x,res.y)/res;}
+ `,E='if(Q>=.6||k<=0.){gl_FragColor=tex(u);return;}vec2 v=vec2(u.x,1.-u.y),n=n_();float t=Q,g=g_(),s=s_();';Object.assign(FXSH,{
+ pstretch:Z+`void main(){${E}float ph=32.*t;vec2 p=(v-.5)/n;float e=g*exp(-6.3*t),dx=s*(.058*cos(ph-2.65*p.y)+.039*sin(6.6*p.y-ph+.55)),dy=.048*sin(3.55*p.y-.78*ph+.5)+.012*cos(5.2*p.x+ph);gl_FragColor=q_(v+n*e*vec2(dx,dy));}`,
+ oblique:Z+`void main(){${E}vec2 d=n*vec2(.79863551,s*.60181502)*.064*g*exp(-10.*t);vec4 c=vec4(0.);float o=0.;for(int i=0;i<13;i++){float f=float(i-6)/6.,w=1.-.82*f*f;c+=w*q_(v+d*(.5*f+.085));o+=w;}gl_FragColor=c/o;}`,
+ omni:Z+`void main(){${E}gl_FragColor=q_(v-g*vec2(.405*s*exp(-8.3*t)*cos(20.5*t),.052*n.y*exp(-10.*t)*sin(20.5*t)));}`})}
 function ovDef(f){const D=FXL[f];return D&&D[2][0]==='@'?OVD[D[2].slice(1)]:null}
 function ovLoad(id){const P=OVP[id]||(OVP[id]={B:null,ic:new Map(),last:null,p:null,er:0});if(P.B)return Promise.resolve(P);if(P.p)return P.p;if(performance.now()<P.er)return Promise.resolve(P);
  return P.p=fetch('/fx/ov-'+id+'.bin').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).then(b=>{const d=new DataView(b),n=d.getUint32(0,true),B=[];let o=4+4*n;for(let i=0;i<n;i++){const z=d.getUint32(4+4*i,true);B.push(new Blob([new Uint8Array(b,o,z)],{type:'image/jpeg'}));o+=z}P.B=B;P.p=null;return P})
@@ -4224,7 +4235,7 @@ function ovApply(P_){for(const a of ovNow()){const P=OVP[a.id];if(!P||!P.B){if(!
   const g=q.im?q:P.last&&P.last.im?P.last:null;if(!g)continue;if(q.im)P.last=q;c.save();c.setTransform(1,0,0,1,0,0);ovDraw(c,g.im,a.D,a.e.k==null?a.D.k:a.e.k,P_[0],P_[1],P_[2],P_[3]);c.restore()}}
 /* saving: the exact picture is ready before the frame is drawn */
 async function ovXFrame(){for(const a of ovNow()){const P=await ovLoad(a.id);if(P.B)await ovGet(P,ovIdx(a.D,a.e,a.o)).p}}
-const FXTR=['Shake combo','Zoom shake','Beat motion blur','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Shake combo','Zoom shake','Beat motion blur','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -4909,13 +4920,13 @@ const RCVEL=[[0,2.8],[.22,.4],[.6,.4],[.85,2.5],[1,4]];
    fx = [effect, from beat, to beat (null = end), strength] counted from the drop, lk = [look, strength]. u = the name alone is enough. */
 const RC={
  velocity:{n:'Velocity',d:'fast, then slow, on the beat',re:/velocit|v[ée]locit|فيلوسيت|فلوسيت/i,u:1,pre:{st:2,sp:.55},post:{st:'a',cv:RCVEL},tr:['whip',.2,1],dt:['flash',.35],fx:[['Shake combo',0,null,.7]],lk:['Cinema',.75]},
- choso:{n:'Choso',from:'Choso trend',d:'zoom in, zoom out, invert hits',re:/choso|تشوسو|شوسو/i,u:1,pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1,mv:'inout'},tr:['whip',.15,2],dt:['flash',.3],fx:[['Invert flash',0,2,.8],['Zoom shake',2,null,.8],['Ripple',4,6,.5]],lk:['Noir',.35]},
+ choso:{n:'Choso',from:'Choso trend',d:'zoom in, zoom out, invert hits',re:/choso|تشوسو|شوسو/i,u:1,pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1,mv:'inout'},tr:['whip',.15,2],dt:['flash',.3],fx:[['Invert flash',0,2,.8],['Oblique blur',0,null,1],['Zoom shake',2,null,.8],['Ripple',4,6,.5]],lk:['Noir',.35]},
  hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},fx:[['Shake combo',0,null,1],['Cinema flash',0,null,1],['Gold sparks',0,null,.9]],lk:['Cinema',.6]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'soft shake, slow pictures',re:/chill|comfort|شيك هادئ|شيك ناعم/i,pre:{st:4,sp:.6},post:{st:2,sp:.7,mv:'drift'},tr:['blur',.3,2],fx:[['Shake',0,null,.35],['Soft glow',0,null,.35]],lk:['Faded',.6]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'zoom on every beat, whip and flash',re:/lucia|لوسيا|gta/i,u:1,pre:{st:4,sp:.7,mv:'beat'},post:{st:4,sp:.9,mv:'beat'},tr:['whip',.2,1],dt:['flash',.3],fx:[['Flash',0,1,.6]],lk:['Golden',.55]},
  ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, then zooms',re:/ural|أورال|اورال/i,u:1,pre:{st:2,sp:.6},burst:4,post:{st:2,sp:1,mv:'inout'},dt:['flash',.3],fx:[['Flash',0,1,.6],['Zoom punch',0,null,.45]],lk:['Clean',.6]},
- imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity with echo blur',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,pre:{st:2,sp:.5},post:{st:2,cv:[[0,3.4],[.25,.6],[.7,.45],[1,3.4]]},tr:['whip',.25,1],dt:['flash',.3],fx:[['Beat motion blur',0,null,.8],['Neon edges',0,1,.6],['Zoom blur',4,null,.4]],lk:['Night blue',.5]},
- jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['zoom',.3],fx:[['Beat wobble',0,null,.85],['Squash',4,null,.5]],lk:['Clean',.6]},
+ imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity with echo blur',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,pre:{st:2,sp:.5},post:{st:2,cv:[[0,3.4],[.25,.6],[.7,.45],[1,3.4]]},tr:['whip',.25,1],dt:['flash',.3],fx:[['Omniflexion',0,2,.6],['Beat motion blur',0,null,.8],['Neon edges',0,1,.6],['Zoom blur',4,null,.4]],lk:['Night blue',.5]},
+ jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['zoom',.3],fx:[['Pixel stretch',0,null,.9]],lk:['Clean',.6]},
  friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['zoom',.25,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Warm light leak',0,null,.8]],lk:['Warm film',.7]},
  flash:{n:'Flash',d:'a white flash on every cut',re:/flash|فلاش|وميض/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['flash',.2,1],fx:[['Zoom punch',0,null,.5]],lk:['Clean',.7]},
  smooth:{n:'Smooth',d:'slow, soft, for calm songs',re:/smooth|slow|سموث|ناعم|هادئ|بطيء/i,pre:{st:4,sp:.55,mv:'drift'},post:{st:4,sp:.55,mv:'drift'},tr:['fade',.5,1],fx:[['Soft glow',0,null,.4],['White smoke',-99,null,.8]],lk:['Warm film',.65]},
