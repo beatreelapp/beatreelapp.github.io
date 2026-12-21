@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v152';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v153';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4576,20 +4576,33 @@ function ag3Draw(x,now){const A=AGS,A3=AG3,T=A3.T,B=A3.B,S=A.S,s=AG3U*S;if(!A3.c
  const e=A.eye;A3.face=A.arm?'determined':e==='h'?'happy':e==='t'?'think':e==='d'?'focus':e==='u'?'surprise':e==='s'?'sad':(A.label&&!A.dots?'focus':'neutral');
  ag3Eyes(dt,(A.lx||0)*.5,(A.ly||0)*.4+(e==='d'?.25:0),e==='h'?1:Math.max(.06,agBlink(now)));
  const th=e==='t';B.Antenna.rotation.z=Math.sin(now/1000*(th?5:2.1))*(th?.12:.06)-rv/2500;A3.ANT.scale.setScalar(.3+(th?.18+Math.sin(now/110)*.12:Math.sin(now/500)*.03));A3.ANT.material.opacity=th?.75+Math.sin(now/110)*.25:.7;
- /* pincers: the right one (on the screen's left) holds the cut, the left one waves */
- B.Pincer_R.quaternion.copy(A3.REST.Pincer_R).multiply(A3.q1.setFromAxisAngle(A3.ax,A.arm?-.9-(A.sr||0)*.4:-.05*Math.sin(now/600)));
- B.Claw_R.quaternion.copy(A3.REST.Claw_R).multiply(A3.q1.setFromAxisAngle(A3.ax,A.arm?(1-(A.sc==null?1:A.sc))*.5:0));
- B.Pincer_L.quaternion.copy(A3.REST.Pincer_L).multiply(A3.q1.setFromAxisAngle(A3.ax,A.wave?-.8+Math.sin(now/110)*.35:.05*Math.sin(now/700)));
  A3.P.updateMatrixWorld(true);
  /* legs: brain leg i -> model leg (0-3 = L1-L4 on the screen's right, 4-7 = R1-R4); depth taken from the brain's offsets, a pressing foot goes exactly to its point */
  for(let i=0;i<8;i++){const l=A.legs[i],L=A3.LG[i];let X,Y,Z;
   if(A.air){const h=L.home;X=A.x+h.x*.8*s;Y=ry+.45*s;Z=rz+h.z*.8*s}
+  else if(l.press&&(i===0||i===4)){X=A.x+L.home.x*s;Y=0;Z=rz+L.home.z*s}/* the fang presses, this foot stays down */
   else if(l.press){Y=l.lift*11*S/AG3CS;X=l.f.x;Z=(l.f.y+Y*AG3CS)/AG3SN}
   else{Y=l.lift*9*S/AG3CS;X=A.x+(l.f.x-A.x)*1.1;Z=rz+(l.f.y-A.y)*1.14}
   ag3Reach(L,new T.Vector3(X,Y,Z))}
+ /* v153: the two fangs are its hands. They stretch out (telescope) to: the cut (both close on the red line like scissors), a button
+    or a clip edge (instead of the front legs), the clip it carries over its head; the left one waves */
+ const fz=rz+1.0*s,scr=(sx,sy,z)=>new T.Vector3(sx,(z*AG3SN-sy)/AG3CS,z),pr=l=>{const Y=l.lift*11*S/AG3CS;return new T.Vector3(l.f.x,Y,(l.f.y+Y*AG3CS)/AG3SN)};
+ let tR=null,tL=null,snip=0;
+ if(A.arm&&A.uc){const hx=A.uc.ox+A.arm.x*A.K,hy=A.uc.oy+A.arm.y*A.K;tR=scr(hx-2*S,hy,fz);tL=scr(hx+2*S,hy,fz);snip=1-(A.sc==null?1:A.sc)}
+ else if(A.car&&A.car.att&&A.gh){const g=A.gh,gw=g.w*(g.s||1),cx=g.x+g.w/2,by=g.y+g.h/2+g.h*(g.s||1)/2;tR=scr(cx-gw/2+3*S,by,fz+.3*s);tL=scr(cx+gw/2-3*S,by,fz+.3*s)}/* holds the clip it carries by its two lower corners */
+ if(!A.air){if(A.legs[0].press)tL=pr(A.legs[0]);if(A.legs[4].press)tR=pr(A.legs[4])}
+ if(A.wave&&!tL)tL=new T.Vector3(A.x+.9*s,ry+(1.9+Math.sin(now/110)*.35)*s,rz+1*s);
+ ag3Arm('R',tR,s,tR&&snip?snip:0,now);ag3Arm('L',tL,s,tL&&snip?-snip:0,now);
  A3.key.target.position.set(A.x,0,rz);A3.key.position.set(A.x-150,450,rz+330);A3.key.target.updateMatrixWorld();
  A3.R.render(A3.S,A3.cam);
  A.hx=A.x;A.hy=ag3SY(ry+1.92*s,rz);A.htop=ag3SY(ry+2.8*s,rz);return true}
+/* one fang reaches a point: turn it toward the point, stretch it (up to 7x, the claw keeps its size), snip = the claws close */
+function ag3Arm(sd,Tg,s,snip,now){const A3=AG3,B=A3.B,p=B['Pincer_'+sd],c=B['Claw_'+sd],R_=A3.REST,q=A3.q1,w=A3.q2,wi=A3.q3;
+ p.quaternion.copy(R_['Pincer_'+sd]);c.quaternion.copy(R_['Claw_'+sd]);p.scale.set(1,1,1);c.scale.set(1,1,1);
+ if(!Tg){p.quaternion.multiply(q.setFromAxisAngle(A3.ax,.05*Math.sin(now/(sd==='R'?600:700))));p.updateMatrixWorld(true);return}
+ p.updateMatrixWorld(true);const pb=p.getWorldPosition(A3.v1),a=c.getWorldPosition(A3.v2).sub(pb),L0=a.length()||1;a.normalize();const b=A3.v3.copy(Tg).sub(pb),d=b.length();b.normalize();
+ q.setFromUnitVectors(a,b);p.parent.getWorldQuaternion(w);wi.copy(w).invert();p.quaternion.premultiply(w).premultiply(q).premultiply(wi);
+ const k=Math.max(1,Math.min(7,(d-.25*s)/L0));p.scale.y=k;c.scale.y=1/k;if(snip)c.quaternion.multiply(q.setFromAxisAngle(A3.v1.set(0,0,1),snip*.6));p.updateMatrixWorld(true)}
 /* the head as the button / chat icon: rendered once from the 3D model (neutral and thinking) */
 function ag3Icons(){const A3=AG3,T=A3.T,R=A3.R,P=A3.P,B=A3.B;P.position.set(0,0,0);P.scale.setScalar(1);P.updateMatrixWorld(true);
  const hp=B.Head.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,.42,0)),cam=new T.PerspectiveCamera(22,1,.1,50);cam.position.copy(hp).add(new T.Vector3(.25,.2,4.4));cam.lookAt(hp);
