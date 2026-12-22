@@ -45,6 +45,7 @@ dialog button{background:#5ab4f0;color:#06233a;border:0;border-radius:10px;paddi
   <button class="go" id="send">أرسل إلى طروادة</button>
   <div id="msg"></div>
  </div>
+ <div class="card" id="au" hidden><h3>🤖 البحث الآلي</h3><div class="meta" id="aus"></div><button class="go" id="aub"></button></div>
  <div id="list"></div>
 </main>
 <dialog id="kd"><form method="dialog">
@@ -89,9 +90,15 @@ function card(rq,rs){const st=rs?rs.status:'sent',cur=rs?ORDER.indexOf(rs.step):
  if(rs&&rs.screen&&rs.screen.length)h+='<details><summary>📱 ما ظهر على شاشة CapCut ('+rs.screen.length+')</summary>'+rs.screen.map(v=>'<div class="ln"><i>'+ts(v.t)+'</i><span dir="ltr">'+esc(v.text)+'</span></div>').join('')+'</details>';
  if(rs&&rs.numbers&&rs.numbers.length)h+='<details><summary>🔢 الأرقام ('+rs.numbers.length+')</summary>'+rs.numbers.map(v=>'<span class="tag">'+ts(v.t)+' · '+esc(v.n)+'</span>').join('')+'</details>';
  return h+'</div>'}
-let working=false;
+let working=false,AUTO='on';
+/* the automatic rounds: the owner's newest {"kind":"troie-control","auto":"on|off"} comment decides (team/troie_gate.py) */
+function autoUI(cs,rs){let a='on';for(const c of cs){if(!c.user||c.user.login!==REPO.split('/')[0])continue;try{const j=JSON.parse(String(c.body).trim().split('\n')[0]);if(j&&j.kind==='troie-control')a=j.auto==='off'?'off':'on'}catch(_){}}
+ AUTO=a;const S=Object.values(rs).filter(r=>r.mode==='scout'),d=S.filter(r=>Date.now()-r.id<864e5).length,l=S.length?Math.max(...S.map(r=>+r.id)):0;$('au').hidden=false;
+ $('aus').textContent=(a==='on'?'🟢 يعمل: جولة كل ساعتين تقريبًا.':'🔴 متوقف.')+' اليوم: '+d+' جولات.'+(l?' آخر جولة: '+new Date(l).toLocaleString('ar'):'');$('aub').textContent=a==='on'?'⏸ أوقف البحث الآلي':'▶ شغّل البحث الآلي'}
+$('aub').onclick=async()=>{const v=AUTO==='on'?'off':'on';$('aub').disabled=true;try{const n=await issue();await gh('/issues/'+n+'/comments','POST',{body:JSON.stringify({kind:'troie-control',auto:v,at:Date.now()})});await refresh();tell(v==='off'?'✅ توقف. الجولة التي تعمل الآن تكمل، ولا تبدأ جولة بعدها.':'✅ عاد. تبدأ جولة جديدة خلال بضع ساعات.','ok')}catch(e){tell('🔴 '+e.message,'red')}finally{$('aub').disabled=false}};
 async function refresh(){const n=await issue(),cs=await comments(n),rq=[],rs={};
  for(const c of cs){let j=null;try{j=JSON.parse(String(c.body).trim().split('\n')[0])}catch(_){continue}if(!j||j.id==null)continue;if(j.kind==='troie-request')rq.push(j);else if(j.kind==='troie-result')rs[j.id]=j}
+ autoUI(cs,rs);
  const items=rq.filter(r=>r.mode!=='scout').map(r=>({id:r.id,h:()=>card(r,rs[r.id])}));
  for(const k in rs){const r=rs[k];if(r.mode==='scout')items.push({id:r.id,h:()=>scoutCard(r)});else if(r.auto&&!rq.some(q=>q.id==r.id))items.push({id:r.id,h:()=>card({id:r.id,url:r.url,name:'🤖 '+(r.name||'')},r)})}
  for(const r of rq)if(r.mode==='scout'&&!Object.values(rs).some(x=>x.mode==='scout'&&x.id>=r.id))items.push({id:r.id,h:()=>'<div class="card"><h3>🤖 جولة بحث</h3><div class="meta">⏳ أُرسلت، تنتظر أن تبدأ.</div></div>'});
