@@ -183,7 +183,7 @@ if not LOCAL and (not ONLY or re.search(ONLY, "start screen: edit")):
     sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1280x720:r=30:d=11 -f lavfi -i sine=f=500:d=11 -vf noise=alls=40:allf=t -c:v libx264 -preset veryfast -b:v 22M -c:a aac -shortest big.mp4; adb push big.mp4 /sdcard/Movies/big.mp4; adb push ec2.mp4 /sdcard/Movies/ec2.mp4; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/big.mp4; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/ec2.mp4; adb shell content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(5)
     ev("BRN.showHome().then(()=>1)"); time.sleep(3); tap("Skip", 1); time.sleep(2); cap("home_1"); ev("window.__old=1")
     a = tap("Edit"); time.sleep(2); cap("home_2"); tap("New edit", 2) or tap("NEW EDIT", 1); time.sleep(3); tap("Allow all", 1) or tap("Allow", 1); time.sleep(5)
-    b = tap("0:11"); c = tap("0:06"); time.sleep(1); cap("home_3"); d = tap(r"Add \\(2\\)") ; t0 = time.time(); cap("home_4"); time.sleep(2); cap("home_5")
+    b = tap("0:11"); c = tap("0:06"); time.sleep(1); cap("home_3"); d = tap(r"Add \(2\)") ; t0 = time.time(); cap("home_4"); time.sleep(2); cap("home_5")
     o = {}
     for _ in range(40):
         try: o = json.loads(ev("JSON.stringify({old:window.__old||0,n:clList().length,len:+clLen().toFixed(1),src:clList().map(q=>q.src||0),load:EDLOAD,on:EDON,np:VNP,why:m3Why(),e:ZT0()})".replace(",e:ZT0()", "")) or "{}")
