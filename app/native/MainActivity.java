@@ -69,7 +69,7 @@ public class MainActivity extends BridgeActivity {
                 else if (r.getData().getData() != null) us.add(r.getData().getData());
             }
             BeatReelPlugin p = plugin();
-            if (p != null) p.deliverMany(us, null, gTarget);
+            if (p != null) { if ("edhome".equals(gTarget) && !us.isEmpty()) opening(); p.deliverMany(us, null, gTarget); }
         });
         // "Allow access to photos and videos / music" (asked once; if refused, the phone's file picker is used)
         askMedia = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), res -> {
@@ -86,6 +86,7 @@ public class MainActivity extends BridgeActivity {
         home = new HomeView(this, new HomeView.Host() {
             public void pick(String w) {
                 want = w;
+                if ("edit".equals(w)) { openGallery("video", true, "edhome"); return; } // v174: several videos, opened in Edit
                 openGallery("video".equals(w) ? "video" : "music", false, null);
             }
             public void web(String js) { hideLater(1500); evalJs(js + READY, null); }
@@ -164,13 +165,23 @@ public class MainActivity extends BridgeActivity {
             if (home == null) return;
             evalJs("try{au.pause();document.getElementById('bgv').pause()}catch(e){}", null);
             waitHide = false;
+            home.setBusy(false);
             home.setVisibility(android.view.View.VISIBLE);
             home.refresh();
         });
     }
 
+    // the start screen says "Opening…" until the page shows the editor (or after 40 s at most)
+    int openN = 0;
+    void opening() {
+        final int n = ++openN;
+        if (home == null || home.getVisibility() != android.view.View.VISIBLE) return;
+        home.setBusy(true);
+        home.postDelayed(() -> { if (n == openN && home.busy) home.setBusy(false); }, 40000);
+    }
+
     public void hideHome() {
-        runOnUiThread(() -> { waitHide = false; if (home != null) home.setVisibility(android.view.View.GONE); });
+        runOnUiThread(() -> { waitHide = false; openN++; if (home != null) { home.setBusy(false); home.setVisibility(android.view.View.GONE); } });
     }
 
     // the page hides the start screen itself after it has drawn the editor (two frames); this is only a safety net
@@ -217,9 +228,10 @@ public class MainActivity extends BridgeActivity {
         gallery = new GalleryView(this, gKind, gMulti, new GalleryView.Done() {
             public void picked(List<GalleryView.Item> items) {
                 removeGallery();
-                if (items.isEmpty()) return;
                 BeatReelPlugin p = plugin();
                 if (p == null) return;
+                if (items.isEmpty()) { if ("edhome".equals(target)) p.deliverMany(null, null, target); return; } // closed without a choice: the page goes back to the start screen
+                if ("edhome".equals(target)) opening();
                 if (target == null) {
                     // from the start screen: one file, the editor opens behind the start screen
                     hideLater(12000);

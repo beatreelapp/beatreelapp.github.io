@@ -2038,7 +2038,7 @@ function wm(){if(PRO||CPRO||!AIUSE)return;c.save();c.globalAlpha=.6;c.textAlign=
 frame();
 function loadAudio(f,note){curFile=f;if(!cvUser){try{SFT.reset()}catch(_){}}try{id3Cover(f)}catch(_){}if(!note)curVid=false;RNG=null;DUR=0;$('ce').hidden=true;au.onloadedmetadata=()=>initClip(au.duration);loadWave(f);msg.textContent='Loading '+f.name+'...';au.src=URL.createObjectURL(f);setup();ac.resume();if(!EDIT&&SJ!=10)au.play().catch(()=>{});msg.textContent=f.name;if(note)msg.textContent=note}
 $('f').onchange=e=>{const f=e.target.files[0];if(!f)return;loadAudio(f)};
-$('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('bgv');VOK=false;vidFile=f;VZ=1;VPX=0;VPY=0;const vm=MODE==='video';if(vm){L=[];RNG=null;S=[];EVK='';$('lyt').value=''}const noSongBefore=vm||!curFile||curVid;if(vm||!curFile||curVid)loadAudio(f,"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words."),curVid=true;
+$('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('bgv');EDPROJ=SJ==10;VOK=false;vidFile=f;VZ=1;VPX=0;VPY=0;const vm=MODE==='video';if(vm){L=[];RNG=null;S=[];EVK='';$('lyt').value=''}const noSongBefore=vm||!curFile||curVid;if(vm||!curFile||curVid)loadAudio(f,"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words."),curVid=true;
  if(SJ!=10&&noSongBefore&&!L.length&&$('acauto')&&$('acauto').checked){$('sj').value='4';SJ=4;try{$('cs').style.display='none'}catch(_){}AUTOCAP=true}
 
  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.removeAttribute('src');v.src=URL.createObjectURL(f);v.load();VNP=f._np||'';VNPK=v.src;
@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v173';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v174';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2442,7 +2442,7 @@ if(NAT&&BRN){
  document.addEventListener('click',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||!GAL[t.id])return;
   e.preventDefault();e.stopPropagation();const g=GAL[t.id];try{BRN.gallery({kind:g[0],multi:!!g[1]&&!t._rep,target:t.id})}catch(err){bug('gallery',String(err))}},true);
  try{BRN.addListener('pickprep',d=>{try{msg.textContent=d.n>1?'Opening '+d.n+' files…':'Opening the file…'}catch(_){}})}catch(_){}
- try{BRN.addListener('picked',async d=>{try{if(d&&d.error)bug('picked',String(d.error).slice(0,200));const el=$(d&&d.target);const L=(d&&d.files)||[];if(!el||!L.length){if(d&&d.error)msg.textContent='Could not open the file.';return}
+ try{BRN.addListener('picked',async d=>{try{if(d&&d.error)bug('picked',String(d.error).slice(0,200));if(d&&d.target==='edhome'){await edFromHome(d.files||[]);return}const el=$(d&&d.target);const L=(d&&d.files)||[];if(!el||!L.length){if(d&&d.error)msg.textContent='Could not open the file.';return}
   const fs=[];for(const x of L){const r=await fetch(Capacitor.convertFileSrc(x.path));const b=await r.blob();{const fo=new File([b],x.name||'file',{type:x.mime||b.type||''});fo._np=x.path;fs.push(fo)}}
   if(d.target==='edaf'&&fs.length>1){let k=0;const nx=()=>{if(k>=fs.length){msg.textContent='Added ✓ '+fs.length+' clips.';return}const f=fs[k++];edAddMedia(f,false,undefined,()=>setTimeout(nx,50))};nx()}
   else if(el.onchange)el.onchange({target:{files:fs,value:''}});
@@ -2492,6 +2492,22 @@ $('m1').onclick=async()=>{const sm='<span style="display:block;font-weight:400;f
  if(a!=='mu'&&a!=='ed')return;EDIT=a==='ed';setMode('music');if(EDIT)SJ=10;else{SJ=+$('sj').value||0;if(SJ==3&&drawSpace_reset)drawSpace_reset()}$('cs').style.display=SJ?'none':'';sceneUI();
  if(!EDIT&&(!curFile||curVid))$('f').click();if(EDIT&&!(curFile&&!curVid)&&!$('bgv').src)msg.textContent='Edit: add your video and a song, in any order.'};
 /* Android start screen "Edit": open the editor empty, the user adds the video and the song in any order */
+/* v174 (his idea, Dec 22 2026): the big blue button of the start screen is Edit. It opens the gallery first; the chosen videos open in Edit.
+   EDPROJ = an edit is open: the start screen shows "Continue your edit". A new edit starts on a fresh page (nothing of the old one stays). */
+var EDPROJ=false;
+function edHomeInfo(){try{if(!EDPROJ||!$('bgv').src)return null;const b=$('bgv');let th='';try{if(b.videoWidth&&b.readyState>=2)th=edThumbOf(b,b.videoWidth,b.videoHeight).toDataURL('image/jpeg',.75)}catch(_){}return{t:edFmt(clLen()||b.duration||0),th:th}}catch(_){return null}}
+async function edFromHome(L){const v=$('bgv');if(!L.length){if(EDON&&!v.src&&!(curFile&&!curVid)&&NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}return}
+ if(v.src){try{sessionStorage.setItem('br_eh',JSON.stringify(L));location.reload();return}catch(_){}}
+ const fs=[];for(const x of L){try{const b=await(await fetch(Capacitor.convertFileSrc(x.path))).blob(),f=new File([b],x.name||'video.mp4',{type:x.mime||b.type||'video/mp4'});f._np=x.path;fs.push(f)}catch(e){bug('edhome',String(e&&e.message||e))}}
+ await edStart(fs)}
+async function edStart(fs){const v=$('bgv'),hide=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(()=>{try{BRN&&BRN.hideHome()}catch(_){}}))}catch(_){}};if(!fs.length){hide();return}
+ const hm=document.getElementById('home');if(hm&&!hm.classList.contains('off'))try{document.querySelector('#home .pill').click()}catch(_){}
+ if(!EDON)brEdit();$('vf').onchange({target:{files:[fs[0]],value:''}});
+ for(let i=0;i<80&&!(VOK&&clDur()>0)&&!v.error;i++)await new Promise(r=>setTimeout(r,100));
+ if(!v.error)for(let k=1;k<fs.length;k++){msg.textContent='Adding video '+(k+1)+' of '+fs.length+'…';if(k===1)CLSEL=-1;await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};edAddMedia(fs[k],false,undefined,go);setTimeout(go,25000)})}
+ if(fs.length>1&&!v.error){CLSEL=-1;EDUNDO=[];edTL();edGo(0);msg.textContent=fs.length+' videos ✓ They follow each other on the timeline.'}
+ hide();try{hit('ed_home')}catch(_){}}
+try{const s_=sessionStorage.getItem('br_eh');if(s_){sessionStorage.removeItem('br_eh');const go=()=>setTimeout(()=>edFromHome(JSON.parse(s_)).catch(e=>{bug('edhome',String(e&&e.message||e));try{BRN.showHome()}catch(_){}}),200);if(document.readyState==='complete')go();else addEventListener('load',go)}}catch(_){}
 function brEdit(){AIUSE=false;EDIT=true;setMode('music');SJ=10;$('cs').style.display='none';sceneUI();if(!(curFile&&!curVid)&&!$('bgv').src)msg.textContent='Edit: add your video and a song, in any order.'}
 $('m2').onclick=()=>{const had=MODE==='video';setMode('video');if(!had&&!$('bgv').src)pickVideo()};
 function setVol(){if(G1)G1.gain.value=$('vv').value/100;if(G2)G2.gain.value=$('mv').value/100;$('vvp').textContent=$('vv').value+'%';$('mvp').textContent=$('mv').value+'%'}
@@ -3164,9 +3180,11 @@ async function offlineExport0(){
  }}
 
 /* ===== v107 Media3 export (Edit): which projects it can make, the clip list for the phone, the text-layer pictures ===== */
+/* v174: extra videos with a phone path and still pictures go through Media3 as well */
+function m3Src(k){const S=SRCS[k];return !!S&&(S.t==='i'?!!S.el:!!S.np)}
 function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(SJ!=10)return 'mode';if(!EDFILL)return 'framed';
  const bv=$('bgv');if(!VNP||VNPK!==bv.src)return 'nopath';if(TPL)return 'template';if(VZ!==1||VPX||VPY)return 'zoom';
- const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src&&!(SRCS[q.src]&&SRCS[q.src].fz)))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t)||L.some(q=>q.mk&&q.mk.t))return 'mask';
+ const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src&&!m3Src(q.src)))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t)||L.some(q=>q.mk&&q.mk.t))return 'mask';
  /* v160 (temporary): with a speed curve Media3 sometimes saves pictures in the wrong order (seen on the virtual phone since v145): the page saves these. window.BR_M3CV = test switch */
  if(!window.BR_M3CV&&(L.some(q=>q.cv)||OVL.some(v=>v.cv)))return 'curve';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
@@ -3205,12 +3223,12 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
  return any?o:null}
 /* the timeline from 0 to dur as clips of the main video, once; black after it when the song is longer (v114) */
 function m3Clips(dur){const L=clList(),n=L.length,out=[],vlen=Math.min(dur,clLen());let t=0,k=0,g=0;
- while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3&&q.src&&SRCS[q.src]&&SRCS[q.src].fz)out.push({path:VNP,img:(q.ct?'ct'+q.ct:'st'+q.src)+'.jpg',a:0,b:+use.toFixed(4),sp:1});else if(use>1e-3){const o_={path:VNP,a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use)}out.push(o_)}t+=use;k++}
+ while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3&&q.src&&SRCS[q.src]&&SRCS[q.src].t==='i')out.push({path:VNP,img:(q.ct?'ct'+q.ct:'st'+q.src)+'.jpg',a:0,b:+use.toFixed(4),sp:1});else if(use>1e-3){const o_={path:q.src?SRCS[q.src].np:VNP,d:q.src?SRCS[q.src].d:($('bgv').duration||0),a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use)}out.push(o_)}t+=use;k++}
  /* v114: after the video, black until the song ends: the same file turned black (Brightness -1 on the phone), so Media3 keeps one video sequence */
  const vd=$('bgv').duration||0;while(t<dur-1e-3&&vd>.2&&g++<800){const use=Math.min(vd-.1,dur-t);out.push({path:VNP,a:0,b:+use.toFixed(4),sp:1,black:1});t+=use}
  return out}
 /* v170 Freeze: the still pictures of the timeline, for Media3 */
-async function m3Stills(){const done={};for(const q of clList()){const k=q.src||0,S=SRCS[k];if(!k||!S||!S.fz)continue;const n=(q.ct?'ct'+q.ct:'st'+k)+'.jpg';if(done[n])continue;done[n]=1;if(q.ct&&CUTS[q.ct]){const o=document.createElement('canvas'),i=CUTS[q.ct].im;o.width=i.width;o.height=i.height;const x=o.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,o.width,o.height);x.drawImage(i,0,0);await m3Put(n,await new Promise(r=>o.toBlob(r,'image/jpeg',.96)))}else await m3Put(n,S.file)}}
+async function m3Stills(){const done={};for(const q of clList()){const k=q.src||0,S=SRCS[k];if(!k||!S||S.t!=='i')continue;const n=(q.ct?'ct'+q.ct:'st'+k)+'.jpg';if(done[n])continue;done[n]=1;if(q.ct&&CUTS[q.ct]){const o=document.createElement('canvas'),i=CUTS[q.ct].im;o.width=i.width;o.height=i.height;const x=o.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,o.width,o.height);x.drawImage(i,0,0);await m3Put(n,await new Promise(r=>o.toBlob(r,'image/jpeg',.96)))}else if(S.fz)await m3Put(n,S.file);else{const o=document.createElement('canvas'),w=S.el.naturalWidth,h_=S.el.naturalHeight,z=Math.min(1,3000/Math.max(w,h_));o.width=Math.round(w*z);o.height=Math.round(h_*z);const x=o.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,o.width,o.height);x.drawImage(S.el,0,0,o.width,o.height);await m3Put(n,await new Promise(r=>o.toBlob(r,'image/jpeg',.96)))}}}
 async function m3Put(name,data){const b=data instanceof Blob?data:new Blob([data]),P=3*1024*1024;if(!b.size){await BRN.m3Cache({name,data:'',first:true});return}
  for(let i=0;i<b.size;i+=P)await BRN.m3Cache({name,data:await b64_(b.slice(i,i+P)),first:i===0})}
 /* the text layer of this frame: sent only when it changed (compared on a small copy) */
@@ -3555,7 +3573,12 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edpn .sl span{min-width:70px}
 
 /* v98 Edit: title, play row, ruler, track headers, effects */
-#edx .ebr{flex:1;margin-left:2px;font:700 18px system-ui,sans-serif;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#edx .ebr{flex:0 1 124px;min-width:0;height:28px;margin:0 auto 0 2px}#edx .ebr path{fill:rgba(255,255,255,.2);stroke:#fff;stroke-width:2.4}#edx .ebr rect{fill:#8fcaf3;transform-box:fill-box;transform-origin:50% 100%;animation:ebr 1.5s ease-in-out infinite alternate}
+@keyframes ebr{0%{transform:scaleY(.45)}50%{transform:scaleY(1)}100%{transform:scaleY(.6)}}
+/* v174: no video yet = one single button, the blue one of the start screen */
+#edx.nov .epr,#edx.nov .erl,#edx.nov .exp,#edx.nov #edsub,#edx.nov #edct,#edx.nov #edd,#edx.nov #edrt{display:none!important}
+#edx.nov #vadd{background:#5ab4f0;color:#06233a;text-shadow:none;border-radius:22px;font:700 20px system-ui,sans-serif;top:36%!important;height:24%!important}
+#edx .ext #edd{margin-left:8px}
 #edx .ext .eur{margin-right:8px}
 #edx .epr{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0}
 #edx .epc{display:flex;align-items:center;gap:14px}
@@ -3756,7 +3779,7 @@ function trendPanel(panel) {
 }
 
 function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id='edx';d.hidden=true;
- d.innerHTML='<div class="ext"><button id="edb" class="ei" aria-label="Back">'+edIco('chevron-left')+'</button><b class="ebr">BeatReel</b><div class="eur"><button id="edun" class="ei off" aria-label="Undo">'+edIco('arrow-back-up')+'</button><button id="edre" class="ei off" aria-label="Redo">'+edIco('arrow-forward-up')+'</button></div><button id="edd">'+edIco('download')+'<span>Download</span></button></div>'+
+ d.innerHTML='<div class="ext"><button id="edb" class="ei" aria-label="Back">'+edIco('chevron-left')+'</button><svg class="ebr" viewBox="0 0 486 90" preserveAspectRatio="xMinYMid meet" role="img" aria-label="BeatReel"><path d="M77.2 64.6Q77.2 67 76.4 69.6Q75.6 72.3 73.8 74.6Q72 76.9 69 78.5Q66.1 80 61.9 80H13.7Q12.3 80 11.1 79.5Q10 79 9.1 78.2Q8.3 77.3 7.8 76.1Q7.3 75 7.3 73.6V16.4Q7.3 15.1 7.8 13.9Q8.3 12.7 9.1 11.8Q10 11 11.1 10.5Q12.3 10 13.7 10H56.2Q58.5 10 61.2 10.8Q63.9 11.6 66.2 13.5Q68.5 15.3 70 18.2Q71.6 21.2 71.6 25.4V27.8Q71.6 31.2 70.5 35.1Q69.3 38.9 66.8 42.4Q69 43.7 70.9 45.6Q72.8 47.4 74.2 49.9Q75.6 52.3 76.4 55.4Q77.2 58.5 77.2 62.2ZM64.6 62.2Q64.6 59.7 63.8 57.7Q63 55.7 61.6 54.3Q60.2 52.9 58.2 52.1Q56.2 51.4 53.7 51.4H25V38.6H47.9Q50.4 38.6 52.4 37.8Q54.4 37.1 55.9 35.7Q57.3 34.2 58 32.3Q58.8 30.3 58.8 27.8V25.4Q58.8 22.7 56.2 22.7H20V67.3H61.9Q62.2 67.3 62.7 67.3Q63.2 67.2 63.6 67Q64 66.7 64.3 66.1Q64.6 65.5 64.6 64.5ZM143.7 44.7Q143.7 47.3 142.7 50.4Q141.8 53.4 139.7 56Q137.6 58.7 134.3 60.4Q131 62.2 126.2 62.2H103.3V50.1H126.2Q128.8 50.1 130.2 48.5Q131.6 46.9 131.6 44.6Q131.6 42.1 130 40.7Q128.4 39.3 126.2 39.3H103.3Q100.7 39.3 99.3 40.9Q97.9 42.5 97.9 44.8V62.5Q97.9 65.1 99.4 66.5Q101 67.9 103.4 67.9H126.2V80H103.3Q100.6 80 97.6 79.1Q94.5 78.1 91.9 76.1Q89.3 74 87.5 70.6Q85.8 67.3 85.8 62.5V44.7Q85.8 42.1 86.7 39Q87.6 36 89.7 33.3Q91.8 30.7 95.1 29Q98.5 27.2 103.3 27.2H126.2Q128.8 27.2 131.9 28.1Q134.9 29.1 137.5 31.1Q140.1 33.2 141.9 36.6Q143.7 39.9 143.7 44.7ZM206.7 62.5Q206.7 65.2 205.8 68.2Q204.8 71.3 202.8 73.9Q200.7 76.5 197.3 78.2Q194 80 189.2 80H166.3Q163.7 80 160.6 79.1Q157.6 78.1 155 76.1Q152.3 74 150.6 70.6Q148.8 67.3 148.8 62.5Q148.8 59.9 149.8 56.8Q150.7 53.7 152.8 51.1Q154.8 48.5 158.2 46.7Q161.5 45 166.3 45H189.2V57.1H166.3Q163.7 57.1 162.3 58.7Q160.9 60.3 160.9 62.6Q160.9 65.1 162.5 66.5Q164.2 67.9 166.4 67.9H189.2Q191.8 67.9 193.2 66.3Q194.6 64.8 194.6 62.4V44.7Q194.6 42.2 193.1 40.7Q191.6 39.3 189.2 39.3H161.3V27.2H189.2Q191.8 27.2 194.9 28.1Q197.9 29.1 200.6 31.1Q203.2 33.2 204.9 36.6Q206.7 39.9 206.7 44.7ZM265.5 39.9H243.4V80H230.5V39.9H214V27.2H230.5V10H243.4V27.2H265.5ZM357.3 33.5Q357.3 37.9 356.2 41.3Q355.1 44.7 353.3 47.3Q351.5 49.9 349.1 51.8Q346.7 53.6 344.1 54.8Q341.4 56 338.8 56.6Q336.1 57.1 333.8 57.1L360.3 80H340.7L314.2 57.1H305.1V44.4H333.8Q336.2 44.2 338.1 43.4Q340.1 42.6 341.6 41.2Q343 39.9 343.8 37.9Q344.6 36 344.6 33.5V25.5Q344.6 24.4 344.3 23.9Q344 23.3 343.6 23Q343.2 22.8 342.7 22.7Q342.3 22.7 341.9 22.7H300V80H287.3V16.4Q287.3 15.1 287.8 13.9Q288.3 12.7 289.1 11.8Q290 11 291.2 10.5Q292.3 10 293.7 10H341.9Q346.1 10 349.1 11.5Q352 13.1 353.8 15.4Q355.7 17.7 356.5 20.4Q357.3 23.1 357.3 25.4ZM482.3 80H476.6Q473.9 80 470.8 79.1Q467.7 78.1 465 76Q462.3 73.9 460.6 70.5Q458.8 67.1 458.8 62.2V4.9H471.5V62.2Q471.5 64.5 473 65.9Q474.4 67.3 476.6 67.3H482.3Z"/><g><rect x="368.6" y="40.0" width="8.5" height="40" rx="2.5" style="animation-delay:-0.00s"/><rect x="382.6" y="18.0" width="8.5" height="62" rx="2.5" style="animation-delay:-0.37s"/><rect x="396.6" y="32.0" width="8.5" height="48" rx="2.5" style="animation-delay:-0.74s"/><rect x="410.6" y="10.0" width="8.5" height="70" rx="2.5" style="animation-delay:-1.11s"/><rect x="424.6" y="24.0" width="8.5" height="56" rx="2.5" style="animation-delay:-1.48s"/><rect x="438.6" y="14.0" width="8.5" height="66" rx="2.5" style="animation-delay:-1.85s"/></g></svg><div class="eur"><button id="edun" class="ei off" aria-label="Undo">'+edIco('arrow-back-up')+'</button><button id="edre" class="ei off" aria-label="Redo">'+edIco('arrow-forward-up')+'</button></div><button id="edd">'+edIco('download')+'<span>Download</span></button></div>'+
  '<div id="eds"><div id="edmsg" role="status"></div></div>'+
  '<div class="epr"><button id="edfs" class="ei" aria-label="Full screen">'+edIco('maximize')+'</button><div class="epc"><button id="edpv" class="ei" aria-label="Previous clip">'+edIco('player-skip-back')+'</button><button id="edpl" aria-label="Play">'+edIco('player-play')+'</button><button id="ednx" class="ei" aria-label="Next clip">'+edIco('player-skip-forward')+'</button></div><button id="edrt" aria-label="Video shape"><span>9:16</span>'+edIco('chevron-down')+'</button></div>'+
  '<div class="erl"><div class="etm"><b id="edtm">0:00.0</b><span id="edtt2"></span></div><canvas id="edru"></canvas></div>'+
@@ -4621,7 +4644,7 @@ async function edPvOpen(){const why=m3Why();if(why){msg.textContent='Phone previ
    PVL.push(await BRN.addListener('pvready',e=>{try{perf('pvready',{ms:e&&e.ms||0,n:clList().length,layers:e&&e.layers||1,layer:e&&e.layer||''})}catch(_){}}));
    PVL.push(await BRN.addListener('pvclosed',()=>{msg.textContent=''}))}catch(_){}
   const J=m3Fx(N,FPS);if(J)await m3Put('fx.json',JSON.stringify(J));await m3Stills();
-  const d=$('bgv').duration||0,cl=m3Clips(dur).map(c=>Object.assign({},c,{d:c.img?0:d}));
+  const d=$('bgv').duration||0,cl=m3Clips(dur).map(c=>Object.assign({},c,{d:c.img?0:c.d||d}));
   const P={w:OD[0],h:OD[1],fps:FPS,clips:cl,fx:J?'fx.json':''},LY=lyM3(OD[0],OD[1],dur,EDR==='orig'&&OF.w>0?OF:null);if(LY.length)P.layers=LY;
   await BRN.pvOpen(P);msg.textContent='';try{hit('ed_pv')}catch(_){}
  }catch(e){msg.textContent='Phone preview failed: '+(e&&e.message||e);bug('pv',e&&e.message||e)}}
@@ -5538,7 +5561,7 @@ function edRemoveVideo(){if(!$('bgv').src){msg.textContent='There is no video to
  VOK=false;SH=[];SHK='';SHSEL=0;TRK=[];TRKK='';clList();CLSEL=-1;EDMSEL=false;
  try{$('vadj').hidden=true}catch(_){}
  try{if(SJ==10)ofFit(EDFILL?9:1,EDFILL?16:1);edCrop();etBtn();edBar();edTL()}catch(_){}
- msg.textContent=prom?'Video removed ✓ Your video layer is now the main video.':'Video removed. Tap the empty frame to add another one.';try{hit('ed_rm')}catch(_){}}
+ msg.textContent=prom?'Video removed ✓ Your video layer is now the main video.':'Video removed. Add another one to go on.';try{hit('ed_rm')}catch(_){}if(!prom&&NAT&&BRN)setTimeout(()=>{try{BRN.gallery({kind:'video',multi:true,target:'edhome'})}catch(_){}},350)}
 /* ---- extra videos and photos ---- */
 function edPickMedia(rep){let i=$('edaf');if(!i){i=document.createElement('input');i.type='file';i.id='edaf';i.accept='video/*,image/*';i.hidden=true;document.body.appendChild(i);
   i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)edAddMedia(f,i._rep);i.value=''}}
@@ -6076,7 +6099,8 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(has){bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edauto','separator-vertical',ASBUSY?'Finding…':'Auto split',edAutoSplit,{dis:ASBUSY});bt('edfz','snowflake','Freeze',edFreeze);bt('edadd','plus','Add',()=>edPickMedia(false));
   bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edlk','color-filter','Look',()=>{LKSC=-1;edShow('lk')});bt('edfx','star','Effects',()=>{EDFSEL=-1;edShow('fx')});
   bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLYK=1;edTL();setTimeout(()=>{EDLYK=0},400);if(!OVL.length)edPickOvl(false)});bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1})}
- else{bt('edadv','plus','Add video',()=>{try{$('vf').value=''}catch(_){}$('vf').click()});bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
+ else{bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
+ try{$('edx').classList.toggle('nov',!$('bgv').src&&!(curFile&&!curVid))}catch(_){}
  r.innerHTML='';const mk=(id,ic,tx,fn,o)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='eti'+(o.tf?' etf':'')+(o.red?' red':'')+(o.on?' on':'')+(o.bk?' ebk':'');b.innerHTML=edIco(ic)+'<span></span>'+(o.soon?'<i class="esn">Soon</i>':'')+(o.test?'<i class="esn">Test</i>':'');b.querySelector('span').textContent=tx;if(o.soon)b.classList.add('soon');b.disabled=!!o.dis;b.onclick=fn;r.appendChild(b)};
  if(sel)mk('edbk','chevron-left','Back',()=>{const had=CLSEL>=0||EDOSEL>=0||EDMSEL||EDFSEL>=0;CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';if(!(EDLY&&had))EDLY=false;edTL();edBar()},{bk:1});
  B.forEach(x=>mk(x[0],x[1],x[2],x[3],x[4]));

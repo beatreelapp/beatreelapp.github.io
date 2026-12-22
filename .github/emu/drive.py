@@ -59,6 +59,7 @@ def tap_text(words, tries=3):
 log("WELCOME NEXT", tap_text(["Next"])); time.sleep(1); shot("0c_welcome2")
 log("WELCOME SKIP", tap_text(["Skip"])); time.sleep(2); shot("0d_home")
 log("CLIP SOON", tap_text(["Clipping"])); time.sleep(1); shot("0e_soon")
+log("EDIT OPENS GALLERY", tap_text(["Edit"])); time.sleep(4); tap_text(["Allow all","Allow"],1); time.sleep(3); shot("0e2_edit_gallery"); subprocess.run("adb shell input keyevent 4", shell=True); time.sleep(2); shot("0e3_back_home")
 # BeatReel's own gallery (v87): Music on the start screen -> access dialog (auto Allow) -> in-app song list -> pick -> editor
 log("GALLERY OPEN", tap_text(["Music"])); time.sleep(4); shot("0f_gallery_a"); time.sleep(5); shot("0f_gallery")
 _g = sh("adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml")

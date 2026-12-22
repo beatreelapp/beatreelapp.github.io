@@ -43,13 +43,13 @@ import java.util.Locale;
 /**
  * BeatReel's native start screen (drawn by Android, not by the web page):
  *  - a welcome (3 pages, first launch only)
- *  - home: big "+ Video", small Music / Edit / Clipping, "Your videos" (Movies/BeatReel), Home / Settings bar
+ *  - home: big "+ Edit" (v174), "Continue your edit", small Captions / Music / Clipping, "Your videos" (Movies/BeatReel), Home / Settings bar
  * Nothing plays and no file picker opens until the user taps something.
  */
 public class HomeView extends FrameLayout {
 
     public interface Host {
-        void pick(String want);          // "video" | "music" | "edit"
+        void pick(String want);          // "video" (captions) | "music" | "edit" (one or several videos)
         void web(String js);             // run JavaScript in the editor page (and show it)
         void soon(String what);
         void openVideo(Uri u);
@@ -64,7 +64,10 @@ public class HomeView extends FrameLayout {
     final Typeface aw;
     final String lang;
     final Handler ui = new Handler(Looper.getMainLooper());
-    TextView coinTv, proTv, emptyTv;
+    TextView coinTv, proTv, emptyTv, bigTv, contTv;
+    LinearLayout cont;
+    ImageView contIv;
+    boolean hasEdit = false, busy = false;
     GridLayout grid;
     FrameLayout welcome;
 
@@ -81,6 +84,21 @@ public class HomeView extends FrameLayout {
         buildHome();
         SharedPreferences sp = c.getSharedPreferences("br", Context.MODE_PRIVATE);
         if (!sp.getBoolean("welcomed", false)) buildWelcome();
+    }
+
+    /** the chosen videos are being opened: the big button says so */
+    public void setBusy(boolean b) {
+        busy = b;
+        if (bigTv != null) bigTv.setText(b ? t("Opening…", "Ouverture…", "جارٍ الفتح…") : "Edit");
+    }
+
+    void askNew() {
+        new android.app.AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(t("Start a new edit?", "Commencer un nouveau montage ?", "تبدأ عملاً جديداً؟"))
+            .setMessage(t("The edit you have open will be closed.", "Le montage ouvert sera fermé.", "العمل المفتوح الآن سيُغلق."))
+            .setPositiveButton(t("New edit", "Nouveau", "جديد"), (d, w) -> host.pick("edit"))
+            .setNegativeButton(t("Continue my edit", "Continuer", "أكمل عملي"), (d, w) -> host.web("try{brEdit()}catch(e){}"))
+            .show();
     }
 
     // ---------- helpers ----------
@@ -138,7 +156,7 @@ public class HomeView extends FrameLayout {
         head.addView(proTv, pl);
         col.addView(head);
 
-        // big + Video
+        // big + Edit
         LinearLayout big = new LinearLayout(getContext());
         big.setOrientation(LinearLayout.VERTICAL);
         big.setGravity(Gravity.CENTER);
@@ -147,22 +165,48 @@ public class HomeView extends FrameLayout {
         plus.setGravity(Gravity.CENTER);
         plus.setIncludeFontPadding(false);
         big.addView(plus);
-        TextView bl = text(t("Video", "Vidéo", "فيديو"), 18, ACC_TX, true);
+        bigTv = text("Edit", 18, ACC_TX, true);
+        TextView bl = bigTv;
         bl.setGravity(Gravity.CENTER);
         big.addView(bl);
-        big.setOnClickListener(v -> host.pick("video"));
+        big.setOnClickListener(v -> { if (busy) return; if (hasEdit) askNew(); else host.pick("edit"); });
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(168));
         bp.topMargin = dp(18);
         col.addView(big, bp);
 
-        // small: Music / Edit / Clipping
+        // the edit that is still open
+        cont = new LinearLayout(getContext());
+        cont.setOrientation(LinearLayout.HORIZONTAL);
+        cont.setGravity(Gravity.CENTER_VERTICAL);
+        cont.setBackground(round(CARD, ACC, 16));
+        cont.setPadding(dp(8), dp(8), dp(14), dp(8));
+        contIv = new ImageView(getContext());
+        contIv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        contIv.setBackground(round(LINE, 0, 10));
+        contIv.setClipToOutline(true);
+        cont.addView(contIv, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        LinearLayout ct = new LinearLayout(getContext());
+        ct.setOrientation(LinearLayout.VERTICAL);
+        ct.setPadding(dp(12), 0, dp(12), 0);
+        ct.addView(text(t("Continue your edit", "Continuer ton montage", "أكمل عملك"), 15, TX, true));
+        contTv = text("", 12, MUTED, false);
+        ct.addView(contTv);
+        cont.addView(ct, new LinearLayout.LayoutParams(0, -2, 1));
+        cont.addView(new Icon(getContext(), "play", ACC), new LinearLayout.LayoutParams(dp(24), dp(24)));
+        cont.setOnClickListener(v -> { if (!busy) host.web("try{brEdit()}catch(e){}"); });
+        cont.setVisibility(GONE);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
+        cp.topMargin = dp(10);
+        col.addView(cont, cp);
+
+        // small: Captions / Music / Clipping
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, dp(92));
         rp.topMargin = dp(10);
         col.addView(row, rp);
-        row.addView(small("music", t("Music", "Musique", "موسيقى"), null, v -> host.pick("music")), cell(0));
-        row.addView(small("edit", "Edit", null, v -> host.web("try{brEdit()}catch(e){}")), cell(1));
+        row.addView(small("chat", t("Captions", "Sous-titres", "كابشن"), null, v -> host.pick("video")), cell(0));
+        row.addView(small("music", t("Music", "Musique", "موسيقى"), null, v -> host.pick("music")), cell(1));
         row.addView(small("clip", "Clipping", "Soon", v -> host.soon(t("Clipping: coming soon", "Clipping : bientôt disponible", "Clipping: قريباً"))), cell(2));
 
         // your videos
@@ -237,7 +281,7 @@ public class HomeView extends FrameLayout {
 
     /** Called every time the home screen is shown: coins/Pro from the page, and the saved videos. */
     public void refresh() {
-        host.eval("(function(){try{return JSON.stringify({c:(typeof COINS!=='undefined'&&COINS!=null)?COINS:(typeof COINMAX!=='undefined'?COINMAX:3),p:!!((typeof CPRO!=='undefined'&&CPRO)||(typeof PRO!=='undefined'&&PRO))})}catch(e){return ''}})()", v -> {
+        host.eval("(function(){try{return JSON.stringify({c:(typeof COINS!=='undefined'&&COINS!=null)?COINS:(typeof COINMAX!=='undefined'?COINMAX:3),p:!!((typeof CPRO!=='undefined'&&CPRO)||(typeof PRO!=='undefined'&&PRO)),e:(typeof edHomeInfo==='function')?edHomeInfo():null})}catch(e){return ''}})()", v -> {
             try {
                 if (v == null || v.equals("null")) return;
                 String s = new org.json.JSONArray("[" + v + "]").getString(0);
@@ -246,6 +290,15 @@ public class HomeView extends FrameLayout {
                 boolean pro = o.optBoolean("p");
                 coinTv.setText(pro ? "B  ∞" : "B  " + o.optInt("c", 3));
                 proTv.setText(pro ? "PRO ✓" : "PRO");
+                org.json.JSONObject e = o.optJSONObject("e");
+                hasEdit = e != null;
+                cont.setVisibility(hasEdit ? VISIBLE : GONE);
+                if (e != null) {
+                    contTv.setText(e.optString("t"));
+                    String th = e.optString("th");
+                    int k = th.indexOf(',');
+                    if (k > 0) { byte[] b = android.util.Base64.decode(th.substring(k + 1), android.util.Base64.DEFAULT); contIv.setImageBitmap(android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length)); }
+                }
             } catch (Exception ignored) { }
         });
         loadVideos();
@@ -505,6 +558,9 @@ public class HomeView extends FrameLayout {
                 case "clip":
                     c.drawRoundRect(new RectF(3, 5, 21, 19), 2.5f, 2.5f, p);
                     a.moveTo(12, 3); a.lineTo(12, 21); c.drawPath(a, p);
+                    break;
+                case "play":
+                    a.moveTo(8, 5); a.lineTo(19, 12); a.lineTo(8, 19); a.close(); c.drawPath(a, p);
                     break;
                 case "home":
                     a.moveTo(4, 11); a.lineTo(12, 4); a.lineTo(20, 11); a.moveTo(6, 10); a.lineTo(6, 20); a.lineTo(18, 20); a.lineTo(18, 10);
