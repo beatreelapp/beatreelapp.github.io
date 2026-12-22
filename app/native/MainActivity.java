@@ -86,7 +86,7 @@ public class MainActivity extends BridgeActivity {
         home = new HomeView(this, new HomeView.Host() {
             public void pick(String w) {
                 want = w;
-                if ("edit".equals(w)) { openGallery("video", true, "edhome"); return; } // v174: several videos, opened in Edit
+                if ("edit".equals(w)) { openGallery("media", true, "edhome"); return; } // v174-v175: videos and photos, opened in Edit
                 openGallery("video".equals(w) ? "video" : "music", false, null);
             }
             public void web(String js) { hideLater(1500); evalJs(js + READY, null); }
@@ -181,7 +181,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     public void hideHome() {
-        runOnUiThread(() -> { waitHide = false; openN++; if (home != null) { home.setBusy(false); home.setVisibility(android.view.View.GONE); } });
+        runOnUiThread(() -> { waitHide = false; openN++; if (gallery != null && gallery.loading) removeGallery(); if (home != null) { home.setBusy(false); home.setVisibility(android.view.View.GONE); } });
     }
 
     // the page hides the start screen itself after it has drawn the editor (two frames); this is only a safety net
@@ -225,13 +225,23 @@ public class MainActivity extends BridgeActivity {
     void showGallery() {
         if (gallery != null) return;
         final String target = gTarget;
-        gallery = new GalleryView(this, gKind, gMulti, new GalleryView.Done() {
+        gallery = new GalleryView(this, gKind, gMulti, "edhome".equals(target), new GalleryView.Done() {
+            public void cancelled() { // closed while the files were being opened
+                removeGallery();
+                evalJs("window.EDHC=1", null);
+            }
             public void picked(List<GalleryView.Item> items) {
+                if ("edhome".equals(target) && !items.isEmpty()) {
+                    // v175: the gallery stays on top and shows the progress; the page reads the files where they are (no copy) and hides everything when Edit is ready
+                    BeatReelPlugin p = plugin();
+                    if (p == null) { removeGallery(); return; }
+                    p.deliverRefs(items, target);
+                    return;
+                }
                 removeGallery();
                 BeatReelPlugin p = plugin();
                 if (p == null) return;
                 if (items.isEmpty()) { if ("edhome".equals(target)) p.deliverMany(null, null, target); return; } // closed without a choice: the page goes back to the start screen
-                if ("edhome".equals(target)) opening();
                 if (target == null) {
                     // from the start screen: one file, the editor opens behind the start screen
                     hideLater(12000);
@@ -252,6 +262,10 @@ public class MainActivity extends BridgeActivity {
             return ins;
         });
         ViewCompat.requestApplyInsets(gallery);
+    }
+
+    public void openProg(final int p, final int k, final int n) {
+        runOnUiThread(() -> { if (gallery != null && gallery.loading) gallery.setProgress(p, k, n); });
     }
 
     void removeGallery() {

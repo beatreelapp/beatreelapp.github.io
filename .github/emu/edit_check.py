@@ -171,13 +171,32 @@ SKIP = "Add|Replace|Delete|Remove|Main track|Extract|Download|Record|Auto lyrics
 for st, pre in (("nothing selected", ""), ("a clip", "CLSEL=0;"), ("a photo layer", "EDLY=true;EDOSEL=0;CLSEL=-1;"), ("the music", "EDMSEL=true;EDMSI=0;CLSEL=-1;")):
     check("buttons with " + st + " selected", "ZT.reset();CL=[{a:0,b:3,sp:1,src:0},{a:5,b:9,sp:1,src:0}];edSet(edCopyL());" + (PH if "photo" in st else "") + pre + "edTL();edBar();await ZT.W(300);const N=[...document.querySelectorAll('#edct button')].map(b=>b.textContent.trim()),out=[],bad=[];for(const n of N){if(!n||/" + SKIP + "/i.test(n))continue;" + pre + "try{edShow&&$('edpn')&&($('edpn').hidden=true)}catch(_){}EDSUB='';edTL();edBar();const b=[...document.querySelectorAll('#edct button')].find(b=>b.textContent.trim()===n);if(!b)continue;const e0=ZT.err.length;try{b.click()}catch(e){bad.push(n+' '+e.message)}await ZT.W(350);if(ZT.err.length>e0){const m_=ZT.err[ZT.err.length-1];if(!/ResizeObserver/.test(m_))bad.push(n+' '+m_)};try{if(CVE)cvClose()}catch(_){}try{if(SPX)spClose()}catch(_){}try{$('edpn').hidden=true}catch(_){}out.push(n)}ZT.err.length=0;return{n:out.length,out,bad}", lambda o: o["n"] >= 2 and not o["bad"])
 check("leave Edit and come back", "ZT.reset();edLeave&&edLeave();await ZT.W(1200);brEdit();await ZT.W(1500);return{on:EDON,n:clList().length}", lambda o: o["on"])
-# ---- v174: Edit from the start screen (last: the page starts again)
+# ---- v174-v175: Edit from the start screen, with real taps (last: the page starts again)
 if not LOCAL and (not ONLY or re.search(ONLY, "start screen: edit")):
-    F = lambda *n: json.dumps([{"path": CACHE + x, "name": x, "mime": "video/mp4"} for x in n])
-    ev("BRN.showHome().then(()=>1)"); time.sleep(4); sh("adb exec-out screencap -p > shots/home_continue.png")
-    ev("window.__old=1;edFromHome(" + F("ec.mp4", "ec2.mp4") + ");1"); time.sleep(3); sh("adb exec-out screencap -p > shots/home_opening.png"); time.sleep(25)
-    o = json.loads(ev("JSON.stringify({old:window.__old||0,n:clList().length,on:EDON,np:VNP,why:m3Why(),m:msg.textContent})") or "{}"); sh("adb exec-out screencap -p > shots/home_edit.png")
-    res("start screen: edit opens a fresh project with 2 videos", o.get("old") == 0 and o.get("n") == 2 and o.get("on") and o.get("why") == "", json.dumps(o))
+    def tap(w, tries=4):
+        for _ in range(tries):
+            x = sh("adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml"); m = re.search(r'text="' + w + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+            if m: a1, b1, c1, d1 = map(int, m.groups()); sh(f"adb shell input tap {(a1+c1)//2} {(b1+d1)//2}"); return True
+            time.sleep(1.5)
+        return False
+    cap = lambda n: sh(f"adb exec-out screencap -p > shots/{n}.png")
+    sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1280x720:r=30:d=11 -f lavfi -i sine=f=500:d=11 -vf noise=alls=40:allf=t -c:v libx264 -preset veryfast -b:v 22M -c:a aac -shortest big.mp4; adb push big.mp4 /sdcard/Movies/big.mp4; adb push ec2.mp4 /sdcard/Movies/ec2.mp4; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/big.mp4; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/ec2.mp4; adb shell content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(5)
+    ev("BRN.showHome().then(()=>1)"); time.sleep(3); tap("Skip", 1); time.sleep(2); cap("home_1"); ev("window.__old=1")
+    a = tap("Edit"); time.sleep(2); cap("home_2"); tap("New edit", 2) or tap("NEW EDIT", 1); time.sleep(3); tap("Allow all", 1) or tap("Allow", 1); time.sleep(5)
+    b = tap("0:11"); c = tap("0:06"); time.sleep(1); cap("home_3"); d = tap(r"Add \\(2\\)") ; t0 = time.time(); cap("home_4"); time.sleep(2); cap("home_5")
+    o = {}
+    for _ in range(40):
+        try: o = json.loads(ev("JSON.stringify({old:window.__old||0,n:clList().length,len:+clLen().toFixed(1),src:clList().map(q=>q.src||0),load:EDLOAD,on:EDON,np:VNP,why:m3Why(),e:ZT0()})".replace(",e:ZT0()", "")) or "{}")
+        except Exception: o = {}
+        if o.get("n") == 2 and not o.get("load"): break
+        time.sleep(1)
+    o["s"] = round(time.time()-t0, 1); o["taps"] = [a, b, c, d]; time.sleep(3); cap("home_6")
+    res("start screen: pick 2 videos in the gallery, opened in Edit", o.get("old") == 0 and o.get("n") == 2 and o.get("on") and str(o.get("np", "")).startswith("content:") and o.get("why") == "", json.dumps(o))
+    if o.get("n") == 2:
+        o = json.loads(ev("(async()=>{XQW=360;CS=0;CE=edEnd();au.pause();const r=await offlineExport();const a=await edAutoSplit();return JSON.stringify({r,m3:!!M3OUT,bad:M3BAD,as:window.ASLAST&&ASLAST.how})})()", 400) or "{}"); res("start screen: save and auto split from the library file", o.get("m3") and o.get("as") == "app", json.dumps(o))
+    sh(f"ffmpeg -loglevel error -y -f lavfi -i testsrc=s=600x900 -frames:v 1 ph1.png; ffmpeg -loglevel error -y -f lavfi -i smptebars=s=800x600 -frames:v 1 ph2.png; for f in ph1 ph2; do adb push $f.png /data/local/tmp/$f.png; adb shell run-as {PK} cp /data/local/tmp/$f.png {CACHE}$f.png; done")
+    ev("edFromHome(" + json.dumps([{"path": CACHE + x, "name": x, "mime": "image/png", "size": 9000} for x in ("ph1.png", "ph2.png")]) + ");1"); time.sleep(25); cap("home_7")
+    o = json.loads(ev("(async()=>{const a={n:clList().length,len:clLen(),of:[OF.w,OF.h],why:m3Why(),np:VNP};XQW=360;CS=0;CE=edEnd();au.pause();a.r=await offlineExport();a.m3=!!M3OUT;return JSON.stringify(a)})()", 300) or "{}"); res("start screen: only photos", o.get("n") == 2 and o.get("len") == 6 and o.get("m3") and abs(o["of"][0]/o["of"][1]-600/900) < .02, json.dumps(o))
 bad = [r for r in R if not r[1]]
 log(f"SUMMARY {len(R)-len(bad)} / {len(R)} passed")
 for b in bad: log("BROKEN|" + b[0] + "|" + b[2][:600])

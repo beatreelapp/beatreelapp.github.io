@@ -48,6 +48,7 @@ public class GalleryView extends FrameLayout {
     public interface Done {
         void picked(List<Item> items);   // empty list = closed without a choice
         void other();                    // "Other files" (the phone's file picker)
+        default void cancelled() { }     // closed while the chosen files were being opened
     }
 
     static final int BG = 0xFF111315, CARD = 0xFF1C1F24, LINE = 0xFF30343B, TX = 0xFFE8EAED, MUTED = 0xFF9AA0A6,
@@ -70,9 +71,15 @@ public class GalleryView extends FrameLayout {
     LinearLayout tabs;
     BaseAdapter gridAd, listAd;
     boolean closed = false;
+    boolean stay = false, loading = false; // v175: the gallery stays open and shows the progress until the editor is ready
+    ProgLine prog;
 
-    public GalleryView(Context c, String kind, boolean multi, Done done) {
+    final boolean fresh;
+    public GalleryView(Context c, String kind, boolean multi, Done done) { this(c, kind, multi, false, done); }
+    public GalleryView(Context c, String kind, boolean multi, boolean fresh, Done done) {
         super(c);
+        this.fresh = fresh;
+        this.stay = fresh;
         this.kind = kind;
         this.multi = multi && !"music".equals(kind);
         this.done = done;
@@ -116,7 +123,7 @@ public class GalleryView extends FrameLayout {
         top.addView(x, new LinearLayout.LayoutParams(dp(48), dp(48)));
         String title = "music".equals(kind) ? t("Choose a song", "Choisir une chanson", "اختر أغنية")
             : "image".equals(kind) ? t("Choose a photo", "Choisir une photo", "اختر صورة")
-            : t("Add to your video", "Ajouter à ta vidéo", "أضف إلى الفيديو");
+            : fresh ? t("New edit", "Nouveau montage", "عمل جديد") : t("Add to your video", "Ajouter à ta vidéo", "أضف إلى الفيديو");
         TextView tt = text(title, 17, TX, true);
         tt.setGravity(Gravity.CENTER);
         top.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
@@ -124,7 +131,7 @@ public class GalleryView extends FrameLayout {
         other.setGravity(Gravity.CENTER);
         other.setPadding(dp(10), dp(8), dp(10), dp(8));
         other.setBackground(round(CARD, LINE, 16));
-        other.setOnClickListener(v -> { if (closed) return; closed = true; done.other(); });
+        other.setOnClickListener(v -> { if (closed || loading) return; closed = true; done.other(); });
         top.addView(other);
         col.addView(top);
 
@@ -194,6 +201,7 @@ public class GalleryView extends FrameLayout {
     }
 
     void showTab(String id) {
+        if (loading) return;
         tab = id;
         for (int i = 0; i < tabs.getChildCount(); i++) {
             TextView b = (TextView) tabs.getChildAt(i);
@@ -269,6 +277,7 @@ public class GalleryView extends FrameLayout {
     }
 
     void tap(Item it) {
+        if (loading) return;
         int k = indexOf(it);
         if (multi) {
             if (k >= 0) sel.remove(k); else sel.add(it);
@@ -300,8 +309,47 @@ public class GalleryView extends FrameLayout {
         addBtn.setVisibility(multi || "music".equals(kind) ? VISIBLE : GONE);
     }
 
+    /** v175: the files are being opened: the button becomes a progress line, nothing else can be tapped */
+    void startLoading() {
+        loading = true;
+        prog = new ProgLine(getContext());
+        prog.label = t("Opening…", "Ouverture…", "جارٍ الفتح…");
+        LayoutParams lp = new LayoutParams(-1, dp(68), Gravity.BOTTOM);
+        lp.setMargins(getPaddingLeft() > 0 ? 0 : 0, 0, 0, 0);
+        prog.setClickable(true);
+        addView(prog, lp);
+        grid.setAlpha(.45f); list.setAlpha(.45f); tabs.setAlpha(.45f);
+    }
+    public void setProgress(int p, int k, int n) {
+        if (prog == null) return;
+        prog.p = Math.max(prog.p, p / 100f);
+        prog.label = t("Opening", "Ouverture", "جارٍ الفتح") + (n > 1 ? "  " + k + "/" + n : "") + "   " + Math.round(prog.p * 100) + "%";
+        prog.invalidate();
+    }
+    static class ProgLine extends View {
+        float p = 0.01f, shown = 0f; String label = "";
+        final android.graphics.Paint a = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        ProgLine(Context c) { super(c); a.setTypeface(Typeface.DEFAULT_BOLD); a.setTextAlign(android.graphics.Paint.Align.CENTER); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), x = 12 * d, y = 8 * d, r = 24 * d;
+            a.setColor(BG); c.drawRect(0, 0, w, h, a);
+            android.graphics.RectF box = new android.graphics.RectF(x, y, w - x, y + 48 * d);
+            android.graphics.Path clip = new android.graphics.Path(); clip.addRoundRect(box, r, r, android.graphics.Path.Direction.CW);
+            shown += (p - shown) * .18f;
+            c.save(); c.clipPath(clip);
+            a.setColor(LINE); c.drawRect(box, a);
+            a.setColor(ACC); c.drawRect(box.left, box.top, box.left + box.width() * shown, box.bottom, a);
+            c.restore();
+            a.setTextSize(15 * d); a.setColor(shown > .55f ? ACC_TX : TX);
+            c.drawText(label, w / 2, box.centerY() + 5.5f * d, a);
+            if (Math.abs(p - shown) > .002f) postInvalidateOnAnimation();
+        }
+    }
+
     void close(List<Item> items) {
+        if (loading) { loading = false; closed = true; done.cancelled(); return; }
         if (closed) return;
+        if (stay && !items.isEmpty()) { startLoading(); done.picked(items); return; }
         closed = true;
         pool.shutdownNow();
         done.picked(items);

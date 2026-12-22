@@ -1123,7 +1123,9 @@ const OF={x:30,y:340,w:660,h:660};var OGR=null,OFT=210,OFV=830;
 var EDR=(function(){try{const v=localStorage.getItem('br_edr');return v==='fill'||v==='framed'||v==='orig'?v:'orig'}catch(_){return 'orig'}})();
 var EDFILL=EDR!=='framed',OFL=0,OFW=720,CROPR=null;
 /* smart frame: the Edit frame takes the shape of the video (square, 4:5, tall) and stays still */
-function ofFit(vw,vh){const a=vw&&vh?vh/vw:1;let w,h,y,x;
+/* v175: an edit made only of photos stands on a small black video; its shape is the first photo's */
+var EDSHAPE=null;
+function ofFit(vw,vh){if(EDSHAPE&&EDSHAPE.k===$('bgv').src){vw=EDSHAPE.w;vh=EDSHAPE.h}const a=vw&&vh?vh/vw:1;let w,h,y,x;
  if(EDR==='orig'){/* v109 Original: same shape as the video, as big as the 720x1280 space allows */if(a>=16/9){h=1280;w=Math.max(160,Math.round(1280/a))}else{w=720;h=Math.max(160,Math.round(720*a))}y=Math.round((1280-h)/2);x=Math.round((720-w)/2)}
  else{const full=a>=1.7||EDFILL;/* a 9:16 video fills the whole picture: no second frame around it */w=full?720:660;h=full?1280:a<1.08?660:a<1.5?Math.round(660*Math.min(a,1.25)):1040;y=full?0:a>=1.5?150:Math.round(120+(1280-180-h)/2);x=(720-w)/2}
  if(!(OF.x===x&&OF.w===w&&OF.h===h&&OF.y===y)){OF.x=x;OF.y=y;OF.w=w;OF.h=h;FLM=null;SCV=null;try{OBC.clear()}catch(_){}}
@@ -1981,7 +1983,8 @@ async function autoPilot(f){if(!APON||curVid||EDIT||SJ==10||SJ==4||CFK!==f||acBu
  if(ok)msg.textContent='✨ Your video is ready: '+(HKA?'best part '+fmt(CS)+'–'+fmt(CE)+', ':'')+(md.ai?'AI heard a "'+md.name+'" song':md.name+' song')+' → scene "'+scn+'", lyrics ✓, style picked by AI, chorus lines bigger. Press Play, then Download.';
  else msg.textContent='✨ Scene "'+scn+'" ('+md.name+' song)'+(HKA?' and best part ':' ')+'ready. Lyrics: '+msg.textContent;
  try{hit('auto')}catch(_){}}
-async function loadWave(file){PK=null;CFK=file;
+async function loadWave(file,late){PK=null;CFK=file;
+ if(late){/* v175 Edit: the picture first; the video's sound is read once it plays */for(let i=0;i<40&&!(VOK&&!EDLOAD);i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,1200));if(CFK!==file)return}
  try{const buf=await file.arrayBuffer(),OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,tmp=new OC(1,44100,44100);
   const ab=await new Promise((res,rej)=>{const p=tmp.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
   if(CFK!==file)return;const ch=ab.getChannelData(0),N=Math.min(8000,Math.max(60,Math.ceil(ab.duration*10))),step=ch.length/N,pk=new Float32Array(N);let mx=1e-6;
@@ -2036,7 +2039,7 @@ function wm(){if(PRO||CPRO||!AIUSE)return;c.save();c.globalAlpha=.6;c.textAlign=
  const og=SJ==10&&EDR==='orig',x=og?OF.x+OF.w-28:W-28,y=SJ==4&&ttl.value.trim()?H-36:og?OF.y+122:122;c.fillText('BeatReel',x,y);const w=c.measureText('BeatReel').width;c.shadowBlur=0;
  for(let i=0;i<4;i++){const h=[10,22,14,26][i];c.fillRect(x-w-14-(3-i)*9,y-h,6,h)}c.restore()}
 frame();
-function loadAudio(f,note){curFile=f;if(!cvUser){try{SFT.reset()}catch(_){}}try{id3Cover(f)}catch(_){}if(!note)curVid=false;RNG=null;DUR=0;$('ce').hidden=true;au.onloadedmetadata=()=>initClip(au.duration);loadWave(f);msg.textContent='Loading '+f.name+'...';au.src=URL.createObjectURL(f);setup();ac.resume();if(!EDIT&&SJ!=10)au.play().catch(()=>{});msg.textContent=f.name;if(note)msg.textContent=note}
+function loadAudio(f,note){curFile=f;if(!cvUser){try{SFT.reset()}catch(_){}}try{id3Cover(f)}catch(_){}if(!note)curVid=false;RNG=null;DUR=0;$('ce').hidden=true;au.onloadedmetadata=()=>initClip(au.duration);loadWave(f,!!note&&SJ==10);msg.textContent='Loading '+f.name+'...';au.src=URL.createObjectURL(f);setup();ac.resume();if(!EDIT&&SJ!=10)au.play().catch(()=>{});msg.textContent=f.name;if(note)msg.textContent=note}
 $('f').onchange=e=>{const f=e.target.files[0];if(!f)return;loadAudio(f)};
 $('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('bgv');EDPROJ=SJ==10;VOK=false;vidFile=f;VZ=1;VPX=0;VPY=0;const vm=MODE==='video';if(vm){L=[];RNG=null;S=[];EVK='';$('lyt').value=''}const noSongBefore=vm||!curFile||curVid;if(vm||!curFile||curVid)loadAudio(f,"Using your video's sound. Open \"Captions\" and tap \"Auto captions\" to get the words."),curVid=true;
  if(SJ!=10&&noSongBefore&&!L.length&&$('acauto')&&$('acauto').checked){$('sj').value='4';SJ=4;try{$('cs').style.display='none'}catch(_){}AUTOCAP=true}
@@ -2133,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v174';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v175';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2496,17 +2499,31 @@ $('m1').onclick=async()=>{const sm='<span style="display:block;font-weight:400;f
    EDPROJ = an edit is open: the start screen shows "Continue your edit". A new edit starts on a fresh page (nothing of the old one stays). */
 var EDPROJ=false;
 function edHomeInfo(){try{if(!EDPROJ||!$('bgv').src)return null;const b=$('bgv');let th='';try{if(b.videoWidth&&b.readyState>=2)th=edThumbOf(b,b.videoWidth,b.videoHeight).toDataURL('image/jpeg',.75)}catch(_){}return{t:edFmt(clLen()||b.duration||0),th:th}}catch(_){return null}}
+var EDLOAD=false,EDT0=0;
+/* the file of a phone path, read in pieces so the gallery can show how far it is */
+async function edRead(x,on){const u=Capacitor.convertFileSrc(x.path),n=+x.size||0,P=6*1048576;
+ if(n>P){try{const parts=[];let a=0;while(a<n){if(window.EDHC)return null;const b=Math.min(n,a+P),q=await fetch(u,{headers:{Range:'bytes='+a+'-'+(b-1)}}),z=await q.blob();if(z.size!==b-a)throw new Error('range '+z.size+'/'+(b-a));parts.push(z);a=b;on(a/n)}return new Blob(parts,{type:x.mime||''})}catch(e){bug('edread',String(e&&e.message||e))}}
+ const z=await(await fetch(u)).blob();on(1);return z}
 async function edFromHome(L){const v=$('bgv');if(!L.length){if(EDON&&!v.src&&!(curFile&&!curVid)&&NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}return}
- if(v.src){try{sessionStorage.setItem('br_eh',JSON.stringify(L));location.reload();return}catch(_){}}
- const fs=[];for(const x of L){try{const b=await(await fetch(Capacitor.convertFileSrc(x.path))).blob(),f=new File([b],x.name||'video.mp4',{type:x.mime||b.type||'video/mp4'});f._np=x.path;fs.push(f)}catch(e){bug('edhome',String(e&&e.message||e))}}
- await edStart(fs)}
-async function edStart(fs){const v=$('bgv'),hide=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(()=>{try{BRN&&BRN.hideHome()}catch(_){}}))}catch(_){}};if(!fs.length){hide();return}
- const hm=document.getElementById('home');if(hm&&!hm.classList.contains('off'))try{document.querySelector('#home .pill').click()}catch(_){}
- if(!EDON)brEdit();$('vf').onchange({target:{files:[fs[0]],value:''}});
- for(let i=0;i<80&&!(VOK&&clDur()>0)&&!v.error;i++)await new Promise(r=>setTimeout(r,100));
- if(!v.error)for(let k=1;k<fs.length;k++){msg.textContent='Adding video '+(k+1)+' of '+fs.length+'…';if(k===1)CLSEL=-1;await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};edAddMedia(fs[k],false,undefined,go);setTimeout(go,25000)})}
- if(fs.length>1&&!v.error){CLSEL=-1;EDUNDO=[];edTL();edGo(0);msg.textContent=fs.length+' videos ✓ They follow each other on the timeline.'}
- hide();try{hit('ed_home')}catch(_){}}
+ if(v.src){try{sessionStorage.setItem('br_eh',JSON.stringify(L));sessionStorage.setItem('br_et',Date.now());location.reload();return}catch(_){}}
+ const T0=+sessionStorage.getItem('br_et')||Date.now();sessionStorage.removeItem('br_et');window.EDHC=0;
+ const tot=L.reduce((s,x)=>s+(+x.size||1e6),0)||1,prog=(p,k)=>{try{BRN.openProg({p:Math.round(Math.max(1,Math.min(99,p))),k:k+1,n:L.length})}catch(_){}};let done=0,mb=0;
+ const fs=[];for(let k=0;k<L.length;k++){const x=L[k],sz=+x.size||1e6;prog(90*done/tot,k);try{const b=await edRead(x,q=>prog(90*(done+sz*q)/tot,k));if(window.EDHC)return;if(b){mb+=b.size/1048576;const f=new File([b],x.name||'video.mp4',{type:x.mime||b.type||'video/mp4'});f._np=x.path;fs.push(f)}}catch(e){bug('edhome',String(e&&e.message||e))}done+=sz}
+ const T1=Date.now();await edStart(fs,p=>prog(90+p*9,L.length-1));try{perf('edopen',L.length+' files '+Math.round(mb)+' MB read '+((T1-T0)/1000).toFixed(1)+' s open '+((Date.now()-T1)/1000).toFixed(1)+' s')}catch(_){}}
+async function edStart(fs,prog){const v=$('bgv'),hide=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(()=>{try{BRN&&BRN.hideHome()}catch(_){}}))}catch(_){}};if(!fs.length){hide();msg.textContent='These files could not be opened.';return}
+ prog=prog||(()=>{});EDLOAD=true;
+ try{const isV=f=>/^video\//.test(f.type||'')||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name||''),b0=fs.findIndex(isV);let base=b0>=0?fs[b0]:null;EDSHAPE=null;
+  if(!base){/* only photos */const b=await(await fetch('/fx/blank.mp4')).blob();base=new File([b],'blank.mp4',{type:'video/mp4'});if(NAT&&BRN)try{base._np=(await BRN.assetFile({name:'fx/blank.mp4'})).path}catch(e){bug('blank',String(e&&e.message||e))}
+   const u=URL.createObjectURL(fs[0]),i=new Image();await new Promise(r=>{i.onload=i.onerror=r;i.src=u});URL.revokeObjectURL(u);EDSHAPE={k:'',w:i.naturalWidth||9,h:i.naturalHeight||16}}
+  const hm=document.getElementById('home');if(hm&&!hm.classList.contains('off'))try{document.querySelector('#home .pill').click()}catch(_){}
+  if(!EDON)brEdit();$('vf').onchange({target:{files:[base],value:''}});if(EDSHAPE)EDSHAPE.k=v.src;
+  for(let i=0;i<100&&!(VOK&&clDur()>0)&&!v.error;i++)await new Promise(r=>setTimeout(r,100));
+  if(v.error){return}
+  if(fs.length>1||b0<0){const at=fs.map(()=>-1);
+   for(let k=0;k<fs.length;k++){prog(k/fs.length);if(k===b0){at[k]=0;continue}CLSEL=-1;const n0=SRCS.length;await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};edAddMedia(fs[k],false,isV(fs[k])?undefined:true,go);setTimeout(go,25000)});if(SRCS.length>n0)at[k]=n0}
+   const L=edCopyL(),O=[];at.forEach(s=>{if(s<0)return;const q=L.find(x=>(x.src||0)===s);if(q)O.push(q)});if(O.length){CLSEL=-1;edSet(O)}
+   EDUNDO=[];EDREDO=[];edGo(0);msg.textContent=O.length+(O.length>1?' clips ✓ In the order you picked them.':' clip ✓')}
+ }finally{EDLOAD=false;if(!window.EDHC)hide();try{edTL()}catch(_){}try{hit('ed_home')}catch(_){}}}
 try{const s_=sessionStorage.getItem('br_eh');if(s_){sessionStorage.removeItem('br_eh');const go=()=>setTimeout(()=>edFromHome(JSON.parse(s_)).catch(e=>{bug('edhome',String(e&&e.message||e));try{BRN.showHome()}catch(_){}}),200);if(document.readyState==='complete')go();else addEventListener('load',go)}}catch(_){}
 function brEdit(){AIUSE=false;EDIT=true;setMode('music');SJ=10;$('cs').style.display='none';sceneUI();if(!(curFile&&!curVid)&&!$('bgv').src)msg.textContent='Edit: add your video and a song, in any order.'}
 $('m2').onclick=()=>{const had=MODE==='video';setMode('video');if(!had&&!$('bgv').src)pickVideo()};
@@ -5561,7 +5578,7 @@ function edRemoveVideo(){if(!$('bgv').src){msg.textContent='There is no video to
  VOK=false;SH=[];SHK='';SHSEL=0;TRK=[];TRKK='';clList();CLSEL=-1;EDMSEL=false;
  try{$('vadj').hidden=true}catch(_){}
  try{if(SJ==10)ofFit(EDFILL?9:1,EDFILL?16:1);edCrop();etBtn();edBar();edTL()}catch(_){}
- msg.textContent=prom?'Video removed ✓ Your video layer is now the main video.':'Video removed. Add another one to go on.';try{hit('ed_rm')}catch(_){}if(!prom&&NAT&&BRN)setTimeout(()=>{try{BRN.gallery({kind:'video',multi:true,target:'edhome'})}catch(_){}},350)}
+ msg.textContent=prom?'Video removed ✓ Your video layer is now the main video.':'Video removed. Add another one to go on.';try{hit('ed_rm')}catch(_){}if(!prom&&NAT&&BRN)setTimeout(()=>{try{BRN.gallery({kind:'media',multi:true,target:'edhome'})}catch(_){}},350)}
 /* ---- extra videos and photos ---- */
 function edPickMedia(rep){let i=$('edaf');if(!i){i=document.createElement('input');i.type='file';i.id='edaf';i.accept='video/*,image/*';i.hidden=true;document.body.appendChild(i);
   i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)edAddMedia(f,i._rep);i.value=''}}

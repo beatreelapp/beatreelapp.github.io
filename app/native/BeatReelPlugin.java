@@ -351,6 +351,49 @@ public class BeatReelPlugin extends Plugin {
         call.resolve();
     }
 
+    /** v175: the chosen files as they are in the phone's library (content address + size), without a copy: event "picked" */
+    public void deliverRefs(final java.util.List<GalleryView.Item> items, final String target) {
+        new Thread(() -> {
+            JSArray arr = new JSArray();
+            for (GalleryView.Item it : items) {
+                long n = 0;
+                try (android.content.res.AssetFileDescriptor d = getContext().getContentResolver().openAssetFileDescriptor(it.uri, "r")) { if (d != null) n = d.getLength(); } catch (Exception ignored) { }
+                JSObject f = new JSObject();
+                f.put("path", it.uri.toString());
+                f.put("name", it.name == null ? "file" : it.name);
+                f.put("mime", it.mime == null ? (it.image ? "image/jpeg" : "video/mp4") : it.mime);
+                f.put("size", Math.max(0, n));
+                arr.put(f);
+            }
+            JSObject d = new JSObject();
+            d.put("target", target);
+            d.put("files", arr);
+            notifyListeners("picked", d, false);
+        }).start();
+    }
+
+    @PluginMethod
+    public void openProg(PluginCall call) {
+        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openProg(call.getInt("p", 0), call.getInt("k", 1), call.getInt("n", 1));
+        call.resolve();
+    }
+
+    /** a file of the app's own page (fx/blank.mp4) as a phone path, for Media3 */
+    @PluginMethod
+    public void assetFile(PluginCall call) {
+        String name = call.getString("name", "");
+        try {
+            File out = new File(getContext().getCacheDir(), "asset_" + name.replaceAll("[^A-Za-z0-9._-]", "_"));
+            if (!out.exists() || out.length() == 0) try (InputStream in = getContext().getAssets().open("public/" + name); OutputStream os = new FileOutputStream(out)) {
+                byte[] b = new byte[1 << 14]; int n;
+                while ((n = in.read(b)) > 0) os.write(b, 0, n);
+            }
+            JSObject o = new JSObject();
+            o.put("path", out.getAbsolutePath());
+            call.resolve(o);
+        } catch (Exception e) { call.reject("asset " + e); }
+    }
+
     /** Several files for one page input (gallery or file picker). Copied in the background, then event "picked". */
     public void deliverMany(final java.util.List<Uri> us, final java.util.List<String> mimes, final String target) {
         if (us == null || us.isEmpty()) {
@@ -978,12 +1021,13 @@ public class BeatReelPlugin extends Plugin {
 
     private JSObject shotRun(String path) throws Exception {
         long t0 = System.currentTimeMillis();
-        if (path == null || path.length() == 0 || !new File(path).exists()) throw new RuntimeException("no file");
+        final boolean cu = path != null && path.startsWith("content:");
+        if (path == null || path.length() == 0 || (!cu && !new File(path).exists())) throw new RuntimeException("no file");
         shotTh.clear(); shotThT.clear(); shotRot = 0;
         long durUs = 0;
         try {
             MediaMetadataRetriever mr = new MediaMetadataRetriever();
-            mr.setDataSource(path);
+            if (cu) mr.setDataSource(getContext(), Uri.parse(path)); else mr.setDataSource(path);
             String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
             if (r != null) shotRot = ((Integer.parseInt(r) % 360) + 360) % 360;
             String d = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
@@ -999,7 +1043,7 @@ public class BeatReelPlugin extends Plugin {
         ArrayList<double[]> SP = new ArrayList<>();
         byte[][] ring = new byte[RING][];
         try {
-            ex.setDataSource(path);
+            if (cu) ex.setDataSource(getContext(), Uri.parse(path), null); else ex.setDataSource(path);
             int tr = -1; MediaFormat fmt = null;
             for (int i = 0; i < ex.getTrackCount(); i++) {
                 MediaFormat f = ex.getTrackFormat(i);
@@ -1392,7 +1436,8 @@ public class BeatReelPlugin extends Plugin {
 
     private JSObject lyRun(String path, String id, int fpsW, int longSide) throws Exception {
         long tStart = System.currentTimeMillis();
-        if (path == null || path.length() == 0 || !new File(path).exists()) throw new RuntimeException("no file");
+        final boolean cu = path != null && path.startsWith("content:");
+        if (path == null || path.length() == 0 || (!cu && !new File(path).exists())) throw new RuntimeException("no file");
         File root = new File(getContext().getCacheDir(), "ly");
         root.mkdirs();
         long lim = System.currentTimeMillis() - 12L * 3600 * 1000;
@@ -1404,7 +1449,7 @@ public class BeatReelPlugin extends Plugin {
         int rot = 0; long durUs = 0;
         try {
             MediaMetadataRetriever mr = new MediaMetadataRetriever();
-            mr.setDataSource(path);
+            if (cu) mr.setDataSource(getContext(), Uri.parse(path)); else mr.setDataSource(path);
             String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
             if (r != null) rot = ((Integer.parseInt(r) % 360) + 360) % 360;
             String d = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
@@ -1417,7 +1462,7 @@ public class BeatReelPlugin extends Plugin {
         int vw = 0, vh = 0, ow = 0, oh = 0, n = 0;
         JSArray times = new JSArray();
         try {
-            ex.setDataSource(path);
+            if (cu) ex.setDataSource(getContext(), Uri.parse(path), null); else ex.setDataSource(path);
             int tr = -1; MediaFormat fmt = null;
             for (int i = 0; i < ex.getTrackCount(); i++) {
                 MediaFormat f = ex.getTrackFormat(i);
