@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v185';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v186';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5265,6 +5265,16 @@ async function agCutPress(act,q){const G=agGeo(),cy=agCY(G),A=AGS,f=q||1;const h
  await agTween(400*f,p=>{const e=agE(p);A.arm.x=def.x+(g.x-def.x)*e;A.arm.y=def.y+(g.y-def.y)*e;A.sr=e});
  const n=f<1?1:2;for(let k=0;k<n;k++){await agTween(140*f,p=>{A.sc=1-p});if(k===n-1)hit();await agTween(150*f,p=>{A.sc=p})}
  await agWait(140*f);await agTween(360*f,p=>{const e=agE(p);A.arm.x=g.x+(def.x-g.x)*e;A.arm.y=g.y+(def.y-g.y)*e;A.sr=1-e});A.arm=null;A.sr=0;A.sc=1;A.eye='n'}
+/* v186 (his rule, Dec 23 2026: what is new is shown, what repeats is merged): the other cuts in one run. The scissors stay down on the red line, the
+   timeline slides under the robot, snip snip snip. P = the places (timeline seconds, growing), act(i, j) makes the cuts i..j (a slow phone makes several
+   in one picture, so the run always takes the same time) */
+async function agCutRun(P,act,lab){const n=P.length,A=AGS;if(!n)return;if(!A||AG.fast||!A.uc){act(0,n-1);return}
+ await agWaitSteps();const G=agGeo(),cy=agCY(G),S=A.S,K=A.K,def={x:-85,y:-67},g={x:(G.px+6*S-A.uc.ox)/K,y:(cy-12*S-A.uc.oy)/K},o0=edPos();
+ A.arm={x:def.x,y:def.y};A.sc=1;A.eye='d';A.lx=-.6;await agTween(240,p=>{const e=agE(p);A.arm.x=def.x+(g.x-def.x)*e;A.arm.y=def.y+(g.y-def.y)*e;A.sr=e});
+ let d=0,th=-1e9;await agTween(Math.min(3000,500+130*n),p=>{const now=performance.now(),o=o0+(P[n-1]-o0)*p,d0=d;while(d<n&&(P[d]<=o+1e-6||p>=1))d++;
+  if(d>d0){act(d0,d-1);if(lab)A.label=lab(d);th=now;A.bl={x:G.px,y0:G.top-6,y1:G.bot+6,t:now};A.fl={x:G.px,y0:G.top-4,y1:G.bot+4,t:now};agS('snap');agSpark(G.px,cy,4,60)}
+  edGo(Math.max(0,Math.min(edEnd()-.03,o)));A.sc=Math.min(1,(now-th)/95)});
+ if(d<n)act(d,n-1);await agTween(240,p=>{const e=agE(p);A.arm.x=g.x+(def.x-g.x)*e;A.arm.y=g.y+(def.y-g.y)*e;A.sr=1-e});A.arm=null;A.sr=0;A.sc=1;A.eye='n'}
 /* ---- one run: every step is shown, then applied at the right moment ---- */
 /* v147 (approved by the user with a preview video, Dec 20 2026): the robot only walks and PRESSES the real buttons (the clip, Speed);
    after that the real panel moves by itself: tabs switch, the card is chosen, the beats appear one by one and slide to their values,
@@ -5445,17 +5455,20 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const pt=performance.now(),F=rcVelBuild(R.W,P,r,RCB.run,RCB.seen);if(F){R.two=F.two;try{perf('pick',s.n+' ms='+(performance.now()-pt).toFixed(0)+' shots='+R.W.length+' moments='+F.have+' pieces='+F.length+' twice='+F.two)}catch(_){}if(F.two)R.note.push('few:'+F.two)}if(!F||!F.length){R.note.push('pieces');return 0}const ST=F.map(p=>{const v=p._st;delete p._st;return v});
   /* cut on the beat: one snip per piece, the next piece comes in each time */
   A.label='Cut on the beat';await agToTL();const old=R.W.map(p=>Object.assign({},p));let o=0;
-  for(let j=0;j<F.length;j++){o+=cW(F[j]);const Wj=F.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},j<3?.6:.3)}
+  const shown=F.length>4?2:F.length,Pc=[];for(let j=0;j<F.length;j++){o+=cW(F[j]);if(j>=shown){Pc.push(o);continue}const Wj=F.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},.6)}
+  await agCutRun(Pc,(i,j)=>{edSet(F.slice(0,shown+j+1).concat(old))},d=>'Cut on the beat '+(shown+d));
   {const G=agGeo(),n=F.length,ids=old.map((p,i)=>n+i),g=agGhost(ids);edSet(F);if(g&&AGS&&!AG.fast){agShatter(g);agS('crack')}}
   R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));await agWait(250);
   const post=[];ST.forEach((v,i)=>{if(v===2)post.push(i)});const dk=P.drop!=null&&post.length?post[0]:-1,D=P.drop||0,E=P.end-P.start,al=(L,n)=>agIdx(L.map(x=>x[0]),n);
   const pcv=post.filter(i=>F[i].cv);if(pcv.length)await agStep({t:'curve',k:'all',ids:pcv,cv:r.post.cv,x:1.5,l:'Speed curve'},R);
   if(r.pre.mv||r.post.mv){A.label='Keyframes';agPulse($('kfbtn'));agS('reveal');await agWait(500)}
   const tw=r.tr&&trFind(r.tr[0]),tf=r.dt&&trFind(r.dt[0]),Tn=(dk>0?post.slice(1):post.filter(i=>i>0)).filter((v,i)=>i%((r.tr&&r.tr[2])||1)===0);
+  const one=dk>0&&tw&&tw===tf&&r.tr[1]===r.dt[1];if(one)Tn.unshift(dk);
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],mf:r.trp,l:'Transition: '+r.tr[0]},R);
   if(r.trs){const by={};Tn.forEach((id,i)=>{const x=r.trs[i%r.trs.length],k=x.join();(by[k]=by[k]||{x:x,ids:[]}).ids.push(id)});for(const k in by){const v=trFind(by[k].x[0]);if(v)await agStep({t:'trans',k:'all',ids:by[k].ids,v:v,td:by[k].x[1],l:'Transition: '+by[k].x[0]},R)}}
-  if(dk>0&&tf)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],mf:r.trp,l:'On the drop: '+r.dt[0]},R);
-  for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)await agStep({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],kf:f[4]?rcHits(e-a,f[4][0]*P.per,f[3],f[4][1]):null,l:'Effect: '+f[0]},R)}
+  if(dk>0&&tf&&!one)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],mf:r.trp,l:'On the drop: '+r.dt[0]},R);
+  const fxs=[];for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)fxs.push({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],kf:f[4]?rcHits(e-a,f[4][0]*P.per,f[3],f[4][1]):null,l:'Effect: '+f[0]})}
+  if(fxs.length)await agStep(Object.assign({},fxs[0],{more:fxs.slice(1)},fxs.length>1?{l:fxs.length+' effects'}:{}),R);
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());
   if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}/* the music track is as long as the new video before the robot says it is done */
@@ -5463,7 +5476,8 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  if(s.t==='cut'){const c=agCutAt(W,O,s.o);if(!c)return 0;await agToTL();await agScrollW(c.o,420);await agToTL();await agCutPress(()=>{agCut(W,c);set()});return 1}
  if(s.t==='beats'){if(!au.src||curVid){R.note.push('beats');return 0}try{await beatScan()}catch(_){}if(!BEAT.t||!BEAT.t.length||BEAT.key!==au.src){R.note.push('beats');return 0}
   const n=agAt(W,W.length),a=s.a!=null?s.a:.2,e=s.e!=null?s.e:n-.2,T=[];BEAT.t.forEach((t,i)=>{if(i%s.ev)return;const o=t-(CS||0);if(o>a&&o<e)T.push(o)});
-  await agToTL();let k=0;for(const o of T.slice(0,40)){const c=agCutAt(W,O,o);if(!c)continue;k++;A.label=s.l+' '+k;await agScrollW(c.o,AG.fast?0:220);await agCutPress(()=>{agCut(W,c);set()},k<=3?.6:.35)}
+  await agToTL();let k=0;const Q=T.slice(0,40).filter(o=>agCutAt(W,O,o)),sh_=Q.length>4?2:Q.length;for(const o of Q.slice(0,sh_)){const c=agCutAt(W,O,o);if(!c)continue;k++;A.label=s.l+' '+k;await agScrollW(c.o,AG.fast?0:220);await agCutPress(()=>{agCut(W,c);set()},.6)}
+  {const Z=Q.slice(sh_),k0=k;await agCutRun(Z.map(o=>(agCutAt(W,O,o)||{o:0}).o),(i,j)=>{for(let q=i;q<=j;q++){const c=agCutAt(W,O,Z[q]);if(c){agCut(W,c);k++}}set()},d=>s.l+' '+(k0+d))}
   if(k){A.eye='h';await agWait(300);A.eye='n'}return k?1:0}
  if(s.t==='auto'){/* a light from the eyes sweeps the clips while the phone looks for the cuts */
   await agToTL();let fin=false;const n0=EDUNDO.length;const pr=Promise.resolve(edAutoSplit()).catch(()=>{}).then(()=>{fin=true});
@@ -5512,9 +5526,9 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const tset=i=>{W[i].tx=s.v;if(s.mf)Object.assign(W[i],s.mf);if(s.td)W[i].td=s.td;else if(!(W[i].td>0))W[i].td=(GLT&&GLT.t[String(s.v).slice(2)]||{}).td||.5};
   await agPressAt(G.px,cy,Math.PI/2,()=>{if(AGS)AGS.thr={x:G.px,y:G.top-6,t:performance.now()};agS('ping');ids.forEach(tset);set();agSpark(G.px,cy,10,80)},true,1,null);await agWait(300);return 1}
  if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
-  else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}if(e-a<.5){if(a+.5<=n)e=a+.5;else{a=Math.max(0,n-.5);e=n}}
+  else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}const fit=(a,e)=>e-a>=.5?[a,e]:a+.5<=n?[a,a+.5]:[Math.max(0,n-.5),n];[a,e]=fit(a,e);
   await Promise.all([agToPreview(),agScroll(a+.1,480)]);
-  await agFx(FXL[s.f]?FXL[s.f][0]:'Effect',()=>{const E_={f:s.f,o0:a,o1:e,k:s.kk};if(s.kf)E_.kf=s.kf;EFX.push(E_);edTL()});return 1}
+  const M=s.more||[],nm=[s].concat(M).map(q=>FXL[q.f]?FXL[q.f][0]:'Effect');await agFx(nm.slice(0,2).join(' + ')+(nm.length>2?' +'+(nm.length-2):''),()=>{const E_={f:s.f,o0:a,o1:e,k:s.kk};if(s.kf)E_.kf=s.kf;EFX.push(E_);M.forEach(q=>{const r=fit(Math.min(q.a,n),Math.min(q.e,n)),z={f:q.f,o0:r[0],o1:r[1],k:q.kk};if(q.kf)z.kf=q.kf;EFX.push(z)});edTL()});return 1}
  if(s.t==='look'){await agLookPanel(s,W,()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
  if(s.t==='vol'){const hb=$('edth')&&$('edth').querySelector('button');
   if(s.v!=null){const go=()=>{EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}};if(hb&&hb.offsetParent){const r=elR(hb);await agPressAt((r.l+r.r)/2,(r.t+r.b)/2,Math.PI/2,()=>{go();agS('pop')},false)}else go()}
