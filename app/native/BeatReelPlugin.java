@@ -1750,6 +1750,7 @@ public class BeatReelPlugin extends Plugin {
         // one effect
         float[] fA = new float[4], bP, bQ, bB, bS, bSf;
         float fK = .8f;
+        float[] fKs = null; // v171: strength for every frame (effect keyframes)
         boolean film;
         int uA, uRes, uP, uT, uS, uQ, uK, uB;
         // transitions
@@ -1784,6 +1785,8 @@ public class BeatReelPlugin extends Plugin {
                 float[] a = brF(o.optJSONArray("A"));
                 for (int i = 0; i < 4 && i < a.length; i++) fA[i] = a[i];
                 fK = (float) o.optDouble("k", .8);
+                org.json.JSONArray ks = o.optJSONArray("ks");
+                if (ks != null && ks.length() > 0) fKs = brF(ks);
                 film = o.optInt("film", 0) == 1;
                 org.json.JSONObject b = all.getJSONObject("beat");
                 bP = brF(b.optJSONArray("P")); bQ = brF(b.optJSONArray("Q")); bB = brF(b.optJSONArray("B"));
@@ -1935,6 +1938,8 @@ public class BeatReelPlugin extends Plugin {
                     brQuad();
                 } else if (kind == 1) {
                     if (runAt(f) < 0) { copy(tex); return; }
+                    float kNow = fKs != null ? fKs[Math.max(0, Math.min(f, fKs.length - 1))] : fK;
+                    if (fKs != null && kNow < .002f) { copy(tex); return; }
                     int fi = Math.max(0, Math.min(f, bP.length - 1));
                     GLES20.glUseProgram(mainP);
                     brTex(0, tex);
@@ -1944,7 +1949,7 @@ public class BeatReelPlugin extends Plugin {
                     if (uT >= 0) GLES20.glUniform1f(uT, t);
                     if (uS >= 0) GLES20.glUniform1f(uS, film ? (bSf.length > 0 ? bSf[fi] : 0f) : (bS.length > 0 ? bS[fi] : 0f));
                     if (uQ >= 0) GLES20.glUniform1f(uQ, bQ.length > 0 ? bQ[fi] : 9f);
-                    if (uK >= 0) GLES20.glUniform1f(uK, fK);
+                    if (uK >= 0) GLES20.glUniform1f(uK, kNow);
                     if (uB >= 0) GLES20.glUniform1f(uB, bB.length > 0 ? bB[fi] : 0f);
                     brQuad();
                 } else {

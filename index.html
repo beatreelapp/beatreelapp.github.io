@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v170';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v171';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3188,7 +3188,7 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
   const rr=runs.filter(r=>r[2]>=0);if(rr.length){o.look={fs:LKFS,packs:packs,runs:rr};any=true}}
  const fx=[];(EFX||[]).forEach(e=>{const D=FXL[e.f];if(!D||!FXSH[D[2]])return;const runs=[];let cur=null;
   for(let f=0;f<N;f++){const x=tl(f);if(f/FPS<n-1e-4&&x>=e.o0&&x<e.o1){if(cur&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1];runs.push(cur)}}}
-  if(runs.length)fx.push({fs:FXH+(D[2]==='rays'?FXPERLIN:'')+FXSH[D[2]],A:D[3],k:e.k==null?.8:e.k,film:D[2]==='film'?1:0,runs:runs})});
+  const ks=fxHasK(e)?Array.from({length:N},(_,f)=>{const x=tl(f);return x>=e.o0&&x<e.o1?Math.round(fxKAt(e,x)*1e4)/1e4:0}):undefined;if(runs.length)fx.push({ks:ks,fs:FXH+(D[2]==='rays'?FXPERLIN:'')+FXSH[D[2]],A:D[3],k:e.k==null?.8:e.k,film:D[2]==='film'?1:0,runs:runs})});
  if(fx.length){const b={P:[],Q:[],B:[],S:[],Sf:[]},r4=v=>Math.round(v*1e4)/1e4;
   for(let f=0;f<N;f++){const st=(CS||0)+f/FPS,bt=fxBeat(st);b.P.push(r4(bt.P));b.Q.push(r4(bt.Q));b.B.push(bt.i||0);b.S.push(r4((Math.floor(st*15)*.7548776)%1));b.Sf.push(r4((Math.floor(st*12)*.618034)%1))}
   o.fx=fx;o.beat=b;any=true}
@@ -3580,6 +3580,9 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edtl .efx{position:absolute;height:20px;border-radius:5px;background:#123a35;box-shadow:inset 0 0 0 1px rgba(110,220,190,.5);display:flex;align-items:center;overflow:visible;color:#8fe3cc;font:600 10px system-ui,sans-serif;white-space:nowrap;padding-left:6px;box-sizing:border-box}
 #edtl .efx span{overflow:hidden;text-overflow:ellipsis}
 #edtl .efx.on{outline:2px solid #fff;z-index:2}
+#edtl .efx .kmark{top:4px;width:10px;height:10px;overflow:visible}
+#edtl .efx:not(.on) .kmark{pointer-events:none;opacity:.85}
+#edx #kfbar.fxk #kprop,#edx #kfbar.fxk #ksl,#edx #kfbar.fxk #kfval{display:none}
 #edtl .efx .eh{top:-2px;bottom:-2px;width:16px}
 #edtl .efx .eh.l{left:-16px}
 #edtl .efx .eh.r{right:-16px}
@@ -3917,7 +3920,9 @@ function edVT(t){const d=clDur();if(!d)return 0;return clSrc(Math.max(0,t-(CS||0
 function edOut(){const n=clLen();if(!n)return 0;const o=Math.max(0,edT()-(CS||0));return((o%n)+n)%n}
 function edEnd(){const n=edTotal();return au.src&&!curVid&&CE<1e6?Math.max(n,CE-(CS||0)):n}
 function edPos(){const m=edEnd();if(!m)return 0;return Math.max(0,Math.min(m,edT()-(CS||0)))}
-function edGo(o){const n=edEnd();o=Math.max(0,Math.min(Math.max(0,n-.02),o));if(au.src){let t=(CS||0)+o;if(t>=CE-.03)t=Math.max(CS||0,CE-.05);au.currentTime=t}else EDPOS=o}
+/* EDGN = the last place asked for: a new silent clock that is still loading (slow phone) must not bring the red line back (v171) */
+var EDGN={n:0,o:0};
+function edGo(o){const n=edEnd();o=Math.max(0,Math.min(Math.max(0,n-.02),o));EDGN.n++;EDGN.o=o;if(au.src){let t=(CS||0)+o;if(t>=CE-.03)t=Math.max(CS||0,CE-.05);au.currentTime=t}else EDPOS=o}
 function edVV(){return EDVV==null?(curVid?1:0):EDVV}
 /* v156: every clip has its own sound (vol 0..2, default 1) and fades (fi / fo seconds); the header button is the master */
 function clVol(q){return q&&q.vol!=null?q.vol:1}
@@ -3960,9 +3965,9 @@ async function edFreeze(){if(FZBUSY)return;const L=edCopyL();if(!L.length)return
 function edDel(){const L=edCopyL();if(CLSEL<0||CLSEL>=L.length){msg.textContent='Tap a clip first, then Delete.';return}
  if(L.length<2){msg.textContent='This is the only clip. Drag its white edges to make it shorter.';return}
  au.pause();edSnap();const k=CLSEL;L.splice(k,1);CLSEL=-1;edSet(L);edGo(clStart(Math.min(k,L.length-1)));msg.textContent='Clip deleted ✓ (Undo to bring it back)';try{hit('ed_del')}catch(_){}}
-function edUState(ag){const o={cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),ly:lySnapMk()};if(ag)Object.assign(o,{ag:1,efx:EFX,lk:EDLK,vv:EDVV,muv:EDMUV,ttl:($('ttl')||{}).value||'',fill:!!EDFILL,r:EDR});return JSON.stringify(o)}
-function edUApply(u){CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;if(!u.ag&&'vv' in u&&u.vv!==EDVV){EDVV=u.vv;try{edMute($('bgv'));edTH()}catch(_){}}if(u.mu&&EDSONG&&JSON.stringify(u.mu)!==JSON.stringify(EDMU)){EDMU=u.mu;EDMSI=-1;setTimeout(()=>edMuCompose(),0)}if(u.au===au.src&&u.cs!=null){CS=u.cs;CE=u.ce;try{clipUI()}catch(_){}}
- if(u.ag){EFX=u.efx||[];EDLK=u.lk||lkNew();EDVV=u.vv;EDMUV=u.muv==null?1:u.muv;try{const t=$('ttl');if(t&&t.value!==(u.ttl||'')){t.value=u.ttl||'';t.dispatchEvent(new Event('input'))}}catch(_){}if(u.r){if(u.r!==EDR)try{edRSet(u.r)}catch(_){}}else if(u.ag&&!!u.fill!==!!EDFILL)try{edFillSet(!!u.fill)}catch(_){}try{edMute($('bgv'));edTH()}catch(_){}}try{lyApplyMk(u.ly)}catch(_){}edSet(u.cl)}
+function edUState(ag){const o={cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),ly:lySnapMk(),efx:EFX};if(ag)Object.assign(o,{ag:1,lk:EDLK,vv:EDVV,muv:EDMUV,ttl:($('ttl')||{}).value||'',fill:!!EDFILL,r:EDR});return JSON.stringify(o)}
+function edUApply(u){CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;if(u.efx)EFX=u.efx;if(!u.ag&&'vv' in u&&u.vv!==EDVV){EDVV=u.vv;try{edMute($('bgv'));edTH()}catch(_){}}if(u.mu&&EDSONG&&JSON.stringify(u.mu)!==JSON.stringify(EDMU)){EDMU=u.mu;EDMSI=-1;setTimeout(()=>edMuCompose(),0)}if(u.au===au.src&&u.cs!=null){CS=u.cs;CE=u.ce;try{clipUI()}catch(_){}}
+ if(u.ag){EDLK=u.lk||lkNew();EDVV=u.vv;EDMUV=u.muv==null?1:u.muv;try{const t=$('ttl');if(t&&t.value!==(u.ttl||'')){t.value=u.ttl||'';t.dispatchEvent(new Event('input'))}}catch(_){}if(u.r){if(u.r!==EDR)try{edRSet(u.r)}catch(_){}}else if(u.ag&&!!u.fill!==!!EDFILL)try{edFillSet(!!u.fill)}catch(_){}try{edMute($('bgv'));edTH()}catch(_){}}try{lyApplyMk(u.ly)}catch(_){}edSet(u.cl)}
 function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}au.pause();const u=JSON.parse(EDUNDO.pop());EDREDO.push(edUState(u.ag));edUApply(u);msg.textContent='Undone ✓'}
 function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();const u=JSON.parse(EDREDO.pop());EDUNDO.push(edUState(u.ag));edUApply(u);msg.textContent='Redone ✓'}
 function edCopy(){const L=edCopyL();if(CLSEL<0)return;edSnap();const q=L[CLSEL];L.splice(CLSEL+1,0,Object.assign({},q));CLSEL++;edSet(L);edGo(clStart(CLSEL));msg.textContent='Copied ✓ The copy is clip '+(CLSEL+1)+'.';try{hit('ed_copy')}catch(_){}}
@@ -4328,7 +4333,7 @@ function ovIdx(D,e,o){return Math.floor((o-e.o0)*D.fps+1e-6)%D.n}
 function ovNow(){const n=clLen();if(!n)return[];const o=((Math.max(0,(OFFX?XT:edT())-(CS||0))%n)+n)%n;return EFX.filter(e=>o>=e.o0&&o<e.o1&&ovDef(e.f)).map(e=>({e:e,o:o,D:ovDef(e.f),id:FXL[e.f][2].slice(1)}))}
 function ovDraw(x,im,D,k,rx,ry,rw,rh){const z=Math.max(rw/im.width,rh/im.height),w=im.width*z,h=im.height*z;x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();x.globalAlpha=k;x.globalCompositeOperation='screen';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,rx+(rw-w)/2,ry+(rh-h)*D.ay,w,h);x.restore()}
 function ovApply(P_){for(const a of ovNow()){const P=OVP[a.id];if(!P||!P.B){if(!OFFX)ovLoad(a.id);continue}const i=ovIdx(a.D,a.e,a.o),q=ovGet(P,i);if(!OFFX)for(let j=1;j<=4;j++)ovGet(P,(i+j)%a.D.n);
-  const g=q.im?q:P.last&&P.last.im?P.last:null;if(!g)continue;if(q.im)P.last=q;c.save();c.setTransform(1,0,0,1,0,0);ovDraw(c,g.im,a.D,a.e.k==null?a.D.k:a.e.k,P_[0],P_[1],P_[2],P_[3]);c.restore()}}
+  const g=q.im?q:P.last&&P.last.im?P.last:null;if(!g)continue;if(q.im)P.last=q;c.save();c.setTransform(1,0,0,1,0,0);ovDraw(c,g.im,a.D,fxKAt(a.e,a.o),P_[0],P_[1],P_[2],P_[3]);c.restore()}}
 /* saving: the exact picture is ready before the frame is drawn */
 async function ovXFrame(){for(const a of ovNow()){const P=await ovLoad(a.id);if(P.B)await ovGet(P,ovIdx(a.D,a.e,a.o)).p}}
 const FXTR=['Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
@@ -4449,9 +4454,15 @@ function fxDraw(g,src,ux,uy,uw,uh,ow,oh,E,P,T,S,Q,Bn){const p=fxProg(g,E.sh);if(
  gl.uniform1f(U.P,P);gl.uniform1f(U.T,T);gl.uniform1f(U.S,S);gl.uniform1f(U.Q,Q);gl.uniform1f(U.k,E.k);gl.uniform1f(U.B,Bn||0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return g.cv}
 /* beat pulse at song time st: P = 1 on the beat, fading; Q = seconds since the beat (120 BPM when there is no song) */
 function fxBeat(st){let since,bi;if(BEAT&&BEAT.t&&BEAT.t.length&&BEAT.key===au.src){const i=beatIdx(st);if(i<0)return{P:0,Q:9,i:0};since=st-BEAT.t[i];bi=i}else{since=((st%.5)+.5)%.5;bi=Math.floor(st/.5)}return{P:Math.exp(-since*7),Q:since,i:bi}}
+/* v171 effect strength over time: e.kf = keyframes [{t: seconds from the effect's start, v:[strength 0..100], e: curve}], same maths as the
+   picture's keyframes (kValue); without keyframes e.k is the strength from start to end. One rule for every effect. */
+function fxHasK(e){return !!(e&&e.kf&&e.kf.length)}
+function fxKAt(e,o){if(fxHasK(e))return Math.max(0,Math.min(1,kValue(e.kf,o-e.o0)[0]/100));return e.k==null?(ovDef(e.f)?ovDef(e.f).k:.8):e.k}
+/* the Strength sliders: with keyframes the value goes into the keyframe at the red line (a new one if there is none) */
+function fxSetK(E,v){if(!fxHasK(E)){if(!kSaved)edSnap();kSaved=true;E.k=v/100;return}const p=edPos();if(p<E.o0-.001||p>E.o1+.001){msg.textContent='Move the red line onto the effect to change its strength there.';return}kSet={0:v};try{kEditFx(kState(),'slide')}finally{kSet=null}}
 function fxApply(R){if(SJ!=10||!EFX.length||!EDON&&!OFFX)return;const n=clLen();if(!n)return;const st=OFFX?XT:edT(),o=((Math.max(0,st-(CS||0))%n)+n)%n,act=EFX.filter(e=>o>=e.o0&&o<e.o1);if(!act.length)return;
  const P_=lkPx(R);if(!P_)return;const g=act.some(e=>!ovDef(e.f))?lkGL():null;const t0=performance.now(),cvs=c.canvas,W_=cvs.width,H_=cvs.height,bt=fxBeat(st),S=(Math.floor(st*15)*.7548776)%1,Sf=(Math.floor(st*12)*.618034)%1;
- if(g)act.forEach(e=>{const D=FXL[e.f];if(!D||D[2][0]==='@')return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:e.k==null?.8:e.k},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
+ if(g)act.forEach(e=>{const D=FXL[e.f];if(!D||D[2][0]==='@')return;const kk_=fxKAt(e,o);if(kk_<.002&&fxHasK(e))return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:kk_},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
   if(out){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(out,P_[0],P_[1],P_[2],P_[3]);c.restore()}});
  ovApply(P_);
  if(!OFFX&&!FXPF.sent){FXPF.n++;FXPF.t+=performance.now()-t0;if(FXPF.n>=90){FXPF.sent=true;try{perf('fx',(FXPF.t/FXPF.n).toFixed(1)+' ms/frame '+act.map(e=>FXL[e.f]?FXL[e.f][2]:'?').join('+')+' '+P_[2]+'x'+P_[3])}catch(_){}}}}
@@ -4464,15 +4475,15 @@ function fxPanel(H_){if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  H_('<div id="fxtb"></div><div id="fxg"></div><div class="sl" id="fxkr"><span>Strength</span><input type="range" id="fxk" min="0" max="100" step="1"><b class="pc" id="fxkp"></b></div><div class="lb" id="fxhint" style="text-transform:none;letter-spacing:0"></div>');
  $('fxtb').innerHTML=FXT.map((n,i)=>'<button type="button" data-t="'+i+'">'+n+'</button>').join('');
  $('fxtb').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;FXTAB=+b.getAttribute('data-t');fxUI(1)};
- $('fxk').oninput=e=>{const E=EFX[EDFSEL];if(!E)return;E.k=(+e.target.value)/100;$('fxkp').textContent=e.target.value+'%'};
+ $('fxk').onchange=()=>{kSaved=false};$('fxk').oninput=e=>{const E=EFX[EDFSEL];if(!E)return;fxSetK(E,+e.target.value);$('fxkp').textContent=e.target.value+'%'};
  if(EDFSEL>=0&&EFX[EDFSEL]&&FXL[EFX[EDFSEL].f])FXTAB=FXL[EFX[EDFSEL].f][1];LKRAW=null;LKRT=0;fxUI(1);setTimeout(fxThumbs,180);setTimeout(fxThumbs,700)}
 function fxUI(grid){if(!$('fxtb'))return;const E=EDFSEL>=0?EFX[EDFSEL]:null;$('fxtb').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.getAttribute('data-t')===FXTAB));
  if(grid){const ix=FXTAB===0?FXTR.map(n=>FXL.findIndex(x=>x[0]===n)).filter(i=>i>=0):FXL.map((x,i)=>x[1]===FXTAB?i:-1).filter(i=>i>=0);$('fxg').innerHTML=ix.map(i=>'<button type="button" data-x="'+i+'"><canvas data-x="'+i+'" width="104" height="80"></canvas><span>'+FXL[i][0]+'</span></button>').join('');$('fxg').onclick=e=>{const b=e.target.closest('[data-x]');if(b)fxPick(+b.getAttribute('data-x'))};fxThumbs()}
  $('fxg').querySelectorAll('[data-x]').forEach(b=>b.classList.toggle('on',!!E&&+b.getAttribute('data-x')===E.f));
- $('fxkr').style.display=E?'':'none';if(E){const v=Math.round((E.k==null?.8:E.k)*100);$('fxk').value=v;$('fxkp').textContent=v+'%'}
+ $('fxkr').style.display=E?'':'none';if(E){const v=Math.round(fxKAt(E,Math.max(E.o0,Math.min(E.o1-.001,edPos())))*100);$('fxk').value=v;$('fxkp').textContent=v+'%'}
  $('fxhint').textContent=E?(FXL[E.f]?FXL[E.f][0]:'Effect')+': '+edFmt(E.o0)+' → '+edFmt(E.o1)+'. Drag its white edges on the timeline to change it.':'Tap an effect to add it at the red line.'}
 /* first tap adds the effect at the red line (3 s); while it stays selected, the next taps change it */
-function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL>=0?EFX[EDFSEL]:null;
+function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL>=0?EFX[EDFSEL]:null;edSnap();
  if(E)E.f=i;else{let o0=Math.min(edPos(),Math.max(0,n-.5));const od=ovDef(i),o1=Math.min(n,o0+(od?od.n/od.fps:3));if(o1-o0<.5)o0=Math.max(0,o1-.5);E={f:i,o0:o0,o1:o1,k:od?od.k:.8};EFX.push(E);CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EFX.length-1}
  if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  edTL();fxUI();msg.textContent=FXL[i][0]+' ✓ '+edFmt(E.o0)+' → '+edFmt(E.o1);try{hit('ed_fx_'+FXL[i][2].replace('@','ov_'))}catch(_){}}
@@ -5014,15 +5025,17 @@ const RCVEL=[[0,2.8],[.22,.4],[.6,.4],[.85,2.5],[1,4]];
    cv = speed curve (saved by the page, slower), mv = keyframes on each piece, fl = every second piece mirrored, lk = its own look.
    burst = half-beat mirrored pieces just before the drop. tr = [transition, seconds, every n cuts], dt = transition on the drop,
    fx = [effect, from beat, to beat (null = end), strength] counted from the drop, lk = [look, strength]. u = the name alone is enough. */
+/* effect strength in a recipe: hits [beats between hits, strength left before the next hit] */
+function rcHits(len,step,hi,lo){const K=[],r2=x=>Math.round(x*1e4)/1e4;for(let t=0;t<len-.2;t+=step){K.push({t:r2(t),v:[Math.round(hi*100)],e:4});K.push({t:r2(Math.min(len,t+step)-.02),v:[Math.round(lo*100)],e:0})}return K}
 const RC={
  velocity:{n:'Velocity',d:'fast, then slow, on the beat',re:/velocit|v[ée]locit|فيلوسيت|فلوسيت/i,u:1,pre:{st:2,sp:.55},post:{st:'a',cv:RCVEL},tr:['whip',.2,1],dt:['flash',.35],fx:[['Shake combo',0,null,.7]],lk:['Cinema',.75]},
  choso:{n:'Choso',from:'Choso trend',d:'zoom in, zoom out, invert hits',re:/choso|تشوسو|شوسو/i,u:1,pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1,mv:'inout'},tr:['whip',.15,2],dt:['flash',.3],fx:[['Invert flash',0,2,.8],['Oblique blur',0,null,1],['Zoom shake',2,null,.8],['Ripple',4,6,.5]],lk:['Noir',.35]},
- hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},fx:[['Shake combo',0,null,1],['Cinema flash',0,null,1],['Gold sparks',0,null,.9]],lk:['Cinema',.6]},
+ hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},fx:[['Shake combo',0,null,1,[4,.3]],['Cinema flash',0,null,1],['Gold sparks',0,null,.9]],lk:['Cinema',.6]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'soft shake, slow pictures',re:/chill|comfort|شيك هادئ|شيك ناعم/i,pre:{st:4,sp:.6},post:{st:2,sp:.7,mv:'drift'},tr:['blur',.3,2],fx:[['Shake',0,null,.35],['Soft glow',0,null,.35]],lk:['Faded',.6]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'zoom on every beat, whip and flash',re:/lucia|لوسيا|gta/i,u:1,pre:{st:4,sp:.7,mv:'beat'},post:{st:4,sp:.9,mv:'beat'},tr:['whip',.2,1],dt:['flash',.3],fx:[['Flash',0,1,.6]],lk:['Golden',.55]},
  ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, then zooms',re:/ural|أورال|اورال/i,u:1,pre:{st:2,sp:.6},burst:4,post:{st:2,sp:1,mv:'inout'},dt:['flash',.3],fx:[['Flash',0,1,.6],['Zoom punch',0,null,.45]],lk:['Clean',.6]},
  imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity with echo blur',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,pre:{st:2,sp:.5},post:{st:2,cv:[[0,3.4],[.25,.6],[.7,.45],[1,3.4]]},tr:['whip',.25,1],dt:['pull in',.3],fx:[['Omniflexion',0,2,.6],['Beat motion blur',0,null,.8],['Neon edges',0,1,.6],['Intense focus',4,null,.7]],lk:['Night blue',.5]},
- jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['zoom',.3],fx:[['Pixel stretch',0,null,.9]],lk:['Clean',.6]},
+ jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['zoom',.3],fx:[['Pixel stretch',0,null,1,[2,.25]]],lk:['Clean',.6]},
  friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['zoom',.25,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Warm light leak',0,null,.8]],lk:['Warm film',.7]},
  kaiser:{n:'Isagi x Kaiser',from:'Isagi x Kaiser trend',d:'pull in and white fade, picture slides',re:/kaiser|isagi|كايزر|ايساغي|إيساغي/i,u:1,pre:{st:2,sp:.6},post:{st:'a',sp:1,mv:'in'},trs:[['flash',.1],['pull in',.3],['flash',.1],['pull in',.3],['pull in',.3],['flash',.1]],dt:['pull in',.3],fx:[['Omniflexion',0,null,.35],['Strobe',4,5,.6],['Turbulence',2,null,.55]],lk:['Cinema',.55]},
  flash:{n:'Flash',d:'a white flash on every cut',re:/flash|فلاش|وميض/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['flash',.2,1],fx:[['Zoom punch',0,null,.5]],lk:['Clean',.7]},
@@ -5148,7 +5161,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],l:'Transition: '+r.tr[0]},R);
   if(r.trs){const by={};Tn.forEach((id,i)=>{const x=r.trs[i%r.trs.length],k=x.join();(by[k]=by[k]||{x:x,ids:[]}).ids.push(id)});for(const k in by){const v=trFind(by[k].x[0]);if(v)await agStep({t:'trans',k:'all',ids:by[k].ids,v:v,td:by[k].x[1],l:'Transition: '+by[k].x[0]},R)}}
   if(dk>0&&tf)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],l:'On the drop: '+r.dt[0]},R);
-  for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)await agStep({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],l:'Effect: '+f[0]},R)}
+  for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)await agStep({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],kf:f[4]?rcHits(e-a,f[4][0]*P.per,f[3],f[4][1]):null,l:'Effect: '+f[0]},R)}
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());
   if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}/* the music track is as long as the new video before the robot says it is done */
@@ -5207,7 +5220,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
   else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}if(e-a<.5){if(a+.5<=n)e=a+.5;else{a=Math.max(0,n-.5);e=n}}
   await Promise.all([agToPreview(),agScroll(a+.1,480)]);
-  await agFx(FXL[s.f]?FXL[s.f][0]:'Effect',()=>{EFX.push({f:s.f,o0:a,o1:e,k:s.kk});edTL()});return 1}
+  await agFx(FXL[s.f]?FXL[s.f][0]:'Effect',()=>{const E_={f:s.f,o0:a,o1:e,k:s.kk};if(s.kf)E_.kf=s.kf;EFX.push(E_);edTL()});return 1}
  if(s.t==='look'){await agLookPanel(s,W,()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
  if(s.t==='vol'){const hb=$('edth')&&$('edth').querySelector('button');
   if(s.v!=null){const go=()=>{EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}};if(hb&&hb.offsetParent){const r=elR(hb);await agPressAt((r.l+r.r)/2,(r.t+r.b)/2,Math.PI/2,()=>{go();agS('pop')},false)}else go()}
@@ -5445,8 +5458,8 @@ function edWav(sec){const sr=8000,n=Math.max(sr,Math.ceil(sec*sr)),b=new ArrayBu
  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);return new Blob([b],{type:'audio/wav'})}
 /* no song + an edited timeline: a silent clock as long as the timeline, so the video is not cut at its old length */
 function edClock(){if(EDSONG){edMuFollow();return}if(SJ!=10||!curVid||!$('bgv').src)return;const n=edTotal();if(!n)return;const on=EDCLK&&au.src===EDCLK.url;
- if(!clEdited()&&!on&&!(lyTotal()>clLen()+.05))return;if(on&&Math.abs(EDCLK.len-n)<.05)return;const o=edOut(),url=URL.createObjectURL(edWav(n));if(EDCLK)try{URL.revokeObjectURL(EDCLK.url)}catch(_){}
- EDCLK={url:url,len:n};au.pause();au.onloadedmetadata=()=>{initClip(au.duration);try{au.currentTime=Math.min(o,Math.max(0,CE-.05))}catch(_){}};au.src=url}
+ if(!clEdited()&&!on&&!(lyTotal()>clLen()+.05))return;if(on&&Math.abs(EDCLK.len-n)<.05)return;const o=edOut(),gn=EDGN.n,url=URL.createObjectURL(edWav(n));if(EDCLK)try{URL.revokeObjectURL(EDCLK.url)}catch(_){}
+ EDCLK={url:url,len:n};au.pause();au.onloadedmetadata=()=>{initClip(au.duration);try{au.currentTime=Math.min(EDGN.n!==gn?EDGN.o:o,Math.max(0,CE-.05))}catch(_){}};au.src=url}
 /* ---- v155: the music is a track of pieces, like the video (his request, Dec 21 2026): Split at the red line, Delete, move a piece
    (long press, then slide), trim its edges, its own volume. The video is free: the project is as long as the longer of the two.
    EDMU = pieces [{s,e (song seconds), t (timeline second), v (volume)}]. The phone builds the music track from them (silence where
@@ -5456,7 +5469,7 @@ function edMuOn(){return SJ==10&&!!EDSONG&&!!EDCMP&&au.src===EDCMP.url}
 function edMuEnd(){let m=0;EDMU.forEach(p=>{m=Math.max(m,p.t+(p.e-p.s))});return m}
 function edMuNeed(){return Math.max(.5,edTotal(),edMuEnd())}
 function edMuSnap(){return EDSONG?EDMU.map(p=>Object.assign({},p)):null}
-function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV,ly:lySnapMk()})}
+function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV,ly:lySnapMk(),efx:EFX})}
 /* v159: layers' masks and keyframes in Undo (found again by a fixed id) */
 var LYID=0;function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);return{id:v._id,mk:v.mk||null,mo:v.motion||null}})}
 function lyApplyMk(a){if(!a)return;a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;v.mk=x.mk;if(x.mo)v.motion=x.mo;else delete v.motion})}
@@ -5839,7 +5852,7 @@ function edTL(){const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML
   if(el.classList.contains('prep')){const sp=document.createElement('span');sp.className='elb';sp.textContent=(S.pp||0)+'%';el.appendChild(sp)}else if(S.err){const sp=document.createElement('span');sp.className='elb';sp.textContent='⚠';el.appendChild(sp)}
   if(i===EDOSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'o',i,s_)})}if(EDLY||i===EDOSEL)lyDrag(el,i);
   el.onclick=e=>{if(e.target.classList.contains('eh')||el._drag)return;if(!EDLY){EDLY=true;EDOSEL=i}else EDOSEL=EDOSEL===i?-1:i;EDFSEL=-1;CLSEL=-1;EDMSEL=false;EDSUB='';edTL()};tk.appendChild(el)});
- const fy=RY.fx;EFX.forEach((e,i)=>{const el=document.createElement('div');el.className='efx'+(i===EDFSEL?' on':'');el.dataset.i=i;el.style.top=fy+'px';const sp=document.createElement('span');sp.textContent='✦ '+(FXL[e.f]?FXL[e.f][0]:'Effect');el.appendChild(sp);
+ const fy=RY.fx;EFX.forEach((e,i)=>{const el=document.createElement('div');el.className='efx'+(i===EDFSEL?' on':'');el.dataset.i=i;el.style.top=fy+'px';const sp=document.createElement('span');sp.textContent='✦ '+(FXL[e.f]?FXL[e.f][0]:'Effect');el.appendChild(sp);fxMarks(el,e,i);
   if(i===EDFSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'f',i,s_)})}
   el.onclick=ev=>{if(ev.target.classList.contains('eh'))return;CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EDFSEL===i?-1:i;EDSUB='';edTL()};tk.appendChild(el)});
  const se=document.createElement('div');se.id='edse';tk.appendChild(se);
@@ -5867,7 +5880,7 @@ function edLay(draw,o){const tl=$('edtl'),sc=$('edsc'),tk=$('edtk');if(!tl||!sc|
 /* white handles: c = video clip (trim), m = music (start/end of the song part), o = image on top (when it shows) */
 function edHandle(h,kind,k,side){h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();au.pause();
   const T={kind:kind,k:k,side:side,x0:e.clientX,t:0,snap:edSnapS()};
-  if(kind==='c'){T.L=edCopyL();T.a0=T.L[k].a;T.b0=T.L[k].b;EDTRIM=T}else{if(kind==='m'){T.cs=CS;T.ce=CE;if(edMuOn()&&EDMU[k])T.p=Object.assign({},EDMU[k])}else{const v=kind==='f'?EFX[k]:OVL[k];T.o0=v.o0;T.o1=v.o1;T.a0=v.a||0}EDDRAG=T}
+  if(kind==='c'){T.L=edCopyL();T.a0=T.L[k].a;T.b0=T.L[k].b;EDTRIM=T}else{if(kind==='m'){T.cs=CS;T.ce=CE;if(edMuOn()&&EDMU[k])T.p=Object.assign({},EDMU[k])}else{const v=kind==='f'?EFX[k]:OVL[k];T.o0=v.o0;T.o1=v.o1;T.a0=v.a||0;if(kind==='f'&&v.kf)T.kf=v.kf}EDDRAG=T}
   try{h.setPointerCapture(e.pointerId)}catch(_){}});
  h.addEventListener('pointermove',e=>{const T=kind==='c'?EDTRIM:EDDRAG;if(!T||T.k!==k||T.kind!==kind)return;e.preventDefault();const pps=edPPS(),dt=(e.clientX-T.x0)/pps;
   if(kind==='c'){const q=T.L[k],sp=spM(q),src=q.src||0,d=srcDur(src)||q.b,S=SRCS[src];
@@ -5881,12 +5894,12 @@ function edHandle(h,kind,k,side){h.addEventListener('pointerdown',e=>{e.stopProp
    edLay(1,side==='l'?q.t:q.t+(q.e-q.s)-.05);msg.textContent='Music: '+edFmt(q.e-q.s)+' (song '+edFmt(q.s)+' → '+edFmt(q.e)+')'}
   else if(kind==='m'){const ml=maxLen();if(side==='l'){CS=Math.max(0,Math.min(T.ce-.5,T.cs+dt));if(CE-CS>ml)CS=CE-ml}else{CE=Math.min(DUR||T.ce,Math.max(T.cs+.5,T.ce+dt));if(CE-CS>ml)CE=CS+ml}
    CUSER=1;HKA=0;try{clipUI()}catch(_){}edLay(1);msg.textContent='Music: '+edFmt(CS)+' → '+edFmt(CE)+' ('+(CE-CS).toFixed(1)+' s)'}
-  else{const v=kind==='f'?EFX[k]:OVL[k],n=clLen(),ly=kind==='o',S=ly?lyS(v):null,vid=ly&&S.t==='v';const sp_=ly?spM(v):1;if(side==='l'){v.o0=Math.max(vid?Math.max(0,T.o0-T.a0/sp_):0,Math.min(T.o1-.3,T.o0+dt));if(vid)v.a=Math.max(0,T.a0+(v.o0-T.o0)*sp_)}else v.o1=ly?(vid&&S.d?Math.min(v.o0+(S.d-(v.a||0))/sp_,Math.max(T.o0+.3,T.o1+dt)):Math.max(T.o0+.3,T.o1+dt)):Math.min(n,Math.max(T.o0+.3,T.o1+dt));edLay(0,side==='l'?v.o0:v.o1-.05);msg.textContent=(kind==='f'?(FXL[v.f]?FXL[v.f][0]:'Effect'):(vid?'Video':'Photo')+': shows')+' '+edFmt(v.o0)+' → '+edFmt(v.o1)}});
+  else{const v=kind==='f'?EFX[k]:OVL[k],n=clLen(),ly=kind==='o',S=ly?lyS(v):null,vid=ly&&S.t==='v';const sp_=ly?spM(v):1;if(side==='l'){v.o0=Math.max(vid?Math.max(0,T.o0-T.a0/sp_):0,Math.min(T.o1-.3,T.o0+dt));if(vid)v.a=Math.max(0,T.a0+(v.o0-T.o0)*sp_);if(T.kf)v.kf=T.kf.map(m=>({...m,v:m.v.slice(),t:m.t-(v.o0-T.o0)}))}else v.o1=ly?(vid&&S.d?Math.min(v.o0+(S.d-(v.a||0))/sp_,Math.max(T.o0+.3,T.o1+dt)):Math.max(T.o0+.3,T.o1+dt)):Math.min(n,Math.max(T.o0+.3,T.o1+dt));edLay(0,side==='l'?v.o0:v.o1-.05);msg.textContent=(kind==='f'?(FXL[v.f]?FXL[v.f][0]:'Effect'):(vid?'Video':'Photo')+': shows')+' '+edFmt(v.o0)+' → '+edFmt(v.o1)}});
  const up=()=>{const T=kind==='c'?EDTRIM:EDDRAG;if(!T||T.k!==k||T.kind!==kind)return;
   if(kind==='c'){EDTRIM=null;const q=T.L[k];if(JSON.stringify(T.L)!==JSON.stringify(JSON.parse(T.snap).cl)){EDREDO=[],EDUNDO.push(T.snap);if(EDUNDO.length>40)EDUNDO.shift();try{hit('ed_trim')}catch(_){}}edSet(T.L);edGo(side==='l'?clStart(k):clStart(k)+cW(q)-.05)}
   else if(kind==='m'&&T.p){EDDRAG=null;const q=EDMU[k];if(q&&(q.s!==T.p.s||q.e!==T.p.e)){EDREDO=[];EDUNDO.push(T.snap);edMuCompose(side==='l'?q.t:q.t+(q.e-q.s)-.05)}else edTL()}
   else if(kind==='m'){EDDRAG=null;if(CS!==T.cs||CE!==T.ce){EDREDO=[],EDUNDO.push(T.snap)}edTL();edGo(side==='l'?0:Math.max(0,CE-CS-.05))}
-  else{EDDRAG=null;if(kind==='o'){const v=OVL[k];if(v&&!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged()}else edTL()}};
+  else{EDDRAG=null;if(kind==='f'&&EFX[k]&&(EFX[k].o0!==T.o0||EFX[k].o1!==T.o1)){EDREDO=[];EDUNDO.push(T.snap);if(EDUNDO.length>40)EDUNDO.shift()}if(kind==='o'){const v=OVL[k];if(v&&!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);lyChanged()}else edTL()}};
  h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)}
 /* drag the selected music bar: slides the song under the video (which part of the song plays) */
 function edMuDrag(mu){let T=null,tm=0;
@@ -5925,8 +5938,8 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(EDMSEL&&!curVid&&au.src){sel=true;bt('edmc1','scissors','Cut before',()=>edMuCut(0));bt('edmc2','scissors','Cut after',()=>edMuCut(1));bt('edmf','arrows-horizontal','Fit video',()=>edMuCut(2));bt('edmb','sparkles','Best part',edBest);
   bt('edmal','microphone','Auto lyrics',()=>$('alb').click());bt('edmv','volume','Volume',sub('mv'),{on:EDSUB==='mv'});bt('edmr','replace','Replace',()=>$('f').click());bt('edmd','trash','Delete',edMusicDel,{red:1})}
  else if(EDFSEL>=0&&EFX[EDFSEL]){sel=true;const E=EFX[EDFSEL];bt('edfk','gauge','Strength',sub('fk'),{on:EDSUB==='fk'});bt('edfr','replace','Replace',()=>edShow('fx'));
-  bt('edfc','copy','Copy',()=>{const d_=E.o1-E.o0,n=clLen(),c_=Object.assign({},E);c_.o0=Math.max(0,Math.min(E.o1,n-d_));c_.o1=Math.min(n,c_.o0+d_);EFX.push(c_);EDFSEL=EFX.length-1;edTL();msg.textContent='Effect copied ✓'});
-  bt('edfd','trash','Delete',()=>{EFX.splice(EDFSEL,1);EDFSEL=-1;EDSUB='';edTL();msg.textContent='Effect removed ✓'},{red:1})}
+  bt('edfc','copy','Copy',()=>{edSnap();const d_=E.o1-E.o0,n=clLen(),c_=Object.assign({},E,E.kf?{kf:E.kf.map(m=>({...m,v:m.v.slice()}))}:{});c_.o0=Math.max(0,Math.min(E.o1,n-d_));c_.o1=Math.min(n,c_.o0+d_);EFX.push(c_);EDFSEL=EFX.length-1;edTL();msg.textContent='Effect copied ✓'});
+  bt('edfd','trash','Delete',()=>{edSnap();EFX.splice(EDFSEL,1);EDFSEL=-1;EDSUB='';edTL();msg.textContent='Effect removed ✓'},{red:1})}
  else if(EDOSEL>=0&&OVL[EDOSEL]){sel=true;const O=OVL[EDOSEL];bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});bt('edocp','copy','Copy',lyCopy);
   if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
   bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}
@@ -5950,7 +5963,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='mk'&&(EDOSEL>=0&&OVL[EDOSEL]||EDOSEL<0&&CLSEL>=0)){mkPanel(sb)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
- else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((E.k==null?.8:E.k)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{E.k=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
+ else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.id='edfkr';i.value=Math.round(fxKAt(E,Math.max(E.o0,Math.min(E.o1-.001,edPos())))*100);const pc=document.createElement('b');pc.id='edfkp';pc.textContent=i.value+'%';i.oninput=()=>{fxSetK(E,+i.value);pc.textContent=i.value+'%'};i.onchange=()=>{kSaved=false};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='vv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='mv'&&EDMSEL&&edMuOn()&&EDMU[EDMSI])){sndPanel(sb,EDSUB==='mv')}
  else if((EDSUB==='mv'&&EDMSEL)||(EDSUB==='vv'&&CLSEL>=0)){const isM=EDSUB==='mv',lb=document.createElement('span');lb.textContent=isM?'Music':'Video sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((isM?(edMuOn()&&EDMU[EDMSI]?(EDMU[EDMSI].v==null?1:EDMU[EDMSI].v):EDMUV):edVV())*100);
   if(isM&&edMuOn()){i.max=200;i.onchange=()=>{edSnap();edMuCompose()}}
@@ -6161,7 +6174,10 @@ setInterval(()=>{if(SJ==10&&!EDON&&MODE!=='video')edOpen();if(SJ!=10&&EDON)edClo
 /* v138: the keyframe / Transform target. With a layer selected (layer mode) the diamond, Graphs, Transform panel and the
    pinch/turn work on that layer (values [zoom % of its full size, x % and y % of the picture from the centre, turn, opacity %]);
    the main picture keeps using kStateM. */
-function kState(){if(!OFFX&&EDOSEL>=0&&OVL[EDOSEL]){const v=OVL[EDOSEL],p=edPos();if(p<v.o0-.001||p>v.o1+.001)return null;
+function kStateFx(){const E=EFX[EDFSEL],p=edPos();if(p<E.o0-.001||p>E.o1+.001)return null;const s=Math.max(0,Math.min(p,E.o1-.001)-E.o0),arr=E.kf||[],i=arr.findIndex(m=>Math.abs(m.t-s)<=Math.max(.022,1/edPPS()));
+ return{L:null,A:{k:-1,s:s,sp:1},q:{a:0,b:E.o1-E.o0+.001,sp:1},arr:arr,i:i,fx:E,base:[fxKAt(E,E.o0+s)*100]}}
+/* pic = the picture (gestures, Transform), never the effect */
+function kState(pic){if(!pic&&!OFFX&&!kGesture&&!TFON&&EDFSEL>=0&&EFX[EDFSEL])return kStateFx();if(!OFFX&&EDOSEL>=0&&OVL[EDOSEL]){const v=OVL[EDOSEL],p=edPos();if(p<v.o0-.001||p>v.o1+.001)return null;
   const pp=Math.min(p,v.o1-.001),sp=lyR(v,pp),q=Object.assign(lyQ(v),{motion:v.motion||[],fl:v.fl,ly:v}),a=q.a,arr=q.motion,A={k:-1,s:lySt(v,pp),sp:sp};
   const i=arr.findIndex(m=>Math.abs(m.t-A.s)<=Math.max(.022,1/edPPS()));return {L:null,A:A,q:q,arr:arr,i:i,ly:v,base:lyVec(v)}}
  return kStateM()}
@@ -6188,6 +6204,16 @@ function kMarks(el,q,k){
  let e=document.createElement('span');e.className='kmark';e.dataset.idx=i;e.style.left='clamp(9px,'+100*clO(q,m.t)/Math.max(1e-6,cW(q))+'%,calc(100% - 9px))';
  e.onclick=ev=>{ev.stopPropagation();au.pause();CLSEL=k;EDMSEL=false;EDOSEL=EDFSEL=-1;edGo(clStart(k)+clO(q,m.t));edTL();kUpdate()};el.append(e)})
 }
+/* v171: the keyframes of an effect, on its bar */
+function fxMarks(el,e,i){el.querySelectorAll('.kmark').forEach(x=>x.remove());const ln=e.o1-e.o0;(e.kf||[]).forEach((m,mi)=>{if(m.t<-.001||m.t>ln+.001)return;const x=document.createElement('span');x.className='kmark';x.dataset.idx=mi;x.style.left='clamp(6px,'+100*m.t/Math.max(.01,ln)+'%,calc(100% - 6px))';
+ x.onclick=ev=>{ev.stopPropagation();au.pause();CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=i;EDSUB='fk';edGo(Math.min(e.o0+m.t,e.o1-.001));edTL();kUpdate()};el.appendChild(x)})}
+function kEditFx(st,mode){const E=st&&st.fx;if(!E)return;let {A,i,arr}=st;if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';
+ const cur=Math.round(fxKAt(E,E.o0+A.s)*100),a=arr.map(m=>({...m,v:m.v.slice()}));let m=a[i];
+ if(mode==='toggle'&&m){a.splice(i,1);if(!a.length)E.k=cur/100}
+ else{if(!m){m={t:+A.s.toFixed(4),v:[cur],e:0};a.push(m);a.sort((x,y)=>x.t-y.t)}if(kSet)m.v[0]=kSet[0];if(mode==='curve')m.e=$('kease').selectedIndex}
+ if(a.length)E.kf=a;else delete E.kf;
+ if(mode==='toggle'){if(m&&a.includes(m)){EDSUB='fk';msg.textContent='Strength '+m.v[0]+'% here ✓ Move the red line, then change Strength.'}else msg.textContent='Keyframe removed ✓'}
+ if(mode!=='slide'||i<0)edTL();kUpdate()}
 function kSeg(st){
  let j=st.i>=0?st.i:st.arr.filter(m=>m.t<st.A.s).length-1;
  if(st.i>=0&&j===st.arr.length-1)j--;
@@ -6198,14 +6224,15 @@ function kUpdate(){
  if(!st){$('kfbar').hidden=true;return}
  const {A,i,arr}=st,at=i>=0;
  b.classList.toggle('active',at);$('kfdiamond').setAttribute('fill',at?'currentColor':'none');$('kplus').style.display=at?'none':'';
- document.querySelectorAll('#edtl .kmark').forEach(e=>{const P=e.parentNode;e.classList.toggle('active',st.ly?(P.classList.contains('eov')&&+P.dataset.i===EDOSEL&&+e.dataset.idx===i):(P.classList.contains('ecl')&&+P.dataset.k===A.k&&+e.dataset.idx===i))});
+ document.querySelectorAll('#edtl .kmark').forEach(e=>{const P=e.parentNode;e.classList.toggle('active',st.fx?(P.classList.contains('efx')&&+P.dataset.i===EDFSEL&&+e.dataset.idx===i):st.ly?(P.classList.contains('eov')&&+P.dataset.i===EDOSEL&&+e.dataset.idx===i):(P.classList.contains('ecl')&&+P.dataset.k===A.k&&+e.dataset.idx===i))});
+ {const fb=$('kfbar');fb.classList.toggle('fxk',!!st.fx);if(st.fx){const v_=Math.round(fxKAt(st.fx,st.fx.o0+A.s)*100);for(const[a_,b_]of[['edfkr','edfkp'],['fxk','fxkp']]){const s_=$(a_);if(s_&&!kSaved&&+s_.value!==v_){s_.value=v_;const t_=$(b_);if(t_)t_.textContent=v_+'%'}}}}
  if($('kfbar').hidden)return;
- let p=$('kprop').selectedIndex,sl=$('ksl'),v=at?arr[i].v:kVal(st);
- sl.min=(st.ly?[5,-150,-150,-720,0]:[30,-100,-100,-720,0])[p];sl.max=(st.ly?[400,150,150,720,100]:[350,100,100,720,100])[p];sl.value=Math.round(v[p]);$('kfval').textContent=Math.round(v[p])+(p===3?'°':'%');
+ let p=st.fx?0:$('kprop').selectedIndex,sl=$('ksl'),v=at?arr[i].v:kVal(st);
+ sl.min=st.fx?0:(st.ly?[5,-150,-150,-720,0]:[30,-100,-100,-720,0])[p];sl.max=st.fx?100:(st.ly?[400,150,150,720,100]:[350,100,100,720,100])[p];sl.value=Math.round(v[p]);$('kfval').textContent=Math.round(v[p])+(p===3?'°':'%');
  let j=kSeg(st);document.querySelectorAll('.kgopt').forEach((el,k)=>{el.disabled=j<0;el.classList.toggle('chosen',j>=0&&arr[j].e===k)});
 }
 function kEdit(mode){
- const st=kState();if(!st)return;au.pause();if(st.ly)return kEditLy(st,mode);let {A,i,arr}=st,L=edCopyL(),q=L[A.k];const E0=q.mk&&q.mk.t?mkAtA(arr,q.mk,A.s):null;if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';
+ const st=kState();if(!st)return;au.pause();if(st.fx){if(mode==='slide'&&!kSet){kSet={0:+$('ksl').value};try{kEditFx(st,mode)}finally{kSet=null}}else kEditFx(st,mode);return}if(st.ly)return kEditLy(st,mode);let {A,i,arr}=st,L=edCopyL(),q=L[A.k];const E0=q.mk&&q.mk.t?mkAtA(arr,q.mk,A.s):null;if(mode==='curve'){i=kSeg(st);if(i<0)return}if(mode!=='slide'||!kSaved)edSnap();kSaved=mode==='slide';
  let a=q.motion=arr.map(m=>({...m,v:m.v.slice()})),m=a[i];
  if(mode==='toggle'&&m)a.splice(i,1);
  else{if(!m){m={t:A.s,v:kValue(arr,A.s),e:0};if(E0)m.mk=mkK(E0);a.push(m);a.sort((x,y)=>x.t-y.t)}
@@ -6253,8 +6280,8 @@ function kInit(){
  const pair=e=>{let [a,b]=e.touches;return [Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2]};
  function gesture(e){
  if(g&&g.one&&e.type==='touchstart'&&e.touches.length===2)g=null;
- if(!g&&e.type==='touchstart'&&e.touches.length===2&&kState()&&($('edpn').hidden||TFON)){
- au.pause();let s=kState(),[d,x,y]=pair(e),r=$('cvw').getBoundingClientRect();
+ if(!g&&e.type==='touchstart'&&e.touches.length===2&&kState(1)&&($('edpn').hidden||TFON)){
+ au.pause();let s=kState(1),[d,x,y]=pair(e),r=$('cvw').getBoundingClientRect();
  g={d:Math.max(1,d),x,y,r,v:kVal(s),an:twist(e),acc:0,ro:0,ly:!!s.ly};g.hk=tfKeys(g.v);kSaved=false;KGACT=true
  }
  if(!g&&e.type==='touchstart'&&e.touches.length===1&&TFON&&kState()){au.pause();let s=kState(),t=e.touches[0];g={one:1,x:t.clientX,y:t.clientY,r:$('cvw').getBoundingClientRect(),v:kVal(s),ly:!!s.ly};g.hk=tfKeys(g.v);kSaved=false}
@@ -6360,7 +6387,7 @@ function kArrows(){
  for(const dir of [-1,1]){
  const el=document.createElement('button');el.className='kar';el.textContent=dir<0?'‹':'›';el.setAttribute('aria-label',(dir<0?'Previous':'Next')+' keyframe');
  if(dir<0)$('kfbtn').before(el);else $('kfbtn').after(el);
- function target(){let s=kState();if(!s)return;let a=s.arr.filter((m,i)=>i!==s.i&&m.t>=s.q.a&&m.t<s.q.b&&(m.t-s.A.s)*dir>0);let m=dir<0?a.pop():a[0];if(m)return s.ly?s.ly.o0+clO(s.q,m.t):clStart(s.A.k)+clO(s.q,m.t)}
+ function target(){let s=kState();if(!s)return;let a=s.arr.filter((m,i)=>i!==s.i&&m.t>=s.q.a&&m.t<s.q.b&&(m.t-s.A.s)*dir>0);let m=dir<0?a.pop():a[0];if(m)return s.fx?Math.min(s.fx.o0+m.t,s.fx.o1-.001):s.ly?s.ly.o0+clO(s.q,m.t):clStart(s.A.k)+clO(s.q,m.t)}
  el.onclick=()=>{let t=target();if(t!=null){au.pause();edGo(t);kUpdate()}};
  el.hidden=true;setInterval(()=>{if(EDON)el.hidden=target()==null},100)
  }
