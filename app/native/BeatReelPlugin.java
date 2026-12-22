@@ -1178,6 +1178,18 @@ public class BeatReelPlugin extends Plugin {
         java.util.HashMap<String, Long> durs = new java.util.HashMap<>();
         for (int i = 0; i < clips.length(); i++) {
             org.json.JSONObject c = clips.getJSONObject(i);
+            String img = c.optString("img", "");
+            if (!img.isEmpty()) { // v170 Freeze: a still picture (sent by the page into cache/m3) between two clips
+                long ms = Math.max(34, Math.round(c.getDouble("b") * 1000));
+                java.util.List<androidx.media3.common.Effect> ix = new ArrayList<>();
+                ix.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
+                if (extraFx != null) ix.addAll(extraFx);
+                items.add(new androidx.media3.transformer.EditedMediaItem.Builder(new androidx.media3.common.MediaItem.Builder()
+                        .setUri(Uri.fromFile(new File(m3Dir(), new File(img).getName()))).setMimeType("image/jpeg").setImageDurationMs(ms).build())
+                    .setRemoveAudio(true).setDurationUs(ms * 1000).setFrameRate(m3Fps)
+                    .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(ix))).build());
+                continue;
+            }
             String p = c.getString("path");
             Uri u = p.startsWith("content:") || p.startsWith("file:") ? Uri.parse(p) : Uri.fromFile(new File(p));
             long a = Math.round(c.getDouble("a") * 1000), b = Math.round(c.getDouble("b") * 1000);
