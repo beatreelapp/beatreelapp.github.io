@@ -34,7 +34,7 @@ ZT.video=async name=>{const f=await ZT.file(name);$('vf').onchange({target:{file
 ZT.song=async name=>{const f=await ZT.file(name,'audio/mpeg');$('f').onchange({target:{files:[f],value:''}});for(let i=0;i<60&&!edMuOn();i++)await W(400);await W(1500);return edMuOn()};
 ZT.reset=()=>{au.pause();try{agClose()}catch(_){}EDSUB='';EDOSEL=-1;EDFSEL=-1;EDMSEL=false;CLSEL=-1;EDLY=false;OVL.forEach(lyFree);OVL=[];EFX=[];EDLK=lkNew();EDVV=null;const t=$('ttl');if(t.value){t.value='';t.dispatchEvent(new Event('input'))}edRSet('orig');CL=[{a:0,b:Math.min(8,clDur()),sp:1,src:0}];edSet(edCopyL());edTL();M3BAD=false;ZT.err.length=0};
 ZT.grab=async t=>{CLSEL=-1;EDOSEL=-1;EDSUB='';au.pause();edGo(t);await W(350);for(let i=0;i<20&&($('bgv').seeking||$('bgv').readyState<2);i++)await W(150);await W(350);frameBody();const R=EDR==='framed'?{x:0,y:0,w:720,h:1280}:OF,k=cv.width/720,c2=document.createElement('canvas');c2.width=96;c2.height=Math.round(96*R.h/R.w/2)*2;c2.getContext('2d').drawImage(cv,R.x*k,R.y*k,R.w*k,R.h*k,0,0,c2.width,c2.height);return c2.toDataURL('image/png')};
-ZT.save=async()=>{XQW=360;au.pause();CS=0;CE=edEnd();const t0=performance.now(),o={why:m3Why(),len:+edEnd().toFixed(2)};o.r=await Promise.race([offlineExport(),W(600000).then(()=>'TIMEOUT')]);o.secs=Math.round((performance.now()-t0)/1000);o.m3=!!M3OUT;o.bad=!!M3BAD;if(!M3OUT&&blob&&!window.LOCALT)await m3Put('chk.mp4',blob);return o};
+ZT.save=async()=>{XQW=window.CKQ||360;au.pause();CS=0;CE=edEnd();const t0=performance.now(),o={why:m3Why(),len:+edEnd().toFixed(2)};o.r=await Promise.race([offlineExport(),W(600000).then(()=>'TIMEOUT')]);o.secs=Math.round((performance.now()-t0)/1000);o.m3=!!M3OUT;o.bad=!!M3BAD;o.enh=!!M3ENH;o.enhbad=ENHBAD;if(!M3OUT&&blob&&!window.LOCALT)await m3Put('chk.mp4',blob);return o};
 ZT.b64=async()=>{const a=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
 ZT.recipe=async k=>{agOpen();agRecipe(k);await W(700);for(let i=0;i<2400;i++){if(!AG.busy)break;AG.fast=true;await W(150)}await W(900);return{msg:msg.textContent,n:clList().length,len:+clLen().toFixed(2),end:+edEnd().toFixed(2),mu:edMuOn()?+(EDMU[0].e-EDMU[0].s).toFixed(2):0,tx:clList().filter(q=>q.tx&&q.tx!=='none').length,fx:EFX.length,want:{tx:!!(RC[k].tr||RC[k].trs||RC[k].dt),fx:(RC[k].fx||[]).length}}};
 return APPV})()""" % (CACHE, CACHE)
@@ -104,7 +104,7 @@ def saveck(name, times=(0.6, 2.2, 3.7, 5.3), lim=16, audio=None, setup="", limit
             im.paste(Image.fromarray(p.astype(np.uint8)), (i*w, 0)); im.paste(Image.fromarray((q if q is not None else p*0).astype(np.uint8)), (i*w, h))
         im.save(fn[:-4] + ".jpg")
     e = errs(); os.path.getsize(fn) > 6e6 and os.remove(fn)
-    res(name, not bad and not e, f"{'fast' if o['m3'] else 'slow'} why={o['why']} {o['secs']}s file {v} diff {dif} {o.get('lv','')} {bad} {e[:3]}")
+    res(name, not bad and not e, f"{'fast' if o['m3'] else 'slow'} why={o['why']} {o['secs']}s file {v} diff {dif} {o.get('lv','')} enh={o.get('enh')}/{o.get('enhbad')} {bad} {e[:3]}")
 if LOCAL: ev("window.LOCALT=1")
 log("APP", ev(LIB))
 ev("(async()=>{try{if(window.BRN&&BRN.hideHome)await BRN.hideHome()}catch(_){}const h=document.getElementById('home');if(h&&window.LOCALT)h.remove();brEdit();PRO=true})()"); time.sleep(3)
@@ -131,6 +131,11 @@ saveck("save: photo layer", setup="ZT.reset();" + PH + "edTL()")
 saveck("save: photo layer with mask and keyframes", setup="ZT.reset();" + PH + "o.mk=mkNew('line');o.motion=[{t:0,v:[50,-20,0,0,100],e:0,mk:[.5,.2,0,0,.3,.5]},{t:5,v:[90,20,0,40,100],e:0,mk:[.5,.8,30,.1,.3,.5]}];edTL()")
 saveck("save: video layer", setup="ZT.reset();edGo(0);edAddOvl(await ZT.file('ec2.mp4'));await ZT.W(1500);const o=OVL[OVL.length-1];for(let i=0;i<100&&!(lyS(o).px||(o.vd&&lyS(o).d));i++)await ZT.W(400);o.o0=0;o.o1=5;o.w=OF.w*.4;o.x=OF.x+OF.w*.7;edTL();await ZT.W(1500)", lim=20)
 saveck("save: second video", setup="ZT.reset();edAddMedia(await ZT.file('ec2.mp4'),false);await ZT.W(4000);CL=[{a:0,b:3,sp:1,src:0},{a:0,b:3,sp:1,src:SRCS.length-1}];edSet(edCopyL());await ZT.W(800)", lim=20, times=(0.6, 2.2, 3.7, 5.3))
+EN = "ZT.reset();window.CKQ=1080;CL=[{a:9,b:11,sp:1,src:0}];edSet(edCopyL());"
+saveck("save: enhance off, 1080", setup=EN + "window.BR_NOENH=1", times=(0.4, 1.2))
+saveck("save: enhance on, 1080", setup=EN + "window.BR_NOENH=0", times=(0.4, 1.2))
+saveck("save: enhance with a video layer", setup="window.CKQ=720;ZT.reset();CL=[{a:0,b:2,sp:1,src:0},{a:9,b:11,sp:2,src:0}];edSet(edCopyL());edGo(0);edAddOvl(await ZT.file('ec2.mp4'));await ZT.W(1500);const o=OVL[OVL.length-1];for(let i=0;i<100&&!(lyS(o).px||(o.vd&&lyS(o).d));i++)await ZT.W(400);o.o0=0;o.o1=3;o.w=OF.w*.7;edTL();await ZT.W(1500)", lim=20, times=(0.6, 2.5))
+ev("window.CKQ=0")
 FZ = "ZT.reset();CL=[{a:1,b:4,sp:1,src:0},{a:6,b:9,sp:1,src:0}];edSet(edCopyL());edGo(%s);await ZT.W(1200);await edFreeze();await ZT.W(600);"
 check("freeze: cut, still picture, undo", FZ % 1.5 + "const L=clList().map(q=>[q.a,q.b,q.src]),n=edTotal();edUndo();await ZT.W(400);return{L,n,u:clList().length}", lambda o: len(o["L"]) == 4 and abs(o["L"][0][1]-2.5) < .05 and o["L"][1][2] > 0 and abs(o["n"]-7) < .05 and o["u"] == 2)
 RV = "ZT.reset();CL=[{a:2.2,b:3.7,sp:1,src:0,motion:[{t:2.2,v:[100,0,0,0,100],e:0},{t:3.7,v:[130,0,0,0,100],e:0}]},{a:6.1,b:7.6,sp:1,src:0}];edSet(edCopyL());await ZT.W(900);edGo(.1);await ZT.W(900);CLSEL=0;edTL();"

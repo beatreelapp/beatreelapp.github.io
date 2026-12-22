@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v180';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v181';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3002,7 +3002,7 @@ AACEnc.CB=null;
 AACEnc.CB=AAC_CB;
 return {AACEnc};})();
 
-let LASTENC='',LASTQ='',LASTSECS=0,FORCESOFT=false,OFFWK=null,WRES=[],WPEND=0,WNEXT=0,WWAIT=null,WERR=null,WMUX=null,WFPS=30,WKB=6500;
+let M3ENH=false,LASTENC='',LASTQ='',LASTSECS=0,FORCESOFT=false,OFFWK=null,WRES=[],WPEND=0,WNEXT=0,WWAIT=null,WERR=null,WMUX=null,WFPS=30,WKB=6500;
 function WDRAIN(){while(WRES[WNEXT]){const d=WRES[WNEXT];WRES[WNEXT]=0;WMUX.addVideo(d.data,Math.round(WNEXT*1e6/WFPS),d.key);WNEXT++}}
 const WWAITP=ms=>new Promise((res,rej)=>{const t=setTimeout(()=>{WWAIT=null;rej(new Error('encoder timeout'))},ms);WWAIT=()=>{clearTimeout(t);res()}});
 const offSupport=(()=>{let c=null;return async()=>{
@@ -3091,7 +3091,7 @@ async function offlineExport0(){
   const mux=new BRMp4.Mux({width:Wo,height:Hq,fps:FPS,avcC:null,audio:null});let verr=null,aerr=null,gotKey=false;
   const softV=!vcod||FORCESOFT||window.BR_SOFT===1,softA=sup.a==='soft'||FORCESOFT||window.BR_SOFT===1;
   /* v107: Edit with only the main video (no look, effects or transitions yet) is saved by Media3 on the phone, like CapCut */
-  const M3=!M3BAD&&!m3Why();M3OUT=false;if(M3){await BRN.m3Reset();M3OVL=[];M3PREV=null;M3AQ=[];mux.addAudio=d=>{M3AQ.push(d)};if(!M3X){const k_=document.createElement('canvas');k_.width=270;k_.height=480;M3X=k_.getContext('2d',{willReadFrequently:true})}}
+  const M3=!M3BAD&&!m3Why();M3OUT=false;M3ENH=false;if(M3){await BRN.m3Reset();M3OVL=[];M3PREV=null;M3AQ=[];mux.addAudio=d=>{M3AQ.push(d)};if(!M3X){const k_=document.createElement('canvas');k_.width=270;k_.height=480;M3X=k_.getContext('2d',{willReadFrequently:true})}}
   let venc=null,aenc=null,softE=null;
   /* Android app: the phone's own H.264 chip (MediaCodec). Any problem -> the old encoders below. */
   XQNTRY=0;if(!M3&&NAT&&BRN&&!NATBAD&&window.BR_NONAT!==1&&(Wq===720||Wq===1080||XQNAT[Wq])){XQNTRY=Wq;try{const r=await Promise.race([BRN.encStart({w:Wo,h:Hq,fps:FPS,kbps:KB}),new Promise((_,j)=>setTimeout(()=>j(new Error('encStart timeout')),8000))]);natE={pend:0,n:0,wake:null,name:r&&r.name||'',tj:0,
@@ -3162,11 +3162,11 @@ async function offlineExport0(){
    const FXJ=m3Fx(N,FPS);M3FXN=FXJ?((FXJ.kf?1:0)+(FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
    let lis=null;try{lis=await BRN.addListener('m3prog',e=>{const p_=Math.max(0,Math.min(100,Math.round(e&&e.p||0)));ui_(56+Math.round(p_*.42),'Making your video on the phone: '+p_+'%. Keep this page open.');if(OFFCAN)try{BRN.m3Cancel()}catch(_){}})}catch(_){}
    const asc=mux.o.audio&&mux.o.audio.desc;let r_;
-   try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),layers:lyM3(Wo,Hq,dur,CROPR),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
+   try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),layers:lyM3(Wo,Hq,dur,CROPR),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',enh:window.BR_NOENH||ENHBAD?null:ENH,sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
    catch(e){if(OFFCAN||/cancel/.test(String(e&&e.message||e)))throw {cancel:1};throw new Error('m3 '+String(e&&e.message||e).slice(0,200))}
    finally{try{lis&&lis.remove()}catch(_){}}
-   M3OUT=true;blob=null;ext='mp4';LASTH264=true;LASTENC='phone video chip';LASTSECS=Math.round((oldPN()-t0)/1000);
-   try{perf('export','s='+LASTSECS+' clip='+dur.toFixed(1)+' mode=10 enc=media3 q='+Wq+' clips='+clList().length+' ovl='+M3OVL.length+' fx='+M3FXN+' draw='+Math.round(TRND/N)+'ms size='+Math.round((r_&&r_.size||0)/1024)+'KB')}catch(_){}
+   M3OUT=true;M3ENH=/^on/.test(r_&&r_.enh||'');blob=null;ext='mp4';LASTH264=true;LASTENC='phone video chip';LASTSECS=Math.round((oldPN()-t0)/1000);
+   try{perf('export','s='+LASTSECS+' clip='+dur.toFixed(1)+' mode=10 enc=media3 q='+Wq+' clips='+clList().length+' ovl='+M3OVL.length+' fx='+M3FXN+' enh='+(r_&&r_.enh||'-')+' draw='+Math.round(TRND/N)+'ms size='+Math.round((r_&&r_.size||0)/1024)+'KB')}catch(_){}
    ui_(100,'Done. Saving...');return 'ok'}
   ui_(98,'Finishing the file...');await nap();
   if(OFFWK){while(WPEND>0){await WWAITP(30000);if(WERR)throw new Error(WERR)}WDRAIN();if(WNEXT!==N)throw new Error('missing frames')}
@@ -3239,6 +3239,29 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
   if(anyK){o.kf=K;any=true}}
  return any?o:null}
 /* the timeline from 0 to dur as clips of the main video, once; black after it when the song is longer (v114) */
+/* v181 Enhance at saving: FSR 1 (AMD, MIT: edge-adaptive upscaling + sharpening) between a light compression clean-up and a little local contrast */
+var ENHBAD=false,ENH=(function(){const H='precision highp float;varying vec2 v;uniform sampler2D s;uniform vec2 px;uniform vec4 c;uniform vec4 k;float Y(vec3 a){return dot(a,vec3(.299,.587,.114));}';
+ return{
+ dn:H+`vec3 S;float W;vec3 e;void t(vec2 o,float g){vec3 a=texture2D(s,v+o*px).rgb;vec3 d=a-e;float w=g*exp(-dot(d,d)*k.x);S+=a*w;W+=w;}
+void main(){e=texture2D(s,v).rgb;S=e;W=1.;t(vec2(1.,0.),.8);t(vec2(-1.,0.),.8);t(vec2(0.,1.),.8);t(vec2(0.,-1.),.8);t(vec2(1.,1.),.6);t(vec2(-1.,1.),.6);t(vec2(1.,-1.),.6);t(vec2(-1.,-1.),.6);t(vec2(2.,0.),.4);t(vec2(-2.,0.),.4);t(vec2(0.,2.),.4);t(vec2(0.,-2.),.4);gl_FragColor=vec4(S/W,1.);}`,
+ up:H+`vec2 dir;float len;vec3 aC;float aW;vec2 D,L2;float lob,clp;
+float l(vec3 a){return a.g+.5*(a.r+a.b);}
+void st(float w,float A,float B,float C,float R,float E){float m=max(abs(R-C),abs(C-B)),x=R-B;dir.x+=x*w;x=m>0.?clamp(abs(x)/m,0.,1.):0.;len+=x*x*w;m=max(abs(E-C),abs(C-A));x=E-A;dir.y+=x*w;x=m>0.?clamp(abs(x)/m,0.,1.):0.;len+=x*x*w;}
+void tp(vec2 o,vec3 a){vec2 q=vec2(dot(o,D),dot(o,vec2(-D.y,D.x)))*L2;float d=min(dot(q,q),clp),b=.4*d-1.,w=lob*d-1.;b*=b;w*=w;b=1.5625*b-.5625;w*=b;aC+=a*w;aW+=w;}
+vec3 g(vec2 p){return texture2D(s,p*px).rgb;}
+void main(){vec2 p=(v*c.xy+c.zw)/px-.5,f0=floor(p);p-=f0;f0+=.5;
+vec3 b=g(f0+vec2(0.,-1.)),cc=g(f0+vec2(1.,-1.)),e=g(f0+vec2(-1.,0.)),f=g(f0),gg=g(f0+vec2(1.,0.)),h=g(f0+vec2(2.,0.)),i=g(f0+vec2(-1.,1.)),j=g(f0+vec2(0.,1.)),kk=g(f0+vec2(1.,1.)),ll=g(f0+vec2(2.,1.)),n=g(f0+vec2(0.,2.)),o=g(f0+vec2(1.,2.));
+float B=l(b),C=l(cc),E=l(e),F=l(f),G=l(gg),HH=l(h),I=l(i),J=l(j),K=l(kk),LL=l(ll),N=l(n),O=l(o);
+dir=vec2(0.);len=0.;st((1.-p.x)*(1.-p.y),B,E,F,G,J);st(p.x*(1.-p.y),C,F,G,HH,K);st((1.-p.x)*p.y,F,I,J,K,N);st(p.x*p.y,G,J,K,LL,O);
+float r=dot(dir,dir);D=r<.00003?vec2(1.,0.):dir*inversesqrt(r);len*=.5;len*=len;float z=1./max(abs(D.x),abs(D.y));L2=vec2(1.+(z-1.)*len,1.-.5*len);lob=.5-.29*len;clp=1./lob;
+aC=vec3(0.);aW=0.;tp(vec2(0.,-1.)-p,b);tp(vec2(1.,-1.)-p,cc);tp(vec2(-1.,1.)-p,i);tp(vec2(0.,1.)-p,j);tp(-p,f);tp(vec2(-1.,0.)-p,e);tp(vec2(1.,1.)-p,kk);tp(vec2(2.,1.)-p,ll);tp(vec2(2.,0.)-p,h);tp(vec2(1.,0.)-p,gg);tp(vec2(1.,2.)-p,o);tp(vec2(0.,2.)-p,n);
+gl_FragColor=vec4(clamp(aC/aW,min(min(f,gg),min(j,kk)),max(max(f,gg),max(j,kk))),1.);}`,
+ fin:H+`void main(){vec2 q=px*k.z;vec3 e=texture2D(s,v).rgb,b=texture2D(s,v+vec2(0.,-q.y)).rgb,d=texture2D(s,v+vec2(-q.x,0.)).rgb,f=texture2D(s,v+vec2(q.x,0.)).rgb,h=texture2D(s,v+vec2(0.,q.y)).rgb;
+vec3 mn=min(min(b,d),min(f,h)),mx=max(max(b,d),max(f,h)),m=max(-mn/(4.*mx+.0001),(1.-mx)/(4.*mn-4.0001));float o=max(-.1875,min(max(m.r,max(m.g,m.b)),0.))*k.x;
+float yb=Y(b),yd=Y(d),ye=Y(e),yf=Y(f),yh=Y(h),n=clamp(abs(.25*(yb+yd+yf+yh)-ye)/(max(max(max(yb,yd),max(yf,yh)),ye)-min(min(min(yb,yd),min(yf,yh)),ye)+.0001),0.,1.);o*=1.-.5*n;
+vec3 r=(o*(b+d+f+h)+e)/(4.*o+1.);vec2 R=px*k.w;float a=0.;a+=Y(texture2D(s,v+R*vec2(1.,0.)).rgb)+Y(texture2D(s,v-R*vec2(1.,0.)).rgb)+Y(texture2D(s,v+R*vec2(0.,1.)).rgb)+Y(texture2D(s,v-R*vec2(0.,1.)).rgb);
+a+=Y(texture2D(s,v+R*vec2(.6,.6)).rgb)+Y(texture2D(s,v+R*vec2(-.6,.6)).rgb)+Y(texture2D(s,v+R*vec2(.6,-.6)).rgb)+Y(texture2D(s,v-R*vec2(.6,.6)).rgb);
+float l=ye-a*.125;r+=clamp(l*k.y,-.035,.035)*(1.-abs(2.*ye-1.)*.6);gl_FragColor=vec4(clamp(r,0.,1.),1.);}`}})();
 function m3Clips(dur){const L=clList(),n=L.length,out=[],vlen=Math.min(dur,clLen());let t=0,k=0,g=0;
  while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3&&q.src&&SRCS[q.src]&&SRCS[q.src].t==='i')out.push({path:VNP,img:(q.ct?'ct'+q.ct:'st'+q.src)+'.jpg',a:0,b:+use.toFixed(4),sp:1});else if(use>1e-3){const o_={path:q.src?SRCS[q.src].np:VNP,d:q.src?SRCS[q.src].d:($('bgv').duration||0),a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use)}out.push(o_)}t+=use;k++}
  /* v114: after the video, black until the song ends: the same file turned black (Brightness -1 on the phone), so Media3 keeps one video sequence */
@@ -3253,6 +3276,7 @@ async function m3Grab(f){const x=M3X;x.clearRect(0,0,270,480);x.drawImage(cv,0,0
  if(M3PREV&&M3PREV.length===d.length){let same=true;for(let i=0;i<d.length;i++)if(d[i]!==M3PREV[i]){same=false;break}if(same)return}
  M3PREV=d;const png=await new Promise(r=>cv.toBlob(r,'image/png'));const n='o'+M3OVL.length+'.png';await m3Put(n,png);M3OVL.push({f:f,n:n})}
 async function offlineExport(){let r=await offlineExport0();
+ if(typeof r==='string'&&/^error:m3/.test(r)&&!ENHBAD&&!window.BR_NOENH){ENHBAD=true;try{bug('enh',r.slice(0,190))}catch(_){}msg.textContent='Trying again...';r=await offlineExport0()}
  if(typeof r==='string'&&/^error:m3/.test(r)){M3BAD=true;try{bug('m3',r.slice(0,190))}catch(_){}msg.textContent='Trying again with the other way of saving...';r=await offlineExport0()}return r}
 /* ===== v105 export quality: Download opens a panel (4K and 2K for Pro, 1080p, 720p, 360p, highest on top); tapping one saves the video at that size.
    Same panel in Music, Video captions and Edit. 2K/4K need the phone's video chip (or the browser's encoder) at that size: the phone is asked once, rows it cannot make are greyed out. */
@@ -3336,7 +3360,7 @@ $('save').onclick=async()=>{
   let gal=false;if(d){await d.save({filename:'beatreel_video.'+ext,data:blob})}
   else{if(NAT)msg.textContent='Saving to your gallery...';gal=(await dlBlob(blob,'beatreel_video.'+ext))==='gallery'}
   hit(SJ==4?'export_cap':'export_music');
-  msg.textContent=(LASTH264&&ext==='mp4'?(gal?'Saved in your gallery (Movies/BeatReel)':'Saved to your phone as MP4')+(LASTENC?' ('+(LASTQ?LASTQ+', ':'')+'made in '+LASTSECS+' s, '+LASTENC+')':'')+'.':'Saved. This file may not open in TikTok or CapCut. Tap Convert for TikTok below.')+(WHY?' ['+WHY+']':'')+(SLOW?' Your phone was slow, so the video may stutter. Try Quality: Low (360p).':'');$('cvt').hidden=LASTH264&&ext==='mp4';$('save').hidden=true;if(LASTH264&&ext==='mp4')shareRow()}
+  msg.textContent=(LASTH264&&ext==='mp4'?(gal?'Saved in your gallery (Movies/BeatReel)':'Saved to your phone as MP4')+(LASTENC?' ('+(LASTQ?LASTQ+', ':'')+'made in '+LASTSECS+' s, '+LASTENC+')':'')+'.'+(M3ENH?' Quality enhanced ✓':''):'Saved. This file may not open in TikTok or CapCut. Tap Convert for TikTok below.')+(WHY?' ['+WHY+']':'')+(SLOW?' Your phone was slow, so the video may stutter. Try Quality: Low (360p).':'');$('cvt').hidden=LASTH264&&ext==='mp4';$('save').hidden=true;if(LASTH264&&ext==='mp4')shareRow()}
  catch(e){const em=String(e&&e.message||e||'');msg.textContent=e&&e.code==='declined'?'Save cancelled.':(NAT&&/denied/.test(em)?'Could not save: BeatReel needs the storage permission. Tap "Try saving again" and choose Allow.':'Could not save the video ('+em.slice(0,80)+'). Tap "Try saving again".');$('save').hidden=false;if(NAT)bug('natsave',em)}};
 /* after saving: share straight to the apps on the phone (like CapCut) */
 async function shareRow(){const box=$('shr');box.innerHTML='<p>Share to</p>';

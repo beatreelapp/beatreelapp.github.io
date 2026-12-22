@@ -126,6 +126,8 @@ public class BeatReelPlugin extends Plugin {
         final int w = call.getInt("w", 1080), h = call.getInt("h", 1920), kbps = call.getInt("kbps", 12000);
         final int fps = call.getInt("fps", 30);
         m3Fps = Math.max(1, fps);
+        m3Enh = call.getObject("enh", null);
+        brEnhNote = "";
         // v133 Overlay: video layers are composited on the main video FIRST, then look, effects and transitions run on the
         // whole picture (composition effects), then the text layer. (Clip-level effects under layers made the main video
         // run ~1 s late on the virtual phone; the composition way is exact.) The page draws in the same order.
@@ -185,6 +187,7 @@ public class BeatReelPlugin extends Plugin {
                             tmp = fin;
                             JSObject o = new JSObject();
                             o.put("size", fin.length());
+                            o.put("enh", brEnhNote.isEmpty() || brEnhNote.startsWith("off") ? brEnhNote : "on " + brEnhNote);
                             call.resolve(o);
                         } catch (Throwable e) { call.reject("m3 mux " + e); }
                     }).start();
@@ -1289,7 +1292,7 @@ public class BeatReelPlugin extends Plugin {
             if (sp > 1.01f || (st != null && stMax(st) > 1.01f)) fx.add(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps));
             // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
             if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
-            fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
+            m3Scale(fx, p, w, h, !forPlayer && c.optInt("black", 0) != 1);
             if (extraFx != null) fx.addAll(extraFx);
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));
@@ -1344,14 +1347,13 @@ public class BeatReelPlugin extends Plugin {
             androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder().setUri(u)
                 .setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
                     .setStartPositionMs(a).setEndPositionMs(a + len).build()).build();
+            java.util.List<androidx.media3.common.Effect> lfx = new ArrayList<>();
+            boolean lconst = lst == null && Math.abs(lsp - 1f) > 0.001f;
+            if (lconst) lfx.add(new androidx.media3.effect.SpeedChangeEffect(lsp));
+            if (lconst ? lsp > 1.01f : lst != null && stMax(lst) > 1.01f) lfx.add(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps));
+            m3Scale(lfx, p, pw, ph, !forPlayer);
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
-                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(),
-                    lst == null && Math.abs(lsp - 1f) > 0.001f
-                        ? (lsp > 1.01f ? com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
-                            : com.google.common.collect.ImmutableList.of(new androidx.media3.effect.SpeedChangeEffect(lsp), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)))
-                        : lst != null && stMax(lst) > 1.01f
-                        ? com.google.common.collect.ImmutableList.of(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps), androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
-                        : com.google.common.collect.ImmutableList.of(androidx.media3.effect.Presentation.createForWidthAndHeight(pw, ph, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))));
+                .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(lfx)));
             if (lst != null && lst.length() >= 2) eb.setSpeed(new BrSpeed(lst)); // v143 speed curve of the layer
             if (forPlayer) {
                 long dMs = Math.round(L.optDouble("d", 0) * 1000);
@@ -2394,6 +2396,144 @@ public class BeatReelPlugin extends Plugin {
             java.util.HashSet<Integer> done = new java.util.HashSet<>();
             for (int p : tProg) if (done.add(p)) GLES20.glDeleteProgram(p);
             // the saved picture is kept for the next clip's program (see BrEffect)
+        }
+    }
+
+    // ===== v181 Enhance at saving (no button): compression clean-up, edge-adaptive upscaling and sharpening (AMD FSR 1, MIT),
+    // a little local contrast. The GLSL comes from the page (ENH). A good video already at full size is hardly touched.
+    private org.json.JSONObject m3Enh = null;
+    static volatile String brEnhNote = "";
+    private final java.util.HashMap<String, float[]> enhInfo = new java.util.HashMap<>();
+
+    /** width, height (upright), bits per pixel (H.264 worth) of a video file */
+    private float[] m3Info(String p) {
+        float[] v = enhInfo.get(p);
+        if (v != null) return v;
+        v = new float[] { 0, 0, .2f };
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            Uri u = Uri.parse(p);
+            if (p.startsWith("content:")) r.setDataSource(getContext(), u); else r.setDataSource(p.startsWith("file:") ? u.getPath() : p);
+            float W = Float.parseFloat(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)), H = Float.parseFloat(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+            String ro = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            boolean sw = ro != null && Math.abs(Integer.parseInt(ro)) % 180 == 90;
+            v[0] = sw ? H : W; v[1] = sw ? W : H;
+            float fps = 30;
+            try {
+                String fc = android.os.Build.VERSION.SDK_INT >= 28 ? r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT) : null;
+                float d = Float.parseFloat(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)) / 1000f;
+                if (fc != null && d > .2f) fps = Math.max(10, Math.min(120, Float.parseFloat(fc) / d));
+            } catch (Exception ignored) { }
+            String br = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE);
+            if (br != null) v[2] = Float.parseFloat(br) / (W * H * fps);
+        } catch (Exception ignored) { } finally { try { r.release(); } catch (Exception ignored) { } }
+        enhInfo.put(p, v);
+        return v;
+    }
+
+    private void m3Scale(java.util.List<androidx.media3.common.Effect> fx, String path, int w, int h, boolean save) {
+        androidx.media3.common.Effect plain = androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP);
+        if (!save || m3Enh == null) { fx.add(plain); return; }
+        float[] q = m3Info(path);
+        if (q[0] < 16 || q[1] < 16) { fx.add(plain); return; }
+        float s = Math.max(w / q[0], h / q[1]), bpp = q[2];
+        boolean up = s > 1.02f, low = bpp < .09f;
+        if (!up) fx.add(plain);
+        // clean-up only for strongly compressed files; sharpening follows how much the picture is enlarged
+        float dn = low && s > .7f ? 120f : 0f, sh = s > 1.25f ? .9f : up ? .75f : low ? .5f : .35f, cl = up ? .25f : low ? .18f : .1f;
+        fx.add(new BrUp(m3Enh, w, h, up, dn, sh, cl));
+        String n = Math.round(q[0]) + "x" + Math.round(q[1]) + ">" + w + "x" + h + (dn > 0 ? "c" : "");
+        if (brEnhNote.length() < 60 && !brEnhNote.contains(n)) brEnhNote += (brEnhNote.isEmpty() ? "" : ",") + n;
+    }
+
+    static final class BrUp implements androidx.media3.effect.GlEffect {
+        final org.json.JSONObject o; final int w, h; final boolean up; final float dn, sh, cl;
+        BrUp(org.json.JSONObject o, int w, int h, boolean up, float dn, float sh, float cl) { this.o = o; this.w = w; this.h = h; this.up = up; this.dn = dn; this.sh = sh; this.cl = cl; }
+        @Override
+        public androidx.media3.effect.GlShaderProgram toGlShaderProgram(Context context, boolean useHdr) throws androidx.media3.common.VideoFrameProcessingException {
+            return new BrUpProg(this, useHdr);
+        }
+    }
+
+    static final class BrUpProg extends androidx.media3.effect.BaseGlShaderProgram {
+        final BrUp e;
+        int iw = 1, ih = 1, pDn, pUp, pFin, pCopy;
+        final int[] tx = { -1, -1 }, fb = { -1, -1 };
+        final float[] crop = { 1, 1, 0, 0 };
+        boolean ok;
+        BrUpProg(BrUp e, boolean hdr) throws androidx.media3.common.VideoFrameProcessingException {
+            super(hdr, 1);
+            this.e = e;
+            try {
+                pCopy = brProgram(BR_VS_COPY, "precision highp float;varying vec2 v;uniform sampler2D s;uniform vec4 c;void main(){gl_FragColor=texture2D(s,v*c.xy+c.zw);}");
+            } catch (Exception x) { throw androidx.media3.common.VideoFrameProcessingException.from(x); }
+            try {
+                if (hdr) throw new RuntimeException("hdr");
+                if (e.dn > 0) pDn = brProgram(BR_VS_COPY, e.o.getString("dn"));
+                if (e.up) pUp = brProgram(BR_VS_COPY, e.o.getString("up"));
+                pFin = brProgram(BR_VS_COPY, e.o.getString("fin"));
+                ok = true;
+            } catch (Throwable x) { ok = false; brEnhNote = "off " + x; } // plain scaling instead: a save never fails because of this
+        }
+
+        @Override
+        public androidx.media3.common.util.Size configure(int inputWidth, int inputHeight) {
+            iw = inputWidth; ih = inputHeight;
+            float s = Math.max(e.w / (float) iw, e.h / (float) ih);
+            crop[0] = Math.min(1f, e.w / (iw * s)); crop[1] = Math.min(1f, e.h / (ih * s));
+            crop[2] = (1 - crop[0]) / 2; crop[3] = (1 - crop[1]) / 2;
+            drop();
+            if (ok) try {
+                if (pDn != 0) { tx[0] = androidx.media3.common.util.GlUtil.createTexture(iw, ih, false); fb[0] = androidx.media3.common.util.GlUtil.createFboForTexture(tx[0]); }
+                if (pUp != 0) { tx[1] = androidx.media3.common.util.GlUtil.createTexture(e.w, e.h, false); fb[1] = androidx.media3.common.util.GlUtil.createFboForTexture(tx[1]); }
+            } catch (Throwable x) { ok = false; brEnhNote = "off " + x; drop(); }
+            return new androidx.media3.common.util.Size(e.w, e.h);
+        }
+
+        private void drop() {
+            for (int i = 0; i < 2; i++) {
+                try { if (fb[i] >= 0) androidx.media3.common.util.GlUtil.deleteFbo(fb[i]); } catch (Exception ignored) { }
+                try { if (tx[i] >= 0) androidx.media3.common.util.GlUtil.deleteTexture(tx[i]); } catch (Exception ignored) { }
+                fb[i] = tx[i] = -1;
+            }
+        }
+
+        private void pass(int p, int fbo, int w, int h, int tex, float px, float py, float k0, float k1, float k2, float k3) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo);
+            GLES20.glViewport(0, 0, w, h);
+            GLES20.glUseProgram(p);
+            brTex(0, tex);
+            int u;
+            if ((u = GLES20.glGetUniformLocation(p, "s")) >= 0) GLES20.glUniform1i(u, 0);
+            if ((u = GLES20.glGetUniformLocation(p, "px")) >= 0) GLES20.glUniform2f(u, px, py);
+            if ((u = GLES20.glGetUniformLocation(p, "c")) >= 0) GLES20.glUniform4f(u, crop[0], crop[1], crop[2], crop[3]);
+            if ((u = GLES20.glGetUniformLocation(p, "k")) >= 0) GLES20.glUniform4f(u, k0, k1, k2, k3);
+            brQuad();
+        }
+
+        @Override
+        public void drawFrame(int tex, long presentationTimeUs) throws androidx.media3.common.VideoFrameProcessingException {
+            try {
+                int[] b = new int[1];
+                GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, b, 0);
+                if (!ok) pass(pCopy, b[0], e.w, e.h, tex, 0, 0, 0, 0, 0, 0);
+                else {
+                    int cur = tex;
+                    if (pDn != 0) { pass(pDn, fb[0], iw, ih, cur, 1f / iw, 1f / ih, e.dn, 0, 0, 0); cur = tx[0]; }
+                    if (pUp != 0) { pass(pUp, fb[1], e.w, e.h, cur, 1f / iw, 1f / ih, 0, 0, 0, 0); cur = tx[1]; }
+                    pass(pFin, b[0], e.w, e.h, cur, 1f / e.w, 1f / e.h, e.sh, e.cl, 1, 7f * Math.min(e.w, e.h) / 1080f);
+                }
+                androidx.media3.common.util.GlUtil.checkGlError();
+            } catch (androidx.media3.common.util.GlUtil.GlException x) {
+                throw androidx.media3.common.VideoFrameProcessingException.from(x, presentationTimeUs);
+            }
+        }
+
+        @Override
+        public void release() throws androidx.media3.common.VideoFrameProcessingException {
+            super.release();
+            drop();
+            for (int p : new int[] { pDn, pUp, pFin, pCopy }) if (p != 0) GLES20.glDeleteProgram(p);
         }
     }
 
