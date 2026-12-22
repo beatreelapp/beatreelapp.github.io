@@ -1425,16 +1425,17 @@ public class BeatReelPlugin extends Plugin {
     @PluginMethod
     public void lyProxy(PluginCall call) {
         final String path = call.getString("path", ""), id = call.getString("id", "");
-        final int fpsW = call.getInt("fps", 30), longSide = call.getInt("long", 640);
+        final int fpsW = call.getInt("fps", 30), longSide = call.getInt("long", 640), jq = call.getInt("q", 72);
+        final double from = call.getDouble("a", 0d), to = call.getDouble("b", -1d); // v176: only this part (seconds)
         if (!id.matches("[a-z0-9_]{1,24}")) { call.reject("bad id"); return; }
         lyStop.set(false);
         new Thread(() -> {
-            try { call.resolve(lyRun(path, id, fpsW, longSide)); }
+            try { call.resolve(lyRun(path, id, fpsW, longSide, jq, from, to)); }
             catch (Throwable e) { call.reject("ly " + e); }
         }).start();
     }
 
-    private JSObject lyRun(String path, String id, int fpsW, int longSide) throws Exception {
+    private JSObject lyRun(String path, String id, int fpsW, int longSide, int jq, double from, double to) throws Exception {
         long tStart = System.currentTimeMillis();
         final boolean cu = path != null && path.startsWith("content:");
         if (path == null || path.length() == 0 || (!cu && !new File(path).exists())) throw new RuntimeException("no file");
@@ -1471,6 +1472,8 @@ public class BeatReelPlugin extends Plugin {
             }
             if (tr < 0) throw new RuntimeException("no video track");
             ex.selectTrack(tr);
+            final long fromUs = Math.round(from * 1e6) - 20000, toUs = to > 0 ? Math.round(to * 1e6) + 20000 : Long.MAX_VALUE;
+            if (from > 0) ex.seekTo(Math.max(0, fromUs), MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
             String mime = fmt.getString(MediaFormat.KEY_MIME);
             if (durUs <= 0 && fmt.containsKey(MediaFormat.KEY_DURATION)) durUs = fmt.getLong(MediaFormat.KEY_DURATION);
             vw = fmt.getInteger(MediaFormat.KEY_WIDTH); vh = fmt.getInteger(MediaFormat.KEY_HEIGHT);
@@ -1502,14 +1505,15 @@ public class BeatReelPlugin extends Plugin {
                     if (ii < 0) break;
                     ByteBuffer ib = dec.getInputBuffer(ii);
                     int sz = ib == null ? -1 : ex.readSampleData(ib, 0);
-                    if (sz < 0) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+                    if (sz < 0 || (toUs != Long.MAX_VALUE && ex.getSampleTime() > toUs + 1500000)) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
                     else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
                 }
                 int oi = dec.dequeueOutputBuffer(info, 3000);
                 if (oi < 0) continue;
                 boolean eos = (info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
                 long pt = info.presentationTimeUs;
-                if (info.size > 0 && pt >= nextKeep) {
+                if (pt > toUs) { dec.releaseOutputBuffer(oi, false); break; }
+                if (info.size > 0 && pt >= nextKeep && pt >= fromUs) {
                     Image im = null;
                     try { im = dec.getOutputImage(oi); } catch (Exception ignored) { }
                     if (im == null) throw new RuntimeException("no picture access (" + decName + ")");
@@ -1523,12 +1527,12 @@ public class BeatReelPlugin extends Plugin {
                     im.close();
                     File out = new File(dir, n + ".jpg");
                     try (FileOutputStream os = new FileOutputStream(out)) {
-                        new android.graphics.YuvImage(nv, android.graphics.ImageFormat.NV21, ow, oh, null).compressToJpeg(new Rect(0, 0, ow, oh), 72, os);
+                        new android.graphics.YuvImage(nv, android.graphics.ImageFormat.NV21, ow, oh, null).compressToJpeg(new Rect(0, 0, ow, oh), jq, os);
                     }
                     times.put(Math.round(pt / 1000.0) / 1000.0);
                     n++;
                     nextKeep = pt + step;
-                    if (durUs > 0) { int pc = (int) Math.min(99, pt * 100 / durUs); if (pc >= lastPct + 5) { lastPct = pc; JSObject pr = new JSObject(); pr.put("id", id); pr.put("p", pc); notifyListeners("lyprog", pr, false); } }
+                    if (durUs > 0) { int pc = (int) Math.max(0, Math.min(99, to > 0 ? (pt - fromUs) * 100 / Math.max(1, toUs - fromUs) : pt * 100 / durUs)); if (pc >= lastPct + 5) { lastPct = pc; JSObject pr = new JSObject(); pr.put("id", id); pr.put("p", pc); notifyListeners("lyprog", pr, false); } }
                 }
                 dec.releaseOutputBuffer(oi, false);
                 if (eos) outEnd = true;
