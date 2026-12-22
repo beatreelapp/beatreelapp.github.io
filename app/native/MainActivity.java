@@ -140,7 +140,15 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
                 if (gallery != null) { gallery.close(new ArrayList<>()); return; }
-                if (home != null && home.getVisibility() != android.view.View.VISIBLE) { showHome(); return; }
+                if (home != null && home.getVisibility() != android.view.View.VISIBLE) {
+                    // v177: first one step back inside the page (panel, selection, Cutout...); only then the start screen
+                    long now = System.currentTimeMillis();
+                    if (backAt != 0 && now - backAt > 4000) { backAt = 0; showHome(); return; } // the page does not answer
+                    if (backAt != 0) return;
+                    backAt = now;
+                    evalJs("(typeof brBack==='function')?brBack():0", v -> { backAt = 0; if (!"1".equals(v)) showHome(); });
+                    return;
+                }
                 moveTaskToBack(true);
             }
         });
@@ -152,6 +160,8 @@ public class MainActivity extends BridgeActivity {
             return h != null ? (BeatReelPlugin) h.getInstance() : null;
         } catch (Exception e) { return null; }
     }
+
+    long backAt = 0;
 
     void evalJs(String js, ValueCallback<String> cb) {
         try {
