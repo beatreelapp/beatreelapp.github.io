@@ -1,0 +1,162 @@
+# Full check of Edit (v168+): every tool, the 15 edits by name, saving both ways; the saved picture is compared with the preview.
+# Runs in the virtual phone (emu-edit.yml), or on a computer: LOCAL=1 with Chrome on port 9222 and the site on port 8765.
+import json, os, subprocess, sys, time, base64, io, re, urllib.request
+import websocket, numpy as np
+from PIL import Image, ImageDraw
+LOCAL = os.environ.get("LOCAL") == "1"; ONLY = os.environ.get("ONLY", ""); PK = "io.github.beatreelapp.twa.test"; CACHE = f"/data/user/0/{PK}/cache/"
+os.makedirs("shots", exist_ok=True)
+def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True).stdout
+def log(*a): print(*a, flush=True)
+if not LOCAL:
+    sock = None
+    for _ in range(60):
+        for line in sh("adb shell cat /proc/net/unix").splitlines():
+            if "webview_devtools_remote" in line: sock = line.split("@")[-1].strip(); break
+        if sock: break
+        time.sleep(2)
+    if not sock: log("NO DEVTOOLS SOCKET"); sys.exit(1)
+    sh(f"adb forward tcp:9222 localabstract:{sock}")
+page = next(p for p in json.load(urllib.request.urlopen("http://localhost:9222/json")) if p.get("type") == "page")
+ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=900, suppress_origin=True); n = [0]
+def ev(js, timeout=300):
+    n[0] += 1; ws.send(json.dumps({"id": n[0], "method": "Runtime.evaluate", "params": {"expression": js, "awaitPromise": True, "returnByValue": True, "userGesture": True}}))
+    ws.settimeout(timeout)
+    while True:
+        m = json.loads(ws.recv())
+        if m.get("id") == n[0]:
+            r = m.get("result", {})
+            if "exceptionDetails" in r: return "JS ERROR " + json.dumps(r["exceptionDetails"])[:500]
+            return r.get("result", {}).get("value")
+LIB = r"""(()=>{window.ZT={err:[]};if(!window.__h){window.__h=1;addEventListener('error',e=>ZT.err.push('E '+e.message+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>ZT.err.push('R '+String(e.reason&&e.reason.message||e.reason).slice(0,160)));const b0=bug;bug=(w,m)=>{ZT.err.push('bug '+w+' '+String(m).slice(0,160));try{return b0(w,m)}catch(_){}}}
+const W=ms=>new Promise(r=>setTimeout(r,ms));ZT.W=W;
+ZT.file=async(name,type)=>{const u=window.LOCALT?'/_t/'+name:Capacitor.convertFileSrc('%s'+name);const r=await fetch(u);if(!r.ok)throw new Error('no file '+name);const f=new File([await r.blob()],name,{type:type||'video/mp4'});if(!window.LOCALT)f._np='%s'+name;return f};
+ZT.video=async name=>{const f=await ZT.file(name);$('vf').onchange({target:{files:[f],value:''}});await W(800);for(let i=0;i<80&&!(clDur()>0&&$('bgv').readyState>=2);i++)await W(300);return clDur()};
+ZT.song=async name=>{const f=await ZT.file(name,'audio/mpeg');$('f').onchange({target:{files:[f],value:''}});for(let i=0;i<60&&!edMuOn();i++)await W(400);await W(1500);return edMuOn()};
+ZT.reset=()=>{au.pause();try{agClose()}catch(_){}EDSUB='';EDOSEL=-1;EDFSEL=-1;EDMSEL=false;CLSEL=-1;EDLY=false;OVL.forEach(lyFree);OVL=[];EFX=[];EDLK=lkNew();EDVV=null;const t=$('ttl');if(t.value){t.value='';t.dispatchEvent(new Event('input'))}edRSet('orig');CL=[{a:0,b:Math.min(8,clDur()),sp:1,src:0}];edSet(edCopyL());edTL();M3BAD=false;ZT.err.length=0};
+ZT.grab=async t=>{CLSEL=-1;EDOSEL=-1;EDSUB='';au.pause();edGo(t);await W(350);for(let i=0;i<20&&($('bgv').seeking||$('bgv').readyState<2);i++)await W(150);await W(350);frameBody();const R=EDR==='framed'?{x:0,y:0,w:720,h:1280}:OF,k=cv.width/720,c2=document.createElement('canvas');c2.width=96;c2.height=Math.round(96*R.h/R.w/2)*2;c2.getContext('2d').drawImage(cv,R.x*k,R.y*k,R.w*k,R.h*k,0,0,c2.width,c2.height);return c2.toDataURL('image/png')};
+ZT.save=async()=>{XQW=360;au.pause();CS=0;CE=edEnd();const t0=performance.now(),o={why:m3Why(),len:+edEnd().toFixed(2)};o.r=await Promise.race([offlineExport(),W(600000).then(()=>'TIMEOUT')]);o.secs=Math.round((performance.now()-t0)/1000);o.m3=!!M3OUT;o.bad=!!M3BAD;if(!M3OUT&&blob&&!window.LOCALT)await m3Put('chk.mp4',blob);return o};
+ZT.b64=async()=>{const a=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+ZT.recipe=async k=>{agOpen();agRecipe(k);await W(700);for(let i=0;i<2400;i++){if(!AG.busy)break;AG.fast=true;await W(150)}await W(900);return{msg:msg.textContent,n:clList().length,len:+clLen().toFixed(2),end:+edEnd().toFixed(2),mu:edMuOn()?+(EDMU[0].e-EDMU[0].s).toFixed(2):0,tx:clList().filter(q=>q.tx&&q.tx!=='none').length,fx:EFX.length,want:{tx:!!(RC[k].tr||RC[k].trs||RC[k].dt),fx:(RC[k].fx||[]).length}}};
+return APPV})()""" % (CACHE, CACHE)
+R = []; NS = [0]
+def res(name, ok, info=""):
+    R.append((name, bool(ok), str(info))); log("T|" + ("PASS" if ok else "FAIL") + "|" + name + "|" + str(info)[:420])
+def js(body, timeout=300):
+    r = ev("(async()=>{try{return JSON.stringify(await(async()=>{%s})())}catch(e){return JSON.stringify({ERR:String(e&&e.stack||e).slice(0,400)})}})()" % body, timeout)
+    try: return json.loads(r)
+    except Exception: return {"ERR": str(r)[:400]}
+def errs():
+    e = js("const e=ZT.err.slice();ZT.err.length=0;return e"); return [x for x in e if not re.search(r"workers\.dev|ResizeObserver|Failed to fetch|NetworkError|ResizeObserver|hit|no video chip", x)] if isinstance(e, list) else [str(e)]
+def check(name, body, test, timeout=300):
+    if ONLY and not re.search(ONLY, name): return None
+    t0 = time.time(); o = js("ZT.err.length=0;" + body, timeout); e = errs()
+    try: good = not (isinstance(o, dict) and "ERR" in o) and test(o) and not e
+    except Exception as x: good = False; e.append("test " + str(x))
+    res(name, good, json.dumps(o, ensure_ascii=False)[:300] + (" ERRORS " + str(e[:3]) if e else "") + f" {time.time()-t0:.0f}s"); return o
+def media(fn):
+    v = sh(f"ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames,duration -of csv=p=0 {fn}").strip().split(",")
+    a = sh(f"ffprobe -v error -select_streams a -show_entries stream=duration -of csv=p=0 {fn}").strip(); return v, a
+def saveck(name, times=(0.6, 2.2, 3.7, 5.3), lim=16, audio=None, setup="", limit=900):
+    """save the project, then compare its pictures with the preview at some times"""
+    if ONLY and not re.search(ONLY, name): return
+    t0 = time.time(); s0 = js("ZT.err.length=0;" + setup + ";return {end:edEnd(),cuts:clList().map((q,k)=>[clStart(k),k&&q.tx&&q.tx!=='none'?trTD(q):0])}")
+    if "ERR" in s0: res(name, False, s0); return
+    ts = [t for t in times if t < s0["end"] - .15]
+    # inside a transition the paused preview shows another outgoing picture than the saved file: move just after it
+    for i, t in enumerate(ts):
+        for c, td in s0["cuts"]:
+            if td and c - .08 <= t <= c + td + .06: ts[i] = t = round(c + td + .09, 3)
+    ts = [t for t in ts if t < s0["end"] - .15 and not any(td and c - .08 <= t <= c + td + .06 for c, td in s0["cuts"])]; pv = []
+    if not ts: ts = [.3]
+    js(f"await ZT.grab({ts[0]+.3})")  # the first picture after a change can be an old one
+    for t in ts:
+        d = js(f"return await ZT.grab({t})"); pv.append(np.asarray(Image.open(io.BytesIO(base64.b64decode(d.split(",")[1]))).convert("RGB"), float) if isinstance(d, str) else None)
+    o = js("return await ZT.save()", limit); NS[0] += 1; fn = "shots/s%02d_%s.mp4" % (NS[0], re.sub(r"\W+", "_", name))
+    if o.get("ERR") or o.get("r") not in ("ok", True): res(name, False, f"{o} {errs()[:3]}"); return
+    if LOCAL: open(fn, "wb").write(base64.b64decode(ev("ZT.b64()")))
+    else: sh(f"adb exec-out run-as {PK} cat cache/m3/{'m3_out' if o['m3'] else 'chk'}.mp4 > {fn}")
+    (v, a) = media(fn); bad = []; dif = []; tiles = []
+    try: dur = float(v[2])
+    except Exception: res(name, False, f"file {v} {o}"); return
+    if abs(dur - o["len"]) > .25: bad.append(f"length {dur} instead of {o['len']}")
+    if not a: bad.append("no sound track")
+    for t, p in zip(ts, pv):
+        if p is None: bad.append("preview"); continue
+        h, w = p.shape[:2]; best = 1e9; bi = None
+        for dt in (0, -.034, .034, -.067, .067, .1):
+            raw = subprocess.run(f"ffmpeg -v error -ss {max(0,t+dt):.3f} -i {fn} -frames:v 1 -vf scale={w}:{h}:flags=area -f rawvideo -pix_fmt rgb24 -", shell=True, capture_output=True).stdout
+            if len(raw) == w*h*3:
+                q = np.frombuffer(raw, np.uint8).reshape(h, w, 3).astype(float); d = np.abs(q-p).mean()
+                if d < best: best, bi = d, q
+        dif.append(round(float(best), 1)); tiles.append((p, bi))
+        if best > lim: bad.append(f"picture at {t}s differs {best:.0f}")
+    u = sh(f"ffmpeg -v error -i {fn} -vf scale=64:-2 -an -f framemd5 - | grep -v '^#' | awk -F, '{{print $6}}' | sort -u | wc -l").strip(); nf = int(dur*30)
+    if nf and int(u or 0) < nf*.35: bad.append(f"only {u} different pictures of {nf}")
+    if audio:
+        lv = []
+        for x, y in audio["ranges"]:
+            z = re.search(r"max_volume: (-?[\d.]+|-inf)", subprocess.run(f"ffmpeg -ss {x} -t {y-x} -i {fn} -vn -af volumedetect -f null -", shell=True, capture_output=True, text=True).stderr); lv.append(-91 if not z or z.group(1) == "-inf" else float(z.group(1)))
+        if not audio["ok"](lv): bad.append("sound " + str(lv))
+        o["lv"] = lv
+    if tiles:
+        h, w = tiles[0][0].shape[:2]; im = Image.new("RGB", (w*len(tiles), h*2))
+        for i, (p, q) in enumerate(tiles):
+            im.paste(Image.fromarray(p.astype(np.uint8)), (i*w, 0)); im.paste(Image.fromarray((q if q is not None else p*0).astype(np.uint8)), (i*w, h))
+        im.save(fn[:-4] + ".jpg")
+    e = errs(); os.path.getsize(fn) > 6e6 and os.remove(fn)
+    res(name, not bad and not e, f"{'fast' if o['m3'] else 'slow'} why={o['why']} {o['secs']}s file {v} diff {dif} {o.get('lv','')} {bad} {e[:3]}")
+if LOCAL: ev("window.LOCALT=1")
+log("APP", ev(LIB))
+ev("(async()=>{try{if(window.BRN&&BRN.hideHome)await BRN.hideHome()}catch(_){}const h=document.getElementById('home');if(h&&window.LOCALT)h.remove();brEdit();PRO=true})()"); time.sleep(3)
+check("open video", "return {d:await ZT.video('ec.mp4'),on:EDON}", lambda o: o["d"] > 20 and o["on"])
+# ---- cutting
+check("split / delete / undo / redo", "ZT.reset();await ZT.W(300);edGo(3);edSplit();const a=clList().length;CLSEL=0;edTL();edDel();const b=clLen();edUndo();const c=clList().length;edRedo();const d=clList().length;edUndo();return{a,b,c,d}", lambda o: o["a"] == 2 and abs(o["b"]-5) < .1 and o["c"] == 2 and o["d"] == 1)
+check("copy a clip", "ZT.reset();edGo(3);edSplit();CLSEL=0;edTL();edCopy();return{n:clList().length,len:clLen()}", lambda o: o["n"] == 3 and abs(o["len"]-11) < .1)
+check("auto split", "ZT.reset();CL=[{a:0,b:clDur(),sp:1,src:0}];edSet(edCopyL());await edAutoSplit();return{n:clList().length,l:window.ASLAST}", lambda o: 9 <= o["n"] <= 14, 400)
+# ---- each tool, then the saved file against the preview
+saveck("save: plain cut", setup="ZT.reset();CL=[{a:1,b:4,sp:1,src:0},{a:9,b:13,sp:1,src:0}];edSet(edCopyL())", audio={"ranges": [(0.3, 2.5), (3.5, 6.5)], "ok": lambda l: min(l) > -40})
+saveck("save: speed 2x and 0.5x", setup="ZT.reset();CL=[{a:0,b:6,sp:2,src:0},{a:8,b:10,sp:.5,src:0}];edSet(edCopyL())")
+saveck("save: speed curve", setup="ZT.reset();CL=[{a:0,b:8,sp:1,src:0,cv:CVP.hero.p}];edSet(edCopyL())", times=(0.6, 1.8, 3.2))
+saveck("save: keyframes zoom move turn", setup="ZT.reset();CL=[{a:0,b:7,sp:1,src:0,motion:[{t:.5,v:[100,0,0,0,100],e:1},{t:3.5,v:[150,15,-10,30,100],e:3},{t:6,v:[110,0,0,0,60],e:0}]}];edSet(edCopyL())")
+saveck("save: mirror", setup="ZT.reset();CL=[{a:0,b:6,sp:1,src:0,fl:true}];edSet(edCopyL())")
+saveck("save: look", setup="ZT.reset();EDLK=Object.assign(lkNew(),{f:3,k:.9,v:.4});edTL()")
+saveck("save: title", setup="ZT.reset();const t=$('ttl');t.value='BeatReel check';t.dispatchEvent(new Event('input'))")
+saveck("save: format 9:16 fill", setup="ZT.reset();edRSet('fill');await ZT.W(400)")
+saveck("save: format framed", setup="ZT.reset();edRSet('framed');await ZT.W(400)", lim=20)
+for m in ("line", "mirror", "circle"):
+    saveck("save: mask " + m, setup="ZT.reset();CL=[{a:0,b:6,sp:1,src:0,mk:Object.assign(mkNew('%s'),{a:20,f:.1})}];edSet(edCopyL())" % m)
+saveck("save: mask with keyframes", setup="ZT.reset();CL=[{a:0,b:6,sp:1,src:0,mk:mkNew('circle'),motion:[{t:0,v:[100,0,0,0,100],e:0,mk:[.3,.5,0,0,.3,.3]},{t:5,v:[100,0,0,0,100],e:0,mk:[.7,.5,0,0,.8,.8]}]}];edSet(edCopyL())")
+PH = "const c2=document.createElement('canvas');c2.width=400;c2.height=300;const x2=c2.getContext('2d');x2.fillStyle='#e07020';x2.fillRect(0,0,400,300);x2.fillStyle='#fff';x2.fillRect(40,40,120,90);const pb=await new Promise(r=>c2.toBlob(r,'image/png'));edGo(0);edAddOvl(new File([pb],'o.png',{type:'image/png'}));await ZT.W(1500);const o=OVL[OVL.length-1];o.o0=0;o.o1=6;o.w=OF.w*.5;"
+saveck("save: photo layer", setup="ZT.reset();" + PH + "edTL()")
+saveck("save: photo layer with mask and keyframes", setup="ZT.reset();" + PH + "o.mk=mkNew('line');o.motion=[{t:0,v:[50,-20,0,0,100],e:0,mk:[.5,.2,0,0,.3,.5]},{t:5,v:[90,20,0,40,100],e:0,mk:[.5,.8,30,.1,.3,.5]}];edTL()")
+saveck("save: video layer", setup="ZT.reset();edGo(0);edAddOvl(await ZT.file('ec2.mp4'));await ZT.W(1500);const o=OVL[OVL.length-1];for(let i=0;i<100&&!(lyS(o).px||(o.vd&&lyS(o).d));i++)await ZT.W(400);o.o0=0;o.o1=5;o.w=OF.w*.4;o.x=OF.x+OF.w*.7;edTL();await ZT.W(1500)", lim=20)
+saveck("save: second video", setup="ZT.reset();edAddMedia(await ZT.file('ec2.mp4'),false);await ZT.W(4000);CL=[{a:0,b:3,sp:1,src:0},{a:0,b:3,sp:1,src:SRCS.length-1}];edSet(edCopyL());await ZT.W(800)", lim=20, times=(0.6, 2.2, 3.7, 5.3))
+# ---- effects and transitions
+check("effects: every one draws", "ZT.reset();await ZT.grab(1.5);const g=lkGL(),bad=[],same=[];const src=document.createElement('canvas');src.width=180;src.height=320;src.getContext('2d').drawImage(cv,0,0,180,320);const px=c_=>{const z=document.createElement('canvas');z.width=45;z.height=80;const q=z.getContext('2d');q.drawImage(c_,0,0,45,80);return q.getImageData(0,0,45,80).data},b=px(src);let n=0;for(const D of FXL){if(D[2][0]==='@')continue;n++;let mx=0;for(const Q of [.03,.09,.12,.3,.6]){const o=fxDraw(g,src,0,0,1,1,180,320,{sh:D[2],A:D[3],k:1},Math.exp(-Q*7),1.3+Q*9,.37+Q*3,Q,1);if(!o){bad.push(D[0]);break}const m=px(o);let s=0;for(let i=0;i<m.length;i++)s+=Math.abs(m[i]-b[i]);mx=Math.max(mx,s/m.length)}if(mx<.1)same.push(D[0]+' '+mx.toFixed(2))}const ov=[];for(const k in OVD){const P=await ovLoad(k);ov.push(k+':'+(P.B?P.B.length:0))}return{n,bad,same,ov}", lambda o: o["n"] >= 120 and not o["bad"] and len(o["same"]) == 0 and all(not x.endswith(":0") for x in o["ov"]))
+check("transitions: every one compiles", "await gltLoad();const g=trGL(),N=Object.keys(GLT.t),bad=[];for(const n of N){if(!trProg(g,n))bad.push(n)}return{n:N.length,bad:bad.slice(0,20)}", lambda o: o["n"] >= 480 and not o["bad"], 900)
+FX = lambda names: "ZT.reset();" + "".join("EFX.push({f:FXL.findIndex(x=>x[0]==='%s'),o0:%s,o1:%s,k:%s});" % x for x in names) + "edTL();for(const k in OVD)await ovLoad(k)"
+saveck("save: motion effects A", setup=FX([("Shake combo", 0, 2, .8), ("Turbulence", 2, 4, .8), ("Intense focus", 4, 6, .8), ("Pixel stretch", 6, 8, .8)]), times=(0.1, 0.6, 2.1, 4.1, 6.1), lim=20)
+saveck("save: motion effects B", setup=FX([("Zoom shake", 0, 2, .8), ("Omniflexion", 2, 4, .8), ("Oblique blur", 4, 6, .8), ("Beat motion blur", 6, 8, .8)]), times=(0.1, 0.6, 2.1, 4.1, 6.1), lim=20)
+saveck("save: light overlays", setup=FX([("Gold sparks", 0, 2, 1), ("White smoke", 2, 4, .9), ("Warm light leak", 4, 6, .9), ("Cinema flash", 6, 7.2, 1)]), times=(0.6, 2.6, 5.1, 6.3))
+saveck("save: transitions", setup="ZT.reset();await gltLoad();CL=[{a:0,b:2,sp:1,src:0},{a:5,b:7,sp:1,src:0,tx:'g:PullIn',td:.4},{a:10,b:12,sp:1,src:0,tx:'whip',td:.4},{a:15,b:17,sp:1,src:0,tx:'g:Cube',td:.5}];edSet(edCopyL())", times=(0.6, 3.2, 5.2, 7.2))
+# ---- music and sound
+check("music: add, becomes a piece", "ZT.reset();return{on:await ZT.song('test-song.mp3'),mu:EDMU,cmp:EDCMP&&EDCMP.len}", lambda o: o["on"] and len(o["mu"]) == 1)
+check("music: split, delete, move, undo", "ZT.reset();EDMU=[{s:26,e:32,t:0,v:1}];await edMuCompose(0);edGo(2);EDMSEL=true;EDMSI=0;edMuSplit();const a=EDMU.length;EDMSEL=true;EDMSI=0;edMuDelP();await ZT.W(2500);const b=EDMU.length;edSnap();EDMU[0].t=1;await edMuCompose();const c=EDMU[0].t;edUndo();await ZT.W(2500);return{a,b,c,d:EDMU[0]&&EDMU[0].t,n:EDMU.length}", lambda o: o["a"] == 2 and o["b"] == 1 and o["c"] == 1 and abs(o["d"]-2) < .05)
+saveck("save: music pieces with silence", setup="ZT.reset();EDVV=0;EDMU=[{s:26,e:28,t:0,v:1},{s:26,e:28,t:5,v:.5,fi:1}];await edMuCompose(0);await ZT.W(1500)", audio={"ranges": [(0.3, 1.7), (2.5, 4.5), (6.2, 6.9)], "ok": lambda l: l[0] > -20 and l[1] < -55 and -40 < l[2] < l[0]})
+saveck("save: sound per clip", setup="ZT.reset();EDMU=[];try{edMuLeave()}catch(_){}await ZT.W(2500);EDVV=1;CL=[{a:0,b:3,sp:1,src:0,vol:1},{a:5,b:8,sp:1,src:0,vol:0}];edSet(edCopyL());await ZT.W(1500)", audio={"ranges": [(0.3, 2.6), (3.4, 5.8)], "ok": lambda l: l[0] > -40 and l[1] < -55})
+# ---- the robot
+check("robot 3D", "for(let i=0;i<40&&AG3.st===1;i++)await ZT.W(500);return{st:AG3.st,ok:AG3.ok}", lambda o: o["st"] in (2, -1))
+check("assistant: words", "return{a:rcFind('velocity edit'),b:rcAsk('edit'),c:rcFind('add a shake effect'),n:Object.keys(RC).length}", lambda o: o["a"] == "velocity" and o["b"] and not o["c"] and o["n"] >= 15)
+check("music for the edits", "ZT.reset();CL=[{a:0,b:clDur(),sp:1,src:0}];edSet(edCopyL());return{on:await ZT.song('test-song.mp3')}", lambda o: o["on"])
+for k in (js("return Object.keys(RC)") if not ONLY or "edit" in ONLY else []):
+    if ONLY and not re.search(ONLY, "edit: " + k): continue
+    check("edit: " + k, f"const o=await ZT.recipe('{k}');ZT.err=ZT.err.filter(e=>!/pick/.test(e));return o", lambda o: "✓" in o["msg"] and o["n"] >= 4 and abs(o["len"]-o["mu"]) < .3 and (o["tx"] > 0 or not o["want"]["tx"]) and o["fx"] >= min(1, o["want"]["fx"]), 600)
+    saveck("save edit: " + k, times=(0.7, 3.3, 7.6, 11.2), lim=22)
+# ---- every button: press it, nothing may break
+SKIP = "Add|Replace|Delete|Remove|Main track|Extract|Download|Record|Auto lyrics|Captions|Sticker|Your video|photo|Preview|Phone"
+for st, pre in (("nothing selected", ""), ("a clip", "CLSEL=0;"), ("a photo layer", "EDLY=true;EDOSEL=0;CLSEL=-1;"), ("the music", "EDMSEL=true;EDMSI=0;CLSEL=-1;")):
+    check("buttons with " + st + " selected", "ZT.reset();CL=[{a:0,b:3,sp:1,src:0},{a:5,b:9,sp:1,src:0}];edSet(edCopyL());" + (PH if "photo" in st else "") + pre + "edTL();edBar();await ZT.W(300);const N=[...document.querySelectorAll('#edct button')].map(b=>b.textContent.trim()),out=[],bad=[];for(const n of N){if(!n||/" + SKIP + "/i.test(n))continue;" + pre + "try{edShow&&$('edpn')&&($('edpn').hidden=true)}catch(_){}EDSUB='';edTL();edBar();const b=[...document.querySelectorAll('#edct button')].find(b=>b.textContent.trim()===n);if(!b)continue;const e0=ZT.err.length;try{b.click()}catch(e){bad.push(n+' '+e.message)}await ZT.W(350);if(ZT.err.length>e0){const m_=ZT.err[ZT.err.length-1];if(!/ResizeObserver/.test(m_))bad.push(n+' '+m_)};try{if(CVE)cvClose()}catch(_){}try{if(SPX)spClose()}catch(_){}try{$('edpn').hidden=true}catch(_){}out.push(n)}ZT.err.length=0;return{n:out.length,out,bad}", lambda o: o["n"] >= 2 and not o["bad"])
+check("leave Edit and come back", "ZT.reset();edLeave&&edLeave();await ZT.W(1200);brEdit();await ZT.W(1500);return{on:EDON,n:clList().length}", lambda o: o["on"])
+bad = [r for r in R if not r[1]]
+log(f"SUMMARY {len(R)-len(bad)} / {len(R)} passed")
+for b in bad: log("BROKEN|" + b[0] + "|" + b[2][:600])

@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v168';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v169';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4198,7 +4198,7 @@ FXL.push(['Gold sparks',10,'@sparks',[0,0,0,0]],['White smoke',10,'@smoke',[0,0,
 /* ---- v163: Zoom shake, Beat motion blur, Shake combo (shader maths by ChatGPT, BeatReel-Motion pack, Dec 22 2026): a hit on each beat that
    dies out by itself (.56 s), the camera zooms, moves and turns, the blur follows that same camera path; edges are mirrored, never black.
    The pose is worked out inside the shader from Q (seconds since the beat), so the page and Media3 draw the same. A = [duration, blur, angle, 0]. ---- */
-FXL.push(['Zoom shake',1,'zshake',[.56,0,0,0]],['Beat motion blur',1,'zblur',[.56,1,0,0]],['Shake combo',1,'zcombo',[.56,.8,0,0]]);
+FXL.push(['Zoom shake',1,'zshake',[.56,0,0,0]],['Beat motion blur',1,'bmblur',[.56,1,0,0]],['Shake combo',1,'zcombo',[.56,.8,0,0]]);
 {const Z=`float zs(float v){v=clamp(v,0.,1.);return v*v*(3.-2.*v);}
  float za(float w){return w<0.||w>=1.?0.:zs(w/.105)*exp(-3.75*max(0.,w-.105))*(1.-zs((w-.62)/.38));}
  vec4 zp(float q){float w=q/A.x,a=za(w),s=k,as_=res.x/res.y,th=.023*s*a*sin(23.*w-.7),c=cos(th),n=sin(th),dx=.026*s*a*sin(26.*w+.3)*as_,dy=.017*s*a*sin(35.*w+1.5);
@@ -4208,7 +4208,7 @@ FXL.push(['Zoom shake',1,'zshake',[.56,0,0,0]],['Beat motion blur',1,'zblur',[.5
  vec2 zc(){return vec2((u.x-.5)*res.x/res.y,.5-u.y);}
  vec4 zt(vec2 m,vec2 d){vec4 c=vec4(0.);float t=0.;for(int i=0;i<13;i++){float f=float(i)/12.-.5,w=1.-2.8*f*f;c+=tex(ze(m+d*f))*w;t+=w;}return c/t;}
  `;Object.assign(FXSH,{zshake:Z+`void main(){if(Q>=A.x){gl_FragColor=tex(u);return;}gl_FragColor=tex(zu(zc(),zp(Q)));}`,
- zblur:Z+`void main(){if(Q>=A.x){gl_FragColor=tex(u);return;}float l=.059*A.y*k*za(Q/A.x)*min(1.,res.x/res.y);gl_FragColor=zt(u,vec2(l*cos(A.z)/(res.x/res.y),-l*sin(A.z)));}`,
+ bmblur:Z+`void main(){if(Q>=A.x){gl_FragColor=tex(u);return;}float l=.059*A.y*k*za(Q/A.x)*min(1.,res.x/res.y);gl_FragColor=zt(u,vec2(l*cos(A.z)/(res.x/res.y),-l*sin(A.z)));}`,
  zcombo:Z+`void main(){if(Q>=A.x+.01){gl_FragColor=tex(u);return;}vec2 p=zc();vec4 m=zp(Q),d=(zp(Q+1./120.)-zp(Q-1./120.))*A.y;vec2 a=zu(p,m);gl_FragColor=zt(a,zu(p,m+d)-a);}`})}
 /* v164: Pixel stretch (jelly), Oblique blur, Omniflexion (ChatGPT's BeatReel-Motion-2 pack, Dec 22 2026): same rules, .6 s, the side changes on every beat */
 FXL.push(['Pixel stretch',1,'pstretch',[0,0,0,0]],['Oblique blur',1,'oblique',[0,0,0,0]],['Omniflexion',1,'omni',[0,0,0,0]]);
