@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v181';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v182';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3091,7 +3091,7 @@ async function offlineExport0(){
   const mux=new BRMp4.Mux({width:Wo,height:Hq,fps:FPS,avcC:null,audio:null});let verr=null,aerr=null,gotKey=false;
   const softV=!vcod||FORCESOFT||window.BR_SOFT===1,softA=sup.a==='soft'||FORCESOFT||window.BR_SOFT===1;
   /* v107: Edit with only the main video (no look, effects or transitions yet) is saved by Media3 on the phone, like CapCut */
-  const M3=!M3BAD&&!m3Why();M3OUT=false;M3ENH=false;if(M3){await BRN.m3Reset();M3OVL=[];M3PREV=null;M3AQ=[];mux.addAudio=d=>{M3AQ.push(d)};if(!M3X){const k_=document.createElement('canvas');k_.width=270;k_.height=480;M3X=k_.getContext('2d',{willReadFrequently:true})}}
+  const M3=!M3BAD&&!m3Why();M3OUT=false;M3ENH=false;if(M3){await BRN.m3Reset();M3OVL=[];M3BL=new Map();M3PREV=null;M3AQ=[];mux.addAudio=d=>{M3AQ.push(d)};if(!M3X){const k_=document.createElement('canvas');k_.width=270;k_.height=480;M3X=k_.getContext('2d',{willReadFrequently:true})}}
   let venc=null,aenc=null,softE=null;
   /* Android app: the phone's own H.264 chip (MediaCodec). Any problem -> the old encoders below. */
   XQNTRY=0;if(!M3&&NAT&&BRN&&!NATBAD&&window.BR_NONAT!==1&&(Wq===720||Wq===1080||XQNAT[Wq])){XQNTRY=Wq;try{const r=await Promise.race([BRN.encStart({w:Wo,h:Hq,fps:FPS,kbps:KB}),new Promise((_,j)=>setTimeout(()=>j(new Error('encStart timeout')),8000))]);natE={pend:0,n:0,wake:null,name:r&&r.name||'',tj:0,
@@ -3139,8 +3139,8 @@ async function offlineExport0(){
    if(!M3&&SJ==10&&OVL.some(v=>lyS(v).t==='v'))await lyXFrame();
    if(!M3&&SJ==10&&EFX.length)await ovXFrame();
    if(M3){}else if(EDFR){await edXFrame(f)}else if(vseq){VFC=await vseq.get(f);VFT=VTS[f]}else if(vdur){await seekTo(bv,vtAt(f)+.002)}
-   {const r0=oldPN();frameBody();TRND+=oldPN()-r0}
-   if(M3){await m3Grab(f)}
+   M3BLQ=[];{const r0=oldPN();frameBody();TRND+=oldPN()-r0}
+   if(M3){await m3Grab(f);if(M3BLQ.length)await m3BlGrab(f,N)}
    else if(natE){const j0=oldPN(),du=cv.toDataURL('image/jpeg',.93),b6=du.slice(du.indexOf(',')+1);natE.tj+=oldPN()-j0;
     while(natE.pend>=2){await new Promise(r=>{natE.wake=r;setTimeout(r,15000)});if(verr)throw verr}
     natE.pend++;BRN.encFrame({d:b6,i:f}).then(r=>{try{natE.take(r)}catch(e){verr=e}},e=>{verr=new Error('natenc '+String(e&&e.message||e).slice(0,120))}).then(()=>{natE.pend--;if(natE.wake){const w_=natE.wake;natE.wake=null;w_()}})}
@@ -3159,7 +3159,7 @@ async function offlineExport0(){
   if(M3){/* the phone makes the video: Media3 decodes the clips, puts the text pictures on top, encodes; our AAC sound is added */
    ui_(56,'Making your video on the phone...');const sz=M3AQ.map(d=>d.length);let tot=0;sz.forEach(n=>tot+=n);const ab=new Uint8Array(tot);{let o=0;M3AQ.forEach(d=>{ab.set(d,o);o+=d.length})}
    await m3Put('a.aac',ab);await m3Stills();if(OFFCAN)throw {cancel:1};
-   const FXJ=m3Fx(N,FPS);M3FXN=FXJ?((FXJ.kf?1:0)+(FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
+   let FXJ=m3Fx(N,FPS);if(M3BL.size){FXJ=FXJ||{fps:FPS,n:N};FXJ.bl=[...M3BL.entries()].sort((a,b)=>OVL.indexOf(a[0])-OVL.indexOf(b[0])).map(e=>({m:BLM.indexOf(e[0].bl),op:e[1].op,pic:e[1].pic}))}M3FXN=FXJ?(FXJ.bl?FXJ.bl.length:0)+((FXJ.kf?1:0)+(FXJ.look?1:0)+(FXJ.fx?FXJ.fx.length:0)+(FXJ.tr?FXJ.tr.length:0)):0;if(FXJ)await m3Put('fx.json',JSON.stringify(FXJ));
    let lis=null;try{lis=await BRN.addListener('m3prog',e=>{const p_=Math.max(0,Math.min(100,Math.round(e&&e.p||0)));ui_(56+Math.round(p_*.42),'Making your video on the phone: '+p_+'%. Keep this page open.');if(OFFCAN)try{BRN.m3Cancel()}catch(_){}})}catch(_){}
    const asc=mux.o.audio&&mux.o.audio.desc;let r_;
    try{r_=await BRN.m3Export({w:Wo,h:Hq,fps:FPS,kbps:KB,clips:m3Clips(dur),layers:lyM3(Wo,Hq,dur,CROPR),ovl:M3OVL,fx:FXJ?'fx.json':'',aac:sz.length?'a.aac':'',enh:window.BR_NOENH||ENHBAD?null:ENH,sizes:sz,asc:asc?btoa(String.fromCharCode.apply(null,asc)):'',sr:SR,ch:2})}
@@ -3204,6 +3204,8 @@ function m3Why(){if(!(NAT&&BRN))return 'web';if(window.BR_NOM3)return 'off';if(S
  const L=clList();if(!L.length)return 'noclip';if(L.some(q=>q.src&&!m3Src(q.src)))return 'extra';if(OVL.some(v=>v.mk&&v.mk.t)||L.some(q=>q.mk&&q.mk.t))return 'mask';if(L.some(ctMov)||OVL.some(ctMov))return 'cutout';
  /* v160 (temporary): with a speed curve Media3 sometimes saves pictures in the wrong order (seen on the virtual phone since v145): the page saves these. window.BR_M3CV = test switch */
  if(!window.BR_M3CV&&(L.some(q=>q.cv)||OVL.some(v=>v.cv)))return 'curve';if(OVL.some(v=>lyS(v).t==='v'&&!lyS(v).np))return 'layer';if(OVL.some(v=>lyS(v).t==='v')&&L.some(q=>q.motion&&q.motion.length||q.fl))return 'layer-keyframes';
+ /* v182 Blend: a still layer goes to the phone's GPU (BrEffect kind 4). A blended video, or a normal photo under a blended one, is saved by the page */
+ if(OVL.some(v=>v.bl&&lyS(v).t==='v'))return 'blend-video';if(OVL.some((v,i)=>v.bl&&(window.BR_NOM3BL||OVL.some((u,j)=>j<i&&!u.bl&&lyS(u).t==='i'&&u.o0<v.o1&&u.o1>v.o0))))return 'blend-order';
  /* v128: keyframes (zoom, position, rotate, opacity) and the mirror are drawn by Media3 (m3Fx 'kf', native kind 3, same maths as kDraw).
     v130: ON again: the files pulled from the virtual phone match the old way (mean diff < 1 at 13 times; the v128/v129 '129' came from
     seeking the files inside the WebView). window.BR_NOM3KF sends them the old way (switch for tests). */
@@ -5779,8 +5781,8 @@ function edMuNeed(){return Math.max(.5,edTotal(),edMuEnd())}
 function edMuSnap(){return EDSONG?EDMU.map(p=>Object.assign({},p)):null}
 function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV,ly:lySnapMk(),efx:EFX})}
 /* v159: layers' masks and keyframes in Undo (found again by a fixed id) */
-var LYID=0;function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);return{id:v._id,src:v.src,a:v.a||0,ct:v.ct,mk:v.mk||null,mo:v.motion||null}})}
-function lyApplyMk(a){if(!a)return;a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;if(x.src!=null&&x.src!==v.src){lyFree(v);v.src=x.src;v.a=x.a}v.mk=x.mk;v.ct=x.ct;if(x.mo)v.motion=x.mo;else delete v.motion})}
+var LYID=0;function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);return{id:v._id,src:v.src,a:v.a||0,ct:v.ct,mk:v.mk||null,mo:v.motion||null,bl:v.bl||null,op:v.op==null?1:v.op}})}
+function lyApplyMk(a){if(!a)return;a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;if(x.src!=null&&x.src!==v.src){lyFree(v);v.src=x.src;v.a=x.a}v.mk=x.mk;v.ct=x.ct;if('bl' in x){v.bl=x.bl;v.op=x.op}if(x.mo)v.motion=x.mo;else delete v.motion})}
 async function edMuBuf(){const S=EDSONG;if(!S)return null;if(!S.buf){S.buf=await decodeAny(S.url,44100);const b=S.buf,c=b.getChannelData(0),n=4000,pk=new Float32Array(n),st=Math.max(1,Math.floor(c.length/n));let mx=1e-6;
   for(let i=0;i<n;i++){let m=0;for(let j=i*st,e=Math.min(c.length,j+st);j<e;j+=4){const v=Math.abs(c[j]);if(v>m)m=v}pk[i]=m;if(m>mx)mx=m}for(let i=0;i<n;i++)pk[i]/=mx;S.pk=pk}return S.buf}
 /* build the music track from the pieces (16-bit WAV), then the song player plays it */
@@ -5948,17 +5950,46 @@ function mkPanel(sb){const T=mkTgt();if(!T)return;if(T.q&&!(CL&&CL.length))CL=cl
  set=t=>{if(M&&M.t===t)return;edSnap();o.mk=t?mkNew(t):null;if(t==='circle'){const hw=T2.ly?1/(lyS(T2.ly).ar||1):(()=>{const R=vidRect();return R.rh/R.rw})();o.mk.w=o.mk.h=.5*Math.min(1,hw)}if(o.motion)o.motion=o.motion.map(m=>{const n={...m,v:m.v.slice()};delete n.mk;return n});edBar();msg.textContent=t?tip[t]:'Mask removed ✓'};
  b_('None',!(M&&M.t),()=>set(null));b_('Line',M&&M.t==='line',()=>set('line'));b_('Mirror',M&&M.t==='mirror',()=>set('mirror'));b_('Circle',M&&M.t==='circle',()=>set('circle'));
  b_('⇋ Invert',!!(M&&M.inv),()=>{if(o.mk){edSnap();o.mk.inv=!o.mk.inv;edBar()}},!(M&&M.t));b_('✓',false,()=>{EDSUB='';edBar()})}
+/* ===== v182 Blend for layers (CapCut's Splice) + ready pictures: manga dots, white, black, red =====
+   v.bl = canvas blend name (none = normal), strength = the layer's opacity. A ready picture is a photo layer whose source has S.gen:
+   it is drawn by code at the size needed, so it stays sharp in 4K. The dots follow the picture Othmane chose (Dec 22 2026): square grid
+   turned 55 degrees, 79.9 px apart on 3840x3792, dots growing from the centre. Fast save: m3BlGrab sends each blended layer as a
+   see-through full picture (a new one only when it moves) + its strength per frame; the phone blends it (BrEffect kind 4). */
+const BLM=['normal','overlay','multiply','screen'],GENS={dots:['Dots',null],white:['White','#ffffff'],black:['Black','#000000'],red:['Red','#e0151b']};
+var M3BL=new Map(),M3BLQ=[];
+EDIC['layers-intersect']='<path d="M8 4m0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z"/><path d="M4 8m0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z"/>';
+EDIC['grid-dots']=[5,12,19].map(y=>[5,12,19].map(x=>'<path d="M'+x+' '+y+'m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/>').join('')).join('');
+function genDraw(x,kind,w,h){const D=GENS[kind];x.fillStyle=D&&D[1]||'#fff';x.fillRect(0,0,w,h);if(kind!=='dots')return;const k=Math.max(w/3840,h/3792);x.fillStyle='#000';x.beginPath();
+ for(let i=-75;i<=75;i++)for(let j=-75;j<=75;j++){let X=801.764-45.832*i-65.476*j,Y=.456-65.449*i+45.813*j;const d=Math.hypot(X,Y),q=(.7553*Math.sqrt(d)-.0019*d-4.559)*k;if(q<=0)continue;X=w/2+X*k;Y=h/2+Y*k;if(X>-q&&X<w+q&&Y>-q&&Y<h+q){x.moveTo(X+q,Y);x.arc(X,Y,q,0,7)}}x.fill()}
+function genCv(S,need){need=S.gen==='dots'?Math.max(64,Math.min(4320,Math.ceil(need))):16;if(S.gc&&S.gc.width>=need*.98&&S.gc.width<=need*2)return S.gc;const o=document.createElement('canvas');o.width=need;o.height=Math.max(1,Math.round(need/(S.ar||1)));genDraw(o.getContext('2d'),S.gen,o.width,o.height);return S.gc=o}
+async function edAddGen(kind){au.pause();const R=OF,ar=R.w/R.h,o=document.createElement('canvas');o.width=1080;o.height=Math.round(1080/ar);genDraw(o.getContext('2d'),kind,o.width,o.height);
+ const b=await new Promise(r=>o.toBlob(r,'image/png')),f=new File([b],kind+'.png',{type:'image/png'}),url=URL.createObjectURL(f),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=url});
+ SRCS.push({t:'i',ly:1,gen:kind,el:im,url:url,th:edThumbOf(im,o.width,o.height),file:f,ar:ar,d:1e9,name:GENS[kind][0]});
+ const dots=kind==='dots',o0=Math.max(0,edPos()),v=Object.assign({src:SRCS.length-1,a:0,o0:o0,o1:o0+(dots?3:.2),tr:0,r:0,op:dots?.25:1},lyFit(ar));v.w=Math.ceil(R.w)+4;if(dots)v.bl='overlay';
+ OVL.push(v);lyPlace(v);EDOSEL=OVL.indexOf(v);CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLY=true;EDSUB='bl';lyChanged();edBar();msg.textContent=dots?'Manga dots added ✓ Strength makes them lighter or stronger.':GENS[kind][0]+' flash added ✓ 0.2 s. Drag its edge to make it longer.';try{hit('ed_gen')}catch(_){}}
+function genPanel(sb){sb.classList.add('cvrow');for(const k in GENS){const b=document.createElement('button');b.type='button';b.className='cvb';b.dataset.gen=k;const o=document.createElement('canvas');o.width=o.height=88;o.style.cssText='width:44px;height:44px;border-radius:8px;border:1px solid #30343b';
+  const x=o.getContext('2d');if(k==='dots'){x.fillStyle='#fff';x.fillRect(0,0,88,88);x.translate(-150,-60);genDraw(x,k,300,300)}else genDraw(x,k,88,88);b.appendChild(o);b.appendChild(document.createTextNode(GENS[k][0]));b.onclick=()=>{if(b.disabled)return;b.disabled=true;edAddGen(k).catch(e=>{b.disabled=false;msg.textContent='This could not be added. Try again.';try{bug('gen',e&&e.message||e)}catch(_){}})};sb.appendChild(b)}}
+function blPanel(sb){const v=OVL[EDOSEL];sb.classList.add('snd');const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='r';sb.append(r1,r2);
+ [['Normal',null],['Overlay','overlay'],['Multiply','multiply'],['Screen','screen']].forEach(m=>{const b=document.createElement('button');b.type='button';b.textContent=m[0];b.className=(v.bl||null)===m[1]?'on':'';b.onclick=()=>{if((v.bl||null)===m[1])return;edSnap();v.bl=m[1];edBar();msg.textContent='Blend: '+m[0]+' ✓'};r1.appendChild(b)});
+ const lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.id='edblr';i.value=Math.round(lyAt(v,lySt(v,Math.max(v.o0,Math.min(v.o1-.001,edPos())))).op*100);const pc=document.createElement('b');pc.textContent=i.value+'%';let sn=false;
+ i.oninput=()=>{pc.textContent=i.value+'%';if(v.motion&&v.motion.length){kSet={4:+i.value};try{kEdit('slide')}finally{kSet=null}}else{if(!sn){sn=true;edSnap()}v.op=(+i.value)/100}};i.onchange=()=>{sn=false;kSaved=false};r2.append(lb,i,pc)}
+/* one frame of the fast save: the blended layers (collected by lyLay) */
+async function m3BlGrab(f,N){for(const q of M3BLQ){const P=q.P;let B=M3BL.get(q.v);if(!B){B={id:M3BL.size,op:new Array(N).fill(0),pic:[],key:''};M3BL.set(q.v,B)}B.op[f]=Math.round(Math.max(0,Math.min(1,P.op))*1e4)/1e4;if(!B.op[f])continue;
+  const key=[P.x,P.y,q.w,q.h,P.r].map(z=>(+z||0).toFixed(2)).join()+(q.v.fl?'m':'');if(key===B.key)continue;B.key=key;
+  const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.setTransform(q.tr);x.translate(P.x,P.y);if(P.r)x.rotate(P.r*Math.PI/180);if(q.v.fl)x.scale(-1,1);x.drawImage(q.src,-q.w/2,-q.h/2,q.w,q.h);
+  const n='b'+B.id+'_'+B.pic.length+'.png';await m3Put(n,await new Promise(r=>o.toBlob(r,'image/png')));B.pic.push([f,n])}}
 function edOvl(){lyLay(false);try{mkMainCtl()}catch(_){}}
 /* video layers: under the look/effects (Media3 does the same) */
 function lyDrawV(){lyLay(true)}
 function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS||0);
  OVL.forEach((v,i)=>{const S=lyS(v),top=S.t==='v'&&!!ctMov(v),isV=S.t==='v'&&!(top&&!vids);if(isV!==vids&&!(isV&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1,P=lyAt(v,lySt(v,o)),MK=v.mk&&v.mk.t?mkAt(v,lySt(v,o)):null;let src=null,w=P.w,h=P.w/(S.ar||1);
   if(isV){if(vids){v._rt=lyR(v,o);lyAud(v,on,lySt(v,o))}if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(vids){if(M3OV||top)return;src=lyImg(v,lySt(v,o))}}
-  else{if(!on||!(S.el||top))return;src=top?ctLayPic(v,lySt(v,o),o):ctIm(v)||S.el}
-  c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));
-  if(isV&&!vids){}else if(src){if(MK){try{mkDraw(v,src,w,h,MK)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV&&!v.ct){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
+  else{if(!on||!(S.el||top))return;src=top?ctLayPic(v,lySt(v,o),o):ctIm(v)||(S.gen?genCv(S,w*Math.hypot(c.getTransform().a,c.getTransform().b)):S.el);
+   if(M3OV&&v.bl){M3BLQ.push({v:v,P:P,src:src,w:w,h:h,tr:c.getTransform()});return}}
+  c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));if(v.bl&&src)c.globalCompositeOperation=v.bl;
+  if(isV&&!vids){}else if(src){if(MK){try{mkDraw(v,src,w,h,MK)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV&&!v.ct&&!v.bl&&!S.gen){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
   else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(S.err?'⚠':('Preparing… '+(S.pp||0)+'%'),0,0)}
-  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);mkCtl(MK,w,h,mkPx(),v.fl)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
+  if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);mkCtl(MK,w,h,mkPx(),v.fl)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
   c.restore()})}
 /* ===== v135 Overlay layers = tracks (step 1 of the CapCut-like layers; his CapCut videos, Dec 19 2026)
    A layer clip uses the clip model of the main track: a source in SRCS (shared by copies), a = start in the source,
@@ -6239,8 +6270,8 @@ function sndPanel(sb,isM){sb.classList.add('snd');const k=isM?EDMSI:CLSEL,L=isM?
 function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('edpn'),open=!!pn&&!pn.hidden;r.hidden=open;if(open){sb.hidden=true;return}
  const has=!!($('bgv').src&&clDur()>0),L=has?clList():[],B=[];let sel=false;
  const bt=(id,ic,tx,fn,o)=>B.push([id,ic,tx,fn,o||{}]),sub=k=>()=>{EDSUB=EDSUB===k?'':k;edBar()};
- if(EDLY&&!(has&&CLSEL>=0&&L[CLSEL])){sel=true;bt('edlya','plus','Add overlay',()=>edPickOvl(false));
-  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);if(lyS(O).t==='v'){bt('edfz','snowflake','Freeze',lyFreeze);bt('edrev','rew','Reverse',edReverse)};bt('edcutb','bgx','Remove background',ctOpen,{two:1});bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed '+(O.cv?'〰':spFmt(O.sp||1)+'x'),()=>spOpen(true));bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
+ if(EDLY&&!(has&&CLSEL>=0&&L[CLSEL])){sel=true;bt('edlya','plus','Add overlay',()=>edPickOvl(false));bt('edgen','grid-dots','Dots & colours',sub('gen'),{on:EDSUB==='gen',two:1});
+  if(EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];bt('edlys','scissors','Split',lySplit);if(lyS(O).t==='v'){bt('edfz','snowflake','Freeze',lyFreeze);bt('edrev','rew','Reverse',edReverse)};bt('edcutb','bgx','Remove background',ctOpen,{two:1});bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});if(lyS(O).t==='v'){bt('edlysp','gauge','Speed '+(O.cv?'〰':spFmt(O.sp||1)+'x'),()=>spOpen(true));bt('edlyv','volume','Sound',sub('lvv'),{on:EDSUB==='lvv'})}bt('edbl','layers-intersect','Blend',sub('bl'),{on:EDSUB==='bl'});bt('edocp','copy','Copy',lyCopy);bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});
    if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
    bt('edmk','mask','Mask',sub('mk'),{on:EDSUB==='mk'});bt('edor','replace','Replace',()=>edPickOvl(true));bt('edlym','arrow-up','Main track',()=>lyToMain());
    bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}}
@@ -6251,7 +6282,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(EDFSEL>=0&&EFX[EDFSEL]){sel=true;const E=EFX[EDFSEL];bt('edfk','gauge','Strength',sub('fk'),{on:EDSUB==='fk'});bt('edfr','replace','Replace',()=>edShow('fx'));
   bt('edfc','copy','Copy',()=>{edSnap();const d_=E.o1-E.o0,n=clLen(),c_=Object.assign({},E,E.kf?{kf:E.kf.map(m=>({...m,v:m.v.slice()}))}:{});c_.o0=Math.max(0,Math.min(E.o1,n-d_));c_.o1=Math.min(n,c_.o0+d_);EFX.push(c_);EDFSEL=EFX.length-1;edTL();msg.textContent='Effect copied ✓'});
   bt('edfd','trash','Delete',()=>{edSnap();EFX.splice(EDFSEL,1);EDFSEL=-1;EDSUB='';edTL();msg.textContent='Effect removed ✓'},{red:1})}
- else if(EDOSEL>=0&&OVL[EDOSEL]){sel=true;const O=OVL[EDOSEL];bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});bt('edocp','copy','Copy',lyCopy);
+ else if(EDOSEL>=0&&OVL[EDOSEL]){sel=true;const O=OVL[EDOSEL];bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});bt('edbl','layers-intersect','Blend',sub('bl'),{on:EDSUB==='bl'});bt('edocp','copy','Copy',lyCopy);
   if(O.tr<lyRows()-1)bt('edofw','arrow-up','Forward',()=>lyOrder(1));if(O.tr>0)bt('edobk','arrow-down','Backward',()=>lyOrder(-1));
   bt('edor','replace','Replace',()=>edPickOvl(true));bt('edod','trash','Delete',()=>{const o=OVL.splice(EDOSEL,1)[0];lyFree(o);EDOSEL=-1;EDFSEL=-1;EDSUB='';lyChanged();msg.textContent=(lyS(o).t==='v'?'Video':'Photo')+' removed ✓'},{red:1})}
  else if(has&&CLSEL>=0&&L[CLSEL]){sel=true;const q=L[CLSEL],S=SRCS[q.src||0],img=!!(S&&S.t==='i');
@@ -6261,7 +6292,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
  else if(has){bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edauto','separator-vertical',ASBUSY?'Finding…':'Auto split',edAutoSplit,{dis:ASBUSY});bt('edfz','snowflake','Freeze',edFreeze);bt('edadd','plus','Add',()=>edPickMedia(false));
   bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edlk','color-filter','Look',()=>{LKSC=-1;edShow('lk')});bt('edfx','star','Effects',()=>{EDFSEL=-1;edShow('fx')});
-  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLYK=1;edTL();setTimeout(()=>{EDLYK=0},400);if(!OVL.length)edPickOvl(false)});bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1})}
+  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLYK=1;edTL();setTimeout(()=>{EDLYK=0},400);if(!OVL.length)edPickOvl(false)});bt('edgen','grid-dots','Dots & colours',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDSUB='gen';EDLYK=1;edTL();edBar();setTimeout(()=>{EDLYK=0},400)},{two:1});bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1})}
  else{bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
  try{$('edx').classList.toggle('nov',!$('bgv').src&&!(curFile&&!curVid))}catch(_){}
  r.innerHTML='';const mk=(id,ic,tx,fn,o)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='eti'+(o.tf?' etf':'')+(o.red?' red':'')+(o.on?' on':'')+(o.bk?' ebk':'');b.innerHTML=edIco(ic)+'<span></span>'+(o.soon?'<i class="esn">Soon</i>':'')+(o.test?'<i class="esn">Test</i>':'');b.querySelector('span').textContent=tx;if(o.two)b.classList.add('two');if(o.soon)b.classList.add('soon');b.disabled=!!o.dis;b.onclick=fn;r.appendChild(b)};
@@ -6274,6 +6305,8 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(EDSUB==='lsp'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL];[.25,.5,1,1.5,2,3,4].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+'x';b.className=!O.cv&&(O.sp||1)===x?'on':'';b.onclick=()=>lySpeed(x);sb.appendChild(b)})}
  else if(EDSUB==='lvv'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Layer sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=200;i.value=Math.round(lyVol(O)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.vol=(+i.value)/100;pc.textContent=i.value+'%'};i.onchange=()=>edBar();sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='mk'&&(EDOSEL>=0&&OVL[EDOSEL]||EDOSEL<0&&CLSEL>=0)){mkPanel(sb)}
+ else if(EDSUB==='bl'&&EDOSEL>=0&&OVL[EDOSEL]){blPanel(sb)}
+ else if(EDSUB==='gen'&&EDLY){genPanel(sb)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.id='edfkr';i.value=Math.round(fxKAt(E,Math.max(E.o0,Math.min(E.o1-.001,edPos())))*100);const pc=document.createElement('b');pc.id='edfkp';pc.textContent=i.value+'%';i.oninput=()=>{fxSetK(E,+i.value);pc.textContent=i.value+'%'};i.onchange=()=>{kSaved=false};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='vv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='mv'&&EDMSEL&&edMuOn()&&EDMU[EDMSI])){sndPanel(sb,EDSUB==='mv')}

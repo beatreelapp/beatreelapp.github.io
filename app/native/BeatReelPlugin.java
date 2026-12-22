@@ -135,7 +135,7 @@ public class BeatReelPlugin extends Plugin {
         final boolean hasLy = lys != null && lys.length() > 0;
         java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
         final String fxName0 = call.getString("fx", "");
-        if (fxName0 != null && !fxName0.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName0))));
+        if (fxName0 != null && !fxName0.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName0))).put("dir", dir.getPath()));
         java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false, null);
         // text layer: PNG pictures, each one shown from its frame number until the next one
         JSArray ov = call.getArray("ovl");
@@ -2029,6 +2029,12 @@ public class BeatReelPlugin extends Plugin {
         + "varying vec2 v;uniform sampler2D s;uniform float a,z,rr,op,mi;uniform vec2 tt;"
         + "void main(){vec2 Q=vec2((v.x-.5)*a,v.y-.5)-tt;float c=cos(rr),n=sin(rr);Q=vec2(c*Q.x-n*Q.y,n*Q.x+c*Q.y);Q/=vec2(z*mi,z);"
         + "vec2 u=vec2(Q.x/a+.5,Q.y+.5);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)gl_FragColor=vec4(0.,0.,0.,1.);else gl_FragColor=vec4(texture2D(s,u).rgb*op,1.);}";
+    // v182 Blend: same maths as the canvas (W3C compositing) on the full picture under the layer. b = the layer's PNG (premultiplied, top-down).
+    static final String BR_FS_BLEND = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
+        + "varying vec2 v;uniform sampler2D s;uniform sampler2D b;uniform float op,m;"
+        + "void main(){vec3 d=texture2D(s,v).rgb;vec4 q=texture2D(b,vec2(v.x,1.-v.y));vec3 c=q.a>0.?min(q.rgb/q.a,vec3(1.)):vec3(0.);vec3 r=c;"
+        + "if(m>2.5)r=d+c-d*c;else if(m>1.5)r=d*c;else if(m>.5)r=mix(2.*d*c,1.-2.*(1.-d)*(1.-c),step(vec3(.5),d));"
+        + "gl_FragColor=vec4(mix(d,r,q.a*op),1.);}";
     static final FloatBuffer BR_QUAD;
     static {
         FloatBuffer b = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -2124,6 +2130,9 @@ public class BeatReelPlugin extends Plugin {
         org.json.JSONArray fx = F.optJSONArray("fx");
         if (fx != null) for (int i = 0; i < fx.length(); i++) out.add(new BrEffect(1, fx.getJSONObject(i), F));
         if (F.has("tr")) out.add(new BrEffect(2, F, F));
+        // v182 Blend: still layers mixed with the picture (overlay, multiply, screen), under the text layer
+        org.json.JSONArray bl = F.optJSONArray("bl");
+        if (bl != null && F.has("dir")) for (int i = 0; i < bl.length(); i++) out.add(new BrEffect(4, bl.getJSONObject(i), F));
     }
 
     static final class BrEffect implements androidx.media3.effect.GlEffect {
@@ -2132,6 +2141,7 @@ public class BeatReelPlugin extends Plugin {
         // v111: the last picture before a cut lives HERE, not in the shader program: Media3 rebuilds every
         // program at each new clip (DefaultVideoFrameProcessor.configure), which lost it in v110 (no transition).
         // Same GL context for the whole export, so the texture stays valid; it is freed with the context.
+        int blTex = 0, blCur = -1; // v182: the blended layer's picture now on the GPU (kept when Media3 rebuilds the program)
         int savedTex = -1, savedFbo = -1, savedFor = -1, sw = 0, sh = 0;
         BrEffect(int kind, org.json.JSONObject o, org.json.JSONObject all) { this.kind = kind; this.o = o; this.all = all; }
         @Override
@@ -2163,6 +2173,8 @@ public class BeatReelPlugin extends Plugin {
         // keyframes: one value per frame (page frame f = round(t * fps))
         float[] kz = new float[0], kx, ky, kr, ko, km;
         int kS, kA, kZ, kR, kO, kM, kT;
+        // blend
+        float[] bOp = new float[0]; int[] bF = new int[0]; String[] bN = new String[0]; float bM; int bS0, bB0, bO, bMo;
 
         BrProg(int kind, org.json.JSONObject o, org.json.JSONObject all, BrEffect own) throws Exception {
             super(false, 1);
@@ -2211,6 +2223,15 @@ public class BeatReelPlugin extends Plugin {
                 kZ = GLES20.glGetUniformLocation(mainP, "z"); kR = GLES20.glGetUniformLocation(mainP, "rr");
                 kO = GLES20.glGetUniformLocation(mainP, "op"); kM = GLES20.glGetUniformLocation(mainP, "mi");
                 kT = GLES20.glGetUniformLocation(mainP, "tt");
+            } else if (kind == 4) {
+                mainP = brProgram(BR_VS_COPY, BR_FS_BLEND);
+                bOp = brF(o.getJSONArray("op"));
+                bM = o.getInt("m");
+                org.json.JSONArray pc = o.getJSONArray("pic");
+                bF = new int[pc.length()]; bN = new String[bF.length];
+                for (int i = 0; i < bF.length; i++) { bF[i] = pc.getJSONArray(i).getInt(0); bN[i] = new File(all.getString("dir"), pc.getJSONArray(i).getString(1)).getPath(); }
+                bS0 = GLES20.glGetUniformLocation(mainP, "s"); bB0 = GLES20.glGetUniformLocation(mainP, "b");
+                bO = GLES20.glGetUniformLocation(mainP, "op"); bMo = GLES20.glGetUniformLocation(mainP, "m");
             } else {
                 org.json.JSONArray tr = o.getJSONArray("tr");
                 int n = tr.length();
@@ -2309,7 +2330,28 @@ public class BeatReelPlugin extends Plugin {
             try {
                 float t = presentationTimeUs / 1e6f;
                 int f = Math.round(t * fps);
-                if (kind == 3) {
+                if (kind == 4) {
+                    int k = -1;
+                    for (int i = 0; i < bF.length && bF[i] <= f; i++) k = i;
+                    if (f < 0 || f >= bOp.length || k < 0 || bOp[f] <= 0f) { copy(tex); return; }
+                    if (own.blCur != k) {
+                        Bitmap bm = BitmapFactory.decodeFile(bN[k]);
+                        if (bm == null) throw new androidx.media3.common.util.GlUtil.GlException("blend picture " + k);
+                        if (own.blTex == 0) { int[] id = new int[1]; GLES20.glGenTextures(1, id, 0); own.blTex = id[0]; }
+                        brTex(1, own.blTex);
+                        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bm, 0);
+                        bm.recycle();
+                        own.blCur = k;
+                    }
+                    GLES20.glUseProgram(mainP);
+                    brTex(1, own.blTex);
+                    brTex(0, tex);
+                    GLES20.glUniform1i(bS0, 0);
+                    GLES20.glUniform1i(bB0, 1);
+                    GLES20.glUniform1f(bO, bOp[f]);
+                    GLES20.glUniform1f(bMo, bM);
+                    brQuad();
+                } else if (kind == 3) {
                     int n = kz.length;
                     if (f < 0 || f >= n || kx.length < n || ky.length < n || kr.length < n || ko.length < n || km.length < n) { copy(tex); return; }
                     float z = kz[f] / 100f, x = kx[f], y = ky[f], r = kr[f], op = ko[f] / 100f;
