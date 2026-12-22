@@ -2033,7 +2033,7 @@ public class BeatReelPlugin extends Plugin {
     static final String BR_FS_BLEND = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
         + "varying vec2 v;uniform sampler2D s;uniform sampler2D b;uniform float op,m;"
         + "void main(){vec3 d=texture2D(s,v).rgb;vec4 q=texture2D(b,vec2(v.x,1.-v.y));vec3 c=q.a>0.?min(q.rgb/q.a,vec3(1.)):vec3(0.);vec3 r=c;"
-        + "if(m>2.5)r=d+c-d*c;else if(m>1.5)r=d*c;else if(m>.5)r=mix(2.*d*c,1.-2.*(1.-d)*(1.-c),step(vec3(.5),d));"
+        + "if(m>3.5)r=min(d,c);else if(m>2.5)r=d+c-d*c;else if(m>1.5)r=d*c;else if(m>.5)r=mix(2.*d*c,1.-2.*(1.-d)*(1.-c),step(vec3(.5),d));"
         + "gl_FragColor=vec4(mix(d,r,q.a*op),1.);}";
     static final FloatBuffer BR_QUAD;
     static {
@@ -2130,7 +2130,7 @@ public class BeatReelPlugin extends Plugin {
         org.json.JSONArray fx = F.optJSONArray("fx");
         if (fx != null) for (int i = 0; i < fx.length(); i++) out.add(new BrEffect(1, fx.getJSONObject(i), F));
         if (F.has("tr")) out.add(new BrEffect(2, F, F));
-        // v182 Blend: still layers mixed with the picture (overlay, multiply, screen), under the text layer
+        // v182 Blend: still layers mixed with the picture (overlay, multiply, screen, darken), under the text layer
         org.json.JSONArray bl = F.optJSONArray("bl");
         if (bl != null && F.has("dir")) for (int i = 0; i < bl.length(); i++) out.add(new BrEffect(4, bl.getJSONObject(i), F));
     }

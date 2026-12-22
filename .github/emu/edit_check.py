@@ -129,7 +129,7 @@ saveck("save: mask with keyframes", setup="ZT.reset();CL=[{a:0,b:6,sp:1,src:0,mk
 PH = "const c2=document.createElement('canvas');c2.width=400;c2.height=300;const x2=c2.getContext('2d');x2.fillStyle='#e07020';x2.fillRect(0,0,400,300);x2.fillStyle='#fff';x2.fillRect(40,40,120,90);const pb=await new Promise(r=>c2.toBlob(r,'image/png'));edGo(0);edAddOvl(new File([pb],'o.png',{type:'image/png'}));await ZT.W(1500);const o=OVL[OVL.length-1];o.o0=0;o.o1=6;o.w=OF.w*.5;"
 saveck("save: photo layer", setup="ZT.reset();" + PH + "edTL()")
 saveck("save: photo layer with mask and keyframes", setup="ZT.reset();" + PH + "o.mk=mkNew('line');o.motion=[{t:0,v:[50,-20,0,0,100],e:0,mk:[.5,.2,0,0,.3,.5]},{t:5,v:[90,20,0,40,100],e:0,mk:[.5,.8,30,.1,.3,.5]}];edTL()")
-MF = "ZT.reset();await gltLoad();CL=[{a:0,b:2,sp:1,src:0},{a:9,b:11,sp:1,src:0,tx:'g:MangaClassic',td:1.6},{a:4,b:6,sp:1,src:0,tx:'g:MangaClassic',td:1.6,tk:.4,tz:.4,ts:1}];edSet(edCopyL());"
+MF = "ZT.reset();await gltLoad();CL=[{a:0,b:2,sp:1,src:0},{a:9,b:11,sp:1,src:0,tx:'g:MangaClassic',td:1.6},{a:4,b:6,sp:1,src:0,tx:'g:MangaClassic',td:1.6,tk:.4,tz:.4,ts:1,tn:.7,tb:1}];edSet(edCopyL());"
 def twoways(name, setup, times, lim=8):
     """phone only: the fast save and the page's save, compared picture by picture"""
     if LOCAL or (ONLY and not re.search(ONLY, name)): return
@@ -145,12 +145,12 @@ def twoways(name, setup, times, lim=8):
     for t in times:
         a = pic(F[0], t); q = min(((np.abs(a-b).mean(), i, b) for i, b in enumerate(pic(F[1], t+d) for d in (0, -.034, .034))), key=lambda z: z[0]); dif.append(round(float(q[0]), 1)); im.append(np.vstack([a, q[2]]))
     Image.fromarray(np.hstack(im).astype(np.uint8)).save("shots/" + re.sub(r"\W+", "_", name) + ".jpg"); res(name, max(dif) < lim, f"diff {dif}")
-check("manga: list, strength, apply to all, undo", MF + "const n=GLT.tabs.find(t=>t.mf).items.length,bad=[];const g=trGL();GLT.tabs.find(t=>t.mf).items.forEach(x=>{if(!trProg(g,x))bad.push(x)});edSnap();CL[2].tk=.7;const s2=CL[2].tk;edUndo();return{n,bad,a:trMF(CL[1]),b:trMF(CL[2]),s2,f:[trFind('manga'),trFind('MangaBlood'),trFind('manga ice dots')]}", lambda o: o["n"] == 24 and not o["bad"] and o["a"] == [1, .2, .5] and o["b"] == [.4, .4, 1] and o["f"] == ["g:MangaClassic", "g:MangaBlood", "g:MangaIceDots"])
-twoways("save: manga two ways", MF + "await ZT.W(300)", (2.2, 2.5, 2.75, 3.1, 4.3, 4.6, 5.0), 12)
+check("manga: list, strength, apply to all, undo", MF + "const n=GLT.tabs.find(t=>t.mf).items.length,bad=[];const g=trGL();GLT.tabs.find(t=>t.mf).items.forEach(x=>{if(!trProg(g,x))bad.push(x)});edSnap();CL[2].tk=.7;const s2=CL[2].tk;edUndo();return{n,bad,a:trMF(CL[1]),b:trMF(CL[2]),s2,f:[trFind('manga'),trFind('MangaBlood'),trFind('manga ice dots')]}", lambda o: o["n"] == 24 and not o["bad"] and o["a"] == [1, .2, .5, 1, 0] and o["b"] == [.4, .4, 1, .7, 1] and o["f"] == ["g:MangaClassic", "g:MangaBlood", "g:MangaIceDots"])
+twoways("save: manga two ways", MF + "await ZT.W(300)", (2.1, 2.3, 2.6, 3.1, 4.15, 4.4, 4.9), 12)
 saveck("save: manga flash", setup=MF, times=(0.6, 1.8, 3.8, 5.7), lim=12)
 GN = "ZT.reset();CL=[{a:0,b:7,sp:1,src:0}];edSet(edCopyL());edGo(0);await edAddGen('dots');await ZT.W(400);const o=OVL[EDOSEL];o.o0=0;o.o1=6;"
-check("blend: dots, undo, panel", GN + "const a=o.bl,b=o.op,n=[...document.querySelectorAll('#edsub button')].map(x=>x.textContent);document.querySelectorAll('#edsub button')[2].click();const c2=o.bl;edUndo();const d=OVL[0].bl;await edAddGen('white');return{a,b,n,c2,d,w:+(OVL[EDOSEL].o1-OVL[EDOSEL].o0).toFixed(2),wb:OVL[EDOSEL].bl||null}", lambda o: o["a"] == "overlay" and o["b"] == .25 and o["n"] == ["Normal", "Overlay", "Multiply", "Screen"] and o["c2"] == "multiply" and o["d"] == "overlay" and o["w"] == .2 and o["wb"] is None)
-for m in ("overlay", "multiply", "screen"):
+check("blend: dots, undo, panel", GN + "const a=o.bl,b=o.op,n=[...document.querySelectorAll('#edsub button')].map(x=>x.textContent);document.querySelectorAll('#edsub button')[2].click();const c2=o.bl;edUndo();const d=OVL[0].bl;await edAddGen('white');return{a,b,n,c2,d,w:+(OVL[EDOSEL].o1-OVL[EDOSEL].o0).toFixed(2),wb:OVL[EDOSEL].bl||null}", lambda o: o["a"] == "overlay" and o["b"] == .25 and o["n"] == ["Normal", "Overlay", "Multiply", "Darken", "Screen"] and o["c2"] == "multiply" and o["d"] == "overlay" and o["w"] == .2 and o["wb"] is None)
+for m in ("overlay", "multiply", "darken", "screen"):
     saveck("save: blend dots " + m, setup=GN + "o.bl='%s';o.op=.8;o.w*=4;edTL()" % m, lim=12)
 saveck("save: blend photo turned, fading", setup="ZT.reset();CL=[{a:0,b:3,sp:1,src:0},{a:9,b:12,sp:1,src:0}];edSet(edCopyL());" + PH + "o.bl='overlay';o.r=25;o.motion=[{t:0,v:[60,0,0,25,100],e:0},{t:5,v:[60,20,0,25,10],e:0}];edTL()", lim=8)
 saveck("save: blend under a normal colour", setup=GN + "o.bl='multiply';o.op=.6;o.w*=4;edGo(2);await edAddGen('red');OVL[EDOSEL].o1=3;edTL()", lim=12)
