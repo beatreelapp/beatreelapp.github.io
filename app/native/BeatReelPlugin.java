@@ -1414,6 +1414,157 @@ public class BeatReelPlugin extends Plugin {
         }
     }
 
+    // v179 Reverse: the part a..b goes straight from the decoder into the phone's encoder (surface to surface) with only key pictures;
+    // the encoded pictures are then written in the opposite order, so no second encoding. File cache/rev/<id>.mp4, no sound.
+    @PluginMethod
+    public void reverse(PluginCall call) {
+        final String path = call.getString("path", ""), id = call.getString("id", "");
+        final double a = call.getDouble("a", 0d), b = call.getDouble("b", 0d);
+        if (!id.matches("[a-z0-9_]{1,24}") || b <= a) { call.reject("bad input"); return; }
+        new Thread(() -> {
+            try { call.resolve(revRun(path, id, a, b)); }
+            catch (Throwable e) { call.reject("rev " + e); }
+        }).start();
+    }
+
+    private JSObject revRun(String path, String id, double from, double to) throws Exception {
+        long t0 = System.currentTimeMillis();
+        final boolean cu = path.startsWith("content:");
+        File root = new File(getContext().getCacheDir(), "rev");
+        root.mkdirs();
+        File[] olds = root.listFiles();
+        if (olds != null) for (File o : olds) if (o.lastModified() < t0 - 12L * 3600 * 1000) o.delete();
+        File raw = new File(root, id + ".raw"), out = new File(root, id + ".mp4");
+        int rot = 0;
+        MediaMetadataRetriever mr = new MediaMetadataRetriever();
+        try {
+            if (cu) mr.setDataSource(getContext(), Uri.parse(path)); else mr.setDataSource(path);
+            String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            if (r != null) rot = ((Integer.parseInt(r) % 360) + 360) % 360;
+        } catch (Exception ignored) { } finally { try { mr.release(); } catch (Exception ignored) { } }
+        MediaExtractor ex = new MediaExtractor();
+        MediaCodec dec = null, enc = null;
+        android.view.Surface sf = null;
+        java.io.RandomAccessFile rf = null;
+        android.media.MediaMuxer mm = null;
+        java.util.ArrayList<long[]> S = new java.util.ArrayList<>(); // {offset, size, time}
+        MediaFormat of = null;
+        int w, h;
+        String en;
+        try {
+            if (cu) ex.setDataSource(getContext(), Uri.parse(path), null); else ex.setDataSource(path);
+            int tr = -1; MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                String m = f.getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("video/")) { tr = i; fmt = f; break; }
+            }
+            if (tr < 0) throw new RuntimeException("no video track");
+            ex.selectTrack(tr);
+            final long fromUs = Math.round(from * 1e6) - 8000, toUs = Math.round(to * 1e6) - 2000;
+            ex.seekTo(Math.max(0, fromUs), MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            w = fmt.getInteger(MediaFormat.KEY_WIDTH); h = fmt.getInteger(MediaFormat.KEY_HEIGHT);
+            if (fmt.containsKey("crop-right") && fmt.containsKey("crop-left")) w = fmt.getInteger("crop-right") - fmt.getInteger("crop-left") + 1;
+            if (fmt.containsKey("crop-bottom") && fmt.containsKey("crop-top")) h = fmt.getInteger("crop-bottom") - fmt.getInteger("crop-top") + 1;
+            w &= ~1; h &= ~1;
+            enc = MediaCodec.createEncoderByType("video/avc");
+            en = enc.getName();
+            int br = (int) Math.max(8000000L, Math.min(70000000L, (long) w * h * 24));
+            try { br = enc.getCodecInfo().getCapabilitiesForType("video/avc").getVideoCapabilities().getBitrateRange().clamp(br); } catch (Exception ignored) { }
+            MediaFormat ef = MediaFormat.createVideoFormat("video/avc", w, h);
+            ef.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+            ef.setInteger(MediaFormat.KEY_BIT_RATE, br);
+            ef.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
+            ef.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 0); // only key pictures
+            enc.configure(ef, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            sf = enc.createInputSurface();
+            enc.start();
+            dec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME));
+            dec.configure(fmt, sf, null, 0);
+            dec.start();
+            rf = new java.io.RandomAccessFile(raw, "rw");
+            rf.setLength(0);
+            MediaCodec.BufferInfo di = new MediaCodec.BufferInfo(), ei = new MediaCodec.BufferInfo();
+            boolean inEnd = false, decEnd = false, encEnd = false;
+            int sent = 0, lastPct = -1;
+            long off = 0, idle = System.currentTimeMillis();
+            byte[] buf = new byte[1 << 20];
+            android.os.Bundle sync = new android.os.Bundle();
+            sync.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+            while (!encEnd) {
+                if (System.currentTimeMillis() - idle > 15000) throw new RuntimeException("stuck");
+                while (!inEnd) {
+                    int ii = dec.dequeueInputBuffer(0);
+                    if (ii < 0) break;
+                    ByteBuffer ib = dec.getInputBuffer(ii);
+                    int sz = ib == null ? -1 : ex.readSampleData(ib, 0);
+                    if (sz < 0 || ex.getSampleTime() > toUs + 1500000) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+                    else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                if (!decEnd && sent - S.size() < 3) { // never more than 3 pictures waiting in the encoder: none is dropped
+                    int oi = dec.dequeueOutputBuffer(di, 2000);
+                    if (oi >= 0) {
+                        idle = System.currentTimeMillis();
+                        boolean eos = (di.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                        long pt = di.presentationTimeUs;
+                        boolean use = di.size > 0 && pt >= fromUs && pt < toUs;
+                        if (use) { try { enc.setParameters(sync); } catch (Exception ignored) { } dec.releaseOutputBuffer(oi, pt * 1000L); sent++; }
+                        else dec.releaseOutputBuffer(oi, false);
+                        if (eos || pt >= toUs) { decEnd = true; enc.signalEndOfInputStream(); }
+                    }
+                }
+                int eo = enc.dequeueOutputBuffer(ei, 2000);
+                if (eo == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) of = enc.getOutputFormat();
+                else if (eo >= 0) {
+                    idle = System.currentTimeMillis();
+                    if (ei.size > 0 && (ei.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        if ((ei.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) == 0) throw new RuntimeException("not a key picture (" + en + ")");
+                        ByteBuffer eb = enc.getOutputBuffer(eo);
+                        if (buf.length < ei.size) buf = new byte[ei.size * 2];
+                        eb.position(ei.offset); eb.limit(ei.offset + ei.size);
+                        eb.get(buf, 0, ei.size);
+                        rf.write(buf, 0, ei.size);
+                        S.add(new long[]{off, ei.size, ei.presentationTimeUs});
+                        off += ei.size;
+                        int pc = (int) Math.max(0, Math.min(95, (ei.presentationTimeUs - fromUs) * 95 / Math.max(1, toUs - fromUs)));
+                        if (pc >= lastPct + 5) { lastPct = pc; JSObject pr = new JSObject(); pr.put("id", id); pr.put("p", pc); notifyListeners("revprog", pr, false); }
+                    }
+                    if ((ei.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) encEnd = true;
+                    enc.releaseOutputBuffer(eo, false);
+                }
+            }
+            int n = S.size();
+            if (n == 0 || of == null) throw new RuntimeException("no pictures");
+            mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            if (rot != 0) mm.setOrientationHint(rot);
+            int vt = mm.addTrack(of);
+            mm.start();
+            long tl = S.get(n - 1)[2];
+            for (int i = n - 1; i >= 0; i--) {
+                long[] s = S.get(i);
+                if (buf.length < s[1]) buf = new byte[(int) s[1]];
+                rf.seek(s[0]);
+                rf.readFully(buf, 0, (int) s[1]);
+                ei.set(0, (int) s[1], tl - s[2], MediaCodec.BUFFER_FLAG_KEY_FRAME);
+                mm.writeSampleData(vt, ByteBuffer.wrap(buf, 0, (int) s[1]), ei);
+            }
+            mm.stop();
+            JSObject r = new JSObject();
+            r.put("path", out.getAbsolutePath());
+            r.put("n", n); r.put("w", w); r.put("h", h); r.put("tl", tl / 1e6); r.put("sent", sent);
+            r.put("size", out.length()); r.put("enc", en); r.put("ms", System.currentTimeMillis() - t0);
+            return r;
+        } finally {
+            try { if (mm != null) mm.release(); } catch (Exception ignored) { }
+            try { if (dec != null) { try { dec.stop(); } catch (Exception ignored) { } dec.release(); } } catch (Exception ignored) { }
+            try { if (enc != null) { try { enc.stop(); } catch (Exception ignored) { } enc.release(); } } catch (Exception ignored) { }
+            try { if (sf != null) sf.release(); } catch (Exception ignored) { }
+            try { if (rf != null) rf.close(); } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+            raw.delete();
+        }
+    }
+
     // Small JPEG pictures of a layer video for the Edit preview (the page cannot decode a 2nd video at once on some phones):
     // the phone's own decoder reads every picture (no player, no seeking), keeps about 30 a second, long side 640 px,
     // already turned upright; files cache/ly/<id>/<n>.jpg + times. Progress event 'lyprog' {id, p}.
