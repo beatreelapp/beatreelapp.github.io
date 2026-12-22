@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v166';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v167';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4925,9 +4925,10 @@ const RC={
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'soft shake, slow pictures',re:/chill|comfort|شيك هادئ|شيك ناعم/i,pre:{st:4,sp:.6},post:{st:2,sp:.7,mv:'drift'},tr:['blur',.3,2],fx:[['Shake',0,null,.35],['Soft glow',0,null,.35]],lk:['Faded',.6]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'zoom on every beat, whip and flash',re:/lucia|لوسيا|gta/i,u:1,pre:{st:4,sp:.7,mv:'beat'},post:{st:4,sp:.9,mv:'beat'},tr:['whip',.2,1],dt:['flash',.3],fx:[['Flash',0,1,.6]],lk:['Golden',.55]},
  ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, then zooms',re:/ural|أورال|اورال/i,u:1,pre:{st:2,sp:.6},burst:4,post:{st:2,sp:1,mv:'inout'},dt:['flash',.3],fx:[['Flash',0,1,.6],['Zoom punch',0,null,.45]],lk:['Clean',.6]},
- imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity with echo blur',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,pre:{st:2,sp:.5},post:{st:2,cv:[[0,3.4],[.25,.6],[.7,.45],[1,3.4]]},tr:['whip',.25,1],dt:['flash',.3],fx:[['Omniflexion',0,2,.6],['Beat motion blur',0,null,.8],['Neon edges',0,1,.6],['Zoom blur',4,null,.4]],lk:['Night blue',.5]},
+ imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity with echo blur',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,pre:{st:2,sp:.5},post:{st:2,cv:[[0,3.4],[.25,.6],[.7,.45],[1,3.4]]},tr:['whip',.25,1],dt:['pull in',.3],fx:[['Omniflexion',0,2,.6],['Beat motion blur',0,null,.8],['Neon edges',0,1,.6],['Zoom blur',4,null,.4]],lk:['Night blue',.5]},
  jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['zoom',.3],fx:[['Pixel stretch',0,null,.9]],lk:['Clean',.6]},
  friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['zoom',.25,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Warm light leak',0,null,.8]],lk:['Warm film',.7]},
+ kaiser:{n:'Isagi x Kaiser',from:'Isagi x Kaiser trend',d:'pull in and white fade, picture slides',re:/kaiser|isagi|كايزر|ايساغي|إيساغي/i,u:1,pre:{st:2,sp:.6},post:{st:'a',sp:1,mv:'in'},trs:[['flash',.1],['pull in',.3],['flash',.1],['pull in',.3],['pull in',.3],['flash',.1]],dt:['pull in',.3],fx:[['Omniflexion',0,null,.35],['Strobe',4,5,.6],['Jolt',2,null,.5]],lk:['Cinema',.55]},
  flash:{n:'Flash',d:'a white flash on every cut',re:/flash|فلاش|وميض/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['flash',.2,1],fx:[['Zoom punch',0,null,.5]],lk:['Clean',.7]},
  smooth:{n:'Smooth',d:'slow, soft, for calm songs',re:/smooth|slow|سموث|ناعم|هادئ|بطيء/i,pre:{st:4,sp:.55,mv:'drift'},post:{st:4,sp:.55,mv:'drift'},tr:['fade',.5,1],fx:[['Soft glow',0,null,.4],['White smoke',-99,null,.8]],lk:['Warm film',.65]},
  colordrop:{n:'Color drop',d:'black and white, colour on the drop',re:/colou?r ?drop|لون|الوان|ألوان/i,pre:{st:2,sp:.55,lk:'Mono'},post:{st:'a',sp:1,mv:'inout'},dt:['flash',.4],fx:[['Color burst',0,2,.7],['Zoom punch',2,null,.45]]},
@@ -5032,7 +5033,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  const onMusic=async()=>{const m=musicRow();if(!m)return null;const G=agGeo(),my=(m.y0+m.y1)/2;await agGo(Math.max(m.x0+30*A.S,Math.min(m.x1-30*A.S,G.px)),my-4*A.S,0,true);return{m:m,G:G,my:my}};
  if(s.t==='recipe'){/* an edit from its card (RC), step by step on screen */
   const r=RC[s.n]||RC.velocity;
-  A.label='Listening to the song';A.dots=true;A.eye='t';const P=await rcVelPlan(r);A.dots=false;A.eye='n';
+  A.label='Listening to the song';A.dots=true;A.eye='t';const gl_=Promise.race([gltLoad().catch(()=>{}),new Promise(z=>setTimeout(z,6000))]);/* the transitions' catalog, needed by the card */const P=await rcVelPlan(r);await gl_;A.dots=false;A.eye='n';
   if(P.err){R.note.push(P.err==='song'?'song':'beats');return 0}
   const vs=$('bgv').src,sg=rcSig(R.W),again=!!(RCB&&RCB.src===vs&&(RCB.sig===sg||RCB.w0===sg||(RCB.sig&&clLen()<=17&&RCB.len>clLen()*1.3)));EFX=[];EDLK=lkNew();
   if(again){RCB.run++;edSet(RCB.W.map(q=>Object.assign({},q)));R.W=agW0();R.O=R.W.map(p=>Object.assign({},p))}
@@ -5049,6 +5050,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   if(r.pre.mv||r.post.mv){A.label='Keyframes';agPulse($('kfbtn'));agS('reveal');await agWait(500)}
   const tw=r.tr&&trFind(r.tr[0]),tf=r.dt&&trFind(r.dt[0]),Tn=(dk>0?post.slice(1):post.filter(i=>i>0)).filter((v,i)=>i%((r.tr&&r.tr[2])||1)===0);
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],l:'Transition: '+r.tr[0]},R);
+  if(r.trs){const by={};Tn.forEach((id,i)=>{const x=r.trs[i%r.trs.length],k=x.join();(by[k]=by[k]||{x:x,ids:[]}).ids.push(id)});for(const k in by){const v=trFind(by[k].x[0]);if(v)await agStep({t:'trans',k:'all',ids:by[k].ids,v:v,td:by[k].x[1],l:'Transition: '+by[k].x[0]},R)}}
   if(dk>0&&tf)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],l:'On the drop: '+r.dt[0]},R);
   for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)await agStep({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],l:'Effect: '+f[0]},R)}
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
@@ -6000,7 +6002,7 @@ function trPanel(H_){const k=ETRC>0?ETRC:ETRK;
   '<div class="sl" id="trdr"><span>Duration</span><input type="range" id="trd" min="2" max="20" step="1"><b class="pc" id="trdp"></b></div>'+
   '<div class="r"><button id="edtra">Apply to all</button><button id="edtrn">None for all</button></div><div id="trtb"></div><div id="trg"></div>');
  $('trtb').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TRTAB=+b.getAttribute('data-t');trUI(1);$('trg').scrollTop=0};
- $('trg').onclick=e=>{const b=e.target.closest('[data-x]'),q=trQ();if(!b||!q)return;const v=b.getAttribute('data-x');q.tx=v;if(v!=='none'&&!(q.td>0))q.td=.5;
+ $('trg').onclick=e=>{const b=e.target.closest('[data-x]'),q=trQ();if(!b||!q)return;const v=b.getAttribute('data-x');q.tx=v;if(v!=='none'&&!(q.td>0)){const T_=GLT&&GLT.t[v.slice(2)];q.td=T_&&T_.td||.5}
   const n=trGN(v);if(n){const g=trGL();if(g)trProg(g,n)}edTL();trUI();if(v!=='none'){if(ETRC>0)trPreviewC(ETRC);else trPreview(ETRK)}try{hit('tr_'+(v.slice(0,2)==='g:'?'g':v))}catch(_){}};
  $('trd').oninput=e=>{const q=trQ();if(!q)return;q.td=(+e.target.value)/10;$('trdp').textContent=q.td.toFixed(1)+' s'};
  $('trd').onchange=()=>{if(ETRC>0)trPreviewC(ETRC);else trPreview(ETRK)};
@@ -6017,7 +6019,7 @@ function trUI(grid){if(!$('trtb'))return;const q=trQ(),cur=(q&&q.tx)||'none';con
  $('trtb').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.getAttribute('data-t')===TRTAB));
  $('trg').querySelectorAll('[data-x]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-x')===cur));
  const on=cur!=='none';$('trdr').style.display=on&&cur!=='auto'?'':'none';if(on){const d=trTD(q);$('trd').value=Math.round(d*10);$('trdp').textContent=d.toFixed(1)+' s'}
- let inf=on?trName(cur):'Tap a transition. It plays at the start of clip '+((ETRC>0?ETRC:ETRK)+1)+'.';if(on&&GLT){const n=trGN(cur),T=n&&GLT.t[n];if(T&&T.d)inf+=': '+T.d}if(!GLT&&GLTP)inf+=' · Loading 479 transitions…';$('trinf').textContent=inf}
+ let inf=on?trName(cur):'Tap a transition. It plays at the start of clip '+((ETRC>0?ETRC:ETRK)+1)+'.';if(on&&GLT){const n=trGN(cur),T=n&&GLT.t[n];if(T&&T.d)inf+=': '+T.d}if(!GLT&&GLTP)inf+=' · Loading 480 transitions…';$('trinf').textContent=inf}
 /* play the second around the cut once, so the user sees the transition */
 var TRPV=0;
 function trPreviewC(k){const q=clList()[k],D=trTD(q),t=Math.max(CS||0,(CS||0)+clStart(k)-.7);if(t>=CE)return;au.pause();au.currentTime=t;const id=++TRPV;setTimeout(()=>{if(id!==TRPV)return;au.play().catch(()=>{});setTimeout(()=>{if(id===TRPV)au.pause()},(1.3+D)*1000)},250)}
