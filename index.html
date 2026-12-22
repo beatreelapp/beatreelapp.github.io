@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v179';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v180';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4000,9 +4000,9 @@ EDIC['rew']='<path d="M20 5.5v13l-8-6.5zM11 5.5v13l-8-6.5z"/>';
    Pressing Reverse again puts the original back. Zoom, look, speed curve and keyframes stay where they are on the timeline. */
 var RVBUSY=false;
 function ctFlip(n,k){const C=n&&CUTS[n];if(!C||!C.v)return n;const N=C.t.length,key={};Object.keys(C.key||{}).forEach(i=>key[N-1-i]=1);CUTS.push({v:1,t:C.t.map(t=>k-t).reverse(),m:C.m.slice().reverse(),W:C.W,H:C.H,key:key,th:C.th});return CUTS.length-1}
-async function rvMake(f,np,a,b,on){if(NAT&&BRN&&BRN.reverse&&np){let ls=null;const id='r'+Date.now().toString(36);try{ls=await BRN.addListener('revprog',e=>{if(e&&e.id===id)on(e.p||0)})}catch(_){}
-  try{const r=await BRN.reverse({path:np,a:a,b:b,id:id});try{perf('reverse',r.n+' pictures '+(r.ms/1000).toFixed(1)+' s '+r.w+'x'+r.h+' '+Math.round((r.size||0)/1024)+' KB '+(r.enc||''))}catch(_){}
-   const z=await(await fetch(Capacitor.convertFileSrc(r.path))).blob(),F=new File([z],'reverse.mp4',{type:'video/mp4'});F._np=r.path;return{file:F,np:r.path,tl:r.tl}}finally{try{ls&&ls.remove()}catch(_){}}}
+async function rvMake(f,np,a,b,on){if(NAT&&BRN&&BRN.reverse&&np){let ls=null,l2=null;const id='r'+Date.now().toString(36);try{ls=await BRN.addListener('revprog',e=>{if(e&&e.id===id)on(e.p||0)});l2=await BRN.addListener('lyprog',e=>{if(e&&e.id===id)on((e.p||0)/2)})}catch(_){}
+  try{const r=await BRN.reverse({path:np,a:a,b:b,id:id,slow:!!window.BR_RVSLOW});window.RVLAST=r;try{perf('reverse',r.n+' pictures '+(r.ms/1000).toFixed(1)+' s '+r.w+'x'+r.h+' '+Math.round((r.size||0)/1024)+' KB '+(r.enc||'')+(r.why?' why '+String(r.why).slice(0,160):''))}catch(_){}
+   const z=await(await fetch(Capacitor.convertFileSrc(r.path))).blob(),F=new File([z],'reverse.mp4',{type:'video/mp4'});F._np=r.path;return{file:F,np:r.path,tl:r.tl}}finally{try{ls&&ls.remove();l2&&l2.remove()}catch(_){}}}
  const P=await ctFrames({file:f,np:''},a,b,p=>on(p/2)),W=P.w&~1,H=P.h&~1,E=new BRH264.Enc(W,H,30,8000),mx=new BRMp4.Mux({width:W,height:H,fps:30,avcC:E.avcC,audio:null}),q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true}),tl=P.t[P.n-1];let last=-1;
  for(let i=P.n-1;i>=0;i--){x.drawImage(await P.get(i),0,0,W,H);const e=E.encode(x.getImageData(0,0,W,H).data,i===P.n-1,30),t=Math.max(last+1000,Math.round((tl-P.t[i])*1e6));mx.addVideo(e.data,t,e.key);last=t;on(50+(P.n-i)/P.n*50);if(i%4===0)await nap()}
  const o=mx.finish();return{file:new File(Array.isArray(o)?o:[o],'reverse.mp4',{type:'video/mp4'}),np:'',tl:tl}}
