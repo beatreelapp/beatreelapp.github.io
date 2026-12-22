@@ -1278,7 +1278,7 @@ async function edAutoSplit(){if(ASBUSY)return;const v=$('bgv'),dur=clDur();if(!v
     x.drawImage(im,(80-im.width*sc)/2,(80-im.height*sc)/2,im.width*sc,im.height*sc);q.th=th;res()};im.onerror=()=>res();im.src='data:image/jpeg;base64,'+s_})))}
   else if(M.th&&M.th.length)sh.forEach(q=>{let bd=1e9;for(const z of M.th){const d=Math.abs(z.t-q.mt);if(d<bd){bd=d;q.th=z.th}}})}catch(e){why+=' th '+String((e&&e.message)||e).slice(0,40)}
  if($('bgv').src!==key){fin();return}
- SH=sh;SHK=key;SHSEL=0;
+ SH=sh;SHK=key;SHSEL=0;shmSet(key,M,sh);
  /* split every clip of the main video at the cuts (photos and extra videos stay as they are) */
  const L=edCopyL(),N=[];for(const q of L){if(q.src){N.push(q);continue}let a=q.a,first=true;
   for(const t of cuts){if(t<=a+.25||t>=q.b-.25)continue;N.push({a:a,b:t,sp:q.sp,cv:q.cv,cw:clWin(q,a,t),src:0,motion:q.motion,fl:q.fl,tx:first?q.tx:undefined,lk:q.lk,mk:q.mk});first=false;a=t}
@@ -2133,7 +2133,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v165';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v166';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4968,21 +4968,54 @@ async function rcVelPlan(r){r=r||RC.velocity;if(!au.src||curVid||!DUR)return{err
  else for(let i=si+po;i<ei;i+=po)cuts.push(B[i]-start);
  const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
  return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs}}
-/* the pieces: one shot per beat piece, in the video's order, taken from inside the shot (never across a cut).
-   v165: a video made of short shots used to give the same long shot again and again: now every shot is used before one comes back;
-   a shot shorter than its beat is slowed down to fill it, and a long beat piece is shared by two shots when even that is not enough. */
-function rcVelBuild(W,P,r,k0){r=r||RC.velocity;const L_=W.filter(p=>!(SRCS[p.src||0]&&SRCS[p.src||0].t==='i')),mk=m=>L_.filter(p=>p.b-p.a>=m).map(p=>({p:p,off:Math.min(.08,(p.b-p.a)*.1),n:0}));
- let shots=mk(.5);if(shots.length<P.segs.length&&mk(.3).length>shots.length)shots=mk(.3);if(!shots.length)return null;
- const out=[],N=shots.length,Q=P.segs.slice();let k=(k0||0)%N,nf=0,laps=0;const left=x=>x.p.b-.02-(x.p.a+x.off);
- while(Q.length){const g=Q.shift(),d=g.e-g.a,o=g.slow?r.pre:r.post;let q0=g.burst?{sp:1}:o.cv?{sp:1,cv:o.cv}:{sp:o.sp||1},need=d*(q0.cv?spM({a:0,b:1,sp:1,cv:q0.cv}):q0.sp),sh=null;
-  for(let lap=0;lap<2&&!sh;lap++){for(let t=0;t<N;t++){const x=shots[(k+t)%N];if(left(x)>=need||(!x.n&&left(x)>=Math.max(.25,d*.4))){sh=x;k=(k+t)%N;break}}
-   if(!sh&&lap===0&&d>=.8&&shots.some(x=>!x.n))break;/* unused short shots: two of them share this piece */
-   if(!sh&&lap===0){laps++;shots.forEach(x=>{const w=x.p.b-x.p.a;x.n=0;x.off=w>need+.6?.08+(.37*laps)%Math.max(.1,w-need-.1):Math.min(.08,w*.1)})}}
-  if(!sh){if(d>=.5){const m=g.a+d/2,h=Math.max(1,Math.round(g.n/2));Q.unshift(Object.assign({},g,{e:m,n:h}),Object.assign({},g,{a:m,n:h}));continue}sh=shots.reduce((m,x)=>left(x)>left(m)?x:m,shots[0])}
-  if(left(sh)<need){need=Math.max(.05,left(sh));q0={sp:Math.max(.1,need/d)};need=q0.sp*d}
-  const a=sh.p.a+sh.off,p=Object.assign({a:a,b:Math.min(sh.p.b,a+need),src:sh.p.src||0},q0),mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;if(g.burst&&nf++%2)p.fl=true;
-  if(!g.burst&&o.lk){const lf=LKF.findIndex(x=>x[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p);sh.off+=need+.35;sh.n++;k=(k+1)%N}
- return out}
+/* ---- v166: the choice of the moments (his rules, Dec 22 2026): no moment comes twice while the video has others. No AI on the phone: only the numbers
+   Auto split already measured (light, change between pictures) and one small picture per shot (sharpness, colours). ---- */
+var PKM=null;
+/* what is known about the main video after Auto split: running sums for "how much movement / how bright between a and b" */
+function shmSet(key,M,sh){try{const n=M.t.length,mv=new Float64Array(n+1),y=new Float64Array(n+1),mc=[...M.d1].sort((a,b)=>a-b)[Math.floor(n*.97)]||20;for(let i=0;i<n;i++){mv[i+1]=mv[i]+Math.min(M.d1[i]||0,mc);y[i+1]=y[i]+(M.Y[i]||0)}
+  const sig=sh.map(q=>{if(!q.th)return null;const w=40,c_=document.createElement('canvas');c_.width=c_.height=w;const x=c_.getContext('2d');x.drawImage(q.th,0,0,w,w);const d=x.getImageData(0,0,w,w).data,G=new Float32Array(w*w),g=new Float32Array(75);let s=0,m=0,m2=0;
+   for(let i=0,p=0;i<d.length;i+=4,p++){G[p]=.299*d[i]+.587*d[i+1]+.114*d[i+2];m+=G[p];m2+=G[p]*G[p];const k=3*(5*Math.floor(Math.floor(p/w)/8)+Math.floor(p%w/8));g[k]+=d[i]/64;g[k+1]+=d[i+1]/64;g[k+2]+=d[i+2]/64}
+   for(let r=1;r<w-1;r++)for(let q_=1;q_<w-1;q_++){const p=r*w+q_;s+=Math.abs(4*G[p]-G[p-1]-G[p+1]-G[p-w]-G[p+w])}const N=w*w;m/=N;return{g:g,sh:s/N,sd:Math.sqrt(Math.max(0,m2/N-m*m))}});
+  PKM={key:key,t:Float64Array.from(M.t),mv:mv,y:y,n:n,s:sh.map(q=>q.s),sig:sig}}catch(e){PKM=null;try{bug('shm',String(e&&e.message||e).slice(0,80))}catch(_){}}}
+function shmI(t){const T=PKM.t;let a=0,b=PKM.n;while(a<b){const m=(a+b)>>1;if(T[m]<t)a=m+1;else b=m}return a}
+function shmAvg(A,a,b){const i=Math.min(PKM.n-1,shmI(a)+1),j=Math.max(i+1,shmI(b));return(A[Math.min(PKM.n,j)]-A[i])/Math.max(1,Math.min(PKM.n,j)-i)}
+/* the video as separate moments: a short shot is one, a long shot gives several, spread over all of it */
+function rcUnits(W,want,need){const L=W.filter(p=>!(SRCS[p.src||0]&&SRCS[p.src||0].t==='i')&&p.b-p.a>=.3);let len=0;L.forEach(p=>{len+=p.b-p.a});if(!L.length)return[];
+ const step=Math.max(need+.25,Math.min(6,len/Math.max(1,want*1.6))),U=[],ok=PKM&&PKM.key===$('bgv').src;
+ L.forEach((p,pi)=>{const w=p.b-p.a,k=Math.max(1,Math.floor(w/step));for(let j=0;j<k;j++){const u={p:p,pi:pi,a:p.a+w*j/k,b:p.a+w*(j+1)/k,n:0,mv:.5,q:.5,g:null,at:0};
+  if(ok&&!(p.src||0)){u.m=shmAvg(PKM.mv,u.a+.08,u.b-.05);u.y=shmAvg(PKM.y,u.a+.08,u.b-.05);let z=0;while(z+1<PKM.s.length&&PKM.s[z+1]<=(u.a+u.b)/2)z++;const G=PKM.sig[z];if(G){u.g=G.g;u.sh=G.sh;u.sd=G.sd}}U.push(u)}});
+ const rank=(f,o)=>{const V=U.filter(u=>u[f]!=null).sort((a,b)=>a[f]-b[f]);V.forEach((u,i)=>{u[o]=V.length>1?i/(V.length-1):.5})};rank('m','mv');rank('sh','rs');rank('sd','rc');
+ U.forEach((u,i)=>{u.at=U.length>1?i/(U.length-1):0;if(u.rs!=null)u.q=.6*u.rs+.4*u.rc;if(u.y!=null){if(u.y<22)u.q-=1.2;else if(u.y<38)u.q-=.35;else if(u.y>238)u.q-=.8}if(u.sd!=null&&u.sd<9)u.q-=.8});return U}
+/* 0 = nothing alike, 1 = the same picture */
+function rcSame(u,v){if(u===v)return 1;let s=0;if(u.g&&v.g){let d=0;for(let i=0;i<75;i++)d+=Math.abs(u.g[i]-v.g[i]);d/=75;s=Math.max(0,Math.min(1,(34-d)/24))}
+ if(u.pi===v.pi)s=Math.max(s,.75-Math.min(.45,Math.abs(u.a-v.a)/20));return s}
+/* the pieces of an edit. Each beat piece gets a moment: the strongest movement on the drop, a clear calm one to open, the best picture to end,
+   never two alike side by side. Short moments are slowed to fill their beat. Too few moments: longer pieces first, then a moment may come
+   a second time, far from the first and closer. seen = moments used by the last edits of this video (another edit takes others).
+   rep (recipe burst) = the trend itself repeats one moment, mirrored, only there. */
+function rcVelBuild(W,P,r,run,seen){r=r||RC.velocity;seen=seen||{};const spOf=(g)=>{const o=g.slow?r.pre:r.post;return g.burst?1:o.cv?spM({a:0,b:1,sp:1,cv:o.cv}):o.sp||1};
+ let S=P.segs.map(g=>Object.assign({},g)),free=S.filter(g=>!g.burst),mid=free.map(g=>(g.e-g.a)*spOf(g)).sort((a,b)=>a-b)[free.length>>1]||1,U=rcUnits(W,free.length,Math.max(.6,mid));if(!U.length)return null;
+ /* too few moments: two beat pieces become one (never across the drop) */
+ for(let z=0;z<2&&U.length<S.filter(g=>!g.burst).length*.75;z++){const N=[];for(let i=0;i<S.length;i++){const g=S[i],h=S[i+1];if(h&&!g.burst&&!h.burst&&g.slow===h.slow&&h.e-g.a<=2.6){N.push(Object.assign({},g,{e:h.e,n:g.n+h.n}));i++}else N.push(g)}S=N}
+ /* a long piece no moment can fill is shared by two */
+ const big=Math.max(...U.map(u=>u.b-u.a-.06));for(let i=0;i<S.length;i++){const g=S[i],d=g.e-g.a;if(!g.burst&&d>=.7&&big<d*spOf(g)*.4){const m=g.a+d/2,h=Math.max(1,Math.round(g.n/2));S.splice(i,1,Object.assign({},g,{e:m,n:h}),Object.assign({},g,{a:m,n:h}));i--}}
+ const B0=S.findIndex(g=>g.burst),BL=S.filter(g=>g.burst).length,T=S.map((g,i)=>({g:g,i:i,u:null})).filter(x=>!x.g.burst||x.i===B0),drop=T.findIndex((x,i)=>i>0&&!x.g.slow&&!x.g.burst&&(T[i-1].g.slow||T[i-1].g.burst)),last=T.length-1,multi=W.some(p=>p.src),
+  own=u=>(u.p.src||0)+':'+Math.round(u.a*2),mxS=Math.max(0,...Object.values(seen));
+ const fit=(x,j,u)=>{const g=x.g,d=g.burst?S.filter(q=>q.burst).reduce((s,q)=>s+q.e-q.a,0):g.e-g.a,need=d*spOf(g),av=u.b-u.a-.06;let s=0;if(av<need){if(av<d*.3)s-=6;s-=(g.slow||!r.post.cv?.3:1.5)+.8*(1-av/need)}/* a speed curve needs a moment long enough */
+  if(j===drop)s+=1.6*u.mv+1.1*u.q;else if(j===last)s+=1.5*u.q-.2*u.mv;else if(j===0)s+=1.2*u.q-.6*u.mv;else if(g.slow)s+=u.q-.3*u.mv;else s+=.9*u.q+.5*u.mv;
+  s-=(multi?1.4:.35)*Math.abs(u.at-(last?j/last:0));s-=u.n*5;s-=1.1*Math.min(3,(seen[own(u)]||0));
+  for(const k of [1,2,3]){for(const y of [T[j-k],T[j+k]])if(y&&y.u){const a=rcSame(u,y.u);s-=a*(k===1?2.2:k===2?1:.4)+(y.u===u?8/k:0)}}return s};
+ const order=[drop,0,last].filter((v,i,a)=>v>=0&&a.indexOf(v)===i);for(let j=0;j<T.length;j++)if(order.indexOf(j)<0)order.push(j);
+ for(const j of order){let b=null,bs=-1e9;for(const u of U){const s=fit(T[j],j,u);if(s>bs){bs=s;b=u}}T[j].u=b;b.n++}
+ const out=[],done=new Map();let two=0;
+ for(const x of T){const u=x.u,gs=x.g.burst?S.filter(q=>q.burst):[x.g],again=done.get(u)||0;done.set(u,again+1);seen[own(u)]=(seen[own(u)]||0)+1;if(again)two++;
+  const o=x.g.slow?r.pre:r.post,D=gs.reduce((s,q)=>s+q.e-q.a,0),j=T.indexOf(x);let q0=x.g.burst?{sp:1}:o.cv?{sp:1,cv:o.cv}:{sp:o.sp||1},need=D*spOf(x.g);const av=Math.max(.06,u.b-u.a-.06);
+  if(av<need){need=av;q0={sp:Math.max(.1,av/D)};need=q0.sp*D}
+  /* the best second inside the moment: movement for the drop and the fast part, calm for the rest */
+  const lo=u.a+.03,hi=Math.max(lo,u.b-.03-need);let a=(lo+hi)/2;if(PKM&&PKM.key===$('bgv').src&&!(u.p.src||0)&&hi-lo>.15){let bv=-1e9;for(let i=0;i<=12;i++){const t=lo+(hi-lo)*i/12,m=shmAvg(PKM.mv,t,t+need),y=shmAvg(PKM.y,t,t+need),v=(j===drop||(!x.g.slow&&j>0&&j<last)?m:-.5*m)-(y<22?60:0)-Math.abs(i-6)*.05;if(v>bv){bv=v;a=t}}}
+  if(again)a=again%2?hi:lo;let t=a;gs.forEach((g,gi)=>{const nd=g.burst?q0.sp*(g.e-g.a):need,p=Object.assign({a:t,b:Math.min(u.p.b,t+nd),src:u.p.src||0},q0);t+=nd;const mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;else if(again)p.motion=[{t:+p.a.toFixed(4),v:[124,0,0,0,100],e:0}];
+   if(g.burst&&gi%2)p.fl=true;if(!g.burst&&o.lk){const lf=LKF.findIndex(z=>z[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p)})}
+ out.two=two;out.want=T.length;out.have=U.length;return out}
 /* the song strip: the eyes look for the drop, then that part lights up */
 async function rcMusic(P,step){const A=AGS;await agToTL();await agScrollW(0,420);const n0=EDUNDO.length;CUSER=1;HKA=0;
  if(edMuOn()){EDMU=[{s:P.start,e:Math.min(EDSONG.dur,P.end),t:0,v:1}];EDMSI=-1;await edMuCompose(0)}else{CS=P.start;CE=Math.min(DUR,P.end)}
@@ -5001,11 +5034,11 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const r=RC[s.n]||RC.velocity;
   A.label='Listening to the song';A.dots=true;A.eye='t';const P=await rcVelPlan(r);A.dots=false;A.eye='n';
   if(P.err){R.note.push(P.err==='song'?'song':'beats');return 0}
-  const vs=$('bgv').src,again=!!(RCB&&RCB.src===vs&&RCB.sig===rcSig(R.W));EFX=[];EDLK=lkNew();
+  const vs=$('bgv').src,sg=rcSig(R.W),again=!!(RCB&&RCB.src===vs&&(RCB.sig===sg||RCB.w0===sg||(RCB.sig&&clLen()<=17&&RCB.len>clLen()*1.3)));EFX=[];EDLK=lkNew();
   if(again){RCB.run++;edSet(RCB.W.map(q=>Object.assign({},q)));R.W=agW0();R.O=R.W.map(p=>Object.assign({},p))}
-  else{await agStep({t:'auto',l:'Auto split'},R);RCB={src:vs,W:edCopyL(),sig:'',run:0}}
+  else{await agStep({t:'auto',l:'Auto split'},R);RCB={src:vs,W:edCopyL(),sig:'',run:0,seen:{},len:clLen()};RCB.w0=rcSig(RCB.W)}
   A.label=P.drop!=null?'Part of the song around the drop':'Best part of the song';await rcMusic(P,{onMusic:onMusic,musicRow:musicRow});
-  const F=rcVelBuild(R.W,P,r,RCB.run*3);if(!F||!F.length){R.note.push('pieces');return 0}const ST=F.map(p=>{const v=p._st;delete p._st;return v});
+  const pt=performance.now(),F=rcVelBuild(R.W,P,r,RCB.run,RCB.seen);if(F){R.two=F.two;try{perf('pick',s.n+' ms='+(performance.now()-pt).toFixed(0)+' shots='+R.W.length+' moments='+F.have+' pieces='+F.length+' twice='+F.two)}catch(_){}if(F.two)R.note.push('few:'+F.two)}if(!F||!F.length){R.note.push('pieces');return 0}const ST=F.map(p=>{const v=p._st;delete p._st;return v});
   /* cut on the beat: one snip per piece, the next piece comes in each time */
   A.label='Cut on the beat';await agToTL();const old=R.W.map(p=>Object.assign({},p));let o=0;
   for(let j=0;j<F.length;j++){o+=cW(F[j]);const Wj=F.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},j<3?.6:.3)}
@@ -5209,7 +5242,7 @@ async function rcRun(k){const N=RC[k].n+' edit';try{hit('ag_recipe')}catch(_){}a
  const r=await agRun(()=>({steps:[{t:'recipe',n:k,b:0,i:0,l:N}],skip:[]})),n=r&&r.note||[];
  if(n.indexOf('song')>=0||n.indexOf('beats')>=0){agMsg('a','This edit is made on the beat of a song. Add music first (＋ Add music), then ask again.');agOpen()}
  else if(!(r&&r.done)){agMsg('a','I could not make this edit with this video. Try a longer video with more shots.');agOpen()}
- else msg.textContent=N+' ✓ Undo brings it all back.'}
+ else{const f=n.find(x=>/^few:/.test(x));msg.textContent=N+' ✓ '+(f?'This video has few shots: '+f.slice(4)+' came back a 2nd time. Add '+f.slice(4)+' more for a better edit.':'Undo brings it all back.')}}
 /* the chat closes as soon as the message is sent; it opens again only when there is something to read (a question, a problem) */
 async function agSend(txt){AG.user=true;const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
  box.value='';box.style.height='';agMsg('u',txt);if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
