@@ -57,7 +57,7 @@ dialog button{background:#5ab4f0;color:#06233a;border:0;border-radius:10px;paddi
 /* Troie page (Dec 21 2026): posts {"kind":"troie-request",...} in the issue 'Troie · recettes' of beatreelapp/---- (same GitHub key as the
    Robin chat page, same origin); the workflow troie-chat.yml answers with one comment {"kind":"troie-result",...} that it updates while it works. */
 const $=id=>document.getElementById(id),REPO='beatreelapp/----',API='https://api.github.com/repos/'+REPO,TK='robin-chat-github-token',ISK='troie-issue',TITLE='Troie · recettes';
-const STEP={received:'وصل الطلب',download:'تحميل الفيديو',gate:'فحص شاشة CapCut',voice:'سماع الشرح',screen:'قراءة الشاشة',done:'الوصفة جاهزة'},ORDER=['received','download','gate','voice','screen','done'];
+const STEP={received:'وصل الطلب',download:'تحميل الفيديو',gate:'فحص شاشة CapCut',voice:'سماع الشرح',screen:'قراءة الشاشة',sheet:'كتابة الوصفة',done:'الوصفة جاهزة'},ORDER=['received','download','gate','voice','screen','sheet','done'];
 function tell(t,cls){$('msg').textContent=t||'';$('msg').className=cls||''}
 async function gh(path,method='GET',data){const tok=localStorage.getItem(TK);if(!tok){$('kd').showModal();throw Error('ضع مفتاح GitHub أولًا (زر 🔑). لم يُرسل شيء.')}
  let r;try{r=await fetch(API+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:'Bearer '+tok},body:data?JSON.stringify(data):undefined})}
@@ -78,6 +78,14 @@ function scoutCard(rs){let h='<div class="card"><h3>🤖 جولة بحث تلق�
  if(rs.trends&&rs.trends.length)h+='<details open><summary>🔥 الترندات ('+rs.trends.length+')</summary>'+rs.trends.map(f=>'<div class="ln"><i>'+f.creators+' 👥</i><span><b>'+(KIND[f.kind]||'')+' '+esc(f.name)+'</b> · '+fmtN(f.likes)+' ❤<br>'+f.videos.map(v=>TV[v]?'<a style="color:#8fcaf3" href="'+esc(TV[v].url)+'" target="_blank" rel="noopener">@'+esc(TV[v].author)+'</a>':'').join(' · ')+'</span></div>').join('')+'</details>';
  if(rs.top&&rs.top.length)h+='<details><summary>🏆 الأفضل ('+rs.top.length+')</summary>'+rs.top.map(x=>'<div class="ln"><i>'+fmtN(x.likes)+'</i><span><a style="color:#8fcaf3" href="'+esc(x.url)+'" target="_blank" rel="noopener">@'+esc(x.author)+'</a> · '+(x.days!=null?x.days+' يوم':'')+(x.tutorial?' · 📘':'')+(x.trend?' · <b>'+esc(x.trend.name)+'</b>':'')+'<br><span class="meta">'+(x.hashtags||[]).slice(0,5).map(t=>'#'+esc(t)).join(' ')+'</span></span></div>').join('')+'</details>';
  return h+'</div>'}
+/* the sheet (Dec 22 2026): the tutorial written with BeatReel's own tools */
+const HOW={same:['✅','عندنا'],near:['🟡','يشبه'],missing:['❌','ينقصنا']};
+function sheetCard(q){const col=q.can>=75?'#7bd88f':q.can>=45?'#e9c46a':'#ff8a80',miss=q.steps.filter(x=>x.how==='missing');
+ let h='<div style="margin-top:10px;border:1px solid #30343b;border-radius:12px;padding:10px"><b style="color:'+col+';font-size:18px">نستطيع '+q.can+'%</b>'+(q.ai?' <span class="tag">🤖 يحتاج فيديو بالذكاء الاصطناعي</span>':'')+(q.silent?' <span class="tag">🔇 صامت، قرأه من الصور</span>':'')+(q.same?' <span class="tag">عندنا قالب: '+esc(q.same)+'</span>':'');
+ if(q.say)h+='<div style="margin:6px 0">'+esc(q.say)+'</div>';if(miss.length)h+='<div class="red">ينقصنا: '+miss.map(x=>'<span dir="ltr">'+esc(x.capcut)+'</span>').join('، ')+'</div>';
+ h+='<details><summary>📋 الخطوات ('+q.steps.length+')</summary>'+q.steps.map(x=>'<div class="ln"><i>'+ts(x.t)+'</i><span>'+HOW[x.how][0]+' '+esc(x.ar||'')+'<br><span class="meta" dir="ltr">'+esc(x.capcut)+(x.ours?' → <b>'+esc(x.ours)+'</b>':'')+'</span></span></div>').join('')+'</details>';
+ const c=q.card||{},L=[['قص كل',c.cut?c.cut+' ضربة':''],['السرعة',c.curve||(c.speed&&c.speed!==1?c.speed+'x':'')],['الحركة',c.move],['الانتقال',c.transition],['عند الـDrop',c.drop],['الإفكتات',(c.effects||[]).map(e=>e[0]+' '+Math.round(e[1]*100)+'%').join(' · ')],['اللون',c.look]].filter(x=>x[1]);
+ if(L.length)h+='<details><summary>📝 مسودة القالب (تنتظر مراجعة كلود)</summary>'+L.map(x=>'<div class="ln"><i>'+x[0]+'</i><span dir="ltr">'+esc(x[1])+'</span></div>').join('')+'</details>';return h+'</div>'}
 function card(rq,rs){const st=rs?rs.status:'sent',cur=rs?ORDER.indexOf(rs.step):-1;
  let h='<div class="card"><h3>'+esc(rq.name||'ترند')+'</h3><div class="meta" dir="ltr">'+esc(rq.url)+'</div><div class="meta">'+new Date(rq.id).toLocaleString('ar')+'</div>';
  h+='<div class="steps">'+ORDER.map((k,i)=>'<span class="'+(st==='done'||i<cur?'d':i===cur&&st==='working'?'w':'')+'">'+(st==='done'||i<cur?'✅ ':i===cur&&st==='working'?'⏳ ':'')+STEP[k]+'</span>').join('')+'</div>';
@@ -85,8 +93,9 @@ function card(rq,rs){const st=rs?rs.status:'sent',cur=rs?ORDER.indexOf(rs.step):
  if(rs&&st==='failed')h+='<div class="red">🔴 '+esc(rs.reason||'فشل')+'</div>';
  if(rs&&rs.meta){const m=rs.meta;h+='<div class="meta">👤 @'+esc(m.author)+' · 🎵 '+esc((m.music||{}).title)+' — '+esc((m.music||{}).author)+' · 👁 '+fmtN(m.views)+' · ❤️ '+fmtN(m.likes)+'</div>';
   if(m.hashtags&&m.hashtags.length)h+='<div>'+m.hashtags.map(t=>'<span class="tag">#'+esc(t)+'</span>').join('')+'</div>'}
+  if(rs&&rs.sheet)h+=sheetCard(rs.sheet);
  if(rs&&rs.gate)h+='<div class="'+(rs.gate.with_capcut>=2?'ok':'red')+'" style="margin-top:6px">'+(rs.gate.with_capcut>=2?'✅':'🔴')+' شاشة CapCut في '+rs.gate.with_capcut+' من '+rs.gate.frames+' لقطات'+(rs.gate.words&&rs.gate.words.length?' <span class="meta" dir="ltr">('+esc(rs.gate.words.join(', '))+')</span>':'')+'</div>';
- if(rs&&rs.voice&&rs.voice.length)h+='<details'+(st==='done'?' open':'')+'><summary>🗣️ ما قاله في الشرح ('+rs.voice.length+')</summary>'+rs.voice.map(v=>'<div class="ln"><i>'+ts(v.t)+'</i><span>'+esc(v.text)+'</span></div>').join('')+'</details>';
+ if(rs&&rs.voice&&rs.voice.length)h+='<details'+(st==='done'&&!rs.sheet?' open':'')+'><summary>🗣️ ما قاله في الشرح ('+rs.voice.length+')</summary>'+rs.voice.map(v=>'<div class="ln"><i>'+ts(v.t)+'</i><span>'+esc(v.text)+'</span></div>').join('')+'</details>';
  if(rs&&rs.screen&&rs.screen.length)h+='<details><summary>📱 ما ظهر على شاشة CapCut ('+rs.screen.length+')</summary>'+rs.screen.map(v=>'<div class="ln"><i>'+ts(v.t)+'</i><span dir="ltr">'+esc(v.text)+'</span></div>').join('')+'</details>';
  if(rs&&rs.numbers&&rs.numbers.length)h+='<details><summary>🔢 الأرقام ('+rs.numbers.length+')</summary>'+rs.numbers.map(v=>'<span class="tag">'+ts(v.t)+' · '+esc(v.n)+'</span>').join('')+'</details>';
  return h+'</div>'}
