@@ -929,6 +929,29 @@ public class BeatReelPlugin extends Plugin {
     public void shotCancel(PluginCall call) { shotStop.set(true); call.resolve(); }
 
     /** Small JPEG pictures for the given times (seconds), taken from the last scan. */
+    /** v173: one full-size picture of a video at time t (Freeze on a layer) */
+    @PluginMethod
+    public void frameAt(PluginCall call) {
+        final String path = call.getString("path", "");
+        final double t = call.getDouble("t", 0d);
+        new Thread(() -> {
+            android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+            try {
+                if (path.startsWith("content:")) r.setDataSource(getContext(), Uri.parse(path));
+                else r.setDataSource(path.startsWith("file:") ? Uri.parse(path).getPath() : path);
+                Bitmap b = r.getFrameAtTime(Math.round(t * 1e6), android.media.MediaMetadataRetriever.OPTION_CLOSEST);
+                if (b == null) { call.reject("no frame"); return; }
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                b.compress(Bitmap.CompressFormat.JPEG, 96, bo);
+                JSObject o = new JSObject();
+                o.put("w", b.getWidth()); o.put("h", b.getHeight());
+                o.put("data", Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+                call.resolve(o);
+            } catch (Throwable e) { call.reject("frame " + e); }
+            finally { try { r.release(); } catch (Throwable e) { } }
+        }).start();
+    }
+
     @PluginMethod
     public void shotThumbs(PluginCall call) {
         JSArray out = new JSArray();
