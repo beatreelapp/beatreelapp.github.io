@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v186';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v187';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5802,7 +5802,7 @@ function lyApplyMk(a){if(!a)return;a.forEach(x=>{const v=OVL.find(o=>o._id===x.i
 async function edMuBuf(){const S=EDSONG;if(!S)return null;if(!S.buf){S.buf=await decodeAny(S.url,44100);const b=S.buf,c=b.getChannelData(0),n=4000,pk=new Float32Array(n),st=Math.max(1,Math.floor(c.length/n));let mx=1e-6;
   for(let i=0;i<n;i++){let m=0;for(let j=i*st,e=Math.min(c.length,j+st);j<e;j+=4){const v=Math.abs(c[j]);if(v>m)m=v}pk[i]=m;if(m>mx)mx=m}for(let i=0;i<n;i++)pk[i]/=mx;S.pk=pk}return S.buf}
 /* build the music track from the pieces (16-bit WAV), then the song player plays it */
-async function edMuCompose(keep){const S=EDSONG;if(!S)return;const id=++EDCMPQ;EDMUBUSY=true;let b;
+async function edMuCompose(keep){const S=EDSONG;if(!S)return;const id=++EDCMPQ;EDMUBUSY=true;let b;if(edMuOn())try{edTL()}catch(_){}/* v187: the bars show the change at once, the sound follows */
  try{b=await edMuBuf()}catch(e){EDMUBUSY=false;try{bug('mu_dec',String((e&&e.message)||e).slice(0,100))}catch(_){}return}if(id!==EDCMPQ||EDSONG!==S)return;
  const SR=b.sampleRate,len=edMuNeed(),N=Math.ceil(len*SR),L=new Float32Array(N),R_=new Float32Array(N),c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0,fd=Math.max(1,Math.round(.006*SR));
  for(const p of EDMU){const a=Math.max(0,Math.round(p.s*SR)),e=Math.min(c0.length,Math.round(p.e*SR)),t=Math.round(p.t*SR),v=p.v==null?1:p.v,n=e-a;
@@ -5832,13 +5832,37 @@ function edMuCutP(m){const p=edPos(),n=clLen();au.pause();edSnap();
  if(m===0){EDMU=EDMU.filter(q=>q.t+(q.e-q.s)>p+.05).map(q=>q.t<p?Object.assign({},q,{s:q.s+(p-q.t),t:p}):q)}
  else{const x=m===1?p:n;EDMU=EDMU.filter(q=>q.t<x-.05).map(q=>q.t+(q.e-q.s)>x?Object.assign({},q,{e:q.s+(x-q.t)}):q)}
  if(!EDMU.length){EDSONG=null;EDCMP=null;edMusicDel();return}edMuCompose();msg.textContent='Music cut ✓'}
+/* v187 the timeline follows a held piece (music, layer) like CapCut, measured on his recording (Dec 23 2026): near the screen edge the timeline runs by itself under
+   the still finger. At a tenth of the screen from the edge CapCut runs 1.4 screens a second; here the finger chooses: slow where the edge zone begins, faster
+   towards the side, and faster the longer it stays there (at most 12 s of timeline a second, or CapCut's speed when zoomed out).
+   T = the drag (T.x = finger), o = {t0, len, set(t), skM, skO}: start and length of the piece, how to move it, which piece not to snap to. */
+function dgPts(o){const P=[0];let a=0;clList().forEach(q=>{a+=cW(q);P.push(a)});if(edMuOn())EDMU.forEach((q,i)=>{if(i!==o.skM)P.push(q.t,q.t+q.e-q.s)});OVL.forEach((v,i)=>{if(i!==o.skO)P.push(v.o0,v.o1)});return P}
+function dgSet(el,T){const o=T.o,sc=$('edsc'),tk=$('edtk'),pps=edPPS(),W=EDW||360;let t=Math.max(0,Math.min(T.mx,o.t0+((T.x-T.x0)+(T.sl-T.sl0))/pps)),k=t<=0?'0':'';
+ if(Math.abs(T.v)<W*.25){let b=7/pps;T.pts.concat(T.sl/pps).forEach(c=>{[c,c-o.len].forEach(z=>{if(z<0||z>T.mx)return;const d=Math.abs(z-(T.raw=t));if(d<b){b=d;T.z=z;k='s'+c.toFixed(2)}})});if(k[0]==='s')t=T.z}
+ if(k&&k!==T.sn&&T.mv)hapt();T.sn=k;T.t=t;o.set(t);el.style.left=(W/2+t*pps)+'px';
+ if(tk){const nd=(t+o.len)*pps+W+60;if((parseFloat(tk.style.width)||0)<nd)tk.style.width=Math.round(nd)+'px'}
+ if(sc){sc.scrollLeft=T.sl;EDPROG=sc.scrollLeft}}
+function dgGo(el,T,x,o){const sc=$('edsc'),tl=$('edtl');T.o=o;T.x0=T.x=x;T.sl=T.sl0=sc?sc.scrollLeft:0;T.t=o.t0;T.v=0;T.h=0;T.mx=Math.max(edEnd(),o.t0);T.pts=dgPts(o);T.sn='';EDDRAG.free=true;let last=performance.now(),gt=0;
+ const f=now=>{if(T.end)return;if(!el.isConnected||!tl){T.end=1;EDDRAG=null;try{edTL()}catch(_){}return}
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;const r=tl.getBoundingClientRect(),W=r.width||360,z=W*.18,L=T.x-r.left,Q=r.right-T.x,pps=edPPS();
+  let d=L<z?Math.max(0,L)/z-1:Q<z?1-Math.max(0,Q)/z:0;
+  if(!d)T.arm=1;else if(!T.arm){if((T.x-T.x0)*d>0&&Math.abs(T.x-T.x0)>8)T.arm=1;else d=0}/* taken at the edge: it runs only after a move towards the edge */
+  if((d<0&&(T.t<=0||T.sl<=0))||(d>0&&T.t>=T.mx)){d=0;T.v=0}
+  T.h=d?T.h+dt:0;const v=d?Math.sign(d)*Math.min(Math.max(1.4*W,12*pps),W*(.15+2.85*Math.abs(d))*(1+Math.min(1.5,T.h*.9))):0;
+  T.v+=(v-T.v)*Math.min(1,dt/(v?.12:.05));if(!v&&Math.abs(T.v)<8)T.v=0;
+  if(T.v){T.mv=1;T.sl=Math.max(0,Math.min(T.mx*pps,T.sl+T.v*dt));dgSet(el,T);T.go=1;if(now-gt>120){gt=now;try{edGo(T.sl/pps)}catch(_){}}}
+  else if(T.go){T.go=0;try{edGo(T.sl/pps)}catch(_){}}
+  requestAnimationFrame(f)};requestAnimationFrame(f)}
+function dgMove(el,T,x){if(Math.abs(x-T.x0)>3)T.mv=1;T.x=x;dgSet(el,T)}
+/* the drop: gives the place of the red line */
+function dgEnd(T){T.end=1;return Math.max(0,T.sl/edPPS())}
 /* long press on a piece of music, then slide: the piece moves on the timeline */
 function edMuDragP(el,i){let T=null,tm=0;el.addEventListener('contextmenu',e=>e.preventDefault());
  el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('eh'))return;const id=e.pointerId,x0=e.clientX;clearTimeout(tm);T=null;el._x=x0;
-  tm=setTimeout(()=>{au.pause();const q=EDMU[i];if(!q)return;T={x0:el._x,t0:q.t,snap:edSnapS()};EDDRAG={kind:'mb'};el._drag=true;el.classList.add('grab');try{el.setPointerCapture(id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}msg.textContent='Slide left or right to move the music.'},380)});
- el.addEventListener('pointermove',e=>{if(!T){if(Math.abs(e.clientX-(el._x||0))>10)clearTimeout(tm);return}e.preventDefault();const q=EDMU[i];if(!q)return;q.t=Math.max(0,T.t0+(e.clientX-T.x0)/edPPS());edLay(0);msg.textContent='Music starts at '+edFmt(q.t)});
+  tm=setTimeout(()=>{au.pause();const q=EDMU[i];if(!q)return;T={t0:q.t,snap:edSnapS()};EDDRAG={kind:'mb'};dgGo(el,T,el._x,{t0:q.t,len:q.e-q.s,skM:i,set:t=>{q.t=t}});el._drag=true;el.classList.add('grab');try{el.setPointerCapture(id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}msg.textContent='Slide left or right to move the music. Stay at the edge to go further.'},380)});
+ el.addEventListener('pointermove',e=>{if(!T){if(Math.abs(e.clientX-(el._x||0))>10)clearTimeout(tm);return}e.preventDefault();const q=EDMU[i];if(!q)return;dgMove(el,T,e.clientX);msg.textContent='Music starts at '+edFmt(q.t)});
  el.addEventListener('touchmove',e=>{if(T&&e.cancelable)e.preventDefault()},{passive:false});
- const up=()=>{clearTimeout(tm);if(!T)return;const t=T;T=null;EDDRAG=null;el.classList.remove('grab');const q=EDMU[i];if(q&&Math.abs(q.t-t.t0)>.01){EDREDO=[];EDUNDO.push(t.snap);if(EDUNDO.length>40)EDUNDO.shift();try{hit('ed_mmove')}catch(_){}edMuCompose()}setTimeout(()=>{el._drag=false},80);edTL()};
+ const up=()=>{clearTimeout(tm);if(!T)return;const t=T,o=dgEnd(T);T=null;EDDRAG=null;el.classList.remove('grab');const q=EDMU[i];try{edGo(o)}catch(_){}if(q&&Math.abs(q.t-t.t0)>.01){EDREDO=[];EDUNDO.push(t.snap);if(EDUNDO.length>40)EDUNDO.shift();try{hit('ed_mmove')}catch(_){}edMuCompose(o)}setTimeout(()=>{el._drag=false},80);edTL()};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function edMuWave(cn,q,wpx){const dp=Math.min(2,window.devicePixelRatio||1),W_=Math.min(8000,Math.max(2,Math.round(wpx*dp))),H_=Math.round(22*dp);if(cn.width!==W_)cn.width=W_;if(cn.height!==H_)cn.height=H_;
  const x=cn.getContext('2d');x.fillStyle='#173149';x.fillRect(0,0,W_,H_);const S=EDSONG;if(!S||!S.pk)return;x.fillStyle='#5ab4f0';const bw=3*dp,nb=Math.floor(W_/bw),n=S.pk.length,g=q.v==null?1:Math.min(1,q.v);
@@ -6142,14 +6166,13 @@ function lyPromote(){const cand=OVL.filter(v=>lyS(v).t==='v'&&lyS(v).file&&lyS(v
    the last one; dropped on the main track = it goes into the main track at that time. Collapsed strip: time only. */
 function lyDrag(el,i){let T=null,tm=0;el.addEventListener('contextmenu',e=>e.preventDefault());
  el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('eh'))return;const id=e.pointerId;clearTimeout(tm);T=null;el._x=e.clientX;el._y=e.clientY;
-  tm=setTimeout(()=>{const v=OVL[i];if(!v)return;au.pause();T={x0:el._x,y0:el._y,o0:v.o0,o1:v.o1,tr0:v.tr,row:v.tr,top0:parseFloat(el.style.top)||57};EDDRAG={kind:'ob'};el._drag=true;el.classList.add('grab');
+  tm=setTimeout(()=>{const v=OVL[i];if(!v)return;au.pause();T={y0:el._y,o0:v.o0,o1:v.o1,tr0:v.tr,row:v.tr,top0:parseFloat(el.style.top)||57};EDDRAG={kind:'ob'};{const len=v.o1-v.o0;dgGo(el,T,el._x,{t0:v.o0,len:len,skO:i,set:t=>{v.o0=t;v.o1=t+len}})}el._drag=true;el.classList.add('grab');
    try{el.setPointerCapture(id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}msg.textContent=EDLY?'Drag it: left/right to move in time, up/down to another row.':'Now slide left or right to move it in time.'},380)});
- el.addEventListener('pointermove',e=>{if(!T){if(Math.abs(e.clientX-(el._x||0))>10||Math.abs(e.clientY-(el._y||0))>10)clearTimeout(tm);return}e.preventDefault();const v=OVL[i];if(!v)return;const len=T.o1-T.o0;
-  let a=Math.max(0,T.o0+(e.clientX-T.x0)/edPPS());v.o0=a;v.o1=a+len;el.style.left=(EDW/2+a*edPPS())+'px';
+ el.addEventListener('pointermove',e=>{if(!T){if(Math.abs(e.clientX-(el._x||0))>10||Math.abs(e.clientY-(el._y||0))>10)clearTimeout(tm);return}e.preventDefault();const v=OVL[i];if(!v)return;dgMove(el,T,e.clientX);
   if(EDLY){const dy=e.clientY-T.y0;let r=Math.round(T.tr0+dy/42);r=Math.max(-1,Math.min(lyRows(),r));T.row=r;el.style.top=(r<0?5:57+r*42)+'px';el.classList.toggle('tomain',r<0)}
   msg.textContent=(T.row<0?'Drop on the main track: ':(lyS(v).t==='v'?'Video':'Photo')+': ')+edFmt(v.o0)+' → '+edFmt(v.o1)});
  el.addEventListener('touchmove',e=>{if(T&&e.cancelable)e.preventDefault()},{passive:false});
- const up=()=>{clearTimeout(tm);if(!T)return;const t_=T;T=null;EDDRAG=null;el.classList.remove('grab','tomain');setTimeout(()=>{el._drag=false},80);const v=OVL[i];if(!v){edTL();return}
+ const up=()=>{clearTimeout(tm);if(!T)return;const t_=T,o=dgEnd(T);T=null;EDDRAG=null;el.classList.remove('grab','tomain');try{edGo(o)}catch(_){}setTimeout(()=>{el._drag=false},80);const v=OVL[i];if(!v){edTL();return}
   if(EDLY&&t_.row<0){EDOSEL=i;lyToMain(v.o0);return}
   if(EDLY&&t_.row!==t_.tr0){const tg=Math.min(t_.row,lyRows());v.tr=tg;if(!lyRowFree(tg,v.o0,v.o1,v)){if(t_.row>t_.tr0){OVL.forEach(x=>{if(x!==v&&x.tr>tg)x.tr++});v.tr=tg+1}else{OVL.forEach(x=>{if(x!==v&&x.tr>=tg)x.tr++});v.tr=tg}}}
   else if(!lyRowFree(v.tr,v.o0,v.o1,v))lyPlace(v);
@@ -6182,7 +6205,7 @@ function edStrip(cn,q,pps){const wpx=Math.max(4,cW(q)*pps),dp=Math.min(2,window.
 function edWave(cn,wpx){const dp=Math.min(2,window.devicePixelRatio||1),W_=Math.min(8000,Math.max(2,Math.round(wpx*dp))),H_=Math.round(22*dp);if(cn.width!==W_)cn.width=W_;if(cn.height!==H_)cn.height=H_;
  const x=cn.getContext('2d');x.fillStyle='#173149';x.fillRect(0,0,W_,H_);if(!PK||!DUR)return;x.fillStyle='#5ab4f0';const bw=3*dp,nb=Math.floor(W_/bw);
  for(let i=0;i<nb;i++){const t=CS+(i+.5)/nb*(CE-CS),j=Math.max(0,Math.min(PKN-1,Math.floor(t/DUR*PKN))),h=Math.max(1.5*dp,PK[j]*(H_-4*dp));x.fillRect(i*bw,(H_-h)/2,bw-1*dp,h)}}
-function edTL(){const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML='';if(ph)tl.appendChild(ph);const bv=$('bgv'),d=clDur();edHook();
+function edTL(){if(EDDRAG&&EDDRAG.free)return;/* v187: something is held under the finger, a rebuild would take it away; the drop rebuilds */const tl=$('edtl');if(!tl)return;const ph=$('edph');tl.innerHTML='';if(ph)tl.appendChild(ph);const bv=$('bgv'),d=clDur();edHook();
  if(!bv.src||!d){if(ph)ph.style.display='none';tl.style.height='';const a=document.createElement('label');a.className='add';a.setAttribute('for','vf');a.textContent=bv.src?'Loading…':'＋ Add your video';a.addEventListener('click',()=>{try{$('vf').value=''}catch(_){}});tl.appendChild(a);edBar();edTH();EDSIG=edSig();return}
  if(ph)ph.style.display='';const L=clList(),sc=document.createElement('div');sc.id='edsc';const tk=document.createElement('div');tk.id='edtk';sc.appendChild(tk);tl.insertBefore(sc,ph);
  const RY=edRowY();if(EDLY&&!OVL.length&&!EDLYK)EDLY=false;tl.classList.toggle('lym',!!EDLY);tl.style.height=(EDLY?57+Math.max(1,lyRows())*42+4:RY.h)+'px';
@@ -6365,7 +6388,7 @@ function edPick(k){SHSEL=k;const q=SH[k],bv=$('bgv');au.pause();if(q){const mt=q
 function edLoop(){requestAnimationFrame(edLoop);if(!EDON)return;if(SJ==10&&au.src&&!curVid&&!EDMUBUSY&&au.readyState>=1&&!(EDCMP&&au.src===EDCMP.url)&&!(EDCLK&&au.src===EDCLK.url)&&$('bgv').src)edMuFromSong();const bv=$('bgv'),d=bv.duration,t=edT(),cs=CS||0;
  const f=x=>{x=Math.max(0,x);return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')};{const e_=Math.max(0,t-cs),tx_=Math.floor(e_/60)+':'+(e_%60).toFixed(1).padStart(4,'0'),tt_='/ '+f(edEnd());if($('edtm').textContent!==tx_)$('edtm').textContent=tx_;if($('edtt2').textContent!==tt_)$('edtt2').textContent=tt_}
  {const pb=$('edpl'),ps=au.paused&&!EDBUF?'p':'z';if(pb.dataset.s!==ps){pb.dataset.s=ps;pb.setAttribute('aria-label',ps==='p'?'Play':'Pause');pb.innerHTML=edIco(ps==='p'?'player-play':'player-pause')}}edToast();try{edRtLbl()}catch(_){}{const u=$('edun'),r_=$('edre');if(u){u.classList.toggle('off',!EDUNDO.length);r_.classList.toggle('off',!EDREDO.length)}}
- const sc=$('edsc');if(sc&&!EDTRIM&&!EDPINCH&&bv.src&&d>0){const x=Math.round(edPos()*edPPS());if(Math.abs(sc.scrollLeft-x)>1.5){EDPROG=x;sc.scrollLeft=x;EDPROG=sc.scrollLeft}}
+ const sc=$('edsc');if(sc&&!EDTRIM&&!EDPINCH&&!(EDDRAG&&EDDRAG.free)&&bv.src&&d>0){const x=Math.round(edPos()*edPPS());if(Math.abs(sc.scrollLeft-x)>1.5){EDPROG=x;sc.scrollLeft=x;EDPROG=sc.scrollLeft}}
  try{edRuler()}catch(_){}
  if(SH.length>1&&bv.src&&d>0&&!EDTRIM&&!EDSN){const vt=edVT(t);for(let k=0;k<SH.length;k++)if(vt>=SH[k].s&&vt<SH[k].e){if(k!==SHSEL){SHSEL=k;edUI()}break}}}
 /* ===== Edit: transitions between shots. None by default; chosen per cut with the + buttons on the timeline.
