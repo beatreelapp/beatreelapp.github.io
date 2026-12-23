@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v188';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v189';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2441,7 +2441,7 @@ if(NAT&&BRN){
 /* Android app: the page's file buttons open BeatReel's own gallery (videos, photos, songs inside the app, like CapCut).
    The click on the hidden file input is stopped and the native gallery opens; the chosen files come back as event 'picked'. */
 if(NAT&&BRN){
- const GAL={f:['music',0],mf:['music',0],cvi:['image',0],vf:['video',0],edaf:['media',1],edof:['media',0]};
+ const GAL={f:['music',0],mf:['music',0],cvi:['image',0],vf:['video',0],edaf:['media',1],edof:['media',0],tpf:['media',1]};
  document.addEventListener('click',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||!GAL[t.id])return;
   e.preventDefault();e.stopPropagation();const g=GAL[t.id];try{BRN.gallery({kind:g[0],multi:!!g[1]&&!t._rep,target:t.id})}catch(err){bug('gallery',String(err))}},true);
  try{BRN.addListener('pickprep',d=>{try{msg.textContent=d.n>1?'Opening '+d.n+' files…':'Opening the file…'}catch(_){}})}catch(_){}
@@ -4140,7 +4140,7 @@ async function ctFrames(T,a,b,on){const id='c'+Date.now().toString(36)+Math.floo
   if(L.length<2)for(let t=a;t<b;t+=1/15){await seekTo(v,t);put(t)}const B_=await Promise.all(L),ic=new Map();return{n:B_.length,t:tm,w:w,h:h,get(i){let p=ic.get(i);if(p)return p;p=createImageBitmap(B_[i]);ic.set(i,p);if(ic.size>10)ic.delete(ic.keys().next().value);return p},end(){}}}
  finally{const u=v.src;try{v.pause();v.removeAttribute('src');v.load()}catch(_){}v.remove();try{URL.revokeObjectURL(u)}catch(_){}}}
 /* the screen */
-function ctOpen(){if(CTO)return;au.pause();let T=null;if(EDOSEL>=0&&OVL[EDOSEL])T={ly:OVL[EDOSEL],S:lyS(OVL[EDOSEL]),ct:OVL[EDOSEL].ct};else{const q=clList()[CLSEL];if(q)T={k:CLSEL,q:q,S:SRCS[q.src||0],ct:q.ct}}
+function ctOpen(X){if(CTO)return;au.pause();let T=null;const Y=X&&X.tp?X:null;/* v189: from the template screen: one picture, not on the timeline yet */if(Y)T={ly:{ct:Y.ct},S:{t:'i',el:Y.im},ct:Y.ct,tp:Y};else if(EDOSEL>=0&&OVL[EDOSEL])T={ly:OVL[EDOSEL],S:lyS(OVL[EDOSEL]),ct:OVL[EDOSEL].ct};else{const q=clList()[CLSEL];if(q)T={k:CLSEL,q:q,S:SRCS[q.src||0],ct:q.ct}}
  if(!T){msg.textContent='Tap a clip first.';return}
  const vid=T.ly?T.S.t==='v':!(T.q.src||0)||!!(T.S&&T.S.t==='v');let A_=0,B_=0,vw=0,vh=0;
  if(vid){if(T.ly){const Q=lyQ(T.ly);A_=Q.a;B_=Q.b;T.file=T.S.file;T.np=T.S.np;vw=T.S.px?T.S.px.w:(T.ly.vd&&T.ly.vd.videoWidth)||Math.round(1000*(T.S.ar||.5625));vh=T.S.px?T.S.px.h:(T.ly.vd&&T.ly.vd.videoHeight)||1000}
@@ -4149,7 +4149,7 @@ function ctOpen(){if(CTO)return;au.pause();let T=null;if(EDOSEL>=0&&OVL[EDOSEL])
  else if(!T.S||!T.S.el){msg.textContent='This is not possible here.';return}
  const src=vid?null:T.S.el,sw=vid?vw:src.naturalWidth||src.width,sh=vid?vh:src.naturalHeight||src.height,D=document.createElement('div');D.id='cto';
  const B=(id,ic,tx,cl)=>'<button type="button" id="'+id+'" class="'+(cl||'')+'">'+ic+(tx?'<span>'+tx+'</span>':'')+'</button>',I=n=>edIco(n);
- D.innerHTML='<div class="cth">'+B('ctx',I('x'),'')+'<b>Remove background</b>'+(T.ly?'':B('ctly',I('stack-2'),'New layer'))+B('ctok',I('check'),T.ly?'Done':'Cut here','ok')+'</div><div id="ctst"><canvas id="ctcv"></canvas><canvas id="ctlp" width="236" height="236"></canvas><div id="ctms"></div></div>'
+ D.innerHTML='<div class="cth">'+B('ctx',I('x'),'')+'<b>'+(T.tp?'Paint the character':'Remove background')+'</b>'+(T.tp?B('ctsk','','Skip'):T.ly?'':B('ctly',I('stack-2'),'New layer'))+B('ctok',I('check'),T.tp?'Cut here':T.ly?'Done':'Cut here','ok')+'</div><div id="ctst"><canvas id="ctcv"></canvas><canvas id="ctlp" width="236" height="236"></canvas><div id="ctms"></div></div>'
   +(vid?'<div class="ctr ctp">'+B('ctpl',I('player-play'),'')+'<span id="ctinf"></span><span id="ctfn"></span></div><div id="cttw"><canvas id="cttc"></canvas><i></i></div>':'')+'<div class="ctr">'+B('ctun',$('edun')?$('edun').innerHTML:'↶','')+B('ctre',$('edre')?$('edre').innerHTML:'↷','')+'<i></i>'+B('ctrs','','Reset')+B('ctft','','Fit')+B('ctey','','Result')+'</div><div class="ctr"><span>Size</span><input type="range" id="ctsz" min="5" max="60" value="20"><span id="ctszv">20</span></div>'
   +'<div class="ctt" id="cttl"><button type="button" data-t="sb" class="on">'+I('cut')+'<span>Smart brush</span></button><button type="button" data-t="b"><svg class="eic" viewBox="0 0 24 24"><path d="M4 20c4 0 5-2 5-4a3 3 0 0 0-5-2M9 15L19 4l1.5 1.5L11 17"/></svg><span>Brush</span></button><button type="button" data-t="se"><svg class="eic" viewBox="0 0 24 24"><path d="M8 20h11M5 15l9-9 5 5-9 9H8l-3-3zM4 4v4M2 6h4"/></svg><span>Smart eraser</span></button><button type="button" data-t="e"><svg class="eic" viewBox="0 0 24 24"><path d="M8 20h11M5 15l9-9 5 5-9 9H8l-3-3zM10 10l5 5"/></svg><span>Eraser</span></button></div>';
  document.body.appendChild(D);CTO={D:D,close:close};
@@ -4195,7 +4195,7 @@ function ctOpen(){if(CTO)return;au.pause();let T=null;if(EDOSEL>=0&&OVL[EDOSEL])
  $('ctsz').oninput=e=>{R=+e.target.value;$('ctszv').textContent=R;ring={x:cv.w/2,y:cv.h/2};draw();clearTimeout(e.target._t);e.target._t=setTimeout(()=>{if(!S){ring=null;draw()}},700)};
  $('cttl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tool=b.dataset.t;D.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));say({sb:'Pass roughly over the thing: it finds the edges.',b:'Paints only what you touch.',se:'Pass over what you do not want: it is removed up to its edges.',e:'Erases only what you touch.'}[tool])};
  $('ctx').onclick=()=>{if(dirty&&!confirm('Leave without saving your work?'))return;close()};
- $('ctok').onclick=()=>done(false);if($('ctly'))$('ctly').onclick=()=>done(true);
+ $('ctok').onclick=()=>done(false);if($('ctsk'))$('ctsk').onclick=()=>{close();T.tp.skip()};if($('ctly'))$('ctly').onclick=()=>done(true);
  function done(asLayer){if(busy)return;if(vid&&run){say('Wait a moment: it is still following the video.');return}const none=vid?!MS.some(Boolean):ctEmpty(M);
   if(vid&&!none){const mid=MS.findIndex((m,i)=>m&&i>=cur),ti=mid>=0?mid:MS.findIndex(Boolean);CUTS.push({v:1,t:FP.t.slice(),m:MS.slice(),W:W,H:H,key:{...KEY},th:TH[ti]||null});const n=CUTS.length-1;
    if(T.ly){edSnap();T.ly.ct=n;close();lyChanged();msg.textContent='Background removed ✓ (Undo brings it back)'}
@@ -4204,6 +4204,7 @@ function ctOpen(){if(CTO)return;au.pause();let T=null;if(EDOSEL>=0&&OVL[EDOSEL])
     const v={src:k,a:q.a,o0:o0,o1:o0+cW(q),tr:0,sp:q.sp||1,x:OF.x+OF.w/2,y:OF.y+OF.h/2,w:cover,r:0,op:1,fl:q.fl,vol:0,ct:n};if(q.cv){v.cv=q.cv;v.cw=q.cw}if(q.motion&&q.motion.length)v.motion=q.motion.map(m=>({t:m.t,e:m.e,v:m.v.map((z,i)=>i?z:z*f)}));
     close();OVL.push(v);lyPlace(v);CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLY=true;EDSUB='';lyNorm();EDOSEL=OVL.indexOf(v);lyChanged();edGo(Math.max(o0+.02,Math.min(edPos(),v.o1-.03)));lyLoad(k,v,()=>{S_.ar=sw/sh;lyChanged()},{a:Math.max(0,q.a-.5),b:q.b+.5});msg.textContent='The cutout is a layer on top ✓ Pinch it bigger, or give it keyframes. The video under it stays.'}
    try{hit(asLayer?'ed_cutv_layer':'ed_cutv')}catch(_){}return}
+  if(T.tp){if(none){say('Paint the character first, or tap Skip.');return}const n_=ctMake(src,copy(M));close();T.tp.done(n_);try{hit('ed_cut_tp')}catch(_){}return}
   if(none){if(asLayer||!T.ct){say('Paint what must stay first.');return}edSnap();if(T.ly){delete T.ly.ct;close();lyChanged()}else{const L=edCopyL();if(L[T.k])delete L[T.k].ct;close();edSet(L)}msg.textContent='The whole picture is back ✓';return}
   if(T.ly){edSnap();T.ly.ct=ctMake(src,copy(M));close();lyChanged();msg.textContent='Background removed ✓ (Undo brings it back)'}
   else if(!asLayer){const L=edCopyL(),q=L[T.k];if(!q){close();return}edSnap();q.ct=ctMake(src,copy(M));close();CLSEL=T.k;edSet(L);msg.textContent='Background removed ✓ (Undo brings it back)'}
@@ -5444,6 +5445,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  const vis=(G,v)=>Math.max(G.l+44*A.S,Math.min(G.r-44*A.S,v));
  const musicRow=()=>{const m=document.querySelector('#edtl .emu');if(!m)return null;const e=ex_(),r=m.getBoundingClientRect(),G=agGeo();return{x0:Math.max(G.l,r.left-e.left),x1:Math.min(G.r,r.right-e.left),y0:r.top-e.top,y1:r.bottom-e.top}};
  const onMusic=async()=>{const m=musicRow();if(!m)return null;const G=agGeo(),my=(m.y0+m.y1)/2;await agGo(Math.max(m.x0+30*A.S,Math.min(m.x1-30*A.S,G.px)),my-4*A.S,0,true);return{m:m,G:G,my:my}};
+ if(s.t==='tpl')return tpShow(s,R,{onMusic:onMusic,musicRow:musicRow});/* v189 template */
  if(s.t==='recipe'){/* an edit from its card (RC), step by step on screen */
   const r=RC[s.n]||RC.velocity;
   A.label='Listening to the song';A.dots=true;A.eye='t';const gl_=Promise.race([gltLoad().catch(()=>{}),new Promise(z=>setTimeout(z,6000))]);/* the transitions' catalog, needed by the card */const P=await rcVelPlan(r);await gl_;A.dots=false;A.eye='n';
@@ -5656,7 +5658,7 @@ function agOpen(){agInit();const p=$('agp');if(!p||AG.busy)return;if(!$('agm').c
 function agClose(){if(AG.adding)AG.addCancel=true;const p=$('agp');if(p)p.classList.add('hide');try{$('agin').blur()}catch(_){}}
 function agLeft(){const l=$('agl');if(!l)return;l.textContent=AG.left!=null&&AG.kind!=='owner'?AG.left+' messages left today':'Tell me what to change'}
 /* a recipe: done on the phone, no server */
-function agRecipe(k){if(AG.busy||AG.wait||!RC[k])return;AG.user=true;agMsg('u',RC[k].n+' edit');AG.hist.push({r:'u',t:RC[k].n+' edit'});if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}return rcRun(k)}
+function agRecipe(k){if(AG.busy||AG.wait||!RC[k])return;if(!clList().length&&TPS[k]){agClose();tpHome(k);return}AG.user=true;agMsg('u',RC[k].n+' edit');AG.hist.push({r:'u',t:RC[k].n+' edit'});if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}return rcRun(k)}
 async function rcRun(k){const N=RC[k].n+' edit';try{hit('ag_recipe')}catch(_){}agClose();
  const r=await agRun(()=>({steps:[{t:'recipe',n:k,b:0,i:0,l:N}],skip:[]})),n=r&&r.note||[];
  if(n.indexOf('song')>=0||n.indexOf('beats')>=0){agMsg('a','This edit is made on the beat of a song. Add music first (＋ Add music), then ask again.');agOpen()}
@@ -5664,7 +5666,7 @@ async function rcRun(k){const N=RC[k].n+' edit';try{hit('ag_recipe')}catch(_){}a
  else{const f=n.find(x=>/^few:/.test(x));msg.textContent=N+' ✓ '+(f?'This video has few shots: '+f.slice(4)+' came back a 2nd time. Add '+f.slice(4)+' more for a better edit.':'Undo brings it all back.')}}
 /* the chat closes as soon as the message is sent; it opens again only when there is something to read (a question, a problem) */
 async function agSend(txt){AG.user=true;const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
- box.value='';box.style.height='';agMsg('u',txt);if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
+ box.value='';box.style.height='';agMsg('u',txt);{const z=rcFind(txt);if(!clList().length&&z&&TPS[z]){agClose();tpHome(z);return}}if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
  AG.hist.push({r:'u',t:txt.slice(0,300)});
  const rk=rcFind(txt);if(rk){AG.hist.push({r:'a',t:RC[rk].n+' edit'});return rcRun(rk)}
  if(rcAsk(txt)){try{hit('ag_menu')}catch(_){}rcMenu();return}
@@ -5705,6 +5707,7 @@ function brBack(){try{
  if(PMR){PMR('close');return 1}
  const xq=$('xqo');if(xq&&!xq.hidden){xqClose();return 1}
  if(CTO){$('ctx').click();return 1}
+ if(TP){tpBack();return 1}
  if(!EDON)return 0;
  if(AG&&AG.busy)return 1;
  const p=$('agp');if(p&&!p.classList.contains('hide')&&p.offsetParent){agClose();return 1}
@@ -5797,8 +5800,9 @@ function edMuNeed(){return Math.max(.5,edTotal(),edMuEnd())}
 function edMuSnap(){return EDSONG?EDMU.map(p=>Object.assign({},p)):null}
 function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV,ly:lySnapMk(),efx:EFX})}
 /* v159: layers' masks and keyframes in Undo (found again by a fixed id) */
-var LYID=0;function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);return{id:v._id,src:v.src,a:v.a||0,ct:v.ct,mk:v.mk||null,mo:v.motion||null,bl:v.bl||null,op:v.op==null?1:v.op}})}
-function lyApplyMk(a){if(!a)return;a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;if(x.src!=null&&x.src!==v.src){lyFree(v);v.src=x.src;v.a=x.a}v.mk=x.mk;v.ct=x.ct;if('bl' in x){v.bl=x.bl;v.op=x.op}if(x.mo)v.motion=x.mo;else delete v.motion})}
+/* v189: layers put by a template (v.tpl) come and go with Undo / Redo; LYREG keeps them */
+var LYID=0,LYREG={};function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);if(v.tpl)LYREG[v._id]=v;return{id:v._id,tp:v.tpl||0,src:v.src,a:v.a||0,ct:v.ct,mk:v.mk||null,mo:v.motion||null,bl:v.bl||null,op:v.op==null?1:v.op}})}
+function lyApplyMk(a){if(!a)return;{const ids=new Set(a.map(x=>x.id)),n=OVL.length;OVL=OVL.filter(v=>!v.tpl||ids.has(v._id));let ch=OVL.length!==n;a.forEach(x=>{if(x.tp&&LYREG[x.id]&&!OVL.some(v=>v._id===x.id)){OVL.push(LYREG[x.id]);ch=true}});if(ch)lyNorm()}a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;if(x.src!=null&&x.src!==v.src){lyFree(v);v.src=x.src;v.a=x.a}v.mk=x.mk;v.ct=x.ct;if('bl' in x){v.bl=x.bl;v.op=x.op}if(x.mo)v.motion=x.mo;else delete v.motion})}
 async function edMuBuf(){const S=EDSONG;if(!S)return null;if(!S.buf){S.buf=await decodeAny(S.url,44100);const b=S.buf,c=b.getChannelData(0),n=4000,pk=new Float32Array(n),st=Math.max(1,Math.floor(c.length/n));let mx=1e-6;
   for(let i=0;i<n;i++){let m=0;for(let j=i*st,e=Math.min(c.length,j+st);j<e;j+=4){const v=Math.abs(c[j]);if(v>m)m=v}pk[i]=m;if(m>mx)mx=m}for(let i=0;i<n;i++)pk[i]/=mx;S.pk=pk}return S.buf}
 /* build the music track from the pieces (16-bit WAV), then the song player plays it */
@@ -6335,8 +6339,9 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   bt('eddel','trash','Delete',()=>{if(clList().length<2)edRemoveVideo();else edDel()},{red:1})}
  else if(has){bt('edspl','scissors','Split',edSplit);bt('edtf','maximize','Transform',()=>edShow('tf'),{tf:1});bt('edauto','separator-vertical',ASBUSY?'Finding…':'Auto split',edAutoSplit,{dis:ASBUSY});bt('edfz','snowflake','Freeze',edFreeze);bt('edadd','plus','Add',()=>edPickMedia(false));
   bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edlk','color-filter','Look',()=>{LKSC=-1;edShow('lk')});bt('edfx','star','Effects',()=>{EDFSEL=-1;edShow('fx')});
-  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLYK=1;edTL();setTimeout(()=>{EDLYK=0},400);if(!OVL.length)edPickOvl(false)});bt('edgen','grid-dots','Dots & colours',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDSUB='gen';EDLYK=1;edTL();edBar();setTimeout(()=>{EDLYK=0},400)},{two:1});bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1})}
- else{bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
+  bt('edstk','mood-smile','Stickers',()=>edSoon('Stickers'),{soon:1});bt('edcc','badge-cc','Captions',()=>edSoon('Captions'),{soon:1});bt('edim','stack-2','Overlay',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDLYK=1;edTL();setTimeout(()=>{EDLYK=0},400);if(!OVL.length)edPickOvl(false)});bt('edgen','grid-dots','Dots & colours',()=>{EDLY=true;EDOSEL=-1;CLSEL=-1;EDMSEL=false;EDFSEL=-1;EDSUB='gen';EDLYK=1;edTL();edBar();setTimeout(()=>{EDLYK=0},400)},{two:1});bt('edbgd','background','Background',()=>edSoon('Background'),{soon:1});bt('edfm','aspect-ratio','Format',()=>edShow('fr'));bt('edtp','tpgrid','Templates',()=>tpAsk('ural'));if(NAT&&BRN&&BRN.pvOpen)bt('edpv','player-play','Phone preview',()=>edPvOpen(),{test:1})}
+ else{bt('edtp','tpgrid','Templates',()=>tpAsk('ural'));bt('edau','music','Audio',()=>edShow('mu'));bt('edtx','typography','Text',()=>edShow('tx'));bt('edfm','aspect-ratio','Format',()=>edShow('fr'))}
+ try{let z=$('edtpn');if(!z&&$('eds')){z=document.createElement('button');z.type='button';z.id='edtpn';z.innerHTML=edIco('tpgrid')+'<span>Templates</span>';z.onclick=()=>tpAsk('ural');$('eds').appendChild(z)}}catch(_){}
  try{$('edx').classList.toggle('nov',!$('bgv').src&&!(curFile&&!curVid))}catch(_){}
  r.innerHTML='';const mk=(id,ic,tx,fn,o)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='eti'+(o.tf?' etf':'')+(o.red?' red':'')+(o.on?' on':'')+(o.bk?' ebk':'');b.innerHTML=edIco(ic)+'<span></span>'+(o.soon?'<i class="esn">Soon</i>':'')+(o.test?'<i class="esn">Test</i>':'');b.querySelector('span').textContent=tx;if(o.two)b.classList.add('two');if(o.soon)b.classList.add('soon');b.disabled=!!o.dis;b.onclick=fn;r.appendChild(b)};
  if(sel)mk('edbk','chevron-left','Back',()=>{const had=CLSEL>=0||EDOSEL>=0||EDMSEL||EDFSEL>=0;CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';if(!(EDLY&&had))EDLY=false;edTL();edBar()},{bk:1});
@@ -6383,7 +6388,11 @@ async function lyMix(Lc,Rc,nS,SR){const bufs=new Map();
 function edLeave(){try{edMuLeave()}catch(_){}edXPause(-1);try{lyPauseAll()}catch(_){}const bv=$('bgv');bv.muted=true;if(bv.playbackRate!==1)bv.playbackRate=1;if(EDAUM){au.muted=false;EDAUM=false}
  if(EDCLK&&au.src===EDCLK.url&&vidFile){const f=vidFile;EDCLK=null;loadAudio(f,"Using your video's sound.");curVid=true}}
 /* get the next clip's video ready just before it starts (seek while it is paused) */
-function edPrime(A,q){const L=clList();if(L.length<2||!q)return;const nq=L[(A.k+1)%L.length],ns=nq.src||0;if(ns===A.src)return;const rem=A.o+cW(q)-edOut();if(rem>.7||rem<0)return;
+/* v189: many short clips of different videos (templates, a clip per beat): a video that has played goes back to its start at once, one at a time,
+   so it is ready when the edit plays again (a slow phone needs more time than one beat to jump) */
+function edRew(L,k){if(L.length<3||cW(L[k])>1.5||performance.now()-(edRew.t||0)<120)return;const no=[L[k].src||0,L[(k+1)%L.length].src||0];for(let j=2;j<L.length;j++){const q=L[(k+j)%L.length],n=q.src||0;if(no.indexOf(n)>=0)continue;no.push(n);const S=n?SRCS[n]:null;if(!S||S.t!=='v'||S.ly||!S.el.paused||S.el.seeking)continue;
+ if(Math.abs(S.el.currentTime-q.a)>.05){edRew.t=performance.now();try{S.el.currentTime=q.a}catch(_){}return}}}
+function edPrime(A,q){const L=clList();if(L.length<2||!q)return;edRew(L,A.k);const nq=L[(A.k+1)%L.length],ns=nq.src||0;if(ns===A.src)return;const rem=A.o+cW(q)-edOut();if(rem>.7||rem<0)return;
  const el=ns?(SRCS[ns]&&SRCS[ns].t==='v'?SRCS[ns].el:null):$('bgv');if(!el||!el.paused||el.seeking)return;if(Math.abs(el.currentTime-nq.a)>.05)try{el.currentTime=nq.a}catch(_){}}
 /* hooks that need the editor to exist */
 function edHook(){const pl=$('edpl');if(pl&&!pl._ed){pl._ed=1;pl.addEventListener('click',()=>{try{edMute($('bgv'))}catch(_){}},true)}
@@ -6854,5 +6863,186 @@ function kArrows(){
  addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.br==='open-app'){const b=h.querySelector('.pill');if(b)b.click()}});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(sync,0));else setTimeout(sync,0);
 }catch(_){}})();
+</script>
+<style>
+/* v189 templates: the slots screen (approved preview, Dec 23 2026) */
+#tpx{position:fixed;inset:0;z-index:90;background:#111315;color:#eef1f4;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 12px calc(10px + env(safe-area-inset-bottom,0px));font:400 14px system-ui,sans-serif;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+#tpx button{width:auto;margin:0;padding:0 12px;min-height:44px;background:#1c1f24;border:1px solid #30343b;border-radius:12px;color:#eef1f4;font:500 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
+#tpx .eic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#tpx .tph{display:flex;align-items:center;gap:8px;height:52px;flex:none}
+#tpx .tph b{font:600 17px system-ui,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tpx #tpbk{background:none;border:0;padding:0;width:40px}
+#tpx #tpcn{color:#9aa3ad;font-size:13px}
+#tpx .tpv{flex:1;min-height:120px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#tpx .tpv canvas{border-radius:12px;background:#1c1f24;aspect-ratio:auto;outline:0;display:block}
+#tpx #tpm{flex:none;min-height:20px;padding:7px 4px;text-align:center;color:#c3cad2;font-size:13px;line-height:1.35}
+#tpx .tpr{display:flex;gap:6px;flex:none}
+#tpx #tpsg{flex:1;min-width:0;justify-content:flex-start}#tpx #tpsg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tpx .tpr button{padding:0 10px;min-width:44px}
+#tpx #tppt{flex:1;min-width:0;accent-color:#5ab4f0;margin:0 4px}
+#tpx #tpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:8px 0;flex:none}
+#tpx #tpg button{position:relative;height:clamp(66px,12.4vh,104px);min-height:0;padding:0;overflow:hidden;border-style:dashed;display:block}
+#tpx #tpg button.f{border-style:solid}#tpx #tpg button.on{border-color:#5ab4f0;box-shadow:0 0 0 1px #5ab4f0}#tpx #tpg button.sl{border-color:#fff;box-shadow:0 0 0 1px #fff}
+#tpx #tpg canvas{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;aspect-ratio:auto;outline:0}
+#tpx #tpg b,#tpx #tpg em{position:absolute;top:4px;background:rgba(17,19,21,.85);border-radius:6px;font:600 12px/18px system-ui,sans-serif;min-width:18px;text-align:center;font-style:normal}
+#tpx #tpg b{left:4px}#tpx #tpg em{right:4px;height:18px;padding:0 1px}#tpx #tpg em .eic{width:14px;height:18px;display:block;margin:0 auto}#tpx #tpg em.ok{color:#5ab4f0}
+#tpx #tpg u{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-decoration:none;font:300 28px/1 system-ui,sans-serif;color:#9aa3ad;text-align:center}
+#tpx #tpg i{position:absolute;left:0;right:0;bottom:4px;font:500 11px/14px system-ui,sans-serif;color:#9aa3ad;text-align:center}
+#tpx #tpg button.f i,#tpx #tpg button.f u{display:none}
+#tpx #tpgo{background:#5ab4f0;color:#06233a;border-color:#5ab4f0;min-height:52px;font:700 17px system-ui,sans-serif;width:100%}
+#tpx.busy button{pointer-events:none}#tpx.busy #tpgo{background:#1c1f24;color:#9aa3ad;border-color:#30343b}
+#edx #edtpn{display:none}
+#edx.nov #edtpn{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:12%;width:auto;min-width:200px;min-height:56px;margin:0;padding:0 22px;align-items:center;justify-content:center;gap:10px;background:#1c1f24;border:1px solid #5ab4f0;border-radius:18px;color:#eef1f4;font:600 17px system-ui,sans-serif;z-index:5}
+#edx.nov #edtpn .eic{width:24px;height:24px;color:#5ab4f0}
+</style>
+<script>
+/* ===== v189 TEMPLATES (his idea, Dec 21 and 23 2026): empty slots, everyone brings his own pictures, the robot builds the trend =====
+   TPS = one card per trend. Lengths are in BEATS, never seconds, so a template works with any song. The numbers of Ural Mountains were measured
+   picture by picture (30 fps) on the final results of two tutorials (demonslayereditz_1, anialltyn), both the same: one picture + 7 clips.
+   slots[0] {burst:n} = one picture shown n times, half a beat each, every second one mirrored, before the drop. The others last one beat each:
+   z 1 = zoom 100 -> Z -> 100, z 2 = Z -> 100 -> Z (fast out, then slow in: the cut happens inside the movement);
+   en = how it comes in over the end of the slot before it (0.2 s, slow then fast, with its own first picture standing still):
+   grow = from a point in the middle, up = from below, cut = only the character, in place, blinking white 10 times a second (painted by hand
+   with Smart brush; skipped = the whole picture comes from the side); w = a white picture that fades out at its start (0.13 s). */
+const TPS={ural:{n:'Ural Mountains',per:.4333,Z:145,slots:[{burst:5},{z:1,en:'grow'},{z:2},{z:1,en:'up',w:1},{z:2},{z:1},{z:1,en:'cut',w:1},{z:2}]}};
+const TPE=.2,TPC=.27,TPW=.133,TPNEED=.3;
+Object.assign(EDIC,{'tpflip':'<path d="M12 3v18"/><path d="M8 7l-5 10h5zM16 7l5 10h-5z"/>','tpgrow':'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>','tpup':'<path d="M12 20V5M6 11l6-6l6 6"/>','tpcut':'<path d="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM8.6 8.1L20 19M8.6 15.9L20 5"/>','chevron-right':'<path d="M9 6l6 6l-6 6"/>','tpgrid':'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'});
+var TP=null;
+const tpW=ms=>new Promise(r=>setTimeout(r,ms)),tpOut=u=>1-(1-u)**3,tpIn=u=>u**3,tpC=u=>Math.max(0,Math.min(1,u));
+/* a template always starts on a fresh page when an edit is open (like a new edit of the start screen) */
+function tpHome(id){if(!TPS[id])id=Object.keys(TPS)[0];if($('bgv').src||OVL.length){try{sessionStorage.setItem('br_tp',id);location.reload();return}catch(_){}}tpOpen(id)}
+function tpAsk(id){if(($('bgv').src||OVL.length)&&!confirm('Start a template? The edit you have open will be closed.'))return;tpHome(id)}
+function tpOpen(id){if(TP)return;const T=TPS[id];if(!T)return;const hm=document.getElementById('home');if(hm&&!hm.classList.contains('off'))try{document.querySelector('#home .pill').click()}catch(_){}
+ if(!EDON)brEdit();try{agClose()}catch(_){}try{if(!$('edpn').hidden)edShow(null)}catch(_){}au.pause();
+ const D=document.createElement('div'),B=(i,ic,tx)=>'<button type="button" id="'+i+'">'+(ic?edIco(ic):'')+(tx?'<span>'+tx+'</span>':'')+'</button>';D.id='tpx';D.setAttribute('role','dialog');D.setAttribute('aria-label',T.n);
+ D.innerHTML='<div class="tph"><button type="button" id="tpbk" aria-label="Back">'+edIco('chevron-left')+'</button><b></b><span id="tpcn"></span>'+B('tpfm','aspect-ratio','9:16')+'</div><div class="tpv" id="tpv"><canvas id="tpcv"></canvas></div><div id="tpm" aria-live="polite"></div>'
+  +'<div class="tpr" id="tps">'+B('tpsg','music','Add your song')+B('tpsa','chevron-left','')+B('tpsb','chevron-right','')+B('tppl','player-play','')+'</div><div class="tpr" id="tpa" hidden></div><div id="tpg"></div><button type="button" id="tpgo">Make my edit</button>';
+ document.body.appendChild(D);D.querySelector('.tph b').textContent=T.n;
+ TP={id:id,T:T,D:D,F:T.slots.map(()=>null),song:null,sj:0,fmt:null,sel:-1,t:0,t0:performance.now(),A:null,busy:false,at:0,sf:null,last:0};
+ T.slots.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<canvas width="156" height="180"></canvas><u>+</u><b>'+(i+1)+'</b>'+(q.burst||q.en?'<em>'+edIco(q.burst?'tpflip':q.en==='grow'?'tpgrow':q.en==='up'?'tpup':'tpcut')+'</em>':'')+'<i>'+(q.burst?'Photo':'Clip')+'</i>';b.onclick=()=>tpTap(i);$('tpg').appendChild(b)});
+ $('tpbk').onclick=()=>tpBack();$('tpfm').onclick=()=>{const o=['9:16','1:1','16:9'];TP.fmt=o[(o.indexOf(tpFmt())+1)%3];tpUI()};$('tpsg').onclick=()=>{tpStop();$('f').click()};
+ $('tpsa').setAttribute('aria-label','Song one beat earlier');$('tpsb').setAttribute('aria-label','Song one beat later');$('tppl').setAttribute('aria-label','Play with the song');
+ $('tpsa').onclick=()=>tpShift(-1);$('tpsb').onclick=()=>tpShift(1);$('tppl').onclick=()=>TP.A?tpStop():tpPlay();$('tpgo').onclick=()=>tpGo();
+ TP.sf=curFile&&!curVid?null:curFile;TP.tm=setInterval(tpSongLook,300);addEventListener('resize',tpUI);tpUI();tpSay('Tap a slot. You can pick all your pictures at once.');requestAnimationFrame(tpLoop);try{if(NAT&&BRN)BRN.hideHome()}catch(_){}try{hit('tp_open')}catch(_){}}
+function tpSay(t){if(TP&&$('tpm'))$('tpm').textContent=t}
+function tpClose(){if(!TP)return;tpStop();clearInterval(TP.tm);removeEventListener('resize',tpUI);TP.D.remove();TP=null}
+function tpBack(){if(!TP||TP.busy)return;if(TP.sel>=0){TP.sel=-1;tpUI();return}if(TP.F.some(Boolean)&&!confirm('Leave the template? Your pictures will be removed from it.'))return;const nat=NAT&&BRN;tpClose();if(!$('bgv').src&&nat){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}}
+function tpFmt(){if(TP.fmt)return TP.fmt;const F=TP.F.filter(Boolean),w=F.filter(q=>q.w/q.h>1.1).length;return F.length&&w*2>F.length?'1:1':'9:16'}
+function tpAR(){const f=tpFmt();return f==='1:1'?1:f==='16:9'?16/9:9/16}
+/* ---- times: cut[i] = where slot i starts, cut[n] = the end (seconds of the timeline) ---- */
+function tpTimes(){const T=TP.T,n=T.slots.length,bu=T.slots[0].burst||0,pre=bu/2,S=TP.song;let per=T.per,start=0,cut=[0];
+ if(S&&S.B&&S.B.length){per=S.per;const L=S.B.length-1,bt=j=>j<=L?S.B[Math.max(0,j)]:S.B[L]+(j-L)*per,dr=bt(S.di);start=Math.max(0,dr-pre*per);for(let i=1;i<=n;i++)cut.push(bt(S.di+i-1)-start)}
+ else for(let i=1;i<=n;i++)cut.push((pre+i-1)*per);
+ return{per:per,start:start,cut:cut,end:cut[n]}}
+/* the zoom of a slot at u 0..1 of its time */
+function tpZoom(z,Z,u){if(!z)return 100;const a=z===1?100:Z,b=z===1?Z:100;return u<.5?a+(b-a)*tpOut(u*2):b+(a-b)*tpIn(u*2-1)}
+/* ---- the song: its beats, and the drop. The template ends its first picture exactly on the drop ---- */
+function tpSongLook(){if(!TP||TP.busy)return;if(curFile&&!curVid&&curFile!==TP.sf){TP.sf=curFile;tpSong()}}
+async function tpSong(){const J=++TP.sj,me=()=>TP&&TP.sj===J;tpStop();TP.song={n:(curFile.name||'Song').replace(/\.[a-z0-9]+$/i,''),wait:1};tpUI();tpSay('Listening to the song…');
+ try{for(let i=0;i<50&&!edMuOn();i++)await tpW(200);if(!me())return;const U=edMuOn()?EDSONG.url:au.src,SD=edMuOn()?EDSONG.dur:DUR;
+  let B=null,per=.5;for(let k=0;k<4&&!B;k++){await beatScan(U);if(!me())return;if(BEAT.key===U&&BEAT.t.length>3){B=BEAT.t.slice();per=BEAT.per>0?BEAT.per:.5}else await tpW(400)}
+  if(!HOOK||HOOK.key!==CFK){try{await hookPrep(await decodeAny(U,11025),CFK)}catch(_){}}if(!me())return;
+  if(!B){B=[];for(let t=0;t<SD;t+=.45)B.push(t);per=.45}
+  while(per>.62){const N=[];B.forEach((t,i)=>{N.push(t);if(i<B.length-1)N.push((t+B[i+1])/2)});B=N;per/=2}while(per<.31){B=B.filter((t,i)=>i%2===0);per*=2}
+  const near=t=>{let j=0;for(let i=0;i<B.length;i++)if(Math.abs(B[i]-t)<Math.abs(B[j]-t))j=i;return j},pre=(TP.T.slots[0].burst||0)/2;let d=null;try{d=songDrop(U)}catch(_){}
+  let di=d?near(d.t):near(Math.max(0,HOOK&&HOOK.key===CFK?(hookPick(5)||{s:0}).s:0)+pre*per);TP.song={n:TP.song.n,B:B,per:per,di:di,U:U,D:SD};tpShift(0);TP.t=0;tpSay(tpLeft()||'Ready ✓ Tap ▶ to hear it with the song.')}
+ catch(e){bug('tpsong',String(e&&e.message||e));if(me()){TP.song=null;TP.sf=null;tpUI();tpSay('This song could not be read. Try another one.')}}}
+function tpShift(d){const S=TP.song;if(!S||!S.B)return;const pre=(TP.T.slots[0].burst||0)/2,n=TP.T.slots.length-1;let lo=0;while(lo<S.B.length-1&&S.B[lo]<pre*S.per-.01)lo++;const hi=Math.max(lo,S.B.length-1-n);S.di=Math.max(lo,Math.min(hi,S.di+d));tpUI();if(d){tpSay('Song from '+edFmt(tpTimes().start)+(TP.A?'':' · tap ▶ to hear it'));if(TP.A)tpPlay()}}
+function tpPlay(){const S=TP.song;if(!S||!S.U){tpSay('Add your song first.');return}tpStop();const a=new Audio(S.U);a.preload='auto';TP.A=a;const go=()=>{if(!TP||TP.A!==a)return;try{a.currentTime=tpTimes().start}catch(_){}a.play().catch(()=>{tpStop()})};if(a.readyState>=1)go();else a.onloadedmetadata=go;tpUI()}
+function tpStop(){if(TP&&TP.A){const a=TP.A;TP.A=null;try{a.pause();a.removeAttribute('src');a.load()}catch(_){}TP.t0=performance.now()-TP.t*1000;tpUI()}}
+/* ---- files ---- */
+function tpImg(b){return new Promise((ok,no)=>{const u=URL.createObjectURL(b),m=new Image();m.onload=()=>{m._u=u;ok(m)};m.onerror=()=>{URL.revokeObjectURL(u);no(new Error('picture'))};m.src=u})}
+const tpIsV=f=>/^video\//.test(f.type||'')||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name||'');
+/* one still picture of a video (full size) and its length: the phone's decoder, or a hidden video */
+async function tpStill(f,t){const u=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+ try{await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('video'));setTimeout(()=>j(new Error('slow')),12000)});const d=v.duration;if(!(d>0&&isFinite(d))||!v.videoWidth)throw new Error('meta');t=Math.max(0,Math.min(d-.05,t));let b=null;
+  if(NAT&&BRN&&BRN.frameAt&&f._np)try{const j=await BRN.frameAt({path:f._np,t:t});if(j&&j.data){const s=atob(j.data),n=new Uint8Array(s.length);for(let i=0;i<s.length;i++)n[i]=s.charCodeAt(i);b=new Blob([n],{type:'image/jpeg'})}}catch(e){bug('tpframe',String(e&&e.message||e))}
+  if(!b){await seekTo(v,t+.002);for(let i=0;i<40&&v.readyState<2;i++)await tpW(50);b=await ctShot(v,v.videoWidth,v.videoHeight)}if(!b)throw new Error('still');return{d:d,b:b,im:await tpImg(b)}}
+ finally{try{v.removeAttribute('src');v.load()}catch(_){}try{URL.revokeObjectURL(u)}catch(_){}}}
+function tpSmall(im,long){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,(long||720)/Math.max(w,h)),o=document.createElement('canvas');o.width=Math.max(2,Math.round(w*k));o.height=Math.max(2,Math.round(h*k));const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,o.width,o.height);return o}
+/* the picture in the shape of the edit (what is outside would stick out while it grows) */
+function tpCrop(im,ar){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,cw=Math.min(w,h*ar),ch=cw/ar,k=Math.min(1,1920/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(2,Math.round(cw*k));o.height=Math.max(2,Math.round(ch*k));const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,o.width,o.height);return o}
+async function tpFill(i,f){let q;if(tpIsV(f)){const s=await tpStill(f,0);if(s.d<TPNEED)return'short';q={f:f,v:1,d:s.d,a:0,im:s.im,b:s.b}}
+ else{let im;try{im=await tpImg(f)}catch(_){const s=await tpStill(f,0);q={f:f,v:1,d:s.d,a:0,im:s.im,b:s.b}}if(!q)q={f:f,v:0,d:60,a:0,im:im,b:f}}
+ q.w=q.im.naturalWidth;q.h=q.im.naturalHeight;q.sm=tpSmall(q.im);if(TP)TP.F[i]=q;return''}
+function tpPick(i,rep){let el=$('tpf');if(!el){el=document.createElement('input');el.type='file';el.id='tpf';el.accept='video/*,image/*';el.hidden=true;document.body.appendChild(el);el.onchange=e=>{const L=[...(e.target.files||[])];if(L.length)tpFiles(L);el.value=''}}
+ el._rep=rep;el.multiple=!rep;TP.at=i;TP.rep=rep;el.value='';el.click()}
+async function tpFiles(L){if(!TP||TP.busy||!L.length)return;const n=TP.F.length,to=[];if(TP.rep)to.push(TP.at);else for(let k=0;k<n&&to.length<L.length;k++){const j=(TP.at+k)%n;if(k===0||!TP.F[j])to.push(j)}
+ TP.busy=true;TP.D.classList.add('busy');let bad=0,short=0;const one=to.length===1;
+ for(let k=0;k<to.length&&TP;k++){tpSay(one?'Opening…':'Opening '+(k+1)+' of '+to.length+'…');try{const r=await tpFill(to[k],L[k]);if(r==='short')short++}catch(e){bad++;bug('tpfile',String(e&&e.message||e)+' '+(L[k].type||''))}tpUI()}
+ if(!TP)return;TP.busy=false;TP.D.classList.remove('busy');TP.sel=-1;tpUI();const c=TP.T.slots.findIndex(q=>q.en==='cut');
+ if(short)tpSay('This clip is too short. Choose one of half a second or more.');else if(bad)tpSay(bad>1?bad+' files could not be opened.':'This file could not be opened. Try another one.');
+ else if(one&&to[0]===c){tpCut(c,()=>tpSay(tpLeft()||'Ready ✓'));return}else tpSay(L.length>to.length?'This template needs '+n+' pictures. The first ones were taken.':tpLeft()||'Ready ✓')}
+function tpLeft(){const n=TP.F.filter(q=>!q).length;return n?n+(n>1?' slots left':' slot left'):!TP.song?'Now add your song.':''}
+function tpTap(i){if(TP.busy)return;if(!TP.F[i]){TP.sel=-1;tpUI();tpPick(i,false);return}TP.sel=TP.sel===i?-1:i;if(TP.sel>=0&&!TP.A){TP.t0=performance.now()-(tpTimes().cut[i]+.02)*1000}tpUI()}
+/* ---- the character, painted by hand (the Remove background screen, with Skip) ---- */
+function tpCut(i,then){const q=TP.F[i];if(!q)return;tpStop();ctOpen({tp:1,im:Math.max(q.w,q.h)>2560?tpSmall(q.im,2560):q.im,ct:q.ct||0,done:n=>{q.ct=n;q.skip=false;q.cs=tpSmall(CUTS[n].im);const o=document.createElement('canvas');o.width=q.cs.width;o.height=q.cs.height;const x=o.getContext('2d');x.drawImage(q.cs,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);q.cw=o;tpUI();if(then)then(1)},
+  skip:()=>{q.ct=0;q.cs=q.cw=null;q.skip=true;tpUI();if(then)then(0)}})}
+/* ---- drawing ---- */
+function tpPut(c,q,i,W,H,x,y,z,fl,src){c.save();c.translate(W/2+x*W,H/2+y*H);c.scale((fl?-1:1)*z/100,z/100);const m=src||(q&&q.sm);if(m){const s=Math.max(W/q.w,H/q.h),w=q.w*s,h=q.h*s;if(!src){c.beginPath();c.rect(-W/2,-H/2,W,H);c.clip()}c.drawImage(m,-w/2,-h/2,w,h)}
+ else{c.fillStyle=i%2?'#363c45':'#2b3038';c.fillRect(-W/2,-H/2,W,H);c.fillStyle='#8d97a3';c.font='600 '+Math.round(Math.min(W,H)*.5)+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,0,0)}c.restore()}
+function tpFrame(c,W,H,P,t){const T=TP.T,F=TP.F,S=T.slots,n=S.length;let i=n-1;while(i>0&&t<P.cut[i])i--;const a=P.cut[i],len=P.cut[i+1]-a,u=tpC((t-a)/len),q=S[i];c.fillStyle='#000';c.fillRect(0,0,W,H);
+ if(q.burst){const k=Math.min(q.burst-1,Math.floor(u*q.burst));tpPut(c,F[i],i,W,H,0,0,100,k%2===1)}else tpPut(c,F[i],i,W,H,0,0,tpZoom(q.z,T.Z,u));
+ if(q.w&&t-a<TPW){c.fillStyle='rgba(255,255,255,'+(1-(t-a)/TPW).toFixed(3)+')';c.fillRect(0,0,W,H)}
+ const m=S[i+1],e=m&&m.en,l=P.cut[i+1]-t,G=F[i+1];if(e){const cutOn=e==='cut'&&G&&G.cs,E=Math.min(cutOn?TPC:TPE,len*.6);if(l<E){const w=tpIn(1-l/E);
+  if(cutOn){tpPut(c,G,i+1,W,H,0,0,100,false,G.cs);if((E-l)%.1<.067){c.globalAlpha=.6;tpPut(c,G,i+1,W,H,0,0,100,false,G.cw);c.globalAlpha=1}}
+  else if(e==='grow')tpPut(c,G,i+1,W,H,0,0,8+92*w);else if(e==='up')tpPut(c,G,i+1,W,H,0,1-w,100);else tpPut(c,G,i+1,W,H,1-w,0,100)}}
+ return i}
+function tpLoop(now){if(!TP)return;requestAnimationFrame(tpLoop);if(now-TP.last<30||CTO)return;TP.last=now;const P=tpTimes(),cv=$('tpcv'),bx=$('tpv');if(!cv)return;
+ if(TP.A){const a=TP.A;TP.t=Math.max(0,a.currentTime-P.start);if(a.ended||TP.t>=P.end){try{a.currentTime=P.start;if(a.ended)a.play().catch(()=>{})}catch(_){}TP.t=0}}else TP.t=((now-TP.t0)/1000)%(P.end+.35);
+ const ar=tpAR(),bw=bx.clientWidth,bh=bx.clientHeight,w=Math.max(40,Math.min(bw,bh*ar)),h=w/ar,d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px'}
+ const i=tpFrame(cv.getContext('2d'),W,H,P,Math.min(TP.t,P.end-.001));if(i!==TP.cur){TP.cur=i;[...$('tpg').children].forEach((b,k)=>b.classList.toggle('on',k===i))}}
+function tpUI(){if(!TP)return;const S=TP.song,F=TP.F;$('tpcn').textContent=F.filter(Boolean).length+' / '+F.length;$('tpfm').lastChild.textContent=tpFmt();
+ $('tpsg').lastChild.textContent=S?S.n:'Add your song';const on=!!(S&&S.B);['tpsa','tpsb','tppl'].forEach(k=>$(k).hidden=!on);['tpsa','tpsb','tppl'].forEach(k=>$(k).style.display=on?'':'none');if(on)$('tppl').innerHTML=edIco(TP.A?'player-pause':'player-play');
+ [...$('tpg').children].forEach((b,i)=>{const q=F[i],s=TP.T.slots[i];b.classList.toggle('f',!!q);b.classList.toggle('sl',i===TP.sel);b.setAttribute('aria-label','Slot '+(i+1)+(q?', filled':', empty'));const c=b.firstChild.getContext('2d');c.clearRect(0,0,156,180);if(q)tpPut(c,q,i,156,180,0,0,100);const e=b.querySelector('em');if(e)e.classList.toggle('ok',!!(q&&q.ct&&s.en==='cut'))});
+ const a=$('tpa'),q=TP.sel>=0?F[TP.sel]:null;a.hidden=!q;a.style.display=q?'':'none';$('tps').style.display=q?'none':'';if(!q){a.innerHTML='';return}
+ const i=TP.sel,s=TP.T.slots[i],B=(ic,tx,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=edIco(ic)+(tx?'<span>'+tx+'</span>':'');b.setAttribute('aria-label',tx||'Remove');b.onclick=fn;a.appendChild(b)};a.innerHTML='';B('replace','Replace',()=>tpPick(i,true));if(s.en==='cut')B('tpcut',q.ct?'Paint again':'Cut',()=>tpCut(i));
+ const need=TP.T.per;if(q.v&&q.d>need+.15){const r=document.createElement('input');r.type='range';r.id='tppt';r.min=0;r.max=Math.round((q.d-need)*100);r.value=Math.round(q.a*100);r.setAttribute('aria-label','Part of the clip');r.oninput=()=>{tpSay('Part of the clip: from '+edFmt(r.value/100));clearTimeout(q.tm);q.tm=setTimeout(async()=>{const J=q.j=(q.j||0)+1,at=r.value/100;try{const x=await tpStill(q.f,at);if(!TP||J!==q.j)return;q.a=at;q.im=x.im;q.b=x.b;q.sm=tpSmall(x.im);if(q.ct){q.ct=0;q.cs=q.cw=null;tpSay('New part: paint the character again.')}const g=$('tpg').children[i].firstChild.getContext('2d');g.clearRect(0,0,156,180);tpPut(g,q,i,156,180,0,0,100)}catch(_){}},220)};a.appendChild(r)}
+ else{const x=document.createElement('span');x.style.flex='1';a.appendChild(x)}B('trash','',()=>{TP.F[i]=null;TP.sel=-1;tpUI();tpSay(tpLeft())})}
+/* ---- make it ---- */
+async function tpGo(){if(TP.busy)return;TP.sel=-1;tpUI();const e=TP.F.filter(q=>!q).length;if(e){tpSay(e+(e>1?' slots are':' slot is')+' still empty.');const i=TP.F.findIndex(q=>!q);agPulse($('tpg').children[i]);return}
+ if(!TP.song){tpSay('Add your song first: the edit is cut on its beats.');agPulse($('tpsg'));return}if(!TP.song.B){tpSay('Still listening to the song…');return}
+ const c=TP.T.slots.findIndex(q=>q.en==='cut'),q=c>=0?TP.F[c]:null;if(q&&!q.ct&&!q.skip){tpCut(c,()=>tpMake());return}tpMake()}
+async function tpMake(){if(TP.busy)return;tpStop();TP.busy=true;TP.D.classList.add('busy');AG.user=true;const X=TP,T=X.T,F=X.F,P=tpTimes(),n=F.length,ar=tpAR(),t0=performance.now();
+ try{tpSay('Opening your pictures…');const b=await(await fetch('/fx/blank.mp4')).blob(),base=new File([b],'blank.mp4',{type:'video/mp4'});if(NAT&&BRN)try{base._np=(await BRN.assetFile({name:'fx/blank.mp4'})).path}catch(e){bug('blank',String(e&&e.message||e))}
+  EDR='orig';EDFILL=true;EDSHAPE={k:'',w:ar>=1?1080:Math.round(1080*ar),h:ar>=1?Math.round(1080/ar):1080};const v=$('bgv');$('vf').onchange({target:{files:[base],value:''}});EDSHAPE.k=v.src;for(let i=0;i<100&&!(VOK&&clDur()>0)&&!v.error;i++)await tpW(100);if(v.error)throw new Error('blank');
+  const at=[];for(let i=0;i<n;i++){tpSay('Opening '+(i+1)+' of '+n+'…');CLSEL=-1;const k=SRCS.length;await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};edAddMedia(F[i].f,false,F[i].v?undefined:true,go);setTimeout(go,25000)});if(SRCS.length<=k)throw new Error('slot '+(i+1));at.push(k)}
+  try{ofFit(EDSHAPE.w,EDSHAPE.h);edRtLbl()}catch(_){}
+  /* before the robot: the pictures one after the other, about a second each */
+  const raw=F.map((q,i)=>({a:q.a,b:q.v?Math.min(q.d,q.a+1.2):1,sp:1,src:at[i]}));CLSEL=-1;edSet(raw);OVL=[];EFX=[];EDUNDO=[];EDREDO=[];edGo(0);
+  const plan=await tpPlan(T,F,at,P);try{perf('tpopen',n+' files '+((performance.now()-t0)/1000).toFixed(1)+' s')}catch(_){}
+  tpClose();msg.textContent='';try{edTL();edBar()}catch(_){}await tpW(350);const r=await agRun(()=>({steps:[{t:'tpl',P:plan,l:T.n}],skip:[]}));edGo(0);msg.textContent=r&&r.done?T.n+' ✓ Play it. Everything can be changed.':'The template could not be finished.';try{hit('tp_'+X.id)}catch(_){}}
+ catch(e){bug('tpmake',String(e&&e.message||e));if(TP){TP.busy=false;TP.D.classList.remove('busy');tpSay('A picture could not be opened ('+String(e&&e.message||'')+'). Replace it and try again.')}else msg.textContent='The template could not be finished.'}}
+/* the pieces, layers, zooms, flashes and blur of a template, ready to be put on the timeline */
+async function tpPlan(T,F,at,P){const S=T.slots,R=OF,Fr=[],LY=[],K=(t,v,e)=>({t:+t.toFixed(4),v:v,e:e||0});
+ S.forEach((s,i)=>{const q=F[i],a0=P.cut[i],len=P.cut[i+1]-a0;if(s.burst){const h=len/s.burst;for(let k=0;k<s.burst;k++){const a=q.v?Math.min(q.a+k*h,Math.max(0,q.d-h)):0;Fr.push({a:a,b:a+Math.min(h,q.d),sp:q.v?Math.min(1,Math.max(.1,Math.min(h,q.d)/h)):1,src:at[i],fl:k%2===1||undefined})}return}
+  const av=q.v?Math.max(.1,q.d-.02-q.a):60,sp=Math.min(1,av/len),p={a:q.a,b:q.a+len*sp,sp:sp,src:at[i]},A=s.z===1?100:T.Z,B=s.z===1?T.Z:100;if(s.z)p.motion=[K(p.a,[A,0,0,0,100],1),K((p.a+p.b)/2,[B,0,0,0,100],2),K(p.b-.004,[A,0,0,0,100])];Fr.push(p)});
+ const add=async(b,im,name,o0,o1,v,x)=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,ar_=W/H;SRCS.push({t:'i',ly:1,fz:2,el:im,url:im._u||im.src||'',th:edThumbOf(im,W,H),file:b instanceof File?b:new File([b],name.toLowerCase()+(b.type==='image/png'?'.png':'.jpg'),{type:b.type||'image/jpeg'}),ar:ar_,d:1e9,name:name});
+   const f=Math.max(R.w,R.h*ar_)/(lyFit(ar_).w||1);LY.push(Object.assign({tpl:1,src:SRCS.length-1,a:0,o0:o0,o1:o1,tr:0,x:R.x+R.w/2,y:R.y+R.h/2,w:Math.max(R.w,R.h*ar_),r:0,op:1},v?{motion:v(f*100,o1-o0)}:{},x||{}))};
+ let wh=null;const png=o=>new Promise(r=>o.toBlob(r,'image/png'));
+ for(let i=1;i<S.length;i++){const s=S[i],q=F[i],t1=P.cut[i],len=t1-P.cut[i-1];
+  if(s.en){const cut=s.en==='cut'&&q.ct&&CUTS[q.ct],E=Math.min(cut?TPC:TPE,len*.6),o0=t1-E;
+   if(cut){await add(q.b,q.im,'Cutout',o0,t1,null,{ct:q.ct});const m=CUTS[q.ct].im,o=document.createElement('canvas');o.width=m.width;o.height=m.height;const x=o.getContext('2d');x.drawImage(m,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);const b=await png(o);
+    await add(b,await tpImg(b),'White',o0,t1,(f,l)=>{const M=[];for(let t=0;t<l-.005;t+=.1){M.push(K(t,[f,0,0,0,60]),K(Math.min(l,t+.0665),[f,0,0,0,60]));if(t+.067<l)M.push(K(t+.067,[f,0,0,0,0]),K(Math.min(l,t+.0995),[f,0,0,0,0]))}return M})}
+   else{const o=tpCrop(q.im,R.w/R.h),b=await new Promise(r=>o.toBlob(r,'image/jpeg',.95));await add(b,await tpImg(b),'Freeze',o0,t1,(f,l)=>s.en==='grow'?[K(0,[f*.08,0,0,0,100],2),K(l,[f,0,0,0,100])]:s.en==='up'?[K(0,[f,0,100,0,100],2),K(l,[f,0,0,0,100])]:[K(0,[f,100,0,0,100],2),K(l,[f,0,0,0,100])])}}
+  if(s.w){if(!wh){const o=document.createElement('canvas');o.width=270;o.height=Math.max(2,Math.round(270*R.h/R.w));const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);const b=await png(o);wh={b:b,im:await tpImg(b)}}
+   await add(wh.b,wh.im,'White',t1,t1+Math.min(TPW,(P.cut[i+1]-t1)*.5),(f,l)=>[K(0,[f*1.01,0,0,0,100]),K(l,[f*1.01,0,0,0,0])])}}
+ /* blur in the direction of the zoom, only around the cuts (the tutorials add Motion blur to the finished video) */
+ let fx=null;const zi=FXL.findIndex(x=>x[0]==='Zoom blur');if(zi>=0){const kf=[K(0,[0])];for(let i=2;i<S.length;i++)if(S[i].z&&S[i-1].z){const t=P.cut[i];kf.push(K(t-.12,[0],2),K(t-.01,[70]),K(t+.01,[70],1),K(t+.12,[0]))}if(kf.length>1)fx={f:zi,o0:P.cut[1],o1:P.end,k:.7,kf:kf.slice(1).map(m=>({t:+(m.t-P.cut[1]).toFixed(4),v:m.v,e:m.e}))}}
+ return{F:Fr,LY:LY,fx:fx,start:P.start,end:P.start+P.end,len:P.end}}
+/* the robot puts it on the timeline: what is new is shown once, what repeats is merged */
+async function tpShow(s,R,h){const A=AGS,P=s.P,F=P.F.map(p=>Object.assign({},p)),bare=F.map(p=>{const q=Object.assign({},p);delete q.motion;return q});
+ A.label='Your song: the drop';await rcMusic({start:P.start,end:P.end},h);
+ A.label='Cut on the beat';await agToTL();const old=R.W.map(p=>Object.assign({},p)),shown=Math.min(2,F.length),Pc=[];let o=0;
+ for(let j=0;j<F.length;j++){o+=cW(F[j]);if(j>=shown){Pc.push(o);continue}const Wj=bare.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},.6)}
+ await agCutRun(Pc,(i,j)=>{edSet(bare.slice(0,shown+j+1).concat(old))},d=>'Cut on the beat '+(shown+d));
+ {const g=agGhost(old.map((p,i)=>F.length+i));edSet(bare);if(g&&AGS&&!AG.fast){agShatter(g);agS('crack')}}await agWait(250);
+ const fr=P.LY.filter(v=>v.o0<P.len&&SRCS[v.src].name!=='White'),wt=P.LY.filter(v=>fr.indexOf(v)<0),put=v=>{OVL.push(v);lyPlace(v)};
+ if(fr.length){A.label='The next picture comes in';await agScrollW(fr[0].o0+.05,380);await agToTL();const G=agGeo();await agPressAt(G.px,agCY(G),Math.PI/2,()=>{put(fr[0]);lyChanged()},true,.8,'pop');await agWait(300);if(fr.length>1){A.label='The others';fr.slice(1).forEach(put);lyChanged();agS('reveal');await agWait(350)}}
+ A.label='Zoom in, zoom out';agPulse($('kfbtn'));edSet(F);R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));agS('reveal');await agWait(550);
+ if(wt.length){A.label='White flash';wt.forEach(put);lyChanged();agS('snap');await agWait(350)}
+ if(P.fx){A.label='Blur in the zooms';EFX.push(P.fx);edTL();agS('whoosh');await agWait(350)}
+ EDVV=0;try{edMute($('bgv'));edTH()}catch(_){}if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}A.label='';return 1}
+try{const s_=sessionStorage.getItem('br_tp');if(s_){sessionStorage.removeItem('br_tp');const go=()=>setTimeout(()=>{try{tpOpen(TPS[s_]?s_:'ural')}catch(e){bug('tpopen',String(e&&e.message||e))}},250);if(document.readyState==='complete')go();else addEventListener('load',go)}}catch(_){}
 </script>
 </body></html>

@@ -101,6 +101,15 @@ public class HomeView extends FrameLayout {
             .show();
     }
 
+    void askTemplate() {
+        new android.app.AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(t("Start a template?", "Commencer un modèle ?", "تبدأ قالباً؟"))
+            .setMessage(t("The edit you have open will be closed.", "Le montage ouvert sera fermé.", "العمل المفتوح الآن سيُغلق."))
+            .setPositiveButton(t("Start", "Commencer", "ابدأ"), (d, w) -> host.web("try{tpHome('ural')}catch(e){}"))
+            .setNegativeButton(t("Continue my edit", "Continuer", "أكمل عملي"), (d, w) -> host.web("try{brEdit()}catch(e){}"))
+            .show();
+    }
+
     // ---------- helpers ----------
     int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
     String t(String en, String fr, String ar) { return "ar".equals(lang) ? ar : "fr".equals(lang) ? fr : en; }
@@ -198,6 +207,25 @@ public class HomeView extends FrameLayout {
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
         cp.topMargin = dp(10);
         col.addView(cont, cp);
+
+        // v189 templates: empty slots of a trend, the user brings his own pictures
+        LinearLayout tpl = new LinearLayout(getContext());
+        tpl.setOrientation(LinearLayout.HORIZONTAL);
+        tpl.setGravity(Gravity.CENTER_VERTICAL);
+        tpl.setBackground(round(CARD, LINE, 16));
+        tpl.setPadding(dp(16), dp(12), dp(14), dp(12));
+        tpl.addView(new Icon(getContext(), "grid", ACC), new LinearLayout.LayoutParams(dp(30), dp(30)));
+        LinearLayout tt = new LinearLayout(getContext());
+        tt.setOrientation(LinearLayout.VERTICAL);
+        tt.setPadding(dp(14), 0, dp(12), 0);
+        tt.addView(text(t("Templates", "Modèles", "قوالب"), 15, TX, true));
+        tt.addView(text("Ural Mountains", 12, MUTED, false));
+        tpl.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+        tpl.addView(new Icon(getContext(), "play", ACC), new LinearLayout.LayoutParams(dp(24), dp(24)));
+        tpl.setOnClickListener(v -> { if (busy) return; if (hasEdit) askTemplate(); else host.web("try{tpHome('ural')}catch(e){}"); });
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
+        tlp.topMargin = dp(10);
+        col.addView(tpl, tlp);
 
         // small: Captions / Music / Clipping
         LinearLayout row = new LinearLayout(getContext());
@@ -558,6 +586,9 @@ public class HomeView extends FrameLayout {
                 case "clip":
                     c.drawRoundRect(new RectF(3, 5, 21, 19), 2.5f, 2.5f, p);
                     a.moveTo(12, 3); a.lineTo(12, 21); c.drawPath(a, p);
+                    break;
+                case "grid":
+                    c.drawRect(4, 4, 10.5f, 10.5f, p); c.drawRect(13.5f, 4, 20, 10.5f, p); c.drawRect(4, 13.5f, 10.5f, 20, p); c.drawRect(13.5f, 13.5f, 20, 20, p);
                     break;
                 case "play":
                     a.moveTo(8, 5); a.lineTo(19, 12); a.lineTo(8, 19); a.close(); c.drawPath(a, p);
