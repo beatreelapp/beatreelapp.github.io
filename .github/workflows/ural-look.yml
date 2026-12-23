@@ -42,7 +42,7 @@ jobs:
               F=sorted(glob.glob(n+'/*.jpg'));N=len(F)
               A={'dem':(3735,3875),'ani':(2538,2669)}[n];B={'dem':(120,54,456,462),'ani':(48,120,528,600)}[n]
               os.makedirs(n+'h',exist_ok=True)
-              subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30,select=between(n\\,%d\\,%d)'%A,'-vsync','0','-q:v','2',n+'h/%05d.jpg'],check=True)
+              subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30,select=between(n\\,%d\\,%d)'%A,'-fps_mode','passthrough','-q:v','2',n+'h/%05d.jpg'],check=True)
               G=sorted(glob.glob(n+'h/*.jpg'));print(n,'part',A,len(G),Image.open(G[0]).size)
               out(n+'_full',Image.open(G[60]),80)
               c=14;w=130;r=(len(G)+c-1)//c;S=Image.new('RGB',(c*w,r*w))
