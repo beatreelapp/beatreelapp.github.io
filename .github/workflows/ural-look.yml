@@ -27,16 +27,22 @@ jobs:
           def out(name,im,q=70):
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
-          for n,u,a,z,st in [('ra','https://www.tiktok.com/@trendingcapcuttemplates/video/7678381768751500566',30,54,.5),('rb','https://www.tiktok.com/@nq_tutorials/video/7713257628394065174',9,37,.5),('rc','https://www.tiktok.com/@chocolateedt_/video/7719700765077441793',106,130,.5)]:
+          for n,u in {'ra':'https://www.tiktok.com/@trendingcapcuttemplates/video/7678381768751500566','rb':'https://www.tiktok.com/@nq_tutorials/video/7713257628394065174'}.items():
               for k in range(5):
                   try:asyncio.run(get(n,u));break
                   except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
               if not os.path.exists(n+'.mp4'):continue
-              os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30','-q:v','2',n+'/%05d.jpg'],check=True)
-              F=sorted(glob.glob(n+'/*.jpg'));m=Image.open(F[0]);print(n,'frames',len(F),m.size)
-              L=F[int(a*30):int(z*30):int(st*30)];c=12;w=150;h=int(w*m.height/m.width)
-              S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*h))
-              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
-              out(n+'_o',S,80)
+              os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30','-q:v','1',n+'/%05d.jpg'],check=True)
+              F=sorted(glob.glob(n+'/*.jpg'));print(n,'frames',len(F))
+              def sheet(name,ts,C,w,c,q=88):
+                  h=int(w*(C[3]-C[1])/(C[2]-C[0]));S=Image.new('RGB',(c*w,((len(ts)+c-1)//c)*h))
+                  for i,t in enumerate(ts):S.paste(Image.open(F[min(len(F)-1,round(t*30))]).convert('RGB').crop(C).resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
+                  out(name,S,q)
+              if n=='ra':
+                  sheet('ra_p',[30+.25*i for i in range(48)],(38,146,538,1230),250,12,85)
+                  sheet('ra_i',[i/30 for i in range(0,120)],(0,0,576,1250),120,20,80)
+              else:
+                  sheet('rb_p',[12+.25*i for i in range(48)],(100,40,480,768),250,12,85)
+                  sheet('rb_i',[i/30 for i in range(0,160)],(0,0,576,768),120,20,80)
           PY
           python a.py
