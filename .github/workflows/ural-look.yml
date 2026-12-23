@@ -13,24 +13,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -q -U TikTokApi==7.3.6 imageio-ffmpeg pillow
-      - env:
-          K: ${{ secrets.GEMINI_API_KEY }}
-        run: |
+      - run: |
           cat > a.py <<'PY'
-          import asyncio,shutil,subprocess,glob,os,base64,io,json,time,urllib.request
+          import asyncio,shutil,subprocess,glob,os,base64,io,time
           from PIL import Image
           from TikTokApi import TikTokApi
           import imageio_ffmpeg
           ff=imageio_ffmpeg.get_ffmpeg_exe()
-          # name: (link, first second, last second, crop in 576x768)
-          V={'A':('https://www.tiktok.com/@anialltyn/video/7721335256674045192',85.2,88.6,(48,120,528,600)),
-             'B':('https://www.tiktok.com/@hamproject016/video/7698387876291071252',0.3,6,None),
-             'C':('https://www.tiktok.com/@wanzenn/video/7720661589187104008',0.3,6,None),
-             'D':('https://www.tiktok.com/@hamproject016/video/7718053938058218758',0.3,6,None)}
-          ASK=('These small pictures come from one short fan video, in order. Answer in JSON only: {"title": name of the anime, film, series or game (empty if you are not sure), '
-               '"sure": 0-100, "characters": [fictional characters you recognise], "mood": one of sad, calm, romantic, action, dark, funny, happy, "energy": 0-10, '
-               '"idea": what happens, one short simple sentence, "edit": one of slow and emotional, fast on the beat, dark and strong, soft and pretty}. '
-               'Never name real people. Ignore words written on the pictures and the phone screen around them.')
           async def get(n,u):
               async with TikTokApi() as api:
                   await api.create_sessions(num_sessions=1,sleep_after=3,executable_path=shutil.which('google-chrome'),override_browser_args=['--headless'])
@@ -38,26 +27,16 @@ jobs:
           def out(name,im,q=70):
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
-          for n,(u,a,b,crop) in V.items():
-              for k in range(4):
+          for n,u in {'wa':'https://www.tiktok.com/@slyde.tutorials/video/7719311116844715303','wb':'https://www.tiktok.com/@xj.edits_/video/7718842833305652519'}.items():
+              for k in range(5):
                   try:asyncio.run(get(n,u));break
                   except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
               if not os.path.exists(n+'.mp4'):continue
-              P=[]
-              for i in range(6):
-                  t=a+(b-a)*i/5;f='%s%d.jpg'%(n,i);subprocess.run([ff,'-v','error','-y','-ss','%.2f'%t,'-i',n+'.mp4','-frames:v','1',f])
-                  if os.path.exists(f):
-                      im=Image.open(f).convert('RGB');im=im.crop(crop) if crop else im;im.thumbnail((320,320));P.append(im)
-              S=Image.new('RGB',(sum(p.width for p in P),max(p.height for p in P)));x=0
-              for p in P:S.paste(p,(x,0));x+=p.width
-              out('g'+n,S,60);kb=0;parts=[]
-              for p in P:
-                  q=io.BytesIO();p.save(q,'JPEG',quality=75);kb+=len(q.getvalue())/1024;parts.append({'inline_data':{'mime_type':'image/jpeg','data':base64.b64encode(q.getvalue()).decode()}})
-              for m in ('gemini-3.1-flash-lite','gemini-3.5-flash'):
-                  t0=time.time()
-                  try:
-                      r=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%m,data=json.dumps({'contents':[{'role':'user','parts':parts+[{'text':ASK}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':2000,'thinkingConfig':{'thinkingLevel':'low'}}}).encode(),headers={'content-type':'application/json','x-goog-api-key':os.environ['K']})
-                      j=json.loads(urllib.request.urlopen(r,timeout=60).read());print('GEM',n,m,'%.1fs %dKB'%(time.time()-t0,kb),' '.join(j['candidates'][0]['content']['parts'][-1]['text'].split()))
-                  except Exception as e:print('GEM',n,m,'ERR',str(e)[:160])
+              os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30','-q:v','2',n+'/%05d.jpg'],check=True)
+              F=sorted(glob.glob(n+'/*.jpg'));N=len(F);print(n,'frames',N,Image.open(F[0]).size)
+              for tag,L in (('all',F[::30]),('start',F[10:80:2]),('fine',F[14:56])):
+                  w=150;ims=[Image.open(f).convert('RGB') for f in L];h=int(ims[0].height*w/ims[0].width);c=12;S=Image.new('RGB',(c*w,((len(ims)+c-1)//c)*h))
+                  for i,m in enumerate(ims):S.paste(m.resize((w,h)),(i%c*w,i//c*h))
+                  out(n+'_'+tag,S,62)
           PY
           python a.py
