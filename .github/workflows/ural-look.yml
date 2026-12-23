@@ -39,10 +39,9 @@ jobs:
                   for i,t in enumerate(ts):S.paste(Image.open(F[min(len(F)-1,round(t*30))]).convert('RGB').crop(C).resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
                   out(name,S,q)
               if n=='ra':
-                  sheet('ra_p',[30+.25*i for i in range(48)],(38,146,538,1230),250,12,85)
-                  sheet('ra_i',[i/30 for i in range(0,120)],(0,0,576,1250),120,20,80)
+                  sheet('ra_q',[32.5+.25*i for i in range(40)],(38,146,538,646),500,8,92)
               else:
-                  sheet('rb_p',[12+.25*i for i in range(48)],(100,40,480,768),250,12,85)
-                  sheet('rb_i',[i/30 for i in range(0,160)],(0,0,576,768),120,20,80)
+                  sheet('rb_q',[10.5+.25*i for i in range(56)],(110,50,470,430),360,8,92)
+                  sheet('rb_r',[24+.5*i for i in range(62)],(100,40,480,768),190,16,80)
           PY
           python a.py
