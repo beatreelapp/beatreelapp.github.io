@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v192';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v193';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3225,7 +3225,7 @@ function m3Fx(N,FPS){const L=clList(),n=clLen(),o={fps:FPS,n:N};let any=false;if
   const rr=runs.filter(r=>r[2]>=0);if(rr.length){o.look={fs:LKFS,packs:packs,runs:rr};any=true}}
  const fx=[];(EFX||[]).forEach(e=>{const D=FXL[e.f];if(!D||!FXSH[D[2]])return;const runs=[];let cur=null;
   for(let f=0;f<N;f++){const x=tl(f);if(f/FPS<n-1e-4&&x>=e.o0&&x<e.o1){if(cur&&cur[1]===f)cur[1]=f+1;else{cur=[f,f+1];runs.push(cur)}}}
-  const ks=fxHasK(e)?Array.from({length:N},(_,f)=>{const x=tl(f);return x>=e.o0&&x<e.o1?Math.round(fxKAt(e,x)*1e4)/1e4:0}):undefined;if(runs.length)fx.push({ks:ks,fs:FXH+(D[2]==='rays'?FXPERLIN:'')+FXSH[D[2]],A:D[3],k:e.k==null?.8:e.k,film:D[2]==='film'?1:0,runs:runs})});
+  const ks=fxHasK(e)?Array.from({length:N},(_,f)=>{const x=tl(f);return x>=e.o0&&x<e.o1?Math.round(fxKAt(e,x)*1e4)/1e4:0}):undefined;if(runs.length)fx.push({ks:ks,fs:FXH+(D[2]==='rays'?FXPERLIN:'')+FXSH[D[2]],A:fxA(e),k:e.k==null?.8:e.k,film:D[2]==='film'?1:0,runs:runs})});
  if(fx.length){const b={P:[],Q:[],B:[],S:[],Sf:[]},r4=v=>Math.round(v*1e4)/1e4;
   for(let f=0;f<N;f++){const st=(CS||0)+f/FPS,bt=fxBeat(st);b.P.push(r4(bt.P));b.Q.push(r4(bt.Q));b.B.push(bt.i||0);b.S.push(r4((Math.floor(st*15)*.7548776)%1));b.Sf.push(r4((Math.floor(st*12)*.618034)%1))}
   o.fx=fx;o.beat=b;any=true}
@@ -4552,6 +4552,12 @@ FXL.push(['Pixel stretch',1,'pstretch',[0,0,0,0]],['Oblique blur',1,'oblique',[0
    CapCut's 100 is c = .73 and the trend stacks up to five of them: the five are done here one after the other (one picture read). 80 % = the trend. */
 FXL.push(['Wide angle',5,'wide',[0,0,0,0]]);
 FXSH.wide=`void main(){float c=.92*clamp(k,0.,1.);if(c<.003){gl_FragColor=tex(u);return;}vec2 p=(u-.5)*2.;float a=atan(c);for(int i=0;i<5;i++){float r=max(length(p),.0005);p*=atan(c*r)/(r*a);}gl_FragColor=tex(.5+p*.5);}`;
+/* v193 Ripple twist, free like CapCut: CapCut's Ripple with everything at 0 but Speed 60 and Twist 75, stacked five times (six tutorials do exactly this).
+   Measured picture by picture on a TikTok tutorial: nothing bends or turns, the WHOLE picture sways smoothly, up to 1 % of its size per copy, five copies add up;
+   sideways 3 + 14.5 rad/s, up and down 9 + 22 rad/s at Speed 60. A.x = Speed 0..100 (e.sp, its own button), Strength = how far. The edges mirror. */
+FXL.push(['Ripple twist',5,'rtwist',[60,0,0,0]]);const FXSP={rtwist:60};
+function fxA(e){const D=FXL[e.f];return e.sp!=null&&FXSP[D[2]]?[e.sp,D[3][1],D[3][2],D[3][3]]:D[3]}
+FXSH.rtwist=`void main(){if(k<.002){gl_FragColor=tex(u);return;}float s=A.x/60.*T;vec2 p=u+.066*k*vec2(.43*sin(3.*s+.4)+.57*sin(14.5*s+1.2),.28*sin(9.*s+.6)+.72*sin(22.*s+.9));p=abs(p);p=1.-abs(1.-p);gl_FragColor=tex(p);}`;
 /* v168: Intense focus, Turbulence (ChatGPT's Focus-Turbulence pack, Dec 22 2026): same rules, .6 s after each beat */
 FXL.push(['Intense focus',1,'ifocus',[0,0,0,0]],['Turbulence',1,'turb',[0,0,0,0]]);
 Object.assign(FXSH,{ifocus:`vec4 ty_(vec2 v){return tex(vec2(v.x,1.-v.y));}
@@ -4635,7 +4641,7 @@ function ovApply(P_){for(const a of ovNow()){const P=OVP[a.id];if(!P||!P.B){if(!
   const g=q.im?q:P.last&&P.last.im?P.last:null;if(!g)continue;if(q.im)P.last=q;c.save();c.setTransform(1,0,0,1,0,0);ovDraw(c,g.im,a.D,fxKAt(a.e,a.o),P_[0],P_[1],P_[2],P_[3]);c.restore()}}
 /* saving: the exact picture is ready before the frame is drawn */
 async function ovXFrame(){for(const a of ovNow()){const P=await ovLoad(a.id);if(P.B)await ovGet(P,ovIdx(a.D,a.e,a.o)).p}}
-const FXTR=['Wide angle','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Wide angle','Ripple twist','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -4758,10 +4764,10 @@ function fxBeat(st){let since,bi;if(BEAT&&BEAT.t&&BEAT.t.length&&BEAT.key===au.s
 function fxHasK(e){return !!(e&&e.kf&&e.kf.length)}
 function fxKAt(e,o){if(fxHasK(e))return Math.max(0,Math.min(1,kValue(e.kf,o-e.o0)[0]/100));return e.k==null?(ovDef(e.f)?ovDef(e.f).k:.8):e.k}
 /* the Strength sliders: with keyframes the value goes into the keyframe at the red line (a new one if there is none) */
-function fxSetK(E,v){if(!fxHasK(E)){if(!kSaved)edSnap();kSaved=true;E.k=v/100;return}const p=edPos();if(p<E.o0-.001||p>E.o1+.001){msg.textContent='Move the red line onto the effect to change its strength there.';return}kSet={0:v};try{kEditFx(kState(),'slide')}finally{kSet=null}}
+function fxSetK(E,v){if(fxHasK(E)&&!au.paused)au.pause();if(!fxHasK(E)){if(!kSaved)edSnap();kSaved=true;E.k=v/100;return}const p=edPos();if(p<E.o0-.001||p>E.o1+.001){msg.textContent='Move the red line onto the effect to change its strength there.';return}kSet={0:v};try{kEditFx(kState(),'slide')}finally{kSet=null}}
 function fxApply(R){if(SJ!=10||!EFX.length||!EDON&&!OFFX)return;const n=clLen();if(!n)return;const st=OFFX?XT:edT(),o=((Math.max(0,st-(CS||0))%n)+n)%n,act=EFX.filter(e=>o>=e.o0&&o<e.o1);if(!act.length)return;
  const P_=lkPx(R);if(!P_)return;const g=act.some(e=>!ovDef(e.f))?lkGL():null;const t0=performance.now(),cvs=c.canvas,W_=cvs.width,H_=cvs.height,bt=fxBeat(st),S=(Math.floor(st*15)*.7548776)%1,Sf=(Math.floor(st*12)*.618034)%1;
- if(g)act.forEach(e=>{const D=FXL[e.f];if(!D||D[2][0]==='@')return;const kk_=fxKAt(e,o);if(kk_<.002&&fxHasK(e))return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:D[3],k:kk_},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
+ if(g)act.forEach(e=>{const D=FXL[e.f];if(!D||D[2][0]==='@')return;const kk_=fxKAt(e,o);if(kk_<.002&&fxHasK(e))return;const out=fxDraw(g,cvs,P_[0]/W_,P_[1]/H_,P_[2]/W_,P_[3]/H_,P_[2],P_[3],{sh:D[2],A:fxA(e),k:kk_},bt.P,st-(CS||0),D[2]==='film'?Sf:S,bt.Q,bt.i);
   if(out){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(out,P_[0],P_[1],P_[2],P_[3]);c.restore()}});
  ovApply(P_);
  if(!OFFX&&!FXPF.sent){FXPF.n++;FXPF.t+=performance.now()-t0;if(FXPF.n>=90){FXPF.sent=true;try{perf('fx',(FXPF.t/FXPF.n).toFixed(1)+' ms/frame '+act.map(e=>FXL[e.f]?FXL[e.f][2]:'?').join('+')+' '+P_[2]+'x'+P_[3])}catch(_){}}}}
@@ -4781,11 +4787,18 @@ function fxUI(grid){if(!$('fxtb'))return;const E=EDFSEL>=0?EFX[EDFSEL]:null;$('f
  $('fxg').querySelectorAll('[data-x]').forEach(b=>b.classList.toggle('on',!!E&&+b.getAttribute('data-x')===E.f));
  $('fxkr').style.display=E?'':'none';if(E){const v=Math.round(fxKAt(E,Math.max(E.o0,Math.min(E.o1-.001,edPos())))*100);$('fxk').value=v;$('fxkp').textContent=v+'%'}
  $('fxhint').textContent=E?(FXL[E.f]?FXL[E.f][0]:'Effect')+': '+edFmt(E.o0)+' → '+edFmt(E.o1)+'. Drag its white edges on the timeline to change it.':'Tap an effect to add it at the red line.'}
+/* v193 like CapCut: a tapped effect plays by itself once (from its start to its end), then the red line goes back to its start. Any touch of Play, the
+   timeline or another effect ends it. It follows the video's own clock, so a slow phone still shows the whole effect. */
+function fxPreview(E){const id=++TRPV;try{setup();ac.resume()}catch(_){}au.pause();edGo(E.o0);const gn=EDGN.n;let on=false,last=E.o0;const t0=performance.now();
+ setTimeout(()=>{if(id!==TRPV||EDGN.n!==gn||!EDON)return;au.play().catch(()=>{});
+  const iv=setInterval(()=>{const live=id===TRPV&&EDGN.n===gn&&EDON&&EFX.includes(E);if(!live){clearInterval(iv);if(id===TRPV&&!EFX.includes(E))au.pause();return}
+   const p=edPos();if(!au.paused){on=true;const end=p>=E.o1-.05||p<last-.25;last=Math.max(last,p);if(!end&&performance.now()-t0<15000)return}else if(!on){if(performance.now()-t0>4000)clearInterval(iv);return}else if(last<E.o1-.3){clearInterval(iv);return}
+   clearInterval(iv);au.pause();edGo(E.o0)},50)},220)}
 /* first tap adds the effect at the red line (3 s); while it stays selected, the next taps change it */
 function fxPick(i){const n=clLen();if(!n||!FXL[i])return;au.pause();let E=EDFSEL>=0?EFX[EDFSEL]:null;edSnap();
  if(E)E.f=i;else{let o0=Math.min(edPos(),Math.max(0,n-.5));const od=ovDef(i),o1=Math.min(n,o0+(od?od.n/od.fps:3));if(o1-o0<.5)o0=Math.max(0,o1-.5);E={f:i,o0:o0,o1:o1,k:od?od.k:.8};EFX.push(E);CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EFX.length-1}
  if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
- edTL();fxUI();msg.textContent=FXL[i][0]+' ✓ '+edFmt(E.o0)+' → '+edFmt(E.o1);try{hit('ed_fx_'+FXL[i][2].replace('@','ov_'))}catch(_){}}
+ edTL();fxUI();msg.textContent=FXL[i][0]+' ✓ '+edFmt(E.o0)+' → '+edFmt(E.o1);try{hit('ed_fx_'+FXL[i][2].replace('@','ov_'))}catch(_){}fxPreview(E)}
 /* v112 Phone preview (test): the same project as the export, played by Media3 on the phone's chip (no text yet).
    It checks that a native preview is smooth on the phone before the Edit preview moves to it. */
 let PVL=[];
@@ -6332,7 +6345,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
   bt('edmf','arrows-horizontal','Fit video',()=>edMuCutP(2));bt('edmal','microphone','Auto lyrics',()=>$('alb').click());bt('edmr','replace','Replace',()=>$('f').click())}
  else if(EDMSEL&&!curVid&&au.src){sel=true;bt('edmc1','scissors','Cut before',()=>edMuCut(0));bt('edmc2','scissors','Cut after',()=>edMuCut(1));bt('edmf','arrows-horizontal','Fit video',()=>edMuCut(2));bt('edmb','sparkles','Best part',edBest);
   bt('edmal','microphone','Auto lyrics',()=>$('alb').click());bt('edmv','volume','Volume',sub('mv'),{on:EDSUB==='mv'});bt('edmr','replace','Replace',()=>$('f').click());bt('edmd','trash','Delete',edMusicDel,{red:1})}
- else if(EDFSEL>=0&&EFX[EDFSEL]){sel=true;const E=EFX[EDFSEL];bt('edfk','gauge','Strength',sub('fk'),{on:EDSUB==='fk'});bt('edfr','replace','Replace',()=>edShow('fx'));
+ else if(EDFSEL>=0&&EFX[EDFSEL]){sel=true;const E=EFX[EDFSEL];bt('edfk','gauge','Strength',sub('fk'),{on:EDSUB==='fk'});if(FXSP[(FXL[E.f]||[])[2]])bt('edfs2','wave-sine','Speed',sub('fs'),{on:EDSUB==='fs'});bt('edfr','replace','Replace',()=>edShow('fx'));
   bt('edfc','copy','Copy',()=>{edSnap();const d_=E.o1-E.o0,n=clLen(),c_=Object.assign({},E,E.kf?{kf:E.kf.map(m=>({...m,v:m.v.slice()}))}:{});c_.o0=Math.max(0,Math.min(E.o1,n-d_));c_.o1=Math.min(n,c_.o0+d_);EFX.push(c_);EDFSEL=EFX.length-1;edTL();msg.textContent='Effect copied ✓'});
   bt('edfd','trash','Delete',()=>{edSnap();EFX.splice(EDFSEL,1);EDFSEL=-1;EDSUB='';edTL();msg.textContent='Effect removed ✓'},{red:1})}
  else if(EDOSEL>=0&&OVL[EDOSEL]){sel=true;const O=OVL[EDOSEL];bt('edop','droplet','Opacity',sub('op'),{on:EDSUB==='op'});bt('edbl','layers-intersect','Blend',sub('bl'),{on:EDSUB==='bl'});bt('edocp','copy','Copy',lyCopy);
@@ -6362,6 +6375,7 @@ function edBar(){const r=$('edct'),sb=$('edsub');if(!r||!sb)return;const pn=$('e
  else if(EDSUB==='bl'&&EDOSEL>=0&&OVL[EDOSEL]){blPanel(sb)}
  else if(EDSUB==='gen'&&EDLY){genPanel(sb)}
  else if(EDSUB==='op'&&EDOSEL>=0&&OVL[EDOSEL]){const O=OVL[EDOSEL],lb=document.createElement('span');lb.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((O.op==null?1:O.op)*100);const pc=document.createElement('b');pc.textContent=i.value+'%';i.oninput=()=>{O.op=(+i.value)/100;pc.textContent=i.value+'%'};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
+ else if(EDSUB==='fs'&&EDFSEL>=0&&EFX[EDFSEL]&&FXSP[FXL[EFX[EDFSEL].f][2]]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Speed';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.id='edfsr';i.value=E.sp==null?FXSP[FXL[E.f][2]]:E.sp;const pc=document.createElement('b');pc.textContent=i.value;let sn=false;i.oninput=()=>{if(!sn)edSnap();sn=true;E.sp=+i.value;pc.textContent=i.value};i.onchange=()=>{sn=false};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if(EDSUB==='fk'&&EDFSEL>=0&&EFX[EDFSEL]){const E=EFX[EDFSEL],lb=document.createElement('span');lb.textContent='Strength';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.id='edfkr';i.value=Math.round(fxKAt(E,Math.max(E.o0,Math.min(E.o1-.001,edPos())))*100);const pc=document.createElement('b');pc.id='edfkp';pc.textContent=i.value+'%';i.oninput=()=>{fxSetK(E,+i.value);pc.textContent=i.value+'%'};i.onchange=()=>{kSaved=false};sb.appendChild(lb);sb.appendChild(i);sb.appendChild(pc)}
  else if((EDSUB==='vv'&&CLSEL>=0&&L[CLSEL])||(EDSUB==='mv'&&EDMSEL&&edMuOn()&&EDMU[EDMSI])){sndPanel(sb,EDSUB==='mv')}
  else if((EDSUB==='mv'&&EDMSEL)||(EDSUB==='vv'&&CLSEL>=0)){const isM=EDSUB==='mv',lb=document.createElement('span');lb.textContent=isM?'Music':'Video sound';const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.value=Math.round((isM?(edMuOn()&&EDMU[EDMSI]?(EDMU[EDMSI].v==null?1:EDMU[EDMSI].v):EDMUV):edVV())*100);
