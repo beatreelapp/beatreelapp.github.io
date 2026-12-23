@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v191';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v192';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4546,11 +4546,12 @@ FXL.push(['Pixel stretch',1,'pstretch',[0,0,0,0]],['Oblique blur',1,'oblique',[0
  pstretch:Z+`void main(){${E}float ph=32.*t;vec2 p=(v-.5)/n;float e=g*exp(-6.3*t),dx=s*(.058*cos(ph-2.65*p.y)+.039*sin(6.6*p.y-ph+.55)),dy=.048*sin(3.55*p.y-.78*ph+.5)+.012*cos(5.2*p.x+ph);gl_FragColor=q_(v+n*e*vec2(dx,dy));}`,
  oblique:Z+`void main(){${E}vec2 d=n*vec2(.79863551,s*.60181502)*.064*g*exp(-10.*t);vec4 c=vec4(0.);float o=0.;for(int i=0;i<13;i++){float f=float(i-6)/6.,w=1.-.82*f*f;c+=w*q_(v+d*(.5*f+.085));o+=w;}gl_FragColor=c/o;}`,
  omni:Z+`void main(){${E}gl_FragColor=q_(v-g*vec2(.405*s*exp(-8.3*t)*cos(20.5*t),.052*n.y*exp(-10.*t)*sin(20.5*t)));}`})}
-/* v191 Wide angle (code started by ChatGPT, Dec 23 2026; direction, curve and strength measured on two CapCut tutorials): a real wide lens, r -> atan(c r)/atan(c).
-   The middle goes AWAY, the middle of each side stays, the corners are pulled out. CapCut's 100 is c = .73 and the trend stacks up to five of them: the five
-   are done here one after the other (one picture read). Strength 80 % = the trend, 100 % = more. */
-FXL.push(['Wide angle',1,'wide',[0,0,0,0]]);
-FXSH.wide=`void main(){float d=clamp(1.-Q/.6,0.,1.),c=.92*clamp(k,0.,1.)*d*d;if(c<.003){gl_FragColor=tex(u);return;}vec2 p=(u-.5)*2.;float a=atan(c);for(int i=0;i<5;i++){float r=max(length(p),.0005);p*=atan(c*r)/(r*a);}gl_FragColor=tex(.5+p*.5);}`;
+/* v192 Wide angle, FREE like CapCut (his correction, Dec 23 2026): not tied to the beat. It holds from the start to the end of its bar and the user
+   moves it with Strength keyframes (the tutorials: 100 at the start, 0 at the end, Cubic out). Started by ChatGPT; direction, curve and strength measured on
+   two CapCut tutorials: a real wide lens, r -> atan(c r)/atan(c): the middle goes AWAY, the middle of each side stays, the corners are pulled out.
+   CapCut's 100 is c = .73 and the trend stacks up to five of them: the five are done here one after the other (one picture read). 80 % = the trend. */
+FXL.push(['Wide angle',5,'wide',[0,0,0,0]]);
+FXSH.wide=`void main(){float c=.92*clamp(k,0.,1.);if(c<.003){gl_FragColor=tex(u);return;}vec2 p=(u-.5)*2.;float a=atan(c);for(int i=0;i<5;i++){float r=max(length(p),.0005);p*=atan(c*r)/(r*a);}gl_FragColor=tex(.5+p*.5);}`;
 /* v168: Intense focus, Turbulence (ChatGPT's Focus-Turbulence pack, Dec 22 2026): same rules, .6 s after each beat */
 FXL.push(['Intense focus',1,'ifocus',[0,0,0,0]],['Turbulence',1,'turb',[0,0,0,0]]);
 Object.assign(FXSH,{ifocus:`vec4 ty_(vec2 v){return tex(vec2(v.x,1.-v.y));}
