@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -q -U TikTokApi==7.3.6 imageio-ffmpeg pillow
+      - run: python -m pip install -q -U TikTokApi==7.3.6 imageio-ffmpeg pillow opencv-python-headless numpy
       - run: |
           cat > a.py <<'PY'
           import asyncio,shutil,subprocess,glob,os,base64,io,time
@@ -38,10 +38,19 @@ jobs:
                   h=int(w*(C[3]-C[1])/(C[2]-C[0]));S=Image.new('RGB',(c*w,((len(ts)+c-1)//c)*h))
                   for i,t in enumerate(ts):S.paste(Image.open(F[min(len(F)-1,round(t*30))]).convert('RGB').crop(C).resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
                   out(name,S,q)
-              if n=='ra':
-                  sheet('ra_q',[32.5+.25*i for i in range(40)],(38,146,538,646),500,8,92)
-              else:
-                  sheet('rb_q',[10.5+.25*i for i in range(56)],(110,50,470,430),360,8,92)
-                  sheet('rb_r',[24+.5*i for i in range(62)],(100,40,480,768),190,16,80)
+              import cv2,numpy as np
+              if n=='rb':
+                  def g(f):return cv2.GaussianBlur(cv2.cvtColor(cv2.imread(f),cv2.COLOR_BGR2GRAY)[70:398,123:453],(0,0),1).astype(np.float32)
+                  R=g(F[round(10.5*30)]);h,w=R.shape
+                  a=R[40:-40,40:-40]
+                  for i in range(int(15.0*30),int(31*30)):
+                      I=g(F[i]);m=cv2.matchTemplate(I,a,cv2.TM_CCOEFF_NORMED);_,v,_,l=cv2.minMaxLoc(m);x,y=l
+                      def sub(q,k):
+                          if 0<k<len(q)-1:
+                              A,B,C=q[k-1],q[k],q[k+1];D=A-2*B+C
+                              return k+(.5*(A-C)/D if abs(D)>1e-9 else 0)
+                          return k
+                      sx=sub(m[y,:],x);sy=sub(m[:,x],y);print('MEAS',i,'%.2f %.2f %.3f'%(sx-40,sy-40,v))
+                  sheet('rb_e',[1.9+i/30 for i in range(96)],(60,210,515,665),190,16,85)
           PY
           python a.py
