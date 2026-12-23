@@ -33,10 +33,13 @@ jobs:
                   except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
               if not os.path.exists(n+'.mp4'):continue
               os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30','-q:v','2',n+'/%05d.jpg'],check=True)
-              F=sorted(glob.glob(n+'/*.jpg'));N=len(F);print(n,'frames',N,Image.open(F[0]).size)
-              for tag,L in (('all',F[::30]),('start',F[10:80:2]),('fine',F[14:56])):
-                  w=150;ims=[Image.open(f).convert('RGB') for f in L];h=int(ims[0].height*w/ims[0].width);c=12;S=Image.new('RGB',(c*w,((len(ims)+c-1)//c)*h))
-                  for i,m in enumerate(ims):S.paste(m.resize((w,h)),(i%c*w,i//c*h))
-                  out(n+'_'+tag,S,62)
+              F=sorted(glob.glob(n+'/*.jpg'));print(n,'frames',len(F))
+              if n=='wa':
+                  C=(108,188,466,546);L=F[int(25.5*30):int(29.6*30):3];w=179
+              else:
+                  C=(54,180,522,648);L=F[14:56];w=179
+              c=10;S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*w))
+              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').crop(C).resize((w,w),Image.LANCZOS),(i%c*w,i//c*w))
+              out(n+'_z',S,85)
           PY
           python a.py
