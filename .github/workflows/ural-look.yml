@@ -1,0 +1,53 @@
+name: Ural look
+on:
+  push:
+    branches: [ural-look]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q -U TikTokApi==7.3.6 imageio-ffmpeg pillow numpy
+      - run: |
+          cat > a.py <<'PY'
+          import asyncio,shutil,subprocess,glob,os,base64,io,sys
+          import numpy as np
+          from PIL import Image
+          from TikTokApi import TikTokApi
+          import imageio_ffmpeg
+          ff=imageio_ffmpeg.get_ffmpeg_exe()
+          V={'dem':'https://www.tiktok.com/@demonslayereditz_1/video/7720286345481948438','ani':'https://www.tiktok.com/@anialltyn/video/7721335256674045192'}
+          async def get(n,u):
+              async with TikTokApi() as api:
+                  await api.create_sessions(num_sessions=1,sleep_after=3,executable_path=shutil.which('google-chrome'),override_browser_args=['--headless'])
+                  v=api.video(url=u);await v.info();open(n+'.mp4','wb').write(await v.bytes())
+          def out(name,im,q=70):
+              b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode()
+              print('IMG',name,len(s))
+              for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
+          for n,u in V.items():
+              for k in range(3):
+                  try:asyncio.run(get(n,u));break
+                  except Exception as e:print('retry',n,str(e)[:200])
+              if not os.path.exists(n+'.mp4'):continue
+              p=subprocess.run([ff,'-i',n+'.mp4'],capture_output=True,text=True).stderr
+              print(n,[l.strip() for l in p.split('\n') if 'Duration' in l or 'Video:' in l])
+              os.makedirs(n,exist_ok=True)
+              subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30,scale=96:-2','-q:v','3',n+'/%05d.jpg'],check=True)
+              F=sorted(glob.glob(n+'/*.jpg'));N=len(F);print(n,'frames',N)
+              A=[np.asarray(Image.open(f).convert('RGB')).astype(np.float32) for f in F]
+              d=[0]+[float(np.abs(A[i]-A[i-1]).mean()) for i in range(1,N)];y=[float(a.mean()) for a in A]
+              for a,b in ((0,min(N,12*30)),(max(0,N-14*30),N)):
+                  print('DIFF',n,a,' '.join('%.0f'%x for x in d[a:b]));print('LUMA',n,a,' '.join('%.0f'%x for x in y[a:b]))
+              w,h=Image.open(F[0]).size
+              for tag,a,b in (('s',0,min(N,360)),('e',max(0,N-420),N)):
+                  L=list(range(a,b,2));c=20;r=(len(L)+c-1)//c;S=Image.new('RGB',(c*w,r*h))
+                  for i,k in enumerate(L):S.paste(Image.open(F[k]),(i%c*w,i//c*h))
+                  out(n+'_'+tag,S,60)
+          PY
+          python a.py
