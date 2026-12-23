@@ -27,19 +27,16 @@ jobs:
           def out(name,im,q=70):
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
-          for n,u in {'wa':'https://www.tiktok.com/@slyde.tutorials/video/7719311116844715303','wb':'https://www.tiktok.com/@xj.edits_/video/7718842833305652519'}.items():
+          for n,u,a,z,st in [('ra','https://www.tiktok.com/@trendingcapcuttemplates/video/7678381768751500566',30,54,.5),('rb','https://www.tiktok.com/@nq_tutorials/video/7713257628394065174',9,37,.5),('rc','https://www.tiktok.com/@chocolateedt_/video/7719700765077441793',106,130,.5)]:
               for k in range(5):
                   try:asyncio.run(get(n,u));break
                   except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
               if not os.path.exists(n+'.mp4'):continue
               os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30','-q:v','2',n+'/%05d.jpg'],check=True)
-              F=sorted(glob.glob(n+'/*.jpg'));print(n,'frames',len(F))
-              if n=='wa':
-                  C=(108,188,466,546);L=F[int(25.5*30):int(29.6*30):3];w=179
-              else:
-                  C=(54,180,522,648);L=F[14:56];w=179
-              c=10;S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*w))
-              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').crop(C).resize((w,w),Image.LANCZOS),(i%c*w,i//c*w))
-              out(n+'_z',S,85)
+              F=sorted(glob.glob(n+'/*.jpg'));m=Image.open(F[0]);print(n,'frames',len(F),m.size)
+              L=F[int(a*30):int(z*30):int(st*30)];c=12;w=150;h=int(w*m.height/m.width)
+              S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*h))
+              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
+              out(n+'_o',S,80)
           PY
           python a.py
