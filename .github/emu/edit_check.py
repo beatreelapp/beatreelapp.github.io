@@ -259,6 +259,8 @@ if not LOCAL and (not ONLY or re.search(ONLY, "start screen: edit")):
     sh(f"ffmpeg -loglevel error -y -f lavfi -i testsrc=s=600x900 -frames:v 1 ph1.png; ffmpeg -loglevel error -y -f lavfi -i smptebars=s=800x600 -frames:v 1 ph2.png; for f in ph1 ph2; do adb push $f.png /data/local/tmp/$f.png; adb shell run-as {PK} cp /data/local/tmp/$f.png {CACHE}$f.png; done")
     ev("edFromHome(" + json.dumps([{"path": CACHE + x, "name": x, "mime": "image/png", "size": 9000} for x in ("ph1.png", "ph2.png")]) + ");1"); time.sleep(25); cap("home_7")
     o = json.loads(ev("(async()=>{const a={n:clList().length,len:clLen(),of:[OF.w,OF.h],why:m3Why(),np:VNP};XQW=360;CS=0;CE=edEnd();au.pause();a.r=await offlineExport();a.m3=!!M3OUT;return JSON.stringify(a)})()", 300) or "{}"); res("start screen: only photos", o.get("n") == 2 and o.get("len") == 6 and o.get("m3") and abs(o["of"][0]/o["of"][1]-600/900) < .02, json.dumps(o))
+    ev("BRN.showHome().then(()=>1)"); time.sleep(3); cap("home_8"); a = tap("Templates"); time.sleep(2); cap("home_9"); b = tap("Start", 2) or tap("START", 1); time.sleep(12); cap("home_10")
+    o = json.loads(ev("JSON.stringify({tp:typeof TP!=='undefined'&&!!TP&&TP.id,slots:document.querySelectorAll('#tpg button').length,v:!!$('bgv').src})") or "{}"); o["taps"] = [a, b]; res("start screen: Templates opens the slots", o.get("tp") == "ural" and o.get("slots") == 8 and not o.get("v"), json.dumps(o))
 bad = [r for r in R if not r[1]]
 log(f"SUMMARY {len(R)-len(bad)} / {len(R)} passed")
 for b in bad: log("BROKEN|" + b[0] + "|" + b[2][:600])
