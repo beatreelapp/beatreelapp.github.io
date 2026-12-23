@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v189';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v190';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5767,7 +5767,7 @@ function edAddMedia(f,rep,asImg,cb){const unk=!/^(image|video)\//.test(f.type||'
  v.src=url;v.load()}
 /* the picture of an extra clip, cover-fitted in the frame */
 function edDrawX(R){const S=SRCS[EDSN];if(!S)return false;let ci=null;if(S.t==='i'){const q_=clList()[OFFX?EDCK:clAt(edOut()).k];ci=q_&&ctIm(q_)}if(S.fz===1){if(ci){c.fillStyle='#000';c.fillRect(R.rx,R.ry,R.rw,R.rh)}vidDraw(c,ci||S.el,R.rx,R.ry,R.rw,R.rh,0,.01);return true}let im=ci||S.el,iw,ih;
- if(S.t==='v'){if(OFFX&&VFC)im=VFC;else if(!OFFX&&S.el.readyState<2){im=EDXH&&EDXH._s===EDSN?EDXH:null}iw=im?(im.videoWidth||im.width):0;ih=im?(im.videoHeight||im.height):0}else{iw=im.naturalWidth||im.width;ih=im.naturalHeight||im.height}
+ if(S.t==='v'){if(OFFX&&VFC)im=VFC;else if(!OFFX&&S.el.readyState<2){im=EDXH&&EDXH._s===EDSN?EDXH:S.ps||null/* v190: the still of a template slot, never black while the phone opens the clip */}iw=im?(im.videoWidth||im.width):0;ih=im?(im.videoHeight||im.height):0}else{iw=im.naturalWidth||im.width;ih=im.naturalHeight||im.height}
  c.save();c.beginPath();c.rect(R.rx,R.ry,R.rw,R.rh);c.clip();c.fillStyle='#000';c.fillRect(R.rx,R.ry,R.rw,R.rh);
  if(im&&iw&&ih){const s=Math.max(R.rw/iw,R.rh/ih),dw=iw*s,dh=ih*s;c.drawImage(im,R.rx+(R.rw-dw)/2,R.ry+(R.rh-dh)/2,dw,dh);
   if(S.t==='v'&&!OFFX&&im===S.el){if(!EDXH){EDXH=document.createElement('canvas')}const k=Math.min(1,480/Math.max(iw,ih));if(EDXH.width!==Math.round(iw*k))EDXH.width=Math.round(iw*k);if(EDXH.height!==Math.round(ih*k))EDXH.height=Math.round(ih*k);
@@ -7006,7 +7006,7 @@ async function tpGo(){if(TP.busy)return;TP.sel=-1;tpUI();const e=TP.F.filter(q=>
 async function tpMake(){if(TP.busy)return;tpStop();TP.busy=true;TP.D.classList.add('busy');AG.user=true;const X=TP,T=X.T,F=X.F,P=tpTimes(),n=F.length,ar=tpAR(),t0=performance.now();
  try{tpSay('Opening your pictures…');const b=await(await fetch('/fx/blank.mp4')).blob(),base=new File([b],'blank.mp4',{type:'video/mp4'});if(NAT&&BRN)try{base._np=(await BRN.assetFile({name:'fx/blank.mp4'})).path}catch(e){bug('blank',String(e&&e.message||e))}
   EDR='orig';EDFILL=true;EDSHAPE={k:'',w:ar>=1?1080:Math.round(1080*ar),h:ar>=1?Math.round(1080/ar):1080};const v=$('bgv');$('vf').onchange({target:{files:[base],value:''}});EDSHAPE.k=v.src;for(let i=0;i<100&&!(VOK&&clDur()>0)&&!v.error;i++)await tpW(100);if(v.error)throw new Error('blank');
-  const at=[];for(let i=0;i<n;i++){tpSay('Opening '+(i+1)+' of '+n+'…');CLSEL=-1;const k=SRCS.length;await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};edAddMedia(F[i].f,false,F[i].v?undefined:true,go);setTimeout(go,25000)});if(SRCS.length<=k)throw new Error('slot '+(i+1));at.push(k)}
+  const at=[];for(let i=0;i<n;i++){tpSay('Opening '+(i+1)+' of '+n+'…');CLSEL=-1;const k=SRCS.length;await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};edAddMedia(F[i].f,false,F[i].v?undefined:true,go);setTimeout(go,25000)});if(SRCS.length<=k)throw new Error('slot '+(i+1));at.push(k);if(F[i].v){const S_=SRCS[k];S_.ps=F[i].sm;try{S_.el.currentTime=F[i].a}catch(_){}}}
   try{ofFit(EDSHAPE.w,EDSHAPE.h);edRtLbl()}catch(_){}
   /* before the robot: the pictures one after the other, about a second each */
   const raw=F.map((q,i)=>({a:q.a,b:q.v?Math.min(q.d,q.a+1.2):1,sp:1,src:at[i]}));CLSEL=-1;edSet(raw);OVL=[];EFX=[];EDUNDO=[];EDREDO=[];edGo(0);

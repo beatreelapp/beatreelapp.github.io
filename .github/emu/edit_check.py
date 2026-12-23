@@ -235,9 +235,9 @@ if o and "cut" in o:
     c = o["cut"]; saveck("template: ural, square, saved", (.1, c[1]+.25, c[4]+.25, c[6]-.05, c[6]+.3, c[7]+.2), lim=16)
     check("template: after it the video opens again", "try{EDSHAPE=null}catch(_){}return{d:await ZT.video('ec.mp4'),n:clList().length,ly:OVL.length}", lambda o: o["d"] > 20 and o["n"] == 1)
 if not LOCAL and (not ONLY or re.search(ONLY, "start screen: edit")):
-    def tap(w, tries=4):
+    def tap(w, tries=4, last=False):
         for _ in range(tries):
-            x = sh("adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml"); m = re.search(r'text="' + w + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+            x = sh("adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml"); m = list(re.finditer(r'text="' + w + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)); m = m and m[-1 if last else 0]
             if m: a1, b1, c1, d1 = map(int, m.groups()); sh(f"adb shell input tap {(a1+c1)//2} {(b1+d1)//2}"); return True
             time.sleep(1.5)
         return False
@@ -259,7 +259,7 @@ if not LOCAL and (not ONLY or re.search(ONLY, "start screen: edit")):
     sh(f"ffmpeg -loglevel error -y -f lavfi -i testsrc=s=600x900 -frames:v 1 ph1.png; ffmpeg -loglevel error -y -f lavfi -i smptebars=s=800x600 -frames:v 1 ph2.png; for f in ph1 ph2; do adb push $f.png /data/local/tmp/$f.png; adb shell run-as {PK} cp /data/local/tmp/$f.png {CACHE}$f.png; done")
     ev("edFromHome(" + json.dumps([{"path": CACHE + x, "name": x, "mime": "image/png", "size": 9000} for x in ("ph1.png", "ph2.png")]) + ");1"); time.sleep(25); cap("home_7")
     o = json.loads(ev("(async()=>{const a={n:clList().length,len:clLen(),of:[OF.w,OF.h],why:m3Why(),np:VNP};XQW=360;CS=0;CE=edEnd();au.pause();a.r=await offlineExport();a.m3=!!M3OUT;return JSON.stringify(a)})()", 300) or "{}"); res("start screen: only photos", o.get("n") == 2 and o.get("len") == 6 and o.get("m3") and abs(o["of"][0]/o["of"][1]-600/900) < .02, json.dumps(o))
-    ev("BRN.showHome().then(()=>1)"); time.sleep(3); cap("home_8"); a = tap("Templates"); time.sleep(2); cap("home_9"); b = tap("Start", 2) or tap("START", 1); time.sleep(12); cap("home_10")
+    ev("BRN.showHome().then(()=>1)"); time.sleep(3); cap("home_8"); a = tap("Templates", last=True); time.sleep(2); cap("home_9"); b = tap("Start", 2) or tap("START", 1); time.sleep(12); cap("home_10")
     o = json.loads(ev("JSON.stringify({tp:typeof TP!=='undefined'&&!!TP&&TP.id,slots:document.querySelectorAll('#tpg button').length,v:!!$('bgv').src})") or "{}"); o["taps"] = [a, b]; res("start screen: Templates opens the slots", o.get("tp") == "ural" and o.get("slots") == 8 and not o.get("v"), json.dumps(o))
 bad = [r for r in R if not r[1]]
 log(f"SUMMARY {len(R)-len(bad)} / {len(R)} passed")
