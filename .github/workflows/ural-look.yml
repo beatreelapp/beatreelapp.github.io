@@ -7,54 +7,44 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -q -U TikTokApi==7.3.6 imageio-ffmpeg pillow numpy
+      - run: python -m pip install -q -U TikTokApi==7.3.6 imageio-ffmpeg pillow numpy faster-whisper
       - run: |
           cat > a.py <<'PY'
-          import asyncio,shutil,subprocess,glob,os,base64,io,sys
-          import numpy as np
+          import asyncio,shutil,subprocess,glob,os,base64,io,sys,json,time
           from PIL import Image
           from TikTokApi import TikTokApi
           import imageio_ffmpeg
           ff=imageio_ffmpeg.get_ffmpeg_exe()
-          V={'dem':'https://www.tiktok.com/@demonslayereditz_1/video/7720286345481948438','ani':'https://www.tiktok.com/@anialltyn/video/7721335256674045192'}
+          V={'fog':'https://www.tiktok.com/@demonslayereditz_1/video/7605233185219185943'}
           async def get(n,u):
               async with TikTokApi() as api:
                   await api.create_sessions(num_sessions=1,sleep_after=3,executable_path=shutil.which('google-chrome'),override_browser_args=['--headless'])
-                  v=api.video(url=u);await v.info();open(n+'.mp4','wb').write(await v.bytes())
+                  v=api.video(url=u);m=await v.info();open(n+'.mp4','wb').write(await v.bytes());st=m.get('stats') or {}
+                  print('META',n,json.dumps({'likes':st.get('diggCount'),'views':st.get('playCount'),'created':m.get('createTime'),'music':(m.get('music') or {}).get('title')},ensure_ascii=False))
           def out(name,im,q=70):
-              b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode()
-              print('IMG',name,len(s))
+              b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
+          from faster_whisper import WhisperModel
+          W=WhisperModel('small',device='cpu',compute_type='int8')
           for n,u in V.items():
-              for k in range(3):
+              for k in range(4):
                   try:asyncio.run(get(n,u));break
-                  except Exception as e:print('retry',n,str(e)[:200])
+                  except Exception as e:print('retry',n,str(e)[:200]);time.sleep(5)
               if not os.path.exists(n+'.mp4'):continue
               p=subprocess.run([ff,'-i',n+'.mp4'],capture_output=True,text=True).stderr
               print(n,[l.strip() for l in p.split('\n') if 'Duration' in l or 'Video:' in l])
+              for s in W.transcribe(n+'.mp4')[0]:print('VOICE %.1f %s'%(s.start,s.text.strip()))
               os.makedirs(n,exist_ok=True)
-              subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30,scale=96:-2','-q:v','3',n+'/%05d.jpg'],check=True)
-              F=sorted(glob.glob(n+'/*.jpg'));N=len(F)
-              A={'dem':(3735,3875),'ani':(2538,2669)}[n];B={'dem':(120,54,456,462),'ani':(48,120,528,600)}[n]
-              os.makedirs(n+'h',exist_ok=True)
-              subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30,select=between(n\\,%d\\,%d)'%A,'-fps_mode','passthrough','-q:v','2',n+'h/%05d.jpg'],check=True)
-              G=sorted(glob.glob(n+'h/*.jpg'));print(n,'part',A,len(G),Image.open(G[0]).size)
-              out(n+'_full',Image.open(G[60]),80)
-              c=14;w=130;r=(len(G)+c-1)//c;S=Image.new('RGB',(c*w,r*w))
-              for i,k in enumerate(G):S.paste(Image.open(k).crop(B).resize((w,w)),(i%c*w,i//c*w))
-              out(n+'_fine',S,72)
-              for t0,t1,tag in ((0,A[0]/30,'x'),(A[0]/30,A[1]/30,'part')):
-                  if tag=='x':continue
-                  p=subprocess.run([ff,'-v','error','-ss',str(t0),'-t',str(t1-t0),'-i',n+'.mp4','-ac','1','-ar','22050','-f','s16le','-'],capture_output=True).stdout
-                  a=np.frombuffer(p,np.int16).astype(np.float32)/32768;h=735;m=len(a)//h
-                  lo=[];hi=[]
-                  for q in range(m):
-                      f=np.abs(np.fft.rfft(a[q*h:(q+1)*h]*np.hanning(h)))**2;lo.append(float(np.log1p(f[1:6].sum())));hi.append(float(np.log1p(f[60:].sum())))
-                  print('LOW',n,' '.join('%.1f'%x for x in lo));print('HIGH',n,' '.join('%.1f'%x for x in hi))
+              subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=2,scale=150:-2','-q:v','3',n+'/%05d.jpg'],check=True)
+              F=sorted(glob.glob(n+'/*.jpg'));w,h=Image.open(F[0]).size;print(n,'half seconds',len(F),w,h)
+              for a in range(0,len(F),60):
+                  L=F[a:a+60];S=Image.new('RGB',(12*w,((len(L)+11)//12)*h))
+                  for i,f in enumerate(L):S.paste(Image.open(f),(i%12*w,i//12*h))
+                  out(n+'_%03d'%a,S,62)
           PY
           python a.py
