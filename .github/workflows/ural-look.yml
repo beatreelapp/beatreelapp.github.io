@@ -27,24 +27,23 @@ jobs:
           def out(name,im,q=70):
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
-          U='https://www.tiktok.com/@x/video/'
-          f=1/30
-          W=[('st','7713595378792287510',[(19.4,19.6,.2,(116,58,462,410),346,1),(24.4,31.4,.2,(116,58,462,410),346,6)]),
-             ('xj','7711728720335162663',[(39.6,42.2,f,(108,58,440,400),210,13)]),
-             ('ca','7695049746691509525',[(110.2,111.4,f,(0,40,576,460),240,12)]),
-             ('cb','7716241820992457987',[(102.0,106.4,f,(130,78,460,410),190,15)]),
-             ('sg','7719202319845330177',[(203.8,205.0,f,(122,56,456,496),200,12)]),
-             ('gz','7721070197997669653',[(98.75,99.6,f,(98,62,472,436),220,12),(110.6,111.4,f,(98,62,472,436),220,12)]),
-             ('ik','7719322498524876045',[(122.5,124.2,f,(122,132,452,462),210,13)])]
-          for n,u,Q in W:
-              for k in range(5):
-                  try:asyncio.run(get(n,U+u));break
-                  except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
-              if not os.path.exists(n+'.mp4'):print('NO',n);continue
-              for qi,(a,z,st,C,w,c) in enumerate(Q):
-                  d=n+str(qi);os.makedirs(d,exist_ok=True);subprocess.run([ff,'-v','error','-ss',str(a),'-i',n+'.mp4','-t',str(z-a+.1),'-vf','fps=30','-q:v','2',d+'/%05d.jpg'],check=True)
-                  F=sorted(glob.glob(d+'/*.jpg'));N=max(1,round((z-a)/st));h=int(w*(C[3]-C[1])/(C[2]-C[0]));S=Image.new('RGB',(c*w,((N+c-1)//c)*h))
-                  for i in range(N):S.paste(Image.open(F[min(len(F)-1,round(i*st*30))]).convert('RGB').crop(C).resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
-                  out(n+'_g'+str(qi),S,88)
+          import cv2,numpy as np
+          n='ch'
+          for k in range(6):
+              try:asyncio.run(get(n,'https://www.tiktok.com/@hamproject016/video/7698387876291071252'));break
+              except Exception as e:print('retry',n,str(e)[:160]);time.sleep(6)
+          if not os.path.exists(n+'.mp4'):print('NO',n);raise SystemExit
+          def grab(d,a,z,fps):
+              os.makedirs(d,exist_ok=True);subprocess.run([ff,'-v','error','-ss',str(a),'-i',n+'.mp4']+(['-t',str(z-a)] if z else [])+['-vf','fps=%s'%fps,'-q:v','2',d+'/%05d.jpg'],check=True);return sorted(glob.glob(d+'/*.jpg'))
+          def sheet(name,L,w,c,q=80):
+              m=Image.open(L[0]);h=int(w*m.height/m.width);S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*h))
+              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
+              out(name,S,q)
+          A=grab('fin',219,None,30);print(n,'fin frames',len(A),Image.open(A[0]).size)
+          sheet('ch_fin',A[::3],110,24)
+          B=[]
+          for t in (50.5,104,122,147,149.5,172,195,214.5):B+=grab('t%d'%int(t*10),t,t+.05,30)[:1]
+          sheet('ch_tl',B,520,4,86)
+          I=grab('int',0,9,30);sheet('ch_int',I[::3],110,24)
           PY
           python a.py
