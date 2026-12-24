@@ -1544,6 +1544,382 @@ public class BeatReelPlugin extends Plugin {
         return s;
     }
 
+    // v197: the pieces of an edit, already in their final time, in ONE file for the player and for the fast save: picture n (30 a second)
+    // is the picture of the source at t[n]. Forward, backward, slow, fast or standing still: only the list of times decides.
+    // First way: every source picture that is needed becomes one key picture, once, and is written as many times as it is shown.
+    // Second way (encoders without key-only video): upright picture files drawn one after the other.
+    @PluginMethod
+    public void bakeTimes(PluginCall call) {
+        final String path = call.getString("path", ""), id = call.getString("id", "");
+        final JSArray ta = call.getArray("t");
+        if (!id.matches("[a-z0-9_]{1,24}") || ta == null || ta.length() < 2 || ta.length() > 5400) { call.reject("bad input"); return; }
+        final boolean slow = Boolean.TRUE.equals(call.getBoolean("slow", false));
+        final double[] T = new double[ta.length()];
+        try { for (int i = 0; i < T.length; i++) T[i] = Math.max(0, ta.getDouble(i)); } catch (Exception e) { call.reject("bad times"); return; }
+        new Thread(() -> {
+            String why = slow ? "asked" : "";
+            if (!revSlow && !slow) {
+                try { call.resolve(bakeRun(path, id, T)); return; } catch (Throwable e) { revSlow = true; why = revStage + " " + revErr(e); }
+            }
+            try { JSObject r = bakeRun2(path, id, T); r.put("why", why); call.resolve(r); }
+            catch (Throwable e) { call.reject("bake " + revStage + " " + revErr(e) + (why.length() > 0 ? " | " + why : "")); }
+        }).start();
+    }
+
+    private void bakeSay(String id, int p) { JSObject pr = new JSObject(); pr.put("id", id); pr.put("p", p); notifyListeners("revprog", pr, false); }
+
+    // the parts of the source that are needed: [from, to] in seconds, close ones together
+    private static java.util.ArrayList<double[]> bakeRanges(double[] T) {
+        double[] s = T.clone();
+        java.util.Arrays.sort(s);
+        java.util.ArrayList<double[]> R = new java.util.ArrayList<>();
+        for (double t : s) {
+            double[] l = R.isEmpty() ? null : R.get(R.size() - 1);
+            if (l != null && t - l[1] < .6) l[1] = t; else R.add(new double[]{ t, t });
+        }
+        return R;
+    }
+
+    private File bakeRoot() {
+        File root = new File(getContext().getCacheDir(), "rev");
+        root.mkdirs();
+        File[] olds = root.listFiles();
+        if (olds != null) for (File o : olds) if (o.lastModified() < System.currentTimeMillis() - 12L * 3600 * 1000) o.delete();
+        return root;
+    }
+
+    private JSObject bakeRun(String path, String id, double[] T) throws Exception {
+        revStage = "open";
+        long t0 = System.currentTimeMillis();
+        final boolean cu = path.startsWith("content:");
+        File root = bakeRoot(), raw = new File(root, id + ".raw"), out = new File(root, id + ".mp4");
+        int rot = 0;
+        MediaMetadataRetriever mr = new MediaMetadataRetriever();
+        try {
+            if (cu) mr.setDataSource(getContext(), Uri.parse(path)); else mr.setDataSource(path);
+            String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            if (r != null) rot = ((Integer.parseInt(r) % 360) + 360) % 360;
+        } catch (Exception ignored) { } finally { try { mr.release(); } catch (Exception ignored) { } }
+        java.util.ArrayList<double[]> R = bakeRanges(T);
+        MediaExtractor ex = new MediaExtractor();
+        MediaCodec dec = null, enc = null;
+        Surface sf = null;
+        java.io.RandomAccessFile rf = null;
+        android.media.MediaMuxer mm = null;
+        java.util.HashMap<Long, long[]> S = new java.util.HashMap<>(); // time -> {offset, size}
+        MediaFormat of = null;
+        try {
+            if (cu) ex.setDataSource(getContext(), Uri.parse(path), null); else ex.setDataSource(path);
+            int tr = -1; MediaFormat fmt = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                String m = f.getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("video/")) { tr = i; fmt = f; break; }
+            }
+            if (tr < 0) throw new RuntimeException("no video track");
+            ex.selectTrack(tr);
+            // which picture stands at each time: from the times written in the file, before any decoding
+            revStage = "times";
+            java.util.TreeSet<Long> all = new java.util.TreeSet<>();
+            for (double[] r : R) {
+                ex.seekTo(Math.max(0, Math.round(r[0] * 1e6)), MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+                long lim = Math.round(r[1] * 1e6) + 400000;
+                while (true) { long st = ex.getSampleTime(); if (st < 0 || st > lim) break; all.add(st); if (!ex.advance()) break; }
+            }
+            if (all.isEmpty()) throw new RuntimeException("no times");
+            long[] want = new long[T.length];
+            java.util.TreeSet<Long> need = new java.util.TreeSet<>();
+            for (int i = 0; i < T.length; i++) {
+                Long p = all.floor(Math.round(T[i] * 1e6) + 3000);
+                if (p == null) p = all.first();
+                want[i] = p; need.add(p);
+            }
+            int w = fmt.getInteger(MediaFormat.KEY_WIDTH), h = fmt.getInteger(MediaFormat.KEY_HEIGHT);
+            if (fmt.containsKey("crop-right") && fmt.containsKey("crop-left")) w = fmt.getInteger("crop-right") - fmt.getInteger("crop-left") + 1;
+            if (fmt.containsKey("crop-bottom") && fmt.containsKey("crop-top")) h = fmt.getInteger("crop-bottom") - fmt.getInteger("crop-top") + 1;
+            w &= ~1; h &= ~1;
+            revStage = "encoder " + w + "x" + h;
+            enc = MediaCodec.createEncoderByType("video/avc");
+            String en = enc.getName();
+            int br = (int) Math.max(8000000L, Math.min(70000000L, (long) w * h * 24));
+            try { br = enc.getCodecInfo().getCapabilitiesForType("video/avc").getVideoCapabilities().getBitrateRange().clamp(br); } catch (Exception ignored) { }
+            MediaFormat ef = MediaFormat.createVideoFormat("video/avc", w, h);
+            ef.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+            ef.setInteger(MediaFormat.KEY_BIT_RATE, br);
+            ef.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
+            ef.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 0);
+            enc.configure(ef, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            sf = enc.createInputSurface();
+            enc.start();
+            revStage = "decoder";
+            dec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME));
+            dec.configure(fmt, sf, null, 0);
+            dec.start();
+            rf = new java.io.RandomAccessFile(raw, "rw");
+            rf.setLength(0);
+            MediaCodec.BufferInfo di = new MediaCodec.BufferInfo(), ei = new MediaCodec.BufferInfo();
+            byte[] buf = new byte[1 << 20];
+            android.os.Bundle sync = new android.os.Bundle();
+            sync.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+            boolean inEnd = false, decEnd = false, encEnd = false;
+            int sent = 0, got = 0, ri = 0, total = need.size(), lastPct = -1;
+            long off = 0, idle = System.currentTimeMillis();
+            Long next = need.first();
+            ex.seekTo(next, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            while (!encEnd) {
+                revStage = "run " + sent + "/" + total;
+                if (System.currentTimeMillis() - idle > 15000) throw new RuntimeException("stuck");
+                while (!inEnd && !decEnd) {
+                    int ii = dec.dequeueInputBuffer(0);
+                    if (ii < 0) break;
+                    ByteBuffer ib = dec.getInputBuffer(ii);
+                    int sz = ib == null ? -1 : ex.readSampleData(ib, 0);
+                    if (sz < 0) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+                    else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                if (!decEnd && sent - got < 3) {
+                    int oi = dec.dequeueOutputBuffer(di, 2000);
+                    if (oi >= 0) {
+                        idle = System.currentTimeMillis();
+                        boolean eos = (di.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                        long pt = di.presentationTimeUs;
+                        boolean use = di.size > 0 && next != null && pt == next;
+                        if (use) { try { enc.setParameters(sync); } catch (Exception ignored) { } dec.releaseOutputBuffer(oi, pt * 1000L); sent++; }
+                        else dec.releaseOutputBuffer(oi, false);
+                        if (use || (next != null && pt > next)) {
+                            Long nx = need.higher(use ? next : pt - 1);
+                            if (!use && need.contains(pt)) nx = pt; // cannot happen: times come in order
+                            next = nx;
+                            if (next == null) { decEnd = true; enc.signalEndOfInputStream(); }
+                            else if (next - pt > 700000) { dec.flush(); inEnd = false; ex.seekTo(next, MediaExtractor.SEEK_TO_PREVIOUS_SYNC); }
+                        } else if (eos) { decEnd = true; enc.signalEndOfInputStream(); }
+                    }
+                }
+                int eo = enc.dequeueOutputBuffer(ei, 2000);
+                if (eo == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) of = enc.getOutputFormat();
+                else if (eo >= 0) {
+                    idle = System.currentTimeMillis();
+                    if (ei.size > 0 && (ei.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        if ((ei.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) == 0) throw new RuntimeException("not a key picture (" + en + ")");
+                        ByteBuffer eb = enc.getOutputBuffer(eo);
+                        if (buf.length < ei.size) buf = new byte[ei.size * 2];
+                        eb.position(ei.offset); eb.limit(ei.offset + ei.size);
+                        eb.get(buf, 0, ei.size);
+                        rf.write(buf, 0, ei.size);
+                        S.put(ei.presentationTimeUs, new long[]{ off, ei.size });
+                        off += ei.size; got++;
+                        int pc = Math.min(94, got * 94 / Math.max(1, total));
+                        if (pc >= lastPct + 4) { lastPct = pc; bakeSay(id, pc); }
+                    }
+                    if ((ei.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) encEnd = true;
+                    enc.releaseOutputBuffer(eo, false);
+                }
+            }
+            revStage = "write";
+            if (S.isEmpty() || of == null) throw new RuntimeException("no pictures");
+            if (S.size() < total * .97) throw new RuntimeException("only " + S.size() + " of " + total);
+            java.util.TreeMap<Long, long[]> SS = new java.util.TreeMap<>(S);
+            mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            if (rot != 0) mm.setOrientationHint(rot);
+            int vt = mm.addTrack(of);
+            mm.start();
+            for (int i = 0; i < want.length; i++) {
+                java.util.Map.Entry<Long, long[]> e = SS.floorEntry(want[i] + 20);
+                long[] s = e == null ? SS.firstEntry().getValue() : e.getValue();
+                if (buf.length < s[1]) buf = new byte[(int) s[1]];
+                rf.seek(s[0]);
+                rf.readFully(buf, 0, (int) s[1]);
+                ei.set(0, (int) s[1], i == 0 ? 0 : Math.round(i * 1e6 / 30) - 2000, MediaCodec.BUFFER_FLAG_KEY_FRAME);
+                mm.writeSampleData(vt, ByteBuffer.wrap(buf, 0, (int) s[1]), ei);
+            }
+            mm.stop();
+            JSObject r = new JSObject();
+            r.put("path", out.getAbsolutePath());
+            r.put("n", S.size()); r.put("need", total); r.put("w", w); r.put("h", h);
+            r.put("size", out.length()); r.put("enc", en); r.put("ms", System.currentTimeMillis() - t0);
+            return r;
+        } finally {
+            try { if (mm != null) mm.release(); } catch (Exception ignored) { }
+            try { if (dec != null) { try { dec.stop(); } catch (Exception ignored) { } dec.release(); } } catch (Exception ignored) { }
+            try { if (enc != null) { try { enc.stop(); } catch (Exception ignored) { } enc.release(); } } catch (Exception ignored) { }
+            try { if (sf != null) sf.release(); } catch (Exception ignored) { }
+            try { if (rf != null) rf.close(); } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+            raw.delete();
+        }
+    }
+
+    // the same with picture files (as revRun2, any order)
+    private JSObject bakeRun2(String path, String id, double[] TT) throws Exception {
+        long t0 = System.currentTimeMillis();
+        revStage = "pictures";
+        int std = 0, rng = 0, vh = 0;
+        MediaExtractor ex = new MediaExtractor();
+        try {
+            if (path.startsWith("content:")) ex.setDataSource(getContext(), Uri.parse(path), null); else ex.setDataSource(path);
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat f = ex.getTrackFormat(i);
+                String m = f.getString(MediaFormat.KEY_MIME);
+                if (m == null || !m.startsWith("video/")) continue;
+                if (f.containsKey("color-standard")) std = f.getInteger("color-standard");
+                if (f.containsKey("color-range")) rng = f.getInteger("color-range");
+                vh = Math.min(f.getInteger(MediaFormat.KEY_WIDTH), f.getInteger(MediaFormat.KEY_HEIGHT));
+                break;
+            }
+        } catch (Exception ignored) { } finally { try { ex.release(); } catch (Exception ignored) { } }
+        lyStop.set(false);
+        java.util.ArrayList<double[]> RG = bakeRanges(TT);
+        java.util.TreeMap<Double, File> pics = new java.util.TreeMap<>();
+        java.util.ArrayList<File> dirs = new java.util.ArrayList<>();
+        JSObject P = null;
+        for (int k = 0; k < RG.size(); k++) {
+            JSObject q = lyRun(path, id + "_" + k, 30, 1920, 95, Math.max(0, RG.get(k)[0] - .05), RG.get(k)[1] + .05);
+            File d = new File(q.getString("dir"));
+            dirs.add(d);
+            org.json.JSONArray t = q.getJSONArray("t");
+            for (int i = 0; i < t.length(); i++) pics.put(t.getDouble(i), new File(d, i + ".jpg"));
+            if (P == null) P = q;
+            bakeSay(id, (k + 1) * 55 / RG.size());
+        }
+        if (P == null || pics.isEmpty()) throw new RuntimeException("no pictures");
+        final int N = TT.length;
+        File[] SQ = new File[N];
+        for (int i = 0; i < N; i++) { java.util.Map.Entry<Double, File> e = pics.floorEntry(TT[i] + .003); SQ[i] = e == null ? pics.firstEntry().getValue() : e.getValue(); }
+        File root = bakeRoot();
+        File out = new File(root, id + ".mp4");
+        MediaCodec en = null;
+        Surface sf = null;
+        android.media.MediaMuxer mm = null;
+        android.opengl.EGLDisplay dp = EGL14.EGL_NO_DISPLAY;
+        android.opengl.EGLContext cx = EGL14.EGL_NO_CONTEXT;
+        android.opengl.EGLSurface es = EGL14.EGL_NO_SURFACE;
+        try {
+            int w = Math.max(16, Math.round(P.getInt("w") / 8f) * 8), h = Math.max(16, Math.round(P.getInt("h") / 8f) * 8);
+            revStage = "encoder " + w + "x" + h;
+            MediaFormat f = MediaFormat.createVideoFormat("video/avc", w, h);
+            f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+            f.setInteger(MediaFormat.KEY_BIT_RATE, (int) Math.max(4000000L, Math.min(32000000L, (long) w * h * 14)));
+            f.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
+            f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+            en = MediaCodec.createEncoderByType("video/avc");
+            en.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            sf = en.createInputSurface();
+            en.start();
+            revStage = "gl";
+            dp = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+            int[] ver = new int[2];
+            if (!EGL14.eglInitialize(dp, ver, 0, ver, 1)) throw new RuntimeException("egl init");
+            int[] attr = { EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT, 0x3142, 1, EGL14.EGL_NONE };
+            android.opengl.EGLConfig[] cfg = new android.opengl.EGLConfig[1];
+            int[] nc = new int[1];
+            if (!EGL14.eglChooseConfig(dp, attr, 0, cfg, 0, 1, nc, 0) || nc[0] < 1) throw new RuntimeException("egl config");
+            cx = EGL14.eglCreateContext(dp, cfg[0], EGL14.EGL_NO_CONTEXT, new int[] { EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE }, 0);
+            es = EGL14.eglCreateWindowSurface(dp, cfg[0], sf, new int[] { EGL14.EGL_NONE }, 0);
+            if (!EGL14.eglMakeCurrent(dp, es, es, cx)) throw new RuntimeException("egl current");
+            // The JPEG files hold the video's own YUV numbers as they are: take them back out and turn them into the right colours.
+            boolean hd = std == 1 || std == 6 || (std == 0 && vh >= 720), full = rng == 1;
+            String mat = hd ? "vec3(y+1.5748*v,y-.1873*u-.4681*v,y+1.8556*u)" : "vec3(y+1.402*v,y-.3441*u-.7141*v,y+1.772*u)";
+            String fsS = "precision highp float;varying vec2 vT;uniform sampler2D uS;void main(){vec3 p=texture2D(uS,vT).rgb;float y=dot(p,vec3(.299,.587,.114)),u=(p.b-y)/1.772,v=(p.r-y)/1.402;"
+                + (full ? "" : "y=(y-.062745)*1.164384;u*=1.138393;v*=1.138393;") + "gl_FragColor=vec4(clamp(" + mat + ",0.,1.),1.);}";
+            int pg = GLES20.glCreateProgram();
+            GLES20.glAttachShader(pg, shader(GLES20.GL_VERTEX_SHADER, "attribute vec4 aP;attribute vec2 aT;varying vec2 vT;void main(){gl_Position=aP;vT=aT;}"));
+            GLES20.glAttachShader(pg, shader(GLES20.GL_FRAGMENT_SHADER, fsS));
+            GLES20.glLinkProgram(pg);
+            int[] ok = new int[1];
+            GLES20.glGetProgramiv(pg, GLES20.GL_LINK_STATUS, ok, 0);
+            if (ok[0] == 0) throw new RuntimeException("gl link");
+            int aP = GLES20.glGetAttribLocation(pg, "aP"), aT = GLES20.glGetAttribLocation(pg, "aT");
+            int[] tx = new int[1];
+            GLES20.glGenTextures(1, tx, 0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tx[0]);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+            float[] q = { -1, -1, 0, 1,  1, -1, 1, 1,  -1, 1, 0, 0,  1, 1, 1, 0 };
+            FloatBuffer qb = ByteBuffer.allocateDirect(q.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+            qb.put(q).position(0);
+            mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+            int vt = -1, wrote = 0, lastPct = -1;
+            android.os.Bundle sync = new android.os.Bundle();
+            sync.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+            Bitmap bmp = null;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inMutable = true;
+            boolean eos = false;
+            long idle = System.currentTimeMillis();
+            for (int i = 0; !eos; i++) {
+                if (i < N) {
+                    revStage = "draw " + i;
+                    boolean same = i > 0 && SQ[i] == SQ[i - 1];
+                    if (!same) {
+                        o.inBitmap = bmp;
+                        bmp = BitmapFactory.decodeFile(SQ[i].getPath(), o);
+                        if (bmp == null) throw new RuntimeException("bad picture");
+                    }
+                    if (i > 0 && Math.abs(TT[i] - TT[i - 1]) > .4) try { en.setParameters(sync); } catch (Exception ignored) { }
+                    GLES20.glViewport(0, 0, w, h);
+                    GLES20.glUseProgram(pg);
+                    if (i == 0) GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0); else if (!same) GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bmp);
+                    qb.position(0);
+                    GLES20.glVertexAttribPointer(aP, 2, GLES20.GL_FLOAT, false, 16, qb);
+                    GLES20.glEnableVertexAttribArray(aP);
+                    qb.position(2);
+                    GLES20.glVertexAttribPointer(aT, 2, GLES20.GL_FLOAT, false, 16, qb);
+                    GLES20.glEnableVertexAttribArray(aT);
+                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+                    EGLExt.eglPresentationTimeANDROID(dp, es, (i == 0 ? 0L : Math.round(i * 1e6 / 30) - 2000) * 1000L);
+                    if (!EGL14.eglSwapBuffers(dp, es)) throw new RuntimeException("egl swap");
+                    int pc = 55 + i * 43 / N;
+                    if (pc >= lastPct + 4) { lastPct = pc; bakeSay(id, pc); }
+                } else if (i == N) { revStage = "end"; en.signalEndOfInputStream(); idle = System.currentTimeMillis(); }
+                else if (System.currentTimeMillis() - idle > 15000) throw new RuntimeException("stuck");
+                while (true) {
+                    int eo = en.dequeueOutputBuffer(bi, i >= N ? 10000 : 0);
+                    if (eo == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { vt = mm.addTrack(en.getOutputFormat()); mm.start(); continue; }
+                    if (eo < 0) break;
+                    idle = System.currentTimeMillis();
+                    if (bi.size > 0 && (bi.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        if (vt < 0) throw new RuntimeException("no format");
+                        ByteBuffer eb = en.getOutputBuffer(eo);
+                        eb.position(bi.offset); eb.limit(bi.offset + bi.size);
+                        mm.writeSampleData(vt, eb, bi);
+                        wrote++;
+                    }
+                    boolean e1 = (bi.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                    en.releaseOutputBuffer(eo, false);
+                    if (e1) { eos = true; break; }
+                }
+            }
+            revStage = "write";
+            if (wrote == 0) throw new RuntimeException("nothing encoded");
+            mm.stop();
+            JSObject r = new JSObject();
+            r.put("path", out.getAbsolutePath());
+            r.put("n", wrote); r.put("w", w); r.put("h", h); r.put("pics", pics.size());
+            r.put("size", out.length()); r.put("enc", en.getName() + " way 2"); r.put("ms", System.currentTimeMillis() - t0);
+            return r;
+        } finally {
+            try { if (mm != null) mm.release(); } catch (Exception ignored) { }
+            try {
+                if (dp != EGL14.EGL_NO_DISPLAY) {
+                    EGL14.eglMakeCurrent(dp, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
+                    if (es != null && es != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(dp, es);
+                    if (cx != null && cx != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(dp, cx);
+                }
+            } catch (Exception ignored) { }
+            try { if (en != null) { try { en.stop(); } catch (Exception ignored) { } en.release(); } } catch (Exception ignored) { }
+            try { if (sf != null) sf.release(); } catch (Exception ignored) { }
+            for (File dir : dirs) {
+                File[] fs = dir.listFiles();
+                if (fs != null) for (File x : fs) x.delete();
+                dir.delete();
+            }
+        }
+    }
+
     // The part as upright picture files, drawn in the opposite order on the encoder's surface.
     private JSObject revRun2(String path, String id, double from, double to) throws Exception {
         long t0 = System.currentTimeMillis();

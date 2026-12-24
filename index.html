@@ -158,7 +158,7 @@ select.pks{display:none}
 <div id="storesnote" style="color:#8a9098;font-size:13px;margin-top:12px;line-height:1.6;text-align:center"></div></section>
 <section class="final"><h3>Ready to make yours?</h3><button data-go>Start creating</button></section>
 </div>
-<footer><div style="margin-bottom:12px"><a href="/privacy.html" id="lg1" style="color:#8fcaf3">Privacy</a> &nbsp;&middot;&nbsp; <a href="/terms.html" id="lg2" style="color:#8fcaf3">Terms</a> &nbsp;&middot;&nbsp; <a href="mailto:beatreel.app@gmail.com" style="color:#8fcaf3">Contact</a> &nbsp;&middot;&nbsp; <a href="https://github.com/googlefonts/noto-emoji" style="color:#8fcaf3" rel="noopener">Emoji: Noto by Google (Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="https://tabler.io/icons" style="color:#8fcaf3" rel="noopener">Icons: Tabler (MIT)</a> &nbsp;&middot;&nbsp; <a href="https://googlefonts.github.io/noto-emoji-animation/" style="color:#8fcaf3" rel="noopener">Animated emoji: Noto by Google (CC BY 4.0)</a> &nbsp;&middot;&nbsp; <a href="https://fonts.google.com/" style="color:#8fcaf3" rel="noopener">Fonts: Google Fonts (SIL OFL / Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSE-gl-transitions.txt" style="color:#8fcaf3" rel="noopener">Transitions: gl-transitions (MIT)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSES-effects.txt" style="color:#8fcaf3" rel="noopener">Effects: partly from PixiJS Filters, three.js, glfx.js (MIT)</a></div><div style="margin-bottom:12px"><a href="/lyric-video-maker/" style="color:#8fcaf3">Lyric video maker</a> &nbsp;&middot;&nbsp; <a href="/song-to-music-video/" style="color:#8fcaf3">Song to music video</a> &nbsp;&middot;&nbsp; <a href="/auto-captions/" style="color:#8fcaf3">Auto captions</a> &nbsp;&middot;&nbsp; <a href="/fr/clip-video-musique/" style="color:#8fcaf3">Français</a> &nbsp;&middot;&nbsp; <a href="/ar/music-video/" style="color:#8fcaf3">العربية</a></div><div style="max-width:420px;margin:0 auto;line-height:1.6">Your videos are made on your device. Only the Auto (AI) features send audio to our server, which does not keep it.<br>Please only use music you have the right to use.</div><div style="margin-top:10px">&copy; 2026 BeatReel. All rights reserved.</div></footer>
+<footer><div style="margin-bottom:12px"><a href="/privacy.html" id="lg1" style="color:#8fcaf3">Privacy</a> &nbsp;&middot;&nbsp; <a href="/terms.html" id="lg2" style="color:#8fcaf3">Terms</a> &nbsp;&middot;&nbsp; <a href="mailto:beatreel.app@gmail.com" style="color:#8fcaf3">Contact</a> &nbsp;&middot;&nbsp; <a href="https://github.com/googlefonts/noto-emoji" style="color:#8fcaf3" rel="noopener">Emoji: Noto by Google (Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="https://tabler.io/icons" style="color:#8fcaf3" rel="noopener">Icons: Tabler (MIT)</a> &nbsp;&middot;&nbsp; <a href="https://googlefonts.github.io/noto-emoji-animation/" style="color:#8fcaf3" rel="noopener">Animated emoji: Noto by Google (CC BY 4.0)</a> &nbsp;&middot;&nbsp; <a href="https://fonts.google.com/" style="color:#8fcaf3" rel="noopener">Fonts: Google Fonts (SIL OFL / Apache 2.0)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSE-gl-transitions.txt" style="color:#8fcaf3" rel="noopener">Transitions: gl-transitions (MIT)</a> &nbsp;&middot;&nbsp; <a href="/fx/LICENSES-effects.txt" style="color:#8fcaf3" rel="noopener">Effects: partly from PixiJS Filters, three.js, glfx.js (MIT)</a> &nbsp;&middot;&nbsp; <a href="/ear/LICENSES.txt" style="color:#8fcaf3" rel="noopener">Beats and faces: Beat This!, Ultra-Light face detector, ONNX Runtime (MIT)</a></div><div style="margin-bottom:12px"><a href="/lyric-video-maker/" style="color:#8fcaf3">Lyric video maker</a> &nbsp;&middot;&nbsp; <a href="/song-to-music-video/" style="color:#8fcaf3">Song to music video</a> &nbsp;&middot;&nbsp; <a href="/auto-captions/" style="color:#8fcaf3">Auto captions</a> &nbsp;&middot;&nbsp; <a href="/fr/clip-video-musique/" style="color:#8fcaf3">Français</a> &nbsp;&middot;&nbsp; <a href="/ar/music-video/" style="color:#8fcaf3">العربية</a></div><div style="max-width:420px;margin:0 auto;line-height:1.6">Your videos are made on your device. Only the Auto (AI) features send audio to our server, which does not keep it.<br>Please only use music you have the right to use.</div><div style="margin-top:10px">&copy; 2026 BeatReel. All rights reserved.</div></footer>
 </div>
 
 <button id="hb" hidden>&larr; Home</button>
@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v196';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v197';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -3265,7 +3265,7 @@ vec3 r=(o*(b+d+f+h)+e)/(4.*o+1.);vec2 R=px*k.w;float a=0.;a+=Y(texture2D(s,v+R*v
 a+=Y(texture2D(s,v+R*vec2(.6,.6)).rgb)+Y(texture2D(s,v+R*vec2(-.6,.6)).rgb)+Y(texture2D(s,v+R*vec2(.6,-.6)).rgb)+Y(texture2D(s,v-R*vec2(.6,.6)).rgb);
 float l=ye-a*.125;r+=clamp(l*k.y,-.035,.035)*(1.-abs(2.*ye-1.)*.6);gl_FragColor=vec4(clamp(r,0.,1.),1.);}`}})();
 function m3Clips(dur){const L=clList(),n=L.length,out=[],vlen=Math.min(dur,clLen());let t=0,k=0,g=0;
- while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3&&q.src&&SRCS[q.src]&&SRCS[q.src].t==='i')out.push({path:VNP,img:(q.ct?'ct'+q.ct:'st'+q.src)+'.jpg',a:0,b:+use.toFixed(4),sp:1});else if(use>1e-3){const o_={path:q.src?SRCS[q.src].np:VNP,d:q.src?SRCS[q.src].d:($('bgv').duration||0),a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use)}out.push(o_)}t+=use;k++}
+ while(t<vlen-1e-3&&g++<400){const q=L[k%n],sp=q.sp||1,w=cW(q),use=Math.min(w,vlen-t);if(use>1e-3&&q.src&&SRCS[q.src]&&SRCS[q.src].t==='i')out.push({path:VNP,img:(q.ct?'ct'+q.ct:'st'+q.src)+'.jpg',a:0,b:+use.toFixed(4),sp:1});else if(use>1e-3){const o_={path:q.src?SRCS[q.src].np:VNP,d:q.src?SRCS[q.src].d:($('bgv').duration||0),a:+q.a.toFixed(4),b:+clS(q,use).toFixed(4),sp:sp};if(q.cv){o_.sp=1;o_.st=clSteps(q,use)}const pv_=out[out.length-1];/* v197 the assistant's own file: its pieces follow each other, one straight part for the phone */if(q.src&&SRCS[q.src].baked&&!q.cv&&pv_&&pv_.path===o_.path&&!pv_.img&&!pv_.black&&!pv_.st&&pv_.sp===sp&&Math.abs(pv_.b-o_.a)<.0015)pv_.b=o_.b;else out.push(o_)}t+=use;k++}
  /* v114: after the video, black until the song ends: the same file turned black (Brightness -1 on the phone), so Media3 keeps one video sequence */
  const vd=$('bgv').duration||0;while(t<dur-1e-3&&vd>.2&&g++<800){const use=Math.min(vd-.1,dur-t);out.push({path:VNP,a:0,b:+use.toFixed(4),sp:1,black:1});t+=use}
  return out}
@@ -4606,6 +4606,17 @@ FXL.push(['Stretch twist',5,'strtw',[0,0,0,0]],['Shaky glitch',4,'sglitch',[50,0
   vec2 p=(u-.5)/(1.+.05*k+.11*k*q);p.y*=res.y/res.x;p=rot2(p,(.65*sin(8.3*m+1.)+.35*sin(19.*m))*.028*k);p.y*=res.x/res.y;p+=.5+o;
   vec3 c=tex(mr(p)).rgb,b=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec2 z=vec2(cos(a),sin(a)*res.x/res.y)*(i<4?.02:.05);vec3 w=tex(mr(p+(i<4?z:-z))).rgb;b+=w*smoothstep(.3,.95,lum3(w));}b/=8.;
   gl_FragColor=vec4(sc(li(c,1.+1.7*k*q),b*k*(.8*q+.05)),1.);}`})}
+/* v197 Manga ink: the frame drawn like a manga page: white paper, black ink on the dark parts and the outlines, dots on the middle greys (thresholds follow the light of the picture) */
+FXL.push(['Manga ink',9,'mink',[0,0,0,0]]);
+FXSH.mink=`float lm(vec2 c){return lum3(tex(c).rgb);}
+void main(){if(k<.003){gl_FragColor=tex(u);return;}
+ float m=0.,q=0.;for(int i=0;i<6;i++)for(int j=0;j<5;j++){float l=lm(vec2(.1+.16*float(i),.12+.19*float(j)));m+=l;q+=l*l;}m/=30.;q=sqrt(max(0.,q/30.-m*m));
+ float c=lm(u),a=0.,b=0.,w=0.;for(int i=0;i<8;i++){float g=float(i)*.7854+.39;vec2 d=vec2(cos(g),sin(g));a+=lm(u+px(d*1.6));b+=lm(u+px(d*4.6));w+=lm(u+px(d*17.));}a=(a+c*2.)/10.;b/=8.;w/=8.;
+ float t=.5*m+.5*w,lo=t-.32*q-.02,hi=t+.42*q+.015;
+ float e=a+7.*(a-b),ink=smoothstep(lo-.02,lo+.03,e);
+ vec2 s=rot2(gl_FragCoord.xy*720./res.x,.785)/6.5;float dt=length(fract(s)-.5),g=clamp((hi-b)/max(hi-lo,.02),0.,1.);
+ float dots=b>hi?1.:smoothstep(.46*sqrt(g)-.09,.46*sqrt(g)+.09,dt+.04);
+ float v=ink*mix(1.,dots,step(.05,g));gl_FragColor=vec4(mix(tex(u).rgb,vec3(.02+.96*v),k),1.);}`;
 /* v168: Intense focus, Turbulence (ChatGPT's Focus-Turbulence pack, Dec 22 2026): same rules, .6 s after each beat */
 FXL.push(['Intense focus',1,'ifocus',[0,0,0,0]],['Turbulence',1,'turb',[0,0,0,0]]);
 Object.assign(FXSH,{ifocus:`vec4 ty_(vec2 v){return tex(vec2(v.x,1.-v.y));}
@@ -5405,7 +5416,7 @@ function rcHits(len,step,hi,lo){const K=[],r2=x=>Math.round(x*1e4)/1e4;for(let t
 const RC={
  manga:{n:'Manga Flash',from:'manga dots trend',d:'white flash, manga dots, zoom and turn',re:/manga|مانغا|مانجا|مانقا|منغا|نقاط/i,u:1,pre:{st:2,sp:.6,mv:'spin'},post:{st:'a',cv:[[0,3],[.5,.6],[1,3]],mv:'spin'},tr:['MangaClassic',.6,1],trp:{tk:1,tz:.15,ts:.5,tn:.7,tb:0},dt:['MangaClassic',.6],fx:[['Beat motion blur',0,null,.5],['Shake',0,null,.2]]},
  velocity:{n:'Velocity',d:'fast, then slow, on the beat',re:/velocit|v[ée]locit|فيلوسيت|فلوسيت/i,u:1,pre:{st:2,sp:.55},post:{st:'a',cv:RCVEL},tr:['whip',.2,1],dt:['flash',.35],fx:[['Shake combo',0,null,.7]],lk:['Cinema',.75]},
- choso:{n:'Choso',from:'Choso trend',d:'forward then backward, fast black and white pictures',re:/choso|تشوسو|شوسو|شوزو|تشوزو/i,u:1,tip:'Tap a fast black and white picture, then Replace, to put a manga picture there.',pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1},loop:['v','v','v',4,'v','v',4,4],tr:['whip',.12,1],dt:['flash',.25],lfx:{v:[['Ripple twist',.85,100,1],['Oblique blur',1],['Zoom shake',.45]],h:['Invert']},lk:['Clean',.5]},
+ choso:{flow:1,alt:['smooth','friend','imitadora'],songs:['MONTAGEM ALQUIMIA (Super Slowed)','MONTAGEM MONOGRAM (Super Slowed)','FUNK RITUAL (Slowed)','MONTAGEM TACA LANZO ALT (Ultra Slowed)','PIXEL PAISAGEM','Taj (Extended Mix)','Like That (Doja Cat)'],n:'Choso',from:'Choso trend',d:'forward then backward, fast black and white pictures',re:/choso|تشوسو|شوسو|شوزو|تشوزو/i,u:1,tip:'Tap a fast black and white picture, then Replace, to put a manga picture there.',pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1},loop:['v','v','v',4,'v','v',4,4],tr:['whip',.12,1],dt:['flash',.25],lfx:{v:[['Ripple twist',.85,100,1],['Oblique blur',1],['Zoom shake',.45]],h:['Invert']},lk:['Clean',.5]},
  vreverse:{n:'Viral Reverse',from:'Viral Reverse trend',d:'in fast, slow, then back fast, black cuts',re:/viral ?revers|revers\w* ?(edit|trend|template)|فا?يرال? ?(ريفرس|ريفيرس)|([إأا]ي?د[يى]?ت|ترند|تريند) ?(ال)?(ريفرس|ريفيرس)/i,u:1,intro:5,pre:{st:4,sp:1},post:{st:'b',sp:1},loop:['v'],lcv:[[[0,5],[1,.2]],[[0,.2],[1,5]]],lz:147,tr:['whip',.15,1],dt:['whip',.15],lfx:{v:[['Black flash',1,null,2]]},lk:['Clean',.6]},
  hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},fx:[['Shake combo',0,null,1,[4,.3]],['Cinema flash',0,null,1],['Gold sparks',0,null,.9]],lk:['Cinema',.6]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'soft shake, slow pictures',re:/chill|comfort|شيك هادئ|شيك ناعم/i,pre:{st:4,sp:.6},post:{st:2,sp:.7,mv:'drift'},tr:['blur',.3,2],fx:[['Shake',0,null,.35],['Soft glow',0,null,.35]],lk:['Faded',.6]},
@@ -5429,6 +5440,180 @@ function rcAsk(t){t=String(t||'').trim();if(t.length>60||/\d/.test(t))return fal
 /* the choice: one button per edit in the chat */
 function rcMenu(){const ar=(navigator.language||'').slice(0,2)==='ar'||/[\u0600-\u06ff]/.test((AG.hist.length&&AG.hist[AG.hist.length-1].t)||'');agMsg('a',ar?'اختر الإيديت:':'Pick an edit:');
  const m=$('agm'),c_=document.createElement('div');c_.className='ch rc';for(const k in RC){const b=document.createElement('button');b.type='button';b.dataset.rc=k;b.textContent=RC[k].n;const i_=document.createElement('small');i_.textContent=RC[k].d;b.appendChild(i_);b.onclick=()=>agRecipe(k);c_.appendChild(b)}m.appendChild(c_);agOpen();m.scrollTop=Math.max(0,c_.offsetTop-m.offsetTop-34)}
+/* The ear: beats and bars (Beat This! small, MIT, CPJKU), every hit with its strength and colour (low / middle / high), silences, and how full the music is.
+   Input: mono Float32Array at 22050 Hz. Plain JS: the same file runs in the app and in the tests. */
+(function(root){
+const SR=22050;
+function fft(n){const L=Math.log2(n)|0,rv=new Uint32Array(n),cs=new Float32Array(n/2),sn=new Float32Array(n/2);for(let i=0;i<n;i++){let r=0;for(let j=0;j<L;j++)r=r<<1|(i>>j&1);rv[i]=r}for(let i=0;i<n/2;i++){cs[i]=Math.cos(2*Math.PI*i/n);sn[i]=Math.sin(2*Math.PI*i/n)}
+ return(re,im)=>{for(let i=0;i<n;i++){const j=rv[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let s=2;s<=n;s<<=1){const h=s>>1,st=n/s;for(let i=0;i<n;i+=s)for(let k=0;k<h;k++){const c=cs[k*st],d=sn[k*st],a=i+k,b=a+h,xr=re[b]*c+im[b]*d,xi=im[b]*c-re[b]*d;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}}
+const F=fft(1024),W=new Float32Array(1024).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/1024));
+/* magnitudes of two frames at once */
+function mags(x,c0,c1,A,B){const re=mags.r||(mags.r=new Float32Array(1024)),im=mags.i||(mags.i=new Float32Array(1024)),n=x.length;for(let i=0;i<1024;i++){let p=c0-512+i,q=c1-512+i;if(p<0)p=-p;if(q<0)q=-q;if(p>=n)p=2*n-2-p;if(q>=n)q=2*n-2-q;re[i]=(x[p]||0)*W[i];im[i]=(x[q]||0)*W[i]}
+ F(re,im);A[0]=Math.abs(re[0]);B[0]=Math.abs(im[0]);for(let k=1;k<=512;k++){const m=1024-k&1023,ar=(re[k]+re[m])/2,ai=(im[k]-im[m])/2,br=(im[k]+im[m])/2,bi=(re[m]-re[k])/2;A[k]=Math.hypot(ar,ai);B[k]=Math.hypot(br,bi)}}
+/* slaney mel filters, 128 bands, 30 to 11000 Hz (as in Beat This) */
+let MEL=null;function mel(){if(MEL)return MEL;const f2m=f=>f<1000?f*3/200:15+Math.log(f/1000)/(Math.log(6.4)/27),m2f=m=>m<15?m*200/3:1000*Math.exp((m-15)*Math.log(6.4)/27),a=f2m(30),b=f2m(11000),P=[];for(let i=0;i<130;i++)P.push(m2f(a+(b-a)*i/129));
+ MEL=[];for(let j=0;j<128;j++){const L=[];for(let k=0;k<=512;k++){const f=k*(SR/2)/512,w=Math.max(0,Math.min((f-P[j])/(P[j+1]-P[j]),(P[j+2]-f)/(P[j+2]-P[j+1])));if(w>0)L.push(k,w)}MEL.push(L)}return MEL}
+function logMel(x){const n=Math.floor(x.length/441)+1,M=mel(),O=new Float32Array(n*128),A=new Float32Array(513),B=new Float32Array(513);for(let t=0;t<n;t+=2){mags(x,t*441,(t+1)*441,A,B);for(let z=0;z<2&&t+z<n;z++){const S=z?B:A;for(let j=0;j<128;j++){const L=M[j];let s=0;for(let i=0;i<L.length;i+=2)s+=S[L[i]]*L[i+1];O[(t+z)*128+j]=Math.log1p(1000*s/32)}}}return{n,O}}
+/* run = async(Float32Array 1500*128) => {beat,downbeat} logits */
+async function beats(x,run,mel_){const{n,O}=mel_||logMel(x),Q=[],b=new Float32Array(n).fill(-9),d=new Float32Array(n).fill(-9),C=1500,E=6;for(let s=-E;s<n;s+=C-2*E){const I=new Float32Array(C*128);let off=s;if(s+C>n+E&&n>C-2*E)off=n+E-C;for(let i=0;i<C;i++){const t=off+i;if(t>=0&&t<n)I.set(O.subarray(t*128,t*128+128),i*128)}Q.push([off,run(I)]);if(off!==s)break}
+ for(const[off,p]of Q){const r=await p;for(let i=E;i<C-E;i++){const t=off+i;if(t>=0&&t<n){b[t]=r.beat[i];d[t]=r.downbeat[i]}}}
+ const pk=v=>{const r=[];for(let i=0;i<n;i++){if(v[i]<=0)continue;let m=true;for(let k=-3;k<=3;k++)if(v[i+k]>v[i]){m=false;break}if(m){if(r.length&&i-r[r.length-1]<=1)r[r.length-1]=(r[r.length-1]+i)/2;else r.push(i)}}return r.map(i=>i/50)};
+ const bt=pk(b),db=pk(d);const nb=t=>{let q=0;for(let i=1;i<bt.length;i++)if(Math.abs(bt[i]-t)<Math.abs(bt[q]-t))q=i;return bt[q]};return{t:bt,bar:[...new Set(db.map(nb))].filter(v=>v!=null)}}
+const pct=(a,p)=>{const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(s.length*p))]||0};
+/* every hit: 10 ms steps, three bands; s = how strong it feels against the rest of the song (0..1+) */
+function hits(x){const H=220,n=Math.floor(x.length/H),BD=[[2,7],[8,90],[230,500]],E=[0,1,2].map(()=>new Float32Array(n)),A=new Float32Array(513),B=new Float32Array(513),R=new Float32Array(n);
+ for(let t=0;t<n;t+=2){mags(x,t*H,(t+1)*H,A,B);for(let z=0;z<2&&t+z<n;z++){const S=z?B:A;let al=0;BD.forEach((b,j)=>{let s=0;for(let k=b[0];k<=b[1];k++)s+=S[k]*S[k];E[j][t+z]=Math.log1p(30*Math.sqrt(s/(b[1]-b[0]+1)))});for(let k=2;k<450;k++)al+=S[k]*S[k];R[t+z]=Math.sqrt(al)/16}}
+ const FL=E.map(e=>{const f=new Float32Array(n);for(let i=3;i<n;i++)f[i]=Math.max(0,e[i]-Math.max(e[i-2],e[i-3]*.98));return f}),nm=FL.map(f=>Math.max(1e-6,pct(f.filter(v=>v>.02),.97)));
+ const c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=.5*FL[0][i]/nm[0]+.35*FL[1][i]/nm[1]+.25*FL[2][i]/nm[2];const out=[];
+ for(let i=4;i<n-4;i++){const v=c[i];if(v<.16)continue;let m=true;for(let k=-4;k<=4;k++)if(c[i+k]>v||(k<0&&c[i+k]===v)){m=false;break}if(!m)continue;let av=0,q=0;for(let k=Math.max(0,i-40);k<Math.min(n,i+40);k++){av+=c[k];q++}av/=q;if(v<av*1.7+.05)continue;const mx=j=>{let r=0;for(let k=-2;k<=2;k++)r=Math.max(r,FL[j][i+k]/nm[j]);return Math.min(1.3,r)};const o={t:i*H/SR,s:0,lo:mx(0),mi:mx(1),hi:mx(2)};let ld=0;for(let k=0;k<10;k++)ld=Math.max(ld,R[Math.min(n-1,i+k)]);o.r=ld;out.push(o)}
+ const rm=Math.max(1e-6,pct(R,.95));out.forEach(o=>{o.s=Math.min(1.2,(.62*o.lo+.42*o.mi+.16*o.hi)*(.35+.65*Math.min(1,o.r/rm)))});return{h:out,R:R,rm:rm,dt:H/SR}}
+root.Ear={SR,logMel,beats,hits,pct}
+})(window);
+/* The map of the song: how full each beat is, calm / build / drop / full, silences, and the best 15 seconds around the drop. */
+(function(root){const E=root.Ear;
+function songMap(B,H,dur){const h=H.h,R=H.R,dt=H.dt,rm=H.rm,b=B.t.slice();if(b.length<8)return null;const iv=b.slice(1).map((v,i)=>v-b[i]).sort((x,y)=>x-y),per=iv[iv.length>>1];
+ /* a beat sits on its hit when there is one close by */
+ const bt=b.map(t=>{let z=t,s=0;for(const x of h)if(Math.abs(x.t-t)<.045&&x.s>s){s=x.s;z=x.t}return z});
+ const avg=(a,e)=>{let s=0,n=0;for(let i=Math.max(0,Math.floor(a/dt));i<Math.min(R.length,e/dt);i++){s+=R[i];n++}return n?s/n/rm:0};
+ const N=bt.length,L=[],D=[],LO=[];for(let i=0;i<N;i++){const a=bt[i],e=i+1<N?bt[i+1]:a+per;L.push(avg(a,e));let d=0,lo=0;for(const x of h)if(x.t>=a-.02&&x.t<e-.02){d+=x.s;lo+=x.lo}D.push(d);LO.push(lo)}
+ const nz=a=>{const m=Math.max(1e-6,E.pct(a,.9));return a.map(v=>Math.min(1.3,v/m))},ln=nz(L),dn=nz(D),lon=nz(LO),en=ln.map((v,i)=>.5*v+.25*dn[i]+.25*lon[i]);
+ const sm=(a,w)=>a.map((_,i)=>{let s=0,n=0;for(let k=-w;k<=w;k++)if(a[i+k]!=null){s+=a[i+k];n++}return s/n}),e4=sm(en,2);
+ const barAt=new Set(B.bar.map(t=>{let q=0;for(let i=1;i<N;i++)if(Math.abs(b[i]-t)<Math.abs(b[q]-t))q=i;return q}));
+ /* drops: the next 8 beats much fuller than the 8 (or 4) before; on a bar when possible */
+ const mean=(a,i,j)=>{let s=0,n=0;for(let k=Math.max(0,i);k<Math.min(N,j);k++){s+=a[k];n++}return n?s/n:0},dr=[];
+ for(let i=4;i<N-8;i++){const pre=Math.min(mean(en,i-8,i),mean(en,i-4,i)+.05),post=mean(en,i,i+8);const sc=(post-pre)+(barAt.has(i)?.08:0)+.15*(en[i]-en[i-1]);dr.push({i,sc,post,pre})}
+ const pk=dr.filter((x,k)=>x.post>.62&&x.sc>.2&&!dr.some(y=>Math.abs(y.i-x.i)<=8&&y.sc>x.sc)).sort((a,b)=>b.sc*b.post-a.sc*a.post);
+ /* silences */
+ const sil=[];{let s=-1;for(let i=0;i<R.length;i++){const q=R[i]<.07*rm;if(q&&s<0)s=i;if((!q||i===R.length-1)&&s>=0){if((i-s)*dt>=.16)sil.push([s*dt,i*dt]);s=-1}}}
+ const lab=e4.map((v,i)=>v>.72?'full':v<.42?'calm':'mid');
+ return{per,bpm:60/per,beat:bt,bar:[...barAt].sort((x,y)=>x-y),en,e4,lab,drop:pk.map(x=>({t:bt[x.i],i:x.i,sc:x.sc,pre:x.pre,post:x.post})),sil,dur}}
+root.songMap=songMap;
+})(window);
+/* The Choso technique, laid on THIS song. Moves are asked for by the sound: V = a moment forward and back (on a strong hit, turns on a hit),
+   H = very short pictures, one on every hit of a roll, S = silence (the picture stands still, dark), L = long calm scenes, B = quicker and quicker before the drop. */
+(function(root){
+function flow(M,h,o){o=o||{};const bt=M.beat,per=M.per,N=bt.length,LEN=o.len||16,end0=M.dur;
+ const hitAt=(t,w)=>{let b=null;for(const x of h)if(Math.abs(x.t-t)<=w&&(!b||x.s>b.s))b=x;return b},inn=(a,e)=>h.filter(x=>x.t>=a-.03&&x.t<e-.05);
+ /* which drop: strong, with room after it, after something quieter */
+ let D=null;for(const d of M.drop){const room=end0-d.t;if(room<8)continue;const v=d.sc*d.post*(room<11?.7:1)*(d.t<2.2?.5:1);if(!D||v>D.v)D={v,t:d.t,i:d.i}}
+ if(!D){let b=-1,bi=0;const w=Math.max(4,Math.round(11/per));for(let i=4;i+w<N;i++){if(M.bar.length&&!M.bar.includes(i))continue;let s=0;for(let k=i;k<i+w;k++)s+=M.en[k];if(s>b){b=s;bi=i}}D={t:bt[bi],i:bi,none:true}}
+ /* the pulse: about .45 to .9 s, so the eye can follow */
+ let st=1;while(per*st<.43)st*=2;const sub=per>.98;let P=[];for(let i=D.i;i<N;i+=st){P.push(bt[i]);if(sub&&i+1<N){const m=(bt[i]+bt[i+1])/2,x=hitAt(m,.06);P.push(x?x.t:m)}}const pp=per*st*(sub?.5:1);
+ const U=[],stop=Math.min(end0-.05,D.t+(o.post||LEN-4.6));P=P.filter(t=>t<=stop);
+ const sil=(a,e)=>M.sil.find(s=>s[0]<e-.1&&s[1]>a+.1&&Math.min(s[1],e)-Math.max(s[0],a)>=.17);
+ const roll=(a,e)=>{const L=[];for(const x of inn(a,e))if(x.s>=.16){if(L.length&&x.t-L[L.length-1].t<.085){if(x.s>L[L.length-1].s)L[L.length-1]=x;continue}L.push(x)}return L};
+ for(let q=0;q<P.length-1;q+=8){const ph=[];for(let k=q;k<Math.min(q+8,P.length-1);k++){const a=P[k],e=P[k+1],R=roll(a,e);ph.push({k:k-q,a,e,R,s:(hitAt(a,.05)||{s:.1}).s,S:sil(a,e)})}
+  /* pictures: the beats of this phrase where the song itself is quickest; the end of the half phrase and of the phrase first (as in the trend) */
+  const c=ph.filter(x=>x.k>0&&!x.S&&x.R.length>=(pp>.7?3:2)).map(x=>({x,v:x.R.length+(x.k===3||x.k===7?1.2:x.k===6?.7:x.k===1||x.k===4?-1.2:0)+.4*x.R.reduce((s,y)=>s+y.s,0)/x.R.length})).sort((a,b)=>b.v-a.v),want=ph.length>=7?(pp>.7?2:3):ph.length>=4?1:0,pic=new Set();for(const z of c){if(pic.size>=want)break;let n=1;for(let k=z.x.k-1;[...pic].some(y=>y.k===k);k--)n++;for(let k=z.x.k+1;[...pic].some(y=>y.k===k);k++)n++;if(n*pp<=1.35||(n===1&&pp<1.35))pic.add(z.x)}
+  /* a song with only its beat: the last beat of the phrase still gets its pictures, evenly */if(!pic.size&&ph.length>=7&&!ph[ph.length-1].S){const z=ph[ph.length-1];z.ev=pp<.5?3:4;pic.add(z)}
+  for(let k=0;k<ph.length;k++){const x=ph[k];if(pic.has(x)){let T=x.ev?Array.from({length:x.ev},(_,i)=>x.a+(x.e-x.a)*i/x.ev):x.R.map(y=>y.t);if(!T.length||T[0]-x.a>.05)T.unshift(x.a);else T[0]=x.a;T=T.filter((t,i)=>i===0||t-T[i-1]>=.08);if(T.length<3){/* two sounds only: each gets a picture and its negative */const Z=[];T.forEach((t,i)=>{const e=i+1<T.length?T[i+1]:x.e;Z.push(t);if(e-t>.2)Z.push(t+Math.min(.13,(e-t)/2))});T=Z}
+    T.forEach((t,i)=>U.push({k:'H',a:t,e:i+1<T.length?T[i+1]:x.e,s:(hitAt(t,.03)||{s:.3}).s,n:i}));continue}
+   /* the song is quick and hits hard inside this beat: a new scene on each strong sound, in colour */
+   if(pp>.6&&per<.62&&!x.S&&k%4!==0&&U.length&&U[U.length-1].k!=='C'){const Z=inn(x.a+.12,x.e-.1).filter(h=>h.s>=.42),T=[x.a];Z.forEach(h=>{if(h.t-T[T.length-1]>=.165)T.push(h.t)});if(T.length>=3||(T.length===2&&k%2===1)){T.forEach((t,i)=>U.push({k:'C',a:t,e:i+1<T.length?T[i+1]:x.e,s:(hitAt(t,.05)||{s:.3}).s,n:i}));continue}}
+   let e=x.e,s2=x.s;/* nothing sounds on the next beat: this moment goes on */
+   while(k+1<ph.length&&!pic.has(ph[k+1])&&!ph[k+1].S&&ph[k+1].s<.2&&ph[k+1].e-x.a<1.7){k++;e=ph[k].e}
+   const z=sil(x.a,e);if(z&&z[0]-x.a>.2){U.push(mk(x.a,z[0],s2));U.push({k:'S',a:z[0],e:Math.min(e,Math.max(z[1],z[0]+.17)),s:0});if(e-Math.min(e,z[1])>.3)U.push(mk(z[1],e,.5));continue}U.push(mk(x.a,e,s2))}}
+ function mk(a,e,s){const d=e-a;let m=a+d/2,b=0;for(const x of inn(a+d*.32,e-d*.28))if(x.s>b&&x.s>.2){b=x.s;m=x.t}return{k:'V',a,e,m,s}}
+ /* before the drop: calm scenes cut on the bars, then quicker */
+ const pre=[],want=o.pre||4.6;let i0=D.i;while(i0>0&&D.t-bt[i0]<want)i0--;{const c=M.bar.filter(i=>i<=i0+2&&i>=i0-3);if(c.length)i0=c[c.length-1]}const S0=D.t-bt[i0]<1.2?Math.max(0,D.t-want):bt[i0];
+ const up=!D.none&&D.i>=8&&(()=>{let a=0,b=0;for(let k=1;k<=4;k++){a+=M.en[D.i-k]||0;b+=M.en[D.i-4-k]||0}return a>b*1.12})();
+ let T=[S0];const bars=M.bar.filter(i=>bt[i]>S0+1.1&&bt[i]<D.t-.9).map(i=>bt[i]);for(const t of bars)if(t-T[T.length-1]>=1.5)T.push(t);
+ const bs=Math.max(T[T.length-1]+.9,D.t-(up?4:2)*Math.min(per*st,.8));const bl=[];for(let i=0;i<N;i++)if(bt[i]>=bs-.04&&bt[i]<D.t-.1)bl.push(bt[i]);if(up||bl.length<=4){const Q=bl.filter((t,i)=>i===0||t-bl[i-1]>.2);const lastB=Q[Q.length-1];Q.forEach(t=>{if(t-T[T.length-1]>=.3)T.push(t)});if(up&&lastB&&D.t-lastB>.34){const x=hitAt((lastB+D.t)/2,.09);if(x&&x.t-lastB>.15&&D.t-x.t>.15)T.push(x.t)}}
+ const zs=M.sil.find(s=>s[1]>D.t-.12&&s[0]<D.t-.18&&s[0]>D.t-1.6);
+ T.forEach((t,i)=>{let e=i+1<T.length?T[i+1]:D.t;if(zs&&t>=zs[0]-.1&&t<D.t)return;if(zs&&e>zs[0])e=zs[0];if(e-t>.12)pre.push({k:t>=bs-.05?'B':'L',a:t,e,s:.3})});if(zs)pre.push({k:'S',a:Math.max(zs[0],pre.length?pre[pre.length-1].e:0),e:D.t,s:0});
+ const A=pre.concat(U);return{start:S0,end:A[A.length-1].e,drop:D.t,none:!!D.none,pulse:pp,per,bpm:M.bpm,up,U:A}}
+/* does the technique fit this song? 0..1 and why */
+function fit(M,h,F){const P=F.U.filter(u=>u.a>=F.drop-.01),len=F.end-F.drop,st=P.filter(u=>u.k!=='S'&&u.s>=.35).length/Math.max(1,P.length),v=P.filter(u=>u.k==='V').length,c=P.filter(u=>u.k==='C').length,p=P.filter(u=>u.k==='H').length,cps=P.length/Math.max(1,len);const sg=h.filter(x=>x.t>=F.drop&&x.t<F.end&&x.s>=.5).length/Math.max(1,len);return{ok:st>=.6||sg>=1.8,sg:+sg.toFixed(2),on:+st.toFixed(2),v,c,p,cps:+cps.toFixed(2),pulse:+F.pulse.toFixed(2)}}
+root.chosoFlow=flow;root.chosoFit=fit;
+})(window);
+/* ===== v197 the assistant hears the song. Ear = beats, bars, every hit; songMap = calm / full, the drop, silences; chosoFlow = the technique laid on this song.
+   The model (ear/beat.onnx, Beat This! small, MIT) and its reader (ONNX Runtime, MIT) are loaded only when an edit needs them. ===== */
+var EARM=null,EARP=null,EARSAY=null;
+function earW(){const w=new Worker('ear/worker.js'),Q=new Map();let n=0,dead=null;const kill=m=>{dead=m;Q.forEach(q=>q[1](new Error(m)));Q.clear()};w.onmessage=e=>{const d=e.data,q=Q.get(d.id);if(!q)return;Q.delete(d.id);if(d.err)q[1](new Error(d.err));else q[0](d.r)};w.onerror=e=>{try{e.preventDefault()}catch(_){}kill('worker '+(e.message||''))};
+ return{n:()=>Q.size,ask:(m,t)=>new Promise((ok,no)=>{if(dead)return no(new Error(dead));m.id=++n;Q.set(m.id,[ok,no]);w.postMessage(m,t||[])}),end:()=>{w.terminate();kill('ended')}}}
+/* the whole song once, in two or three workers; the answer is kept for this song */
+function earSong(u,say){if(say)EARSAY=say;if(EARM&&EARM.key===u)return Promise.resolve(EARM);if(EARP&&EARP.key===u)return EARP.p;const p=earSong_(u);EARP={key:u,p:p};p.catch(()=>{}).then(()=>{if(EARP&&EARP.p===p)EARP=null});return p}
+async function earSong_(u){const t0=performance.now(),b=await decodeAny(u,22050),n=b.length,x=new Float32Array(n),c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0;for(let i=0;i<n;i++)x[i]=(c0[i]+c1[i])*.5;const t1=performance.now(),hc=navigator.hardwareConcurrency||4,N=hc>=6&&(navigator.deviceMemory||4)>=4?3:hc>=2?2:1,W=Array.from({length:N},earW);
+ try{const y=x.slice(),hp=W[0].ask({k:'hits',x:y},[y.buffer]);W.slice(1).forEach(w=>w.ask({k:'warm'}).catch(()=>{}));const z=x.slice(),ml=await W[N-1].ask({k:'mel',x:z},[z.buffer]),H=await hp,t2=performance.now(),P=Math.ceil(n/22050/29.8);let k=0;
+  const B=await Ear.beats(null,async I=>{const w=W.reduce((a,c)=>c.n()<a.n()?c:a),r=await w.ask({k:'win',I:I},[I.buffer]);k++;if(EARSAY)EARSAY(Math.min(99,Math.round(k/P*100)));return r},ml),M=songMap(B,H,n/22050);EARM={key:u,M:M,h:H.h};
+  try{perf('ear','song '+(n/22050).toFixed(0)+' s: open '+((t1-t0)/1000).toFixed(1)+' s hits '+((t2-t1)/1000).toFixed(1)+' s beats '+((performance.now()-t2)/1000).toFixed(1)+' s, '+N+' workers, bpm '+(M?M.bpm.toFixed(0):'none'))}catch(_){}return EARM}
+ finally{EARSAY=null;W.forEach(w=>w.end())}}
+/* the chat with the edits is open: start listening now, so the song is known when an edit is chosen */
+function earWarm(){try{if(!EDIT||!au.src||curVid||!DUR||DUR>900||!window.Worker)return;const u=edMuOn()?EDSONG.url:au.src;if(!u||(EARM&&EARM.key===u)||(EARP&&EARP.key===u))return;earSong(u).catch(()=>{})}catch(_){}}
+async function rcFlowPlan(r,say){if(!au.src||curVid||!DUR)return{err:'song'};const SU=edMuOn()?EDSONG.url:au.src,SD=edMuOn()?EDSONG.dur:DUR;let E=null;try{E=await earSong(SU,say)}catch(e){try{bug('ear',String(e&&e.message||e).slice(0,160))}catch(_){}return{err:'ear'}}
+ if(!E.M||E.M.beat.length<16)return{err:'beats'};
+ /* the effects that follow the beat use these beats too */try{await beatScan(SU)}catch(_){}BEAT.t=E.M.beat.slice();BEAT.s=E.M.beat.map((t,i)=>E.M.bar.includes(i));BEAT.per=E.M.per;BEAT.key=SU;
+ const F=chosoFlow(E.M,E.h,{len:r.len||16}),z=F.start,g=t=>Math.round((t-z)*30)/30,U=[];F.U.forEach(u=>{const v=Object.assign({},u,{a:g(u.a),e:g(u.e)});if(u.m!=null)v.m=Math.max(v.a+.1,Math.min(v.e-.1,g(u.m)));if(U.length)v.a=U[U.length-1].e;if(v.e-v.a>.05)U.push(v)});
+ /* the hits, on the timeline of the edit */const H=E.h.filter(x=>x.t>z-.02&&x.t<F.end).map(x=>({t:x.t-z,s:x.s,lo:x.lo,hi:x.hi}));
+ return{flow:F,start:z,end:Math.min(SD,z+U[U.length-1].e),drop:g(F.drop),per:F.per,U:U,H:H,fit:chosoFit(E.M,E.h,F)}}
+/* which moment of the video goes where. L = calm, clear, in the order of the film; B = moving; V = the strongest movement (the best of all on the drop);
+   H = the clearest pictures; S = the picture before stands still */
+/* one small picture per moment (the phone kept them during Auto split): is it sharp, is there something in the middle, a face or skin, enough light and contrast? q = 0..1 */
+/* a face: where and how big (ear/face.onnx, Ultra-Light-Fast face detector by Linzaer, MIT) */
+function faceRun(){const w=earW(),c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d',{willReadFrequently:true});return{end:w.end,see:im=>{x.drawImage(im,0,0,320,240);const d=x.getImageData(0,0,320,240).data,N=76800,I=new Float32Array(3*N);for(let i=0;i<N;i++){I[i]=(d[i*4]-127)/128;I[N+i]=(d[i*4+1]-127)/128;I[2*N+i]=(d[i*4+2]-127)/128}return w.ask({k:'face',I:I},[I.buffer])}}}
+async function rcEyes(U){const L=U.filter(u=>!(u.p.src||0)),n=Math.min(120,L.length),S=[];if(!n)return;for(let i=0;i<n;i++)S.push(L[Math.floor(i*L.length/n)]);const T=S.map(u=>(u.a+u.b)/2),w=64,c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d',{willReadFrequently:true});
+ let fc=null;const tf=performance.now();try{fc=faceRun()}catch(_){}
+ const read=async(im,u)=>{x.drawImage(im,0,0,w,w);const d=x.getImageData(0,0,w,w).data,G=new Float32Array(w*w);let m=0,m2=0,sk=0,sh=0,ce=0;for(let i=0,p=0;i<d.length;i+=4,p++){const r=d[i],g=d[i+1],b=d[i+2],y=.299*r+.587*g+.114*b;G[p]=y;m+=y;m2+=y*y;if(r>95&&g>45&&r>g+12&&r>b+18&&g>b-12&&r<1.75*g&&b>.36*r&&r<250&&y>70)sk+=Math.abs(p%w-32)<22?1.3:.7}
+  for(let j=1;j<w-1;j++)for(let i=1;i<w-1;i++){const p=j*w+i,e=Math.min(60,Math.abs(4*G[p]-G[p-1]-G[p+1]-G[p-w]-G[p+w]));sh+=e;const a=(i-32)/20,b=(j-30)/22;ce+=e*Math.exp(-.5*(a*a+b*b))}
+  const N=w*w;m/=N;u.eY=m;u.eS=sh/N;u.eC=ce/Math.max(1,sh);u.eK=sk/N;u.eD=Math.sqrt(Math.max(0,m2/N-m*m));if(fc){let f=null;try{f=await fc.see(im)}catch(e){fc.end();fc=null;try{bug('face',String(e&&e.message||e).slice(0,120))}catch(_){}return}if(f.p>.6){u.eF=f.p*Math.min(1,f.s/.2);u.fx=f.x;u.fy=f.y}else u.eF=0}};
+ try{if(NAT&&BRN&&BRN.shotThumbs){const r=await BRN.shotThumbs({times:T}),B=(r&&r.th)||[];for(let i=0;i<n;i++)if(B[i]){const im=new Image();im.src='data:image/jpeg;base64,'+B[i];await im.decode();await read(im,S[i])}}
+  else{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=$('bgv').src;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01';document.body.appendChild(v);try{await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j;setTimeout(j,9000)});for(let i=0;i<n;i++){await seekTo(v,T[i]);await read(v,S[i])}}finally{v.removeAttribute('src');v.load();v.remove()}}}catch(_){}
+ if(fc)fc.end();try{perf('eyes',n+' moments '+((performance.now()-tf)/1000).toFixed(1)+' s, faces '+S.filter(u=>u.eF>.5).length)}catch(_){}const V=S.filter(u=>u.eS!=null);if(V.length<3)return;const rk=(f,o)=>[...V].sort((a,b)=>a[f]-b[f]).forEach((u,i,A)=>{u[o]=i/(A.length-1)});rk('eS','rS');rk('eC','rC');rk('eD','rD');
+ V.forEach(u=>{u.q=.25*Math.min(1,u.rS/.5)+.25*u.rC+.25*u.rD+(u.eF!=null?.8*u.eF:u.eK>.42?0:.3*Math.min(1,u.eK/.12))-(u.eY<13?1.2:u.eY<26?.35:u.eY>205?.9:0)-(u.eD<12?.8:0)})}
+async function rcFlowBuild(W,P,r,run,seen){seen=seen||{};const nV=P.U.filter(u=>u.k==='V').length,nL=P.U.filter(u=>u.k==='L'||u.k==='B'||u.k==='C').length,U=rcUnits(W,nV+nL,1.05);if(!U.length)return null;await rcEyes(U);const ok=PKM&&PKM.key===$('bgv').src,own=u=>(u.p.src||0)+':'+Math.round(u.a*2);let two=0;const last=[],HK=[];
+ const pick=(w,o)=>{let b=null,bs=-1e9;for(const u of U){const mv=u.mv<.8?u.mv:Math.max(.2,.8-2.2*(u.mv-.8));/* the very wildest pictures are only a blur */let v=1.7*u.q+w*(mv-.5)*1.4-2.4*u.n-.25*(seen[own(u)]||0)+(o||(()=>0))(u);last.slice(-3).forEach((y,i)=>{v-=(.85+.3*i)*rcSame(u,y)});if(v>bs){bs=v;b=u}}if(b.n)two++;b.n++;seen[own(b)]=(seen[own(b)]||0)+1;last.push(b);return b};
+ /* a picture that has nothing to do with the one before = a cut the split did not see (or a flash): not inside a piece */
+ const jump=(t,n)=>{const m=PKM.mv;if(!PKM.jm){let z=0;for(let i=0;i<PKM.n;i++)z=Math.max(z,m[i+1]-m[i]);PKM.jm=z}for(let i=shmI(t)+1,j=shmI(t+n);i<=j&&i<PKM.n;i++)if(m[i+1]-m[i]>=.985*PKM.jm)return true;return false};
+ /* the best place inside a moment */
+ const place=(u,need,w)=>{const av=Math.max(.06,u.b-u.a-.08),n=Math.min(av,need),lo=u.a+.04,hi=Math.max(lo,u.b-.04-n);let a=(lo+hi)/2;if(ok&&!(u.p.src||0)&&hi-lo>.15){let bv=-1e9;for(let i=0;i<=12;i++){const t=lo+(hi-lo)*i/12,m=shmAvg(PKM.mv,t,t+n),y=shmAvg(PKM.y,t,t+n),v=w*m-(y<12?60:0)-(y>214?60:0)-(jump(t,n)?45:0)-Math.abs(i-6)*(u.eF>.5?.6:.05);if(v>bv){bv=v;a=t}}}if(u.n>1)a=u.n%2?lo:hi;return[a,a+n]};
+ const T=P.U.map((u,i)=>({u:u,i:i,m:null})),D=T.find(x=>x.u.k==='V'&&x.u.a>=P.drop-.04);if(D){D.m=pick(.5,u=>1.1*u.q+1.1*(u.eF||0)-.8*(seen[own(u)]||0));last.length=0}
+ let li=0;for(const x of T){const k=x.u.k;if(x.m||k==='S')continue;if(k==='L'){const w=.1*li++;x.m=pick(-.9,u=>.5*u.q-.4*Math.abs(u.at-w)-.9*(seen[own(u)]||0))}else if(k==='B')x.m=pick(.8);else if(k==='C')x.m=pick(1);else if(k==='V')x.m=pick(.7+.4*x.u.s)}
+ /* very short pictures: up to 14 different ones, turned in the same order (as in the trend) */
+ const hs=T.filter(x=>x.u.k==='H');{const kh=new Map();for(let i=0;i<Math.min(14,hs.length);i++){let b=null,bs=-1e9;for(const u of U){let v=1.5*u.q+.8*(u.rD||0)-.2*u.n-2.2*(kh.get(u)||0);HK.slice(-3).forEach(y=>{v-=1.6*rcSame(u,y.u)});if(v>bs){bs=v;b=u}}const c=kh.get(b)||0;kh.set(b,c+1);HK.push({u:b,c:c})}}
+ const fc=u=>u.eF>.4?[u.fx,u.fy]:null,O=[],SPF=spM({a:0,b:1,sp:1,cv:RCFI});let hi_=0,vi=0,bi=0;
+ for(const x of T){const u=x.u,d=u.e-u.a;if(u.k==='S'){const p=O[O.length-1];O.push({k:'S',a:p?(p.rev?p.a:p.b-.02):0,b:p?(p.rev?p.a+.02:p.b):.02,src:p?p.src:0,d:d,s:0,z:[p?p.z[1]:100,p?p.z[1]:100],op:1,c:p?p.c:null});continue}
+  if(u.k==='H'){const y=HK[hi_%HK.length],q=y.u,w=Math.min(d,.2),f=[.5,.2,.8,.35,.65][y.c%5],a=q.a+.05+Math.max(0,q.b-q.a-.1-w)*f;O.push({k:'H',a:a,b:Math.min(q.b,a+w),src:q.p.src||0,d:d,s:u.s,n:u.n,z:hi_%3===1?[134,112]:[108,132],h:hi_,c:fc(q)});hi_++;continue}
+  if(u.k==='V'){const d1=u.m-u.a,d2=u.e-u.m,Z=Math.round(116+22*Math.min(1,u.s)),[a,b]=place(x.m,Math.max(d1,d2)*SPF*.82,1);O.push({k:'f',a:a,b:b,src:x.m.p.src||0,d:d1,cv:RCFI,s:u.s,z:[100,Z],v:vi,c:fc(x.m)},{k:'r',a:a,b:b,rev:1,src:x.m.p.src||0,d:d2,cv:RCFO,s:u.s,z:[Z,100],v:vi,c:fc(x.m)});vi++;continue}
+  if(u.k==='C'){const[a,b]=place(x.m,d*1.25,1);O.push({k:'C',a:a,b:b,src:x.m.p.src||0,d:d,s:u.s,z:u.n%2?[126,104]:[102,Math.round(114+16*Math.min(1,u.s))],c:fc(x.m)});continue}
+  if(u.k==='B'){const[a,b]=place(x.m,d*1.15,1);O.push({k:'B',a:a,b:b,src:x.m.p.src||0,d:d,s:.4,z:[100+4*bi,114+7*bi],v:bi++,c:fc(x.m)});continue}
+  const[a,b]=place(x.m,d*.62,-.4);O.push({k:'L',a:a,b:b,src:x.m.p.src||0,d:d,s:.2,z:O.length%2?[112,103]:[100,109],c:fc(x.m)})}
+ O.two=two;O.want=T.length;O.have=U.length;return O}
+/* the pictures of every piece, already in their final time (30 a second, every one a key picture on the phone): one file, no jumps for the player, no speed curve left for the save */
+function flowT(O){const G={};let t=0;O.forEach(p=>{const n=Math.round((t+p.d)*30)-Math.round(t*30),g=(G[p.src]=G[p.src]||{src:p.src,T:[]}),w=p.b-p.a,T=p.cv?cvTab(p.cv):null,E=T?T.G[T.G.length-1]:1;t+=p.d;p.n0=g.T.length;p.nn=n;for(let i=0;i<n;i++){const f=(i+.001)/n,x=T?cvGi(T,E*f):f;g.T.push(+(p.rev?p.b-.001-x*w:p.a+.0005+x*w).toFixed(4))}});return Object.values(G)}
+async function flowBake(f,np,T,on){if(NAT&&np){if(!(BRN&&BRN.bakeTimes))throw new Error('old app');let ls=null;const id='b'+Date.now().toString(36);try{ls=await BRN.addListener('revprog',e=>{if(e&&e.id===id)on(e.p||0)})}catch(_){}
+  try{const r=await BRN.bakeTimes({path:np,t:T,fps:30,id:id});window.RVLAST=r;try{perf('bake',T.length+' pictures ('+r.n+' made) '+(r.ms/1000).toFixed(1)+' s '+r.w+'x'+r.h+' '+Math.round((r.size||0)/1024)+' KB '+(r.enc||''))}catch(_){}
+   const z=await(await fetch(Capacitor.convertFileSrc(r.path))).blob(),F=new File([z],'edit.mp4',{type:'video/mp4'});F._np=r.path;return{file:F,np:r.path}}finally{try{ls&&ls.remove()}catch(_){}}}
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01';document.body.appendChild(v);
+ try{await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('video'));setTimeout(()=>j(new Error('slow')),15000)});const W=v.videoWidth&~1,H=v.videoHeight&~1,q=document.createElement('canvas');q.width=W;q.height=H;const KB=Math.max(8000,Math.min(30000,Math.round(W*H*.0085)));
+  /* the browser's own encoder when it has one (much faster), else ours */
+  let vk='';if(window.VideoEncoder&&window.VideoFrame&&window.isSecureContext)for(const k of ['avc1.640033','avc1.640028','avc1.4d0028','avc1.42E028']){try{if((await VideoEncoder.isConfigSupported({codec:k,width:W,height:H,bitrate:KB*1000,framerate:30,avc:{format:'avc'}})).supported){vk=k;break}}catch(_){}}
+  const x=q.getContext('2d',vk?{}:{willReadFrequently:true}),E=vk?null:new BRH264.Enc(W,H,30,KB),mx=new BRMp4.Mux({width:W,height:H,fps:30,avcC:E?E.avcC:null,audio:null});let l=-9,er=null,VE=null,lk=0;
+  if(vk){VE=new VideoEncoder({output:(ch,m)=>{try{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);const c=m&&m.decoderConfig&&m.decoderConfig.description;if(c&&!mx.o.avcC)mx.o.avcC=new Uint8Array(c.buffer?c.buffer.slice(c.byteOffset,c.byteOffset+c.byteLength):c);mx.addVideo(d,ch.timestamp,ch.type==='key')}catch(e){er=e}},error:e=>{er=e}});VE.configure({codec:vk,width:W,height:H,bitrate:KB*1000,framerate:30,avc:{format:'avc'}})}
+  for(let i=0;i<T.length;i++){const s=T[i];if(Math.abs(s-l)>.004){await seekTo(v,s);x.drawImage(v,0,0,W,H)}const ts=i?Math.round(i*1e6/30-2000):0,ky=i===0||Math.abs(s-l)>.3||i-lk>=15;l=s;if(ky)lk=i;if(VE){if(er)throw er;const fr=new VideoFrame(q,{timestamp:ts,duration:33333});VE.encode(fr,{keyFrame:ky});fr.close();while(VE.encodeQueueSize>6&&!er)await new Promise(r=>setTimeout(r,4))}else{const e=E.encode(x.getImageData(0,0,W,H).data,ky,30);mx.addVideo(e.data,ts,e.key)}if(i%6===0){on(Math.round(i/T.length*100));await nap()}}
+  if(VE){await VE.flush();VE.close();if(er)throw er}const o=mx.finish();return{file:new File(Array.isArray(o)?o:[o],'edit.mp4',{type:'video/mp4'}),np:''}}
+ finally{const u=v.src;v.removeAttribute('src');v.load();v.remove();URL.revokeObjectURL(u)}}
+async function rcBake(O,say){const G=flowT(O),F=[];let k=0;for(const g of G){const S=g.src?SRCS[g.src]:null,f=S?S.file:vidFile,np=S?S.np:(VNPK===$('bgv').src?VNP:'');if(!f)throw new Error('no file');
+  const r=await flowBake(f,np,g.T,v=>say(Math.round((k+v/100)/G.length*100))),N=await rvSrc(r.file,r.np);g.id=SRCS.length;SRCS.push(N);N.name='Edit';N.baked=1;N.thp=O.filter(p=>p.src===g.src).map(p=>{const m=(p.a+p.b)/2,h=g.src?null:SH.find(z=>m>=z.s&&m<z.e);return{s:p.n0/30,e:(p.n0+p.nn)/30,th:(h&&h.th)||(S&&S.th)||N.th}});k++}
+ O.forEach(p=>{const g=G.find(x=>x.src===p.src),a=p.n0/30,b=a+p.nn/30,e=p.k==='f'?[1,0]:p.k==='r'?[2,0]:p.k==='L'?[3,0]:[1,0],c={a:a,b:b,sp:1,src:g.id,_k:p.k,_s:p.s,_h:p.h};const at=z=>{const m=(z-100)/2*.97,q=v=>+Math.max(-m,Math.min(m,v)).toFixed(2);return p.c?[z,q(-(p.c[0]-.5)*z),q(-(p.c[1]-.46)*z),0,100]:[z,0,p.k==='f'||p.k==='r'?+((z-100)*.2).toFixed(2):0,0,100]};
+  c.motion=p.op?[{t:+a.toFixed(4),v:at(p.z[0]).slice(0,4).concat(34),e:0}]:[{t:+a.toFixed(4),v:at(p.z[0]),e:e[0]},{t:+(b-.012).toFixed(4),v:at(p.z[1]),e:0}];F.push(c)});return F}
+/* every effect hangs on a hit: its strength = the strength of that hit, and it dies out before the next one */
+function rcFlowFx(F,P,al){const Q=[];let o=0;F.forEach(p=>{Q.push({t:o,e:o+cW(p),k:p._k,s:p._s,h:p._h});o+=cW(p)});const t0=P.drop,r4=x=>+Math.max(0,x-t0).toFixed(4),out=[],end=o;
+ const pulses=(L,z0)=>{/* L = [[time, strength 0..1, seconds]] -> keyframes */const K=[];L.sort((a,b)=>a[0]-b[0]).forEach((h,i)=>{const n=L[i+1],e=Math.min(h[0]+h[2],n?n[0]-.004:end);if(e-h[0]<.05)return;const a=+(h[0]-z0).toFixed(4);if(a>.004&&(!K.length||K[K.length-1].t<a-.004))K.push({t:+(a-.002).toFixed(4),v:[0],e:0});K.push({t:a,v:[Math.round(100*Math.min(1,h[1]))],e:4},{t:+(e-z0).toFixed(4),v:[0],e:0})});if(K.length&&K[0].t>0)K.unshift({t:0,v:[0],e:0});return K};
+ const add=(n,a,e,kf,sp,kk)=>{const f=al(FXL,n);if(f>=0&&kf&&kf.length)out.push({t:'fx',f:f,k:null,a:a,e:e,kk:kk||1,kf:kf,sp:sp,l:'Effect: '+n})};
+ const V=Q.filter(x=>x.k==='f'),R=Q.filter(x=>x.k==='r');
+ /* Ripple twist: the picture sways from each strong hit and settles */
+ add('Ripple twist',t0,end,pulses(V.map(x=>{const r=R.find(y=>Math.abs(y.t-x.e)<.01);return[x.t,.4+.6*Math.min(1,x.s),(r?r.e:x.e)-x.t]}),t0),100);
+ /* Wide angle: a kick on every other strong hit inside the moments (the start already has its own cut and zoom) */
+ const inV=t=>Q.find(x=>(x.k==='f'||x.k==='r'||x.k==='C')&&t>=x.t-.01&&t<x.e-(x.k==='f'?0:.04)),W=[];P.H.forEach(h=>{if(h.t<t0-.02||h.s<.42)return;const x=inV(h.t);if(!x)return;const l=W[W.length-1];if(l&&h.t-l[0]<.13){if(h.s>l[1])W[W.length-1]=[l[0],h.s,.26];return}W.push([Math.round(h.t*30)/30,Math.min(1,.35+.65*h.s),.26])});add('Wide angle',t0,end,pulses(W,t0));
+ /* Camera shake with light: the drop and the strongest beat of each phrase */
+ const S=[[t0,1]];V.filter(x=>x.t>t0+.3&&x.s>.72).sort((a,b)=>b.s-a.s).forEach(x=>{if(S.length<5&&!S.some(y=>Math.abs(y[0]-x.t)<2.2))S.push([x.t,x.s])});S.forEach(z=>{if(z[0]+.5<=end)add('Camera shake',z[0],z[0]+.5,[{t:0,v:[Math.round(100*z[1])],e:4},{t:.49,v:[0],e:0}],50)});
+ /* getting closer to the drop */
+ const B=Q.filter(x=>x.k==='B');if(B.length>1){const a=B[0].t,e=B[B.length-1].e;if(e-a>=.5)add('Shaky glitch',a,e,pulses(B.map((x,i)=>[x.t,.18+.5*(i+1)/B.length,Math.min(.2,x.e-x.t)]),a),50)}
+ /* the short pictures: ink on paper, one white, one black */
+ const HK=(f)=>{const K=[];Q.filter(x=>x.t>=t0-.01).forEach(x=>{const v=x.k==='H'?f(x):0;if(K.length&&K[K.length-1].v[0]===v)return;if(K.length)K.push({t:r4(x.t-.002),v:[K[K.length-1].v[0]],e:0});K.push({t:r4(x.t),v:[v],e:0})});return K};
+ if(Q.some(x=>x.k==='H')){add('Manga ink',t0,end,HK(()=>100));add('Invert',t0,end,HK(x=>x.h%2?100:0))}
+ return out}
 /* the video before the last recipe (its shots): another recipe on the same video starts again from there, without a new Auto split */
 let RCB=null;const rcSig=L=>L.map(q=>(q.src||0)+':'+q.a.toFixed(3)+'-'+q.b.toFixed(3)).join('|');
 /* keyframes of a piece (source seconds): spin = the manga dots tutorial: zoom in and turn 5 degrees until three quarters, then back; the next piece the other way; in / out / inout = zoom 100 <-> 130 (Choso), beat = 118 on each beat, slide = comes in from a side, drift = slow zoom */
@@ -5527,20 +5712,27 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  if(s.t==='tpl')return tpShow(s,R,{onMusic:onMusic,musicRow:musicRow});/* v189 template */
  if(s.t==='recipe'){/* an edit from its card (RC), step by step on screen */
   const r=RC[s.n]||RC.velocity;
-  A.label='Listening to the song';A.dots=true;A.eye='t';const gl_=Promise.race([gltLoad().catch(()=>{}),new Promise(z=>setTimeout(z,6000))]);/* the transitions' catalog, needed by the card */const P=await rcVelPlan(r);await gl_;A.dots=false;A.eye='n';
-  if(P.err){R.note.push(P.err==='song'?'song':'beats');return 0}
+  A.label='Listening to the song';A.dots=true;A.eye='t';const gl_=Promise.race([gltLoad().catch(()=>{}),new Promise(z=>setTimeout(z,6000))]);/* the transitions' catalog, needed by the card */let P=r.flow?await rcFlowPlan(r,v=>{A.label='Listening to the song '+v+'%'}):await rcVelPlan(r);if(P.err==='ear')P=await rcVelPlan(r);await gl_;A.dots=false;A.eye='n';
+  if(P.err){R.note.push(P.err==='song'?'song':'beats');return 0}if(P.flow&&!P.fit.ok&&!s.fz){R.note.push('fit');return 0}
   const vs=$('bgv').src,sg=rcSig(R.W),again=!!(RCB&&RCB.src===vs&&(RCB.sig===sg||RCB.w0===sg||(RCB.sig&&clLen()<=17&&RCB.len>clLen()*1.3)));EFX=[];EDLK=lkNew();
   if(again){RCB.run++;edSet(RCB.W.map(q=>Object.assign({},q)));R.W=agW0();R.O=R.W.map(p=>Object.assign({},p))}
   else{await agStep({t:'auto',l:'Auto split'},R);RCB={src:vs,W:edCopyL(),sig:'',run:0,seen:{},len:clLen()};RCB.w0=rcSig(RCB.W)}
   A.label=P.drop!=null?'Part of the song around the drop':'Best part of the song';await rcMusic(P,{onMusic:onMusic,musicRow:musicRow});
-  const pt=performance.now(),F=rcVelBuild(R.W,P,r,RCB.run,RCB.seen);if(F){R.two=F.two;try{perf('pick',s.n+' ms='+(performance.now()-pt).toFixed(0)+' shots='+R.W.length+' moments='+F.have+' pieces='+F.length+' twice='+F.two)}catch(_){}if(F.two)R.note.push('few:'+F.two)}if(!F||!F.length){R.note.push('pieces');return 0}if(r.loop){A.label='Reverse: clips that run backwards';A.dots=true;A.eye='t';agS('reveal');try{await rcRev(F,v=>{A.label='Reverse '+v+'%'})}catch(e){try{bug('revparts',String(e&&e.message||e).slice(0,160))}catch(_){}}A.dots=false;A.eye='n'}
-  const KD=F.map(p=>{const v=p._k;delete p._k;delete p._rv;delete p._hit;return v}),ST=F.map(p=>{const v=p._st;delete p._st;return v});
+  const pt=performance.now(),F0=P.flow?await rcFlowBuild(R.W,P,r,RCB.run,RCB.seen):null;let F=F0;if(F0){A.label='Making the pieces';A.dots=true;A.eye='t';agS('reveal');try{F=await rcBake(F0,v=>{A.label='Making the pieces '+v+'%'});F.two=F0.two;F.have=F0.have}catch(e){try{bug('bake',String(e&&e.message||e).slice(0,160))}catch(_){}P=await rcVelPlan(r);F=P.err?null:rcVelBuild(R.W,P,r,RCB.run,RCB.seen)}A.dots=false;A.eye='n'}else F=rcVelBuild(R.W,P,r,RCB.run,RCB.seen);if(F){R.two=F.two;try{perf('pick',s.n+' ms='+(performance.now()-pt).toFixed(0)+' shots='+R.W.length+' moments='+F.have+' pieces='+F.length+' twice='+F.two)}catch(_){}if(F.two)R.note.push('few:'+F.two)}if(!F||!F.length){R.note.push('pieces');return 0}if(r.loop&&!P.flow){A.label='Reverse: clips that run backwards';A.dots=true;A.eye='t';agS('reveal');try{await rcRev(F,v=>{A.label='Reverse '+v+'%'})}catch(e){try{bug('revparts',String(e&&e.message||e).slice(0,160))}catch(_){}}A.dots=false;A.eye='n'}
+  const FX_=P.flow?rcFlowFx(F,P,(L,n)=>agIdx(L.map(x=>x[0]),n)):null,SK=F.map(p=>p._s||0);F.forEach(p=>{delete p._s;delete p._h});const KD=F.map(p=>{const v=p._k;delete p._k;delete p._rv;delete p._hit;return v}),ST=F.map(p=>{const v=p._st;delete p._st;return v});
   /* cut on the beat: one snip per piece, the next piece comes in each time */
   A.label='Cut on the beat';await agToTL();const old=R.W.map(p=>Object.assign({},p));let o=0;
   const shown=F.length>4?2:F.length,Pc=[];for(let j=0;j<F.length;j++){o+=cW(F[j]);if(j>=shown){Pc.push(o);continue}const Wj=F.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},.6)}
   await agCutRun(Pc,(i,j)=>{edSet(F.slice(0,shown+j+1).concat(old))},d=>'Cut on the beat '+(shown+d));
   {const G=agGeo(),n=F.length,ids=old.map((p,i)=>n+i),g=agGhost(ids);edSet(F);if(g&&AGS&&!AG.fast){agShatter(g);agS('crack')}}
   R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));await agWait(250);
+  if(P.flow){const ix=f=>KD.map((v,i)=>f(v,i)?i:-1).filter(i=>i>0),dk=KD.findIndex((v,i)=>v==='f'&&agAt(R.W,i)>=P.drop-.04),tr=async(ids,n,td,l)=>{const v=trFind(n);if(v&&ids.length)await agStep({t:'trans',k:'all',ids:ids,v:v,td:td,mf:null,l:l||'Transition: '+n},R)};
+   A.label='Keyframes';agPulse($('kfbtn'));agS('reveal');await agWait(400);
+   await tr(ix((v,i)=>v==='L'),'fade',.35);await tr(ix((v,i)=>v==='f'&&i!==dk&&KD[i-1]!=='S'&&SK[i]>=.3),r.tr[0],r.tr[1]);await tr(ix((v,i)=>v==='C'&&KD[i-1]!=='C'),r.tr[0],.1);await tr(ix((v,i)=>v==='f'&&i!==dk&&KD[i-1]==='S'),'flash',.2);if(dk>0)await tr([dk],r.dt[0],r.dt[1],'On the drop: '+r.dt[0]);
+   if(FX_.length)await agStep(Object.assign({},FX_[0],{more:FX_.slice(1)},{l:'Effects on the hits of the song'}),R);
+   if(r.lk){const lf=agIdx(LKF.map(x=>x[0]),r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
+   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}
+   window.FLOWLAST={P:P,fx:FX_.length,kd:KD};A.label='';return 1}
   const post=[];ST.forEach((v,i)=>{if(v===2)post.push(i)});const dk=P.drop!=null&&post.length?post[0]:-1,D=P.drop||0,E=P.end-P.start,al=(L,n)=>agIdx(L.map(x=>x[0]),n);
   const pcv=post.filter(i=>F[i].cv&&(!r.loop||F[i].cv===(r.lcv?r.lcv[0]:RCFI)));if(pcv.length)await agStep({t:'curve',k:'all',ids:pcv,cv:r.loop?(r.lcv?r.lcv[0]:RCFI):r.post.cv,x:1.5,l:r.loop?(r.lcv?'Speed curve: fast, slow, fast back':'Speed curve: Flash In, then Flash Out'):'Speed curve'},R);
   if(r.pre.mv||r.post.mv){A.label='Keyframes';agPulse($('kfbtn'));agS('reveal');await agWait(500)}
@@ -5736,18 +5928,24 @@ function agMsg(r,t,btn){const m=$('agm');if(!m)return null;const d=document.crea
 function agChips(){const lg=(navigator.language||'en').slice(0,2),A={ar:['اصنع لي edit','قص على كل ضربتين','لون دافئ سينمائي','احذف المقطع 2'],
  fr:['Make me an edit','Coupe tous les 2 temps','Look chaud et cinéma','Supprime le clip 2']},E=['Make me an edit','Cut on every 2 beats','Warm cinematic look','Delete clip 2'];
  const m=$('agm'),c=document.createElement('div');c.className='ch';(A[lg]||E).forEach(t=>{const b=document.createElement('button');b.type='button';b.setAttribute('dir','auto');b.textContent=t;b.onclick=()=>agSend(t);c.appendChild(b)});m.appendChild(c)}
-function agOpen(){agInit();const p=$('agp');if(!p||AG.busy)return;if(!$('agm').children.length){agMsg('a','Tell me what to change, in any language.');agChips()}
+function agOpen(){agInit();const p=$('agp');if(!p||AG.busy)return;earWarm();if(!$('agm').children.length){agMsg('a','Tell me what to change, in any language.');agChips()}
  try{const b=$('agb').getBoundingClientRect(),ex=$('edx').getBoundingClientRect();p.style.transformOrigin=Math.round(b.left+b.width/2-ex.left-p.offsetLeft)+'px '+Math.round(b.top+b.height/2-ex.top-p.offsetTop)+'px'}catch(_){}
  p.classList.remove('hide');const m=$('agm');m.scrollTop=m.scrollHeight;try{hit('ag_open')}catch(_){}}
 function agClose(){if(AG.adding)AG.addCancel=true;const p=$('agp');if(p)p.classList.add('hide');try{$('agin').blur()}catch(_){}}
 function agLeft(){const l=$('agl');if(!l)return;l.textContent=AG.left!=null&&AG.kind!=='owner'?AG.left+' messages left today':'Tell me what to change'}
 /* a recipe: done on the phone, no server */
 function agRecipe(k){if(AG.busy||AG.wait||!RC[k])return;if(!clList().length&&TPS[k]){agClose();tpHome(k);return}AG.user=true;agMsg('u',RC[k].n+' edit');AG.hist.push({r:'u',t:RC[k].n+' edit'});if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}return rcRun(k)}
-async function rcRun(k){const N=RC[k].n+' edit';try{hit('ag_recipe')}catch(_){}agClose();
- const r=await agRun(()=>({steps:[{t:'recipe',n:k,b:0,i:0,l:N}],skip:[]})),n=r&&r.note||[];
+async function rcRun(k,fz){const N=RC[k].n+' edit';try{hit('ag_recipe')}catch(_){}agClose();
+ const r=await agRun(()=>({steps:[{t:'recipe',n:k,b:0,i:0,l:N,fz:fz}],skip:[]})),n=r&&r.note||[];
  if(n.indexOf('song')>=0||n.indexOf('beats')>=0){agMsg('a','This edit is made on the beat of a song. Add music first (＋ Add music), then ask again.');agOpen()}
+ else if(n.indexOf('fit')>=0){rcUnfit(k);return}
  else if(!(r&&r.done)){agMsg('a','I could not make this edit with this video. Try a longer video with more shots.');agOpen()}
  else{const f=n.find(x=>/^few:/.test(x));msg.textContent=N+' ✓ '+(f?'This video has few shots: '+f.slice(4)+' came back a 2nd time. Add '+f.slice(4)+' more for a better edit.':RC[k]&&RC[k].tip?RC[k].tip:'Undo brings it all back.')}}
+/* v197 the song does not suit this edit: said before anything is touched, with edits that suit it, songs that suit the edit, or go on anyway */
+function rcUnfit(k){const r=RC[k],ar=(navigator.language||'').slice(0,2)==='ar'||/[\u0600-\u06ff]/.test((AG.hist.length&&AG.hist[AG.hist.length-1].t)||''),m=$('agm');agMsg('a',ar?'هذه الأغنية هادئة على إيديت '+r.n+'. ضرباتها قليلة. ماذا تريد؟':'This song is too soft for '+r.n+': it has few strong hits. What do you want?');
+ const c=document.createElement('div');c.className='ch rc';const add=(t,d,f)=>{const b=document.createElement('button');b.type='button';b.setAttribute('dir','auto');b.textContent=t;if(d){const i=document.createElement('small');i.textContent=d;b.appendChild(i)}b.onclick=f;c.appendChild(b);return b};
+ (r.alt||[]).forEach(a=>{if(RC[a])add(RC[a].n,RC[a].d,()=>agRecipe(a)).dataset.rc=a});add(ar?'اعمل '+r.n+' رغم ذلك':'Make '+r.n+' anyway','',()=>{if(AG.busy)return;agMsg('u',r.n);rcRun(k,1)}).dataset.fz=1;m.appendChild(c);
+ if(r.songs)agMsg('a',(ar?'أغانٍ تناسب '+r.n+': ':'Songs that suit '+r.n+': ')+r.songs.join(' · '));agOpen();m.scrollTop=Math.max(0,c.offsetTop-m.offsetTop-90)}
 /* the chat closes as soon as the message is sent; it opens again only when there is something to read (a question, a problem) */
 async function agSend(txt){AG.user=true;const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
  box.value='';box.style.height='';agMsg('u',txt);{const z=rcFind(txt);if(!clList().length&&z&&TPS[z]){agClose();tpHome(z);return}}if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
