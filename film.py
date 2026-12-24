@@ -6,7 +6,7 @@ for u in U:
     r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration:stream=width,height,codec_name','-of','csv=p=0',u],capture_output=True,text=True,timeout=90);print(u,r.stdout.split(),r.stderr[:120],flush=True)
     if r.returncode:continue
     ok=0
-    for i,(a,d) in enumerate(((95,70),(400,75),(560,90))):
+    for i,(a,d) in enumerate(((12,85),(270,125),(600,70))):
         try:
             subprocess.run(['ffmpeg','-v','error','-y','-ss',str(a),'-i',u,'-t',str(d),'-an','-vf','scale=1280:-2','-r','24','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','out/film%d.mp4'%i],check=True,timeout=700);z=os.path.getsize('out/film%d.mp4'%i);print('film',i,z,flush=True);ok+=z>1e6
         except Exception as e:print('ERR',str(e)[:150])
