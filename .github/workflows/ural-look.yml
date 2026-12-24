@@ -27,23 +27,19 @@ jobs:
           def out(name,im,q=70):
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
-          import cv2,numpy as np
           n='ch'
           for k in range(6):
               try:asyncio.run(get(n,'https://www.tiktok.com/@hamproject016/video/7698387876291071252'));break
               except Exception as e:print('retry',n,str(e)[:160]);time.sleep(6)
-          if not os.path.exists(n+'.mp4'):print('NO',n);raise SystemExit
-          def grab(d,a,z,fps):
-              os.makedirs(d,exist_ok=True);subprocess.run([ff,'-v','error','-ss',str(a),'-i',n+'.mp4']+(['-t',str(z-a)] if z else [])+['-vf','fps=%s'%fps,'-q:v','2',d+'/%05d.jpg'],check=True);return sorted(glob.glob(d+'/*.jpg'))
-          def sheet(name,L,w,c,q=80):
-              m=Image.open(L[0]);h=int(w*m.height/m.width);S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*h))
-              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
-              out(name,S,q)
-          A=grab('fin',219,None,30);print(n,'fin frames',len(A),Image.open(A[0]).size)
-          sheet('ch_fin',A[::3],110,24)
-          B=[]
-          for t in (50.5,104,122,147,149.5,172,195,214.5):B+=grab('t%d'%int(t*10),t,t+.05,30)[:1]
-          sheet('ch_tl',B,520,4,86)
-          I=grab('int',0,9,30);sheet('ch_int',I[::3],110,24)
+          subprocess.run('pip install -q shazamio',shell=True)
+          from shazamio import Shazam
+          async def rec():
+              z=Shazam()
+              for a,d in ((221,12),(232.5,10),(234,9),(0,9),(226,10)):
+                  f='s%d.mp3'%int(a*10);subprocess.run([ff,'-v','error','-y','-ss',str(a),'-t',str(d),'-i',n+'.mp4','-vn','-ac','1','-ar','44100',f],check=True)
+                  try:
+                      r=await z.recognize(f);t=r.get('track') or {};print('MEAS song',a,'|',t.get('title'),'|',t.get('subtitle'),'|',t.get('url'),'|',len(r.get('matches') or []))
+                  except Exception as e:print('MEAS song',a,'error',str(e)[:200])
+          asyncio.run(rec())
           PY
           python a.py
