@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v197';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v198';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -5456,7 +5456,7 @@ let MEL=null;function mel(){if(MEL)return MEL;const f2m=f=>f<1000?f*3/200:15+Mat
  MEL=[];for(let j=0;j<128;j++){const L=[];for(let k=0;k<=512;k++){const f=k*(SR/2)/512,w=Math.max(0,Math.min((f-P[j])/(P[j+1]-P[j]),(P[j+2]-f)/(P[j+2]-P[j+1])));if(w>0)L.push(k,w)}MEL.push(L)}return MEL}
 function logMel(x){const n=Math.floor(x.length/441)+1,M=mel(),O=new Float32Array(n*128),A=new Float32Array(513),B=new Float32Array(513);for(let t=0;t<n;t+=2){mags(x,t*441,(t+1)*441,A,B);for(let z=0;z<2&&t+z<n;z++){const S=z?B:A;for(let j=0;j<128;j++){const L=M[j];let s=0;for(let i=0;i<L.length;i+=2)s+=S[L[i]]*L[i+1];O[(t+z)*128+j]=Math.log1p(1000*s/32)}}}return{n,O}}
 /* run = async(Float32Array 1500*128) => {beat,downbeat} logits */
-async function beats(x,run,mel_){const{n,O}=mel_||logMel(x),Q=[],b=new Float32Array(n).fill(-9),d=new Float32Array(n).fill(-9),C=1500,E=6;for(let s=-E;s<n;s+=C-2*E){const I=new Float32Array(C*128);let off=s;if(s+C>n+E&&n>C-2*E)off=n+E-C;for(let i=0;i<C;i++){const t=off+i;if(t>=0&&t<n)I.set(O.subarray(t*128,t*128+128),i*128)}Q.push([off,run(I)]);if(off!==s)break}
+async function beats(x,run,mel_,win){const{n,O}=mel_||logMel(x),Q=[],b=new Float32Array(n).fill(-9),d=new Float32Array(n).fill(-9),C=win||1500,E=C<1000?14:6;for(let s=-E;s<n;s+=C-2*E){const I=new Float32Array(C*128);let off=s;if(s+C>n+E&&n>C-2*E)off=n+E-C;for(let i=0;i<C;i++){const t=off+i;if(t>=0&&t<n)I.set(O.subarray(t*128,t*128+128),i*128)}Q.push([off,run(I)]);if(off!==s)break}
  for(const[off,p]of Q){const r=await p;for(let i=E;i<C-E;i++){const t=off+i;if(t>=0&&t<n){b[t]=r.beat[i];d[t]=r.downbeat[i]}}}
  const pk=v=>{const r=[];for(let i=0;i<n;i++){if(v[i]<=0)continue;let m=true;for(let k=-3;k<=3;k++)if(v[i+k]>v[i]){m=false;break}if(m){if(r.length&&i-r[r.length-1]<=1)r[r.length-1]=(r[r.length-1]+i)/2;else r.push(i)}}return r.map(i=>i/50)};
  const bt=pk(b),db=pk(d);const nb=t=>{let q=0;for(let i=1;i<bt.length;i++)if(Math.abs(bt[i]-t)<Math.abs(bt[q]-t))q=i;return bt[q]};return{t:bt,bar:[...new Set(db.map(nb))].filter(v=>v!=null)}}
@@ -5534,13 +5534,21 @@ function earW(){const w=new Worker('ear/worker.js'),Q=new Map();let n=0,dead=nul
  return{n:()=>Q.size,ask:(m,t)=>new Promise((ok,no)=>{if(dead)return no(new Error(dead));m.id=++n;Q.set(m.id,[ok,no]);w.postMessage(m,t||[])}),end:()=>{w.terminate();kill('ended')}}}
 /* the whole song once, in two or three workers; the answer is kept for this song */
 function earSong(u,say){if(say)EARSAY=say;if(EARM&&EARM.key===u)return Promise.resolve(EARM);if(EARP&&EARP.key===u)return EARP.p;const p=earSong_(u);EARP={key:u,p:p};p.catch(()=>{}).then(()=>{if(EARP&&EARP.p===p)EARP=null});return p}
-async function earSong_(u){const t0=performance.now(),b=await decodeAny(u,22050),n=b.length,x=new Float32Array(n),c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0;for(let i=0;i<n;i++)x[i]=(c0[i]+c1[i])*.5;const t1=performance.now(),hc=navigator.hardwareConcurrency||4,N=hc>=6&&(navigator.deviceMemory||4)>=4?3:hc>=2?2:1,W=Array.from({length:N},earW);
- try{const y=x.slice(),hp=W[0].ask({k:'hits',x:y},[y.buffer]);W.slice(1).forEach(w=>w.ask({k:'warm'}).catch(()=>{}));const z=x.slice(),ml=await W[N-1].ask({k:'mel',x:z},[z.buffer]),H=await hp,t2=performance.now(),P=Math.ceil(n/22050/29.8);let k=0;
-  const B=await Ear.beats(null,async I=>{const w=W.reduce((a,c)=>c.n()<a.n()?c:a),r=await w.ask({k:'win',I:I},[I.buffer]);k++;if(EARSAY)EARSAY(Math.min(99,Math.round(k/P*100)));return r},ml),M=songMap(B,H,n/22050);EARM={key:u,M:M,h:H.h};
-  try{perf('ear','song '+(n/22050).toFixed(0)+' s: open '+((t1-t0)/1000).toFixed(1)+' s hits '+((t2-t1)/1000).toFixed(1)+' s beats '+((performance.now()-t2)/1000).toFixed(1)+' s, '+N+' workers, bpm '+(M?M.bpm.toFixed(0):'none'))}catch(_){}return EARM}
- finally{EARSAY=null;W.forEach(w=>w.end())}}
+/* One worker, ten seconds of music at a time (about 60 MB). v197 used three workers with thirty seconds each: 2 GB, and the phone closed the app.
+   If the app was closed while listening, or the model cannot run, the simple beat finder is used from then on: same answer, a little less exact. */
+const EARV='2';function earFlag(v){try{if(v==null)return localStorage.getItem('br_ear')||'';localStorage.setItem('br_ear',v)}catch(_){}return''}
+if(earFlag()===EARV+'run')earFlag(EARV+'off');
+async function earSong_(u){const t0=performance.now();let n=0,x=null;{const b=await decodeAny(u,22050),c0=b.getChannelData(0),c1=b.numberOfChannels>1?b.getChannelData(1):c0;n=b.length;x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=(c0[i]+c1[i])*.5}
+ const t1=performance.now(),dur=n/22050,off=earFlag()===EARV+'off';let w=null,H=null,B=null,how='model',t2=t1;
+ try{w=earW();const y=x.slice();H=await w.ask({k:'hits',x:y},[y.buffer])}catch(e){try{bug('ear','hits '+String(e&&e.message||e).slice(0,140))}catch(_){}try{w&&w.end()}catch(_){}w=null;await nap();H=Ear.hits(x)}
+ t2=performance.now();
+ if(w&&!off){earFlag(EARV+'run');try{const ml=await w.ask({k:'mel',x:x},[x.buffer]),P=Math.ceil(dur/9.44);let k=0;B=await Ear.beats(null,I=>{const p=w.ask({k:'win',I:I},[I.buffer]).then(r=>{k++;if(EARSAY)EARSAY(Math.min(99,Math.round(k/P*100)));return r});p.catch(()=>{});return p},ml,500);earFlag('')}catch(e){B=null;earFlag(EARV+'off');try{bug('ear',String(e&&e.message||e).slice(0,160))}catch(_){}}}
+ if(w)w.end();x=null;
+ if(!B||B.t.length<16){how='simple';try{await beatScan(u);if(BEAT.key===u&&BEAT.t&&BEAT.t.length>=16)B={t:BEAT.t.slice(),bar:BEAT.t.filter((_,i)=>BEAT.s&&BEAT.s[i])}}catch(_){}}
+ const M=B&&B.t.length>=8?songMap(B,H,dur):null;EARM={key:u,M:M,h:H.h};EARSAY=null;
+ try{perf('ear','song '+dur.toFixed(0)+' s: open '+((t1-t0)/1000).toFixed(1)+' s hits '+((t2-t1)/1000).toFixed(1)+' s beats '+((performance.now()-t2)/1000).toFixed(1)+' s '+how+(off?' (safe)':'')+', bpm '+(M?M.bpm.toFixed(0):'none'))}catch(_){}return EARM}
 /* the chat with the edits is open: start listening now, so the song is known when an edit is chosen */
-function earWarm(){try{if(!EDIT||!au.src||curVid||!DUR||DUR>900||!window.Worker)return;const u=edMuOn()?EDSONG.url:au.src;if(!u||(EARM&&EARM.key===u)||(EARP&&EARP.key===u))return;earSong(u).catch(()=>{})}catch(_){}}
+function earWarm(){try{/* phones with little memory listen only when the edit is chosen */if((navigator.deviceMemory||4)<=4||!EDIT||!au.src||curVid||!DUR||DUR>900||!window.Worker)return;const u=edMuOn()?EDSONG.url:au.src;if(!u||(EARM&&EARM.key===u)||(EARP&&EARP.key===u))return;earSong(u).catch(()=>{})}catch(_){}}
 async function rcFlowPlan(r,say){if(!au.src||curVid||!DUR)return{err:'song'};const SU=edMuOn()?EDSONG.url:au.src,SD=edMuOn()?EDSONG.dur:DUR;let E=null;try{E=await earSong(SU,say)}catch(e){try{bug('ear',String(e&&e.message||e).slice(0,160))}catch(_){}return{err:'ear'}}
  if(!E.M||E.M.beat.length<16)return{err:'beats'};
  /* the effects that follow the beat use these beats too */try{await beatScan(SU)}catch(_){}BEAT.t=E.M.beat.slice();BEAT.s=E.M.beat.map((t,i)=>E.M.bar.includes(i));BEAT.per=E.M.per;BEAT.key=SU;

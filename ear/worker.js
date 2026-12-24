@@ -16,7 +16,7 @@ let MEL=null;function mel(){if(MEL)return MEL;const f2m=f=>f<1000?f*3/200:15+Mat
  MEL=[];for(let j=0;j<128;j++){const L=[];for(let k=0;k<=512;k++){const f=k*(SR/2)/512,w=Math.max(0,Math.min((f-P[j])/(P[j+1]-P[j]),(P[j+2]-f)/(P[j+2]-P[j+1])));if(w>0)L.push(k,w)}MEL.push(L)}return MEL}
 function logMel(x){const n=Math.floor(x.length/441)+1,M=mel(),O=new Float32Array(n*128),A=new Float32Array(513),B=new Float32Array(513);for(let t=0;t<n;t+=2){mags(x,t*441,(t+1)*441,A,B);for(let z=0;z<2&&t+z<n;z++){const S=z?B:A;for(let j=0;j<128;j++){const L=M[j];let s=0;for(let i=0;i<L.length;i+=2)s+=S[L[i]]*L[i+1];O[(t+z)*128+j]=Math.log1p(1000*s/32)}}}return{n,O}}
 /* run = async(Float32Array 1500*128) => {beat,downbeat} logits */
-async function beats(x,run,mel_){const{n,O}=mel_||logMel(x),Q=[],b=new Float32Array(n).fill(-9),d=new Float32Array(n).fill(-9),C=1500,E=6;for(let s=-E;s<n;s+=C-2*E){const I=new Float32Array(C*128);let off=s;if(s+C>n+E&&n>C-2*E)off=n+E-C;for(let i=0;i<C;i++){const t=off+i;if(t>=0&&t<n)I.set(O.subarray(t*128,t*128+128),i*128)}Q.push([off,run(I)]);if(off!==s)break}
+async function beats(x,run,mel_,win){const{n,O}=mel_||logMel(x),Q=[],b=new Float32Array(n).fill(-9),d=new Float32Array(n).fill(-9),C=win||1500,E=C<1000?14:6;for(let s=-E;s<n;s+=C-2*E){const I=new Float32Array(C*128);let off=s;if(s+C>n+E&&n>C-2*E)off=n+E-C;for(let i=0;i<C;i++){const t=off+i;if(t>=0&&t<n)I.set(O.subarray(t*128,t*128+128),i*128)}Q.push([off,run(I)]);if(off!==s)break}
  for(const[off,p]of Q){const r=await p;for(let i=E;i<C-E;i++){const t=off+i;if(t>=0&&t<n){b[t]=r.beat[i];d[t]=r.downbeat[i]}}}
  const pk=v=>{const r=[];for(let i=0;i<n;i++){if(v[i]<=0)continue;let m=true;for(let k=-3;k<=3;k++)if(v[i+k]>v[i]){m=false;break}if(m){if(r.length&&i-r[r.length-1]<=1)r[r.length-1]=(r[r.length-1]+i)/2;else r.push(i)}}return r.map(i=>i/50)};
  const bt=pk(b),db=pk(d);const nb=t=>{let q=0;for(let i=1;i<bt.length;i++)if(Math.abs(bt[i]-t)<Math.abs(bt[q]-t))q=i;return bt[q]};return{t:bt,bar:[...new Set(db.map(nb))].filter(v=>v!=null)}}
@@ -37,6 +37,6 @@ onmessage=e=>{const q=e.data;chain=chain.then(async()=>{try{let r,t=[];
   if(q.k==='hits'){r=Ear.hits(q.x);t=[r.R.buffer]}
   else if(q.k==='mel'){r=Ear.logMel(q.x);t=[r.O.buffer]}
   else if(q.k==='warm'){await get('beat.onnx');r=1}
-  else if(q.k==='win'){const S=await get('beat.onnx'),o=await S.run({spect:new ort.Tensor('float32',q.I,[1,1500,128])});r={beat:Float32Array.from(o.beat.data),downbeat:Float32Array.from(o.downbeat.data)}}
+  else if(q.k==='win'){const S=await get('beat.onnx'),o=await S.run({spect:new ort.Tensor('float32',q.I,[1,q.I.length/128,128])});r={beat:Float32Array.from(o.beat.data),downbeat:Float32Array.from(o.downbeat.data)}}
   else if(q.k==='face'){const S=await get('face.onnx'),o=await S.run({input:new ort.Tensor('float32',q.I,[1,3,240,320])}),s=o.scores.data,b=o.boxes.data;let k=0;for(let i=1;i<s.length/2;i++)if(s[2*i+1]>s[2*k+1])k=i;const w=b[4*k+2]-b[4*k],h=b[4*k+3]-b[4*k+1];r={p:s[2*k+1],s:Math.sqrt(Math.max(0,w*h)),x:b[4*k]+w/2,y:b[4*k+1]+h/2}}
   postMessage({id:q.id,r:r},t)}catch(x){postMessage({id:q.id,err:String(x&&x.message||x).slice(0,200)})}})};
