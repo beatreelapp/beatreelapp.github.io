@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v194';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v195';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4032,10 +4032,27 @@ async function rvMake(f,np,a,b,on){if(NAT&&BRN&&BRN.reverse&&np){let ls=null,l2=
  const P=await ctFrames({file:f,np:''},a,b,p=>on(p/2)),W=P.w&~1,H=P.h&~1,E=new BRH264.Enc(W,H,30,8000),mx=new BRMp4.Mux({width:W,height:H,fps:30,avcC:E.avcC,audio:null}),q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true}),tl=P.t[P.n-1];let last=-1;
  for(let i=P.n-1;i>=0;i--){x.drawImage(await P.get(i),0,0,W,H);const e=E.encode(x.getImageData(0,0,W,H).data,i===P.n-1,30),t=Math.max(last+1000,Math.round((tl-P.t[i])*1e6));mx.addVideo(e.data,t,e.key);last=t;on(50+(P.n-i)/P.n*50);if(i%4===0)await nap()}
  const o=mx.finish();return{file:new File(Array.isArray(o)?o:[o],'reverse.mp4',{type:'video/mp4'}),np:'',tl:tl}}
+/* v195 many short parts, each running backwards, one after the other in ONE small file (one more video for the phone, not ten): for the assistant's Choso edit.
+   parts = [[from, to], ...] seconds of the source; answer p = [{o: where the part starts in the new file, tl: source time of its first picture}] */
+async function rvParts(f,np,parts,on){if(NAT&&np){if(!(BRN&&BRN.reverseParts))throw new Error('old app');let ls=null;const id='q'+Date.now().toString(36);try{ls=await BRN.addListener('revprog',e=>{if(e&&e.id===id)on(e.p||0)})}catch(_){}
+  try{const r=await BRN.reverseParts({path:np,parts:[].concat(...parts),id:id,slow:!!window.BR_RVSLOW});window.RVLAST=r;try{perf('revparts',parts.length+' parts '+r.n+' pictures '+(r.ms/1000).toFixed(1)+' s '+r.w+'x'+r.h+' '+Math.round((r.size||0)/1024)+' KB '+(r.enc||'')+(r.why?' why '+String(r.why).slice(0,120):''))}catch(_){}
+   const z=await(await fetch(Capacitor.convertFileSrc(r.path))).blob(),F=new File([z],'reverse.mp4',{type:'video/mp4'});F._np=r.path;return{file:F,np:r.path,p:r.parts}}finally{try{ls&&ls.remove()}catch(_){}}}
+ let E=null,mx=null,q=null,x=null,W=0,H=0,off=0,last=-1;const out=[];
+ for(let j=0;j<parts.length;j++){const P=await ctFrames({file:f,np:''},parts[j][0],parts[j][1],()=>{});if(!E){W=P.w&~1;H=P.h&~1;E=new BRH264.Enc(W,H,30,8000);mx=new BRMp4.Mux({width:W,height:H,fps:30,avcC:E.avcC,audio:null});q=document.createElement('canvas');q.width=W;q.height=H;x=q.getContext('2d',{willReadFrequently:true})}
+  const tl=P.t[P.n-1];out.push({o:off,tl:tl});for(let i=P.n-1;i>=0;i--){x.drawImage(await P.get(i),0,0,W,H);const e=E.encode(x.getImageData(0,0,W,H).data,i===P.n-1,30),t=Math.max(last+1000,Math.round((off+tl-P.t[i])*1e6));mx.addVideo(e.data,t,e.key);last=t}off=last/1e6+1/30;on(Math.round((j+1)/parts.length*100));await nap()}
+ const o=mx.finish();return{file:new File(Array.isArray(o)?o:[o],'reverse.mp4',{type:'video/mp4'}),np:'',p:out}}
+/* pieces with _rv (backwards) or _hit (very short) go into that file, in the order of the timeline: they follow each other there, so the preview does not jump */
+async function rcRev(F,say){const G={};F.forEach(p=>{if(!p._rv&&!p._hit)return;const k=p.src||0;(G[k]=G[k]||[]).push(p)});let n=0,all=Object.keys(G).length,done=0;
+ for(const k in G){const S=+k?SRCS[k]:null,f=S?S.file:vidFile,np=S?S.np:(VNPK===$('bgv').src?VNP:''),dur=S?S.d:clDur(),key=p=>p.a.toFixed(3)+'|'+p.b.toFixed(3),M=new Map();G[k].forEach(p=>{if(!M.has(key(p)))M.set(key(p),M.size)});
+  const parts=[...M.keys()].map(x=>{const[a,b]=x.split('|').map(Number);return[Math.max(0,a-.05),Math.min(dur,b+.05)]});if(!f)throw new Error('no file');
+  const r=await Promise.race([rvParts(f,np,parts,v=>say(Math.round((done+v/100)/all*100))),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),240000))]),N=await rvSrc(r.file,r.np),id=SRCS.length;SRCS.push(N);
+  N.revp=r.p.map((x,i)=>({o:x.o,tl:x.tl,src:+k,e:i+1<r.p.length?r.p[i+1].o:1e9}));N.thp=N.revp.map((x,i)=>{const m=(parts[i][0]+parts[i][1])/2,h=+k?null:SH.find(z=>m>=z.s&&m<z.e);return{s:x.o,e:x.e,th:(h&&h.th)||(S&&S.th)||N.th}});
+  G[k].forEach(p=>{const x=N.revp[M.get(key(p))],a0=p.a,w=p.b-p.a,a=Math.max(x.o,x.o+x.tl-p.b);p.src=id;p.a=a;p.b=a+w;if(p.motion)p.motion=p.motion.map(m=>Object.assign({},m,{t:+(m.t+a-a0).toFixed(4)}));n++});done++}
+ return n}
 function rvSrc(f,np){return new Promise((ok,no)=>{const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0';document.body.appendChild(v);const to=setTimeout(()=>{v.remove();no(new Error('slow'))},20000);
  v.onerror=()=>{clearTimeout(to);v.remove();no(new Error('open'))};v.onloadeddata=()=>{clearTimeout(to);v.onloadeddata=v.onerror=null;if(!(v.duration>0&&isFinite(v.duration))){v.remove();no(new Error('length'));return}ok({t:'v',el:v,url:url,d:v.duration,file:f,np:np||'',name:'Reverse',th:edThumbOf(v,v.videoWidth,v.videoHeight),sh:Object.assign({s:0,e:1e9},shotDef(),{part:'straight'})})};v.src=url;v.load()})}
 async function edReverse(){if(RVBUSY)return;au.pause();const ly=EDOSEL>=0?OVL[EDOSEL]:null,k=CLSEL,L0=clList(),q=ly?null:L0[k];if(!ly&&!q)return;
- const s=ly?ly.src:q.src||0,S=ly||s?SRCS[s]:null,R=S&&S.rev,Q=ly?lyQ(ly):q,a=Q.a,b=Q.b;
+ const s=ly?ly.src:q.src||0,S=ly||s?SRCS[s]:null,Q=ly?lyQ(ly):q,a=Q.a,b=Q.b,rp=S&&S.revp&&S.revp.find(x=>a>=x.o-.01&&a<x.e),R=S&&(S.rev||(rp?{src:rp.src,b0:rp.o+rp.tl,tl:rp.tl}:null));
  const shift=(o,na)=>{if(o.motion&&o.motion.length)o.motion=o.motion.map(m=>({...m,v:m.v.slice(),t:m.t+na-a}))};
  const put=(ns,na,len,tl)=>{edSnap();if(ly){shift(ly,na);if(ly.ct)ly.ct=ctFlip(ly.ct,tl);lyFree(ly);ly.src=ns;ly.a=na;lyChanged()}else{const L=edCopyL(),z=L[k];shift(z,na);if(z.ct)z.ct=ctFlip(z.ct,tl);z.src=ns;z.a=na;z.b=na+len;CLSEL=k;edSet(L)}};
  if(R){put(R.src,Math.max(0,R.b0-b),b-a,R.tl);msg.textContent='Normal direction again ✓';return}
@@ -5374,6 +5391,9 @@ const RCVEL=[[0,2.8],[.22,.4],[.6,.4],[.85,2.5],[1,4]];
 /* v161: every recipe = one small card (RC). The numbers come from the tutorials the Trojan horse read (Dec 21 2026) when 'from' names a trend; an effect we do
    not have is replaced by our nearest one. pre / post = before / after the drop: st = beats per piece ('a' = 1, or 2 when the song is fast), sp = speed,
    cv = speed curve (saved by the page, slower), mv = keyframes on each piece, fl = every second piece mirrored, lk = its own look.
+   loop (v195, Choso, measured on the finished trend, 100 BPM): what each beat after the drop holds, again and again. 'v' = one moment, half a beat forward
+   (curve Flash In, zoom 100 to 130) and half a beat BACKWARDS (Flash Out, 130 to 100); a number = that many very short pictures, black and white,
+   every second one with its colours turned round. lfx = effects on the 'v' beats [name, strength, speed, 1 = 100 to 0 on every moment] and on the pictures.
    burst = half-beat mirrored pieces just before the drop. tr = [transition, seconds, every n cuts], dt = transition on the drop,
    fx = [effect, from beat, to beat (null = end), strength] counted from the drop, lk = [look, strength]. u = the name alone is enough. */
 /* effect strength in a recipe: hits [beats between hits, strength left before the next hit] */
@@ -5381,7 +5401,7 @@ function rcHits(len,step,hi,lo){const K=[],r2=x=>Math.round(x*1e4)/1e4;for(let t
 const RC={
  manga:{n:'Manga Flash',from:'manga dots trend',d:'white flash, manga dots, zoom and turn',re:/manga|مانغا|مانجا|مانقا|منغا|نقاط/i,u:1,pre:{st:2,sp:.6,mv:'spin'},post:{st:'a',cv:[[0,3],[.5,.6],[1,3]],mv:'spin'},tr:['MangaClassic',.6,1],trp:{tk:1,tz:.15,ts:.5,tn:.7,tb:0},dt:['MangaClassic',.6],fx:[['Beat motion blur',0,null,.5],['Shake',0,null,.2]]},
  velocity:{n:'Velocity',d:'fast, then slow, on the beat',re:/velocit|v[ée]locit|فيلوسيت|فلوسيت/i,u:1,pre:{st:2,sp:.55},post:{st:'a',cv:RCVEL},tr:['whip',.2,1],dt:['flash',.35],fx:[['Shake combo',0,null,.7]],lk:['Cinema',.75]},
- choso:{n:'Choso',from:'Choso trend',d:'zoom in, zoom out, invert hits',re:/choso|تشوسو|شوسو/i,u:1,pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1,mv:'inout'},tr:['whip',.15,2],dt:['flash',.3],fx:[['Invert flash',0,2,.8],['Oblique blur',0,null,1],['Zoom shake',2,null,.8],['Ripple',4,6,.5]],lk:['Noir',.35]},
+ choso:{n:'Choso',from:'Choso trend',d:'forward then backward, fast black and white pictures',re:/choso|تشوسو|شوسو|شوزو|تشوزو/i,u:1,tip:'Tap a fast black and white picture, then Replace, to put a manga picture there.',pre:{st:2,sp:.6,mv:'in'},post:{st:'a',sp:1},loop:['v','v','v',4,'v','v',4,4],tr:['whip',.12,1],dt:['flash',.25],lfx:{v:[['Ripple twist',.85,100,1],['Oblique blur',1],['Zoom shake',.45]],h:['Invert']},lk:['Clean',.5]},
  hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every hit',re:/hard ?shake|شيك قوي|هارد شيك/i,pre:{st:2,sp:.55},post:{st:'a',sp:1},fx:[['Shake combo',0,null,1,[4,.3]],['Cinema flash',0,null,1],['Gold sparks',0,null,.9]],lk:['Cinema',.6]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'soft shake, slow pictures',re:/chill|comfort|شيك هادئ|شيك ناعم/i,pre:{st:4,sp:.6},post:{st:2,sp:.7,mv:'drift'},tr:['blur',.3,2],fx:[['Shake',0,null,.35],['Soft glow',0,null,.35]],lk:['Faded',.6]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'zoom on every beat, whip and flash',re:/lucia|لوسيا|gta/i,u:1,pre:{st:4,sp:.7,mv:'beat'},post:{st:4,sp:.9,mv:'beat'},tr:['whip',.2,1],dt:['flash',.3],fx:[['Flash',0,1,.6]],lk:['Golden',.55]},
@@ -5430,6 +5450,7 @@ async function rcVelPlan(r){r=r||RC.velocity;if(!au.src||curVid||!DUR)return{err
  if(di>=0){const be=di-bu;for(let i=si+ps;i<be;i+=ps)cuts.push(B[i]-start);for(let i=be;i<di;i++){if(i>si)cuts.push(B[i]-start);cuts.push((B[i]+B[i+1])/2-start)}for(let i=di;i<ei;i+=po)if(B[i]>start+.2)cuts.push(B[i]-start)}
  else for(let i=si+po;i<ei;i+=po)cuts.push(B[i]-start);
  const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
+ if(r.loop){const Z=[];let j=0;for(const g of segs){if(g.slow||g.burst){Z.push(g);continue}const k=r.loop[j++%r.loop.length];if(k==='v'){Z.push(Object.assign(g,{pair:true}));continue}for(let i=0;i<k;i++)Z.push(Object.assign({},g,{a:g.a+(g.e-g.a)*i/k,e:g.a+(g.e-g.a)*(i+1)/k,hit:true}))}return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:Z}}
  return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs}}
 /* ---- v166: the choice of the moments (his rules, Dec 22 2026): no moment comes twice while the video has others. No AI on the phone: only the numbers
    Auto split already measured (light, change between pictures) and one small picture per shot (sharpness, colours). ---- */
@@ -5456,12 +5477,13 @@ function rcSame(u,v){if(u===v)return 1;let s=0;if(u.g&&v.g){let d=0;for(let i=0;
    never two alike side by side. Short moments are slowed to fill their beat. Too few moments: longer pieces first, then a moment may come
    a second time, far from the first and closer. seen = moments used by the last edits of this video (another edit takes others).
    rep (recipe burst) = the trend itself repeats one moment, mirrored, only there. */
-function rcVelBuild(W,P,r,run,seen){r=r||RC.velocity;seen=seen||{};const spOf=(g)=>{const o=g.slow?r.pre:r.post;return g.burst?1:o.cv?spM({a:0,b:1,sp:1,cv:o.cv}):o.sp||1};
+const RCFI=CVP.flash_in.p,RCFO=CVP.flash_out.p;
+function rcVelBuild(W,P,r,run,seen){r=r||RC.velocity;seen=seen||{};const HT=P.segs.filter(g=>g.hit);if(HT.length)P=Object.assign({},P,{segs:P.segs.filter(g=>!g.hit)});const spOf=(g)=>{const o=g.slow?r.pre:r.post;return g.pair?.5*spM({a:0,b:1,sp:1,cv:RCFI}):g.burst?1:o.cv?spM({a:0,b:1,sp:1,cv:o.cv}):o.sp||1};
  let S=P.segs.map(g=>Object.assign({},g)),free=S.filter(g=>!g.burst),mid=free.map(g=>(g.e-g.a)*spOf(g)).sort((a,b)=>a-b)[free.length>>1]||1,U=rcUnits(W,free.length,Math.max(.6,mid));if(!U.length)return null;
  /* too few moments: two beat pieces become one (never across the drop) */
- for(let z=0;z<2&&U.length<S.filter(g=>!g.burst).length*.75;z++){const N=[];for(let i=0;i<S.length;i++){const g=S[i],h=S[i+1];if(h&&!g.burst&&!h.burst&&g.slow===h.slow&&h.e-g.a<=2.6){N.push(Object.assign({},g,{e:h.e,n:g.n+h.n}));i++}else N.push(g)}S=N}
+ for(let z=0;z<2&&!r.loop&&U.length<S.filter(g=>!g.burst).length*.75;z++){const N=[];for(let i=0;i<S.length;i++){const g=S[i],h=S[i+1];if(h&&!g.burst&&!h.burst&&g.slow===h.slow&&h.e-g.a<=2.6){N.push(Object.assign({},g,{e:h.e,n:g.n+h.n}));i++}else N.push(g)}S=N}
  /* a long piece no moment can fill is shared by two */
- const big=Math.max(...U.map(u=>u.b-u.a-.06));for(let i=0;i<S.length;i++){const g=S[i],d=g.e-g.a;if(!g.burst&&d>=.7&&big<d*spOf(g)*.4){const m=g.a+d/2,h=Math.max(1,Math.round(g.n/2));S.splice(i,1,Object.assign({},g,{e:m,n:h}),Object.assign({},g,{a:m,n:h}));i--}}
+ const big=Math.max(...U.map(u=>u.b-u.a-.06));for(let i=0;i<S.length;i++){const g=S[i],d=g.e-g.a;if(!g.burst&&!g.pair&&d>=.7&&big<d*spOf(g)*.4){const m=g.a+d/2,h=Math.max(1,Math.round(g.n/2));S.splice(i,1,Object.assign({},g,{e:m,n:h}),Object.assign({},g,{a:m,n:h}));i--}}
  const B0=S.findIndex(g=>g.burst),BL=S.filter(g=>g.burst).length,T=S.map((g,i)=>({g:g,i:i,u:null})).filter(x=>!x.g.burst||x.i===B0),drop=T.findIndex((x,i)=>i>0&&!x.g.slow&&!x.g.burst&&(T[i-1].g.slow||T[i-1].g.burst)),last=T.length-1,multi=W.some(p=>p.src),
   own=u=>(u.p.src||0)+':'+Math.round(u.a*2),mxS=Math.max(0,...Object.values(seen));
  const fit=(x,j,u)=>{const g=x.g,d=g.burst?S.filter(q=>q.burst).reduce((s,q)=>s+q.e-q.a,0):g.e-g.a,need=d*spOf(g),av=u.b-u.a-.06;let s=0;if(av<need){if(av<d*.3)s-=6;s-=(g.slow||!r.post.cv?.3:1.5)+.8*(1-av/need)}/* a speed curve needs a moment long enough */
@@ -5476,9 +5498,13 @@ function rcVelBuild(W,P,r,run,seen){r=r||RC.velocity;seen=seen||{};const spOf=(g
   if(av<need){need=av;q0={sp:Math.max(.1,av/D)};need=q0.sp*D}
   /* the best second inside the moment: movement for the drop and the fast part, calm for the rest */
   const lo=u.a+.03,hi=Math.max(lo,u.b-.03-need);let a=(lo+hi)/2;if(PKM&&PKM.key===$('bgv').src&&!(u.p.src||0)&&hi-lo>.15){let bv=-1e9;for(let i=0;i<=12;i++){const t=lo+(hi-lo)*i/12,m=shmAvg(PKM.mv,t,t+need),y=shmAvg(PKM.y,t,t+need),v=(j===drop||(!x.g.slow&&j>0&&j<last)?m:-.5*m)-(y<22?60:0)-Math.abs(i-6)*.05;if(v>bv){bv=v;a=t}}}
+  if(x.g.pair){/* the same moment forward, then backward */const D2=D/2,f=need/(D*spOf(x.g)),cv=c=>f>.985?c:c.map(z=>[z[0],+Math.max(.1,z[1]*f).toFixed(3)]);if(again)a=again%2?hi:lo;const p1={a:a,b:a+need,src:u.p.src||0,sp:1,cv:cv(RCFI),_st:2,_k:'f',_t:x.g.a},p2=Object.assign({},p1,{cv:cv(RCFO),_k:'r',_rv:1,_t:x.g.a+D2});
+   p1.motion=rcMove('in',p1,0,1);p2.motion=rcMove('out',p2,0,1);out.push(p1,p2);continue}
   if(again)a=again%2?hi:lo;let t=a;gs.forEach((g,gi)=>{const nd=g.burst?q0.sp*(g.e-g.a):need,p=Object.assign({a:t,b:Math.min(u.p.b,t+nd),src:u.p.src||0},q0);t+=nd;const mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;else if(again)p.motion=[{t:+p.a.toFixed(4),v:[124,0,0,0,100],e:0}];
    if(g.burst&&gi%2)p.fl=true;if(!g.burst&&o.lk){const lf=LKF.findIndex(z=>z[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p)})}
- out.two=two;out.want=T.length;out.have=U.length;return out}
+ if(HT.length){/* the very short pictures: the clearest moments, twelve different ones, never two alike side by side */let g0=0;out.forEach(p=>{if(p._t==null){p._t=g0}g0=p._t+cW(p)});const PK=[],kh=new Map();for(let i=0;i<Math.min(12,HT.length);i++){let b=null,bs=-1e9;for(const u of U){let v=1.3*u.q-.25*u.n-2.2*(kh.get(u)||0);for(const y of PK.slice(-3))v-=1.6*rcSame(u,y.u);if(v>bs){bs=v;b=u}}const c=kh.get(b)||0;kh.set(b,c+1);PK.push({u:b,c:c})}
+  HT.forEach((g,i)=>{const y=PK[i%PK.length],u=y.u,D=g.e-g.a,w=Math.min(D,Math.max(.06,u.b-u.a-.08)),f=[.5,.2,.8,.35,.65][y.c%5],a=u.a+.04+(u.b-u.a-.08-w)*f,p={a:a,b:a+w,src:u.p.src||0,sp:Math.max(.1,w/D),_st:2,_k:'h',_hit:1,_t:g.a};p.motion=rcMove(i%12<4?'in':'out',p,0,1);out.push(p)});out.sort((a,b)=>a._t-b._t)}
+ out.forEach(p=>{delete p._t});out.two=two;out.want=T.length;out.have=U.length;return out}
 /* the song strip: the eyes look for the drop, then that part lights up */
 async function rcMusic(P,step){const A=AGS;await agToTL();await agScrollW(0,420);const n0=EDUNDO.length;CUSER=1;HKA=0;
  if(edMuOn()){EDMU=[{s:P.start,e:Math.min(EDSONG.dur,P.end),t:0,v:1}];EDMSI=-1;await edMuCompose(0)}else{CS=P.start;CE=Math.min(DUR,P.end)}
@@ -5502,7 +5528,8 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   if(again){RCB.run++;edSet(RCB.W.map(q=>Object.assign({},q)));R.W=agW0();R.O=R.W.map(p=>Object.assign({},p))}
   else{await agStep({t:'auto',l:'Auto split'},R);RCB={src:vs,W:edCopyL(),sig:'',run:0,seen:{},len:clLen()};RCB.w0=rcSig(RCB.W)}
   A.label=P.drop!=null?'Part of the song around the drop':'Best part of the song';await rcMusic(P,{onMusic:onMusic,musicRow:musicRow});
-  const pt=performance.now(),F=rcVelBuild(R.W,P,r,RCB.run,RCB.seen);if(F){R.two=F.two;try{perf('pick',s.n+' ms='+(performance.now()-pt).toFixed(0)+' shots='+R.W.length+' moments='+F.have+' pieces='+F.length+' twice='+F.two)}catch(_){}if(F.two)R.note.push('few:'+F.two)}if(!F||!F.length){R.note.push('pieces');return 0}const ST=F.map(p=>{const v=p._st;delete p._st;return v});
+  const pt=performance.now(),F=rcVelBuild(R.W,P,r,RCB.run,RCB.seen);if(F){R.two=F.two;try{perf('pick',s.n+' ms='+(performance.now()-pt).toFixed(0)+' shots='+R.W.length+' moments='+F.have+' pieces='+F.length+' twice='+F.two)}catch(_){}if(F.two)R.note.push('few:'+F.two)}if(!F||!F.length){R.note.push('pieces');return 0}if(r.loop){A.label='Reverse: clips that run backwards';A.dots=true;A.eye='t';agS('reveal');try{await rcRev(F,v=>{A.label='Reverse '+v+'%'})}catch(e){try{bug('revparts',String(e&&e.message||e).slice(0,160))}catch(_){}}A.dots=false;A.eye='n'}
+  const KD=F.map(p=>{const v=p._k;delete p._k;delete p._rv;delete p._hit;return v}),ST=F.map(p=>{const v=p._st;delete p._st;return v});
   /* cut on the beat: one snip per piece, the next piece comes in each time */
   A.label='Cut on the beat';await agToTL();const old=R.W.map(p=>Object.assign({},p));let o=0;
   const shown=F.length>4?2:F.length,Pc=[];for(let j=0;j<F.length;j++){o+=cW(F[j]);if(j>=shown){Pc.push(o);continue}const Wj=F.slice(0,j+1).concat(old);A.label='Cut on the beat '+(j+1);await agScrollW(o,AG.fast?0:200);await agCutPress(()=>{edSet(Wj)},.6)}
@@ -5510,16 +5537,20 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   {const G=agGeo(),n=F.length,ids=old.map((p,i)=>n+i),g=agGhost(ids);edSet(F);if(g&&AGS&&!AG.fast){agShatter(g);agS('crack')}}
   R.W=agW0();R.O=R.W.map(p=>Object.assign({},p));await agWait(250);
   const post=[];ST.forEach((v,i)=>{if(v===2)post.push(i)});const dk=P.drop!=null&&post.length?post[0]:-1,D=P.drop||0,E=P.end-P.start,al=(L,n)=>agIdx(L.map(x=>x[0]),n);
-  const pcv=post.filter(i=>F[i].cv);if(pcv.length)await agStep({t:'curve',k:'all',ids:pcv,cv:r.post.cv,x:1.5,l:'Speed curve'},R);
+  const pcv=post.filter(i=>F[i].cv&&(!r.loop||F[i].cv===RCFI));if(pcv.length)await agStep({t:'curve',k:'all',ids:pcv,cv:r.loop?RCFI:r.post.cv,x:1.5,l:r.loop?'Speed curve: Flash In, then Flash Out':'Speed curve'},R);
   if(r.pre.mv||r.post.mv){A.label='Keyframes';agPulse($('kfbtn'));agS('reveal');await agWait(500)}
-  const tw=r.tr&&trFind(r.tr[0]),tf=r.dt&&trFind(r.dt[0]),Tn=(dk>0?post.slice(1):post.filter(i=>i>0)).filter((v,i)=>i%((r.tr&&r.tr[2])||1)===0);
+  const tw=r.tr&&trFind(r.tr[0]),tf=r.dt&&trFind(r.dt[0]),Tn=(dk>0?post.slice(1):post.filter(i=>i>0)).filter(i=>!r.loop||KD[i]==='f').filter((v,i)=>i%((r.tr&&r.tr[2])||1)===0);
   const one=dk>0&&tw&&tw===tf&&r.tr[1]===r.dt[1];if(one)Tn.unshift(dk);
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],mf:r.trp,l:'Transition: '+r.tr[0]},R);
   if(r.trs){const by={};Tn.forEach((id,i)=>{const x=r.trs[i%r.trs.length],k=x.join();(by[k]=by[k]||{x:x,ids:[]}).ids.push(id)});for(const k in by){const v=trFind(by[k].x[0]);if(v)await agStep({t:'trans',k:'all',ids:by[k].ids,v:v,td:by[k].x[1],l:'Transition: '+by[k].x[0]},R)}}
   if(dk>0&&tf&&!one)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],mf:r.trp,l:'On the drop: '+r.dt[0]},R);
   const fxs=[];for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)fxs.push({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],kf:f[4]?rcHits(e-a,f[4][0]*P.per,f[3],f[4][1]):null,l:'Effect: '+f[0]})}
+  if(r.lfx){/* one bar per effect over the whole part after the drop; keyframes turn it on for its beats only */let o=0;const Q=F.map((p,i)=>{const x={t:o,k:KD[i],st:ST[i]};o+=cW(p);return x}).filter(x=>x.st===2),t0=Q[0].t,r4=x=>+Math.max(0,x-t0).toFixed(4),hold=L=>{const K=[];L.forEach((x,i)=>{if(i&&L[i-1].v===x.v)return;if(i)K.push({t:r4(x.t-.002),v:[L[i-1].v],e:0});K.push({t:r4(x.t),v:[x.v],e:0})});return K};
+   for(const f of r.lfx.v){const fi=al(FXL,f[0]);if(fi<0)continue;let K;if(f[3]){K=[];Q.forEach((x,i)=>{if(x.k!=='f')return;const n=Q.slice(i+1).find(y=>y.k!=='r'),e=n?n.t:o;K.push({t:r4(x.t),v:[Math.round(f[1]*100)],e:4},{t:r4(e-.004),v:[0],e:0})})}else K=hold(Q.map(x=>({t:x.t,v:x.k==='h'?0:Math.round(f[1]*100)})));fxs.push({t:'fx',f:fi,k:null,a:t0,e:o,kk:f[1],sp:f[2],kf:K,l:'Effect: '+f[0]})}
+   let hn=0;const inv=al(FXL,r.lfx.h[0]);if(inv>=0&&KD.includes('h'))fxs.push({t:'fx',f:inv,k:null,a:t0,e:o,kk:1,kf:hold(Q.map(x=>{if(x.k!=='h'){hn=0;return{t:x.t,v:0}}return{t:x.t,v:hn++%2?100:0}})),l:'Effect: '+r.lfx.h[0]})}
   if(fxs.length)await agStep(Object.assign({},fxs[0],{more:fxs.slice(1)},fxs.length>1?{l:fxs.length+' effects'}:{}),R);
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
+  if(r.loop&&KD.includes('h')){A.label='Black and white pictures';const nf=al(LKF,'Noir');KD.forEach((v,i)=>{if(v==='h'&&R.W[i])R.W[i].lk=Object.assign(lkNew(),{f:nf,k:1,b:.12,c:.6})});edSet(R.W);agS('pop');await agWait(300)}
   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());
   if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}/* the music track is as long as the new video before the robot says it is done */
   A.label='';return 1}
@@ -5578,7 +5609,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
  if(s.t==='fx'){const n=agAt(W,W.length);let a=0,e=n;if(s.k!=null){const ids=agGrp(W,s.k);if(!ids.length)return 0;a=agAt(W,ids[0]);let j=ids[0];e=a+cW(W[j]);while(ids.indexOf(j+1)>=0){j++;e+=cW(W[j])}}
   else{if(s.a!=null)a=Math.min(s.a,n);if(s.e!=null)e=Math.min(s.e,n)}const fit=(a,e)=>e-a>=.5?[a,e]:a+.5<=n?[a,a+.5]:[Math.max(0,n-.5),n];[a,e]=fit(a,e);
   await Promise.all([agToPreview(),agScroll(a+.1,480)]);
-  const M=s.more||[],nm=[s].concat(M).map(q=>FXL[q.f]?FXL[q.f][0]:'Effect');await agFx(nm.slice(0,2).join(' + ')+(nm.length>2?' +'+(nm.length-2):''),()=>{const E_={f:s.f,o0:a,o1:e,k:s.kk};if(s.kf)E_.kf=s.kf;EFX.push(E_);M.forEach(q=>{const r=fit(Math.min(q.a,n),Math.min(q.e,n)),z={f:q.f,o0:r[0],o1:r[1],k:q.kk};if(q.kf)z.kf=q.kf;EFX.push(z)});edTL()});return 1}
+  const M=s.more||[],nm=[s].concat(M).map(q=>FXL[q.f]?FXL[q.f][0]:'Effect');await agFx(nm.slice(0,2).join(' + ')+(nm.length>2?' +'+(nm.length-2):''),()=>{const E_={f:s.f,o0:a,o1:e,k:s.kk};if(s.kf)E_.kf=s.kf;if(s.sp!=null)E_.sp=s.sp;EFX.push(E_);M.forEach(q=>{const r=fit(Math.min(q.a,n),Math.min(q.e,n)),z={f:q.f,o0:r[0],o1:r[1],k:q.kk};if(q.kf)z.kf=q.kf;if(q.sp!=null)z.sp=q.sp;EFX.push(z)});edTL()});return 1}
  if(s.t==='look'){await agLookPanel(s,W,()=>{if(s.k==='all'){EDLK=Object.assign(lkNew(),EDLK,{f:s.f,k:s.f?s.kk:EDLK.k});W.forEach(p=>{delete p.lk});set()}else{agGrp(W,s.k).forEach(i=>{W[i].lk=Object.assign(lkNew(),W[i].lk||EDLK,{f:s.f,k:s.kk})});set()}});return 1}
  if(s.t==='vol'){const hb=$('edth')&&$('edth').querySelector('button');
   if(s.v!=null){const go=()=>{EDVV=s.v;try{edMute($('bgv'));edTH()}catch(_){}};if(hb&&hb.offsetParent){const r=elR(hb);await agPressAt((r.l+r.r)/2,(r.t+r.b)/2,Math.PI/2,()=>{go();agS('pop')},false)}else go()}
@@ -5711,7 +5742,7 @@ async function rcRun(k){const N=RC[k].n+' edit';try{hit('ag_recipe')}catch(_){}a
  const r=await agRun(()=>({steps:[{t:'recipe',n:k,b:0,i:0,l:N}],skip:[]})),n=r&&r.note||[];
  if(n.indexOf('song')>=0||n.indexOf('beats')>=0){agMsg('a','This edit is made on the beat of a song. Add music first (＋ Add music), then ask again.');agOpen()}
  else if(!(r&&r.done)){agMsg('a','I could not make this edit with this video. Try a longer video with more shots.');agOpen()}
- else{const f=n.find(x=>/^few:/.test(x));msg.textContent=N+' ✓ '+(f?'This video has few shots: '+f.slice(4)+' came back a 2nd time. Add '+f.slice(4)+' more for a better edit.':'Undo brings it all back.')}}
+ else{const f=n.find(x=>/^few:/.test(x));msg.textContent=N+' ✓ '+(f?'This video has few shots: '+f.slice(4)+' came back a 2nd time. Add '+f.slice(4)+' more for a better edit.':RC[k]&&RC[k].tip?RC[k].tip:'Undo brings it all back.')}}
 /* the chat closes as soon as the message is sent; it opens again only when there is something to read (a question, a problem) */
 async function agSend(txt){AG.user=true;const box=$('agin');txt=String(txt!=null?txt:box.value).trim();if(!txt||AG.busy||AG.wait)return;
  box.value='';box.style.height='';agMsg('u',txt);{const z=rcFind(txt);if(!clList().length&&z&&TPS[z]){agClose();tpHome(z);return}}if(!clList().length){agMsg('a','Add your video first (＋ Add your video), then tell me what to change.');return}
@@ -5801,7 +5832,7 @@ function edThumbOf(el,w,h){const cn=document.createElement('canvas');cn.width=80
 function edAddMedia(f,rep,asImg,cb){const unk=!/^(image|video)\//.test(f.type||'')&&!/\.(jpe?g|png|webp|gif|bmp|mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name||'');if(unk&&asImg==null){const t=new Image(),u=URL.createObjectURL(f);t.onload=()=>{URL.revokeObjectURL(u);edAddMedia(f,rep,true,cb)};t.onerror=()=>{URL.revokeObjectURL(u);edAddMedia(f,rep,false,cb)};t.src=u;return}
  const img=asImg!=null?asImg:/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'');const url=URL.createObjectURL(f);au.pause();msg.textContent='Adding '+(img?'photo':'video')+'…';
  const done=S=>{const k=SRCS.length;SRCS.push(S);const L=edCopyL(),ln=img?3:Math.min(S.d,60);edSnap();
-  const q={a:0,b:img?Math.max(.5,rep&&CLSEL>=0?cW(L[CLSEL]):ln):ln,sp:1,src:k};if(rep&&CLSEL>=0){L[CLSEL]=q}else{const at=CLSEL>=0?CLSEL+1:L.length;L.splice(at,0,q);CLSEL=at}
+  const q={a:0,b:img?Math.max(.5,rep&&CLSEL>=0?cW(L[CLSEL]):ln):ln,sp:1,src:k};if(rep&&CLSEL>=0){const o=L[CLSEL],w=cW(o);if(w<.5){/* v195 a very short piece of an edit stays as short as it was, with its zoom and look: the beat is kept */q.b=Math.min(w,ln);if(o.lk)q.lk=Object.assign({},o.lk);if(o.motion)q.motion=o.motion.map(m=>Object.assign({},m,{v:m.v.slice(),t:+((m.t-o.a)/(o.b-o.a)*q.b).toFixed(4)}))}L[CLSEL]=q}else{const at=CLSEL>=0?CLSEL+1:L.length;L.splice(at,0,q);CLSEL=at}
   EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);edGo(clStart(CLSEL));msg.textContent=(rep?'Replaced ✓ ':'Added ✓ ')+(img?'Photo':'Video')+' is clip '+(CLSEL+1)+'.';try{hit(img?'ed_photo':'ed_video')}catch(_){}if(cb)cb(true)};
  const fail=w=>{msg.textContent='This '+(img?'photo':'video')+' could not be opened on this phone. Try another file.';try{URL.revokeObjectURL(url)}catch(_){}try{bug('ed_add',w+' '+(f.type||'')+' '+(f.name||'').slice(-12))}catch(_){}if(cb)cb(false)};
  if(img){const im=new Image();im.onload=()=>{const S={t:'i',el:im,url:url,d:60,file:f,np:f._np||'',name:f.name||'photo',sh:Object.assign({s:0,e:1e9},shotDef(),{part:'straight'})};S.th=edThumbOf(im,im.naturalWidth,im.naturalHeight);done(S)};im.onerror=()=>fail('img');im.src=url;return}
@@ -6254,7 +6285,7 @@ function edOvlTouch(){const v=cv,pts=new Map();let drag=null,pd=0,pw=0,ra=0,rl=0
 /* ---- drawing the rows ---- */
 function edStrip(cn,q,pps){const wpx=Math.max(4,cW(q)*pps),dp=Math.min(2,window.devicePixelRatio||1),W_=Math.min(8000,Math.round(wpx*dp)),H_=Math.round(48*dp);
  if(cn.width!==W_)cn.width=W_;if(cn.height!==H_)cn.height=H_;const x=cn.getContext('2d'),kx=W_/wpx;x.fillStyle='#2a3038';x.fillRect(0,0,W_,H_);
- const tw=40,src=q.src||0,S=SRCS[src],shots=src?[{s:0,e:1e9,th:q.ct&&CUTS[q.ct]?CUTS[q.ct].th:S&&S.th}]:(SH.length?SH:[{s:0,e:1e9}]),sp=q.sp||1;
+ const tw=40,src=q.src||0,S=SRCS[src],shots=src&&S&&S.thp&&!q.ct?S.thp:src?[{s:0,e:1e9,th:q.ct&&CUTS[q.ct]?CUTS[q.ct].th:S&&S.th}]:(SH.length?SH:[{s:0,e:1e9}]),sp=q.sp||1;
  const tile=(th,px)=>{if(th){const iw=th.width,ih=th.height,r=(tw*kx)/H_,cw=Math.min(iw,ih*r),ch=cw/r;x.drawImage(th,(iw-cw)/2,(ih-ch)/2,cw,ch,px*kx,0,tw*kx,H_)}else{x.fillStyle='#343b45';x.fillRect(px*kx,0,(tw-1)*kx,H_)}};
  shots.forEach(s_=>{const s0=Math.max(q.a,s_.s),s1=Math.min(q.b,s_.e);if(s1<=s0)return;const x0=clO(q,s0)*pps,x1=clO(q,s1)*pps;
   x.save();x.beginPath();x.rect(x0*kx,0,(x1-x0)*kx,H_);x.clip();for(let px=x0;px<x1;px+=tw)tile(s_.th,px);x.restore();if(s0>q.a+.01){x.fillStyle='#111315';x.fillRect(x0*kx-1*dp,0,2*dp,H_)}})}
@@ -6267,7 +6298,7 @@ function edTL(){if(EDPR&&EDPR.el.isConnected&&performance.now()-EDPR.t<900){EDPR
  const RY=edRowY();if(EDLY&&!OVL.length&&!EDLYK)EDLY=false;tl.classList.toggle('lym',!!EDLY);tl.style.height=(EDLY?57+Math.max(1,lyRows())*42+4:RY.h)+'px';
  L.forEach((q,k)=>{const el=document.createElement('div');el.className='ecl'+(k===CLSEL?' on':'');el.dataset.k=k;const cn=document.createElement('canvas');el.appendChild(cn);
   const bd=document.createElement('span');bd.className='ebn';bd.textContent=k+1;el.appendChild(bd);
-  const bt=document.createElement('span');bt.className='ebt';bt.textContent=(SRCS[q.src||0]&&SRCS[q.src||0].fz?'❄️ ':SRCS[q.src||0]&&SRCS[q.src||0].rev?'⏪ ':'')+(q.cv?'〰 · ':(q.sp||1)!==1?(q.sp+'x · '):'')+cW(q).toFixed(1)+'s';el.appendChild(bt);
+  const bt=document.createElement('span');bt.className='ebt';bt.textContent=(SRCS[q.src||0]&&SRCS[q.src||0].fz?'❄️ ':SRCS[q.src||0]&&(SRCS[q.src||0].rev||SRCS[q.src||0].revp)?'⏪ ':'')+(q.cv?'〰 · ':(q.sp||1)!==1?(q.sp+'x · '):'')+cW(q).toFixed(1)+'s';el.appendChild(bt);
   if(!(SRCS[q.src||0]&&SRCS[q.src||0].t==='i')&&!(clGain(q,cW(q)/2)>0||(q.fi>0||q.fo>0)&&edVV()*clVol(q)>0)){const mt=document.createElement('span');mt.className='emt';mt.textContent='🔇';el.appendChild(mt)}
   if(k===CLSEL){['l','r'].forEach(s_=>{const h=document.createElement('div');h.className='eh '+s_;el.appendChild(h);edHandle(h,'c',k,s_)})}
   el.onclick=e=>{if(e.target.classList.contains('eh'))return;CLSEL=CLSEL===k?-1:k;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';edTL()};tk.appendChild(el)});

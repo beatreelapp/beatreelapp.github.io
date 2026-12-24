@@ -1435,6 +1435,102 @@ public class BeatReelPlugin extends Plugin {
         }).start();
     }
 
+    // v195: many short parts, each backwards, one after the other in one file (all key pictures): one more video for the page, not ten.
+    // parts = [from0, to0, from1, to1, ...] seconds. Answer: parts [{o: start in the new file, tl: source time of its first picture}].
+    @PluginMethod
+    public void reverseParts(PluginCall call) {
+        final String path = call.getString("path", ""), id = call.getString("id", "");
+        final JSArray pa = call.getArray("parts");
+        if (!id.matches("[a-z0-9_]{1,24}") || pa == null || pa.length() < 2 || pa.length() > 80) { call.reject("bad input"); return; }
+        final boolean slow = Boolean.TRUE.equals(call.getBoolean("slow", false));
+        new Thread(() -> {
+            long t0 = System.currentTimeMillis();
+            java.util.ArrayList<File> fs = new java.util.ArrayList<>();
+            java.util.ArrayList<Double> tls = new java.util.ArrayList<>();
+            String why = slow ? "asked" : "", en = "";
+            int np = 0, w = 0, h = 0, k = pa.length() / 2;
+            android.media.MediaMuxer mm = null;
+            try {
+                for (int i = 0; i < k; i++) {
+                    double a = pa.getDouble(2 * i), b = pa.getDouble(2 * i + 1);
+                    String pid = id + "_" + i;
+                    JSObject r = null;
+                    if (!revSlow && !slow) {
+                        try { r = revRun(path, pid, a, b); } catch (Throwable e) { revSlow = true; why = revStage + " " + revErr(e); }
+                        if (r == null && i > 0) { // the two ways do not make the same kind of file: start again with the second one
+                            for (File f : fs) f.delete();
+                            fs.clear(); tls.clear(); np = 0; i = -1;
+                            continue;
+                        }
+                    }
+                    if (r == null) r = revRun2(path, pid, a, b);
+                    fs.add(new File(r.getString("path")));
+                    tls.add(r.getDouble("tl"));
+                    np += r.getInteger("n", 0); w = r.getInteger("w", 0); h = r.getInteger("h", 0); en = r.getString("enc", "");
+                    JSObject pr = new JSObject(); pr.put("id", id); pr.put("p", (i + 1) * 96 / k); notifyListeners("revprog", pr, false);
+                }
+                revStage = "join";
+                File out = new File(new File(getContext().getCacheDir(), "rev"), id + ".mp4");
+                mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                int vt = -1;
+                byte[][] csd = new byte[2][];
+                ByteBuffer bb = ByteBuffer.allocateDirect(4 << 20);
+                MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+                long off = 0, end = -1;
+                JSArray pt = new JSArray();
+                for (int i = 0; i < k; i++) {
+                    MediaExtractor ex = new MediaExtractor();
+                    try {
+                        ex.setDataSource(fs.get(i).getPath());
+                        MediaFormat f = ex.getTrackFormat(0);
+                        ex.selectTrack(0);
+                        byte[][] c = { bytesOf(f.getByteBuffer("csd-0")), bytesOf(f.getByteBuffer("csd-1")) };
+                        if (i == 0) {
+                            csd = c;
+                            if (f.containsKey("rotation-degrees") && f.getInteger("rotation-degrees") != 0) mm.setOrientationHint(f.getInteger("rotation-degrees"));
+                            vt = mm.addTrack(f);
+                            mm.start();
+                        } else if (!java.util.Arrays.equals(c[0], csd[0]) || !java.util.Arrays.equals(c[1], csd[1])) throw new RuntimeException("not the same encoder setup");
+                        while (true) {
+                            long ss = Build.VERSION.SDK_INT >= 28 ? ex.getSampleSize() : 0;
+                            if (ss > bb.capacity()) bb = ByteBuffer.allocateDirect((int) ss + 1024);
+                            bb.clear();
+                            int sz = ex.readSampleData(bb, 0);
+                            if (sz < 0) break;
+                            long t = Math.max(end + 1000, off + ex.getSampleTime());
+                            bi.set(0, sz, t, (ex.getSampleFlags() & MediaExtractor.SAMPLE_FLAG_SYNC) != 0 ? MediaCodec.BUFFER_FLAG_KEY_FRAME : 0);
+                            mm.writeSampleData(vt, bb, bi);
+                            end = t;
+                            ex.advance();
+                        }
+                    } finally { try { ex.release(); } catch (Exception ignored) { } }
+                    JSObject o = new JSObject();
+                    o.put("o", off / 1e6); o.put("tl", tls.get(i));
+                    pt.put(o);
+                    off = end + 33333;
+                }
+                mm.stop();
+                JSObject r = new JSObject();
+                r.put("path", out.getAbsolutePath()); r.put("parts", pt); r.put("n", np); r.put("w", w); r.put("h", h);
+                r.put("size", out.length()); r.put("enc", en); r.put("why", why); r.put("ms", System.currentTimeMillis() - t0);
+                call.resolve(r);
+            } catch (Throwable e) { call.reject("revparts " + revStage + " " + revErr(e) + (why.length() > 0 ? " | " + why : "")); }
+            finally {
+                try { if (mm != null) mm.release(); } catch (Exception ignored) { }
+                for (File f : fs) f.delete();
+            }
+        }).start();
+    }
+
+    private static byte[] bytesOf(ByteBuffer b) {
+        if (b == null) return new byte[0];
+        ByteBuffer d = b.duplicate();
+        d.rewind();
+        byte[] r = new byte[d.remaining()];
+        d.get(r);
+        return r;
+    }
+
     private volatile String revStage = "";
     private volatile boolean revSlow = false;
 
