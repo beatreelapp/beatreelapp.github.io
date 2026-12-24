@@ -29,3 +29,10 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q beat-this TikTokApi==7.3.6 shazamio soundfile soxr einops rotary-embedding-torch opencv-python-headless numpy
       - run: python -u scan.py
+  film:
+    if: contains(github.event.head_commit.message,'[film]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; python3 film.py; cd out && git init -q && git checkout -q -b music-lab-film && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Lab film" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" music-lab-film
