@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v193';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v194';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4555,9 +4555,38 @@ FXSH.wide=`void main(){float c=.92*clamp(k,0.,1.);if(c<.003){gl_FragColor=tex(u)
 /* v193 Ripple twist, free like CapCut: CapCut's Ripple with everything at 0 but Speed 60 and Twist 75, stacked five times (six tutorials do exactly this).
    Measured picture by picture on a TikTok tutorial: nothing bends or turns, the WHOLE picture sways smoothly, up to 1 % of its size per copy, five copies add up;
    sideways 3 + 14.5 rad/s, up and down 9 + 22 rad/s at Speed 60. A.x = Speed 0..100 (e.sp, its own button), Strength = how far. The edges mirror. */
-FXL.push(['Ripple twist',5,'rtwist',[60,0,0,0]]);const FXSP={rtwist:60};
-function fxA(e){const D=FXL[e.f];return e.sp!=null&&FXSP[D[2]]?[e.sp,D[3][1],D[3][2],D[3][3]]:D[3]}
+FXL.push(['Ripple twist',5,'rtwist',[60,0,0,0]]);const FXSP={rtwist:60,sglitch:50,jblur:50,tstrobe:50,cshake:50,omniv:50},FXLT={sglitch:1,jblur:1,tstrobe:1,cshake:1,omniv:1};
+/* A.x = Speed (e.sp, 0..100), A.w = where the effect starts on the timeline: these begin at full force exactly where the user puts them */
+function fxA(e){const D=FXL[e.f],h=D[2];return FXSP[h]?[e.sp==null?FXSP[h]:e.sp,D[3][1],D[3][2],FXLT[h]?e.o0:D[3][3]]:D[3]}
 FXSH.rtwist=`void main(){if(k<.002){gl_FragColor=tex(u);return;}float s=A.x/60.*T;vec2 p=u+.066*k*vec2(.43*sin(3.*s+.4)+.57*sin(14.5*s+1.2),.28*sin(9.*s+.6)+.72*sin(22.*s+.9));p=abs(p);p=1.-abs(1.-p);gl_FragColor=tex(p);}`;
+/* v194 the six effects still missing from the 88 tutorials, free like CapCut (no beat: Strength, Speed and keyframes), each looked at and measured on the tutorials:
+   Stretch twist = Pixel stretch with Intensity 0, Twist 40, and a second copy turned round: both halves of the picture are pulled sideways, the middle stays
+     (source moves .46 of the distance, from .62 to the right and from .58 to the left; optical flow on the tutorial, error 2 to 6 of 255);
+   Shaky glitch = the picture jumps to a new place many times a second, the sides mirror, small bands and blocks slip; Jitter blur = long sideways streaks, each
+     line a little different, washed with light; Omniflexion vertical = swings up and down in a mirror world (18 to 20 rad/s, five keyframes a beat);
+   Tremor strobe = small quick shake with the light flickering, warm haze and glow; Camera shake = hand-held shake with a flash of glow every .55 s at Speed 50. */
+FXL.push(['Stretch twist',5,'strtw',[0,0,0,0]],['Shaky glitch',4,'sglitch',[50,0,0,0]],['Jitter blur',7,'jblur',[50,0,0,0]],['Omniflexion vertical',5,'omniv',[50,0,0,0]],['Tremor strobe',5,'tstrobe',[50,0,0,0]],['Camera shake',5,'cshake',[50,0,0,0]]);
+{const Z=`vec2 mr(vec2 p){p=mod(p,2.);return 1.-abs(1.-p);}
+ float lt(){return max(0.,T-A.w);}
+ vec3 li(vec3 c,float g){return c*g/(1.+max(g-1.,0.)*.8*max(c.r,max(c.g,c.b)));}
+ vec3 sc(vec3 c,vec3 b){return 1.-(1.-min(c,1.))*(1.-clamp(b,0.,1.));}
+ `,N='if(k<.003){gl_FragColor=tex(u);return;}';Object.assign(FXSH,{
+ strtw:`float sf(float v){v=max(v,0.);return v*v/(v+.03);}void main(){${N}float s=.575*k,x=u.x+s*sf(.58-u.x);x-=s*sf(x-.62);gl_FragColor=tex(vec2(x,u.y));}`,
+ sglitch:Z+`void main(){${N}float n=floor(lt()*(5.+.2*A.x)+.001),b=h1(n*1.7+3.1),big=b>.72?2.3:1.;vec2 o=(vec2(h1(n+.3),h1(n*1.3+7.7))-.5)*vec2(.3,.17)*k*big;vec2 p=(u-.5)/(1.+.16*k*h1(n*2.1+1.9))+.5+o;
+  for(int i=0;i<4;i++){float f=float(i)*5.3+n*3.7;vec2 c=vec2(h1(f+.1),h1(f+1.2)),z=i<2?vec2(1.2,.004+.014*h1(f+2.3)):vec2(.04+.1*h1(f+2.3),.006+.022*h1(f+3.4));if(h1(f+4.5)<.2+.4*k&&abs(u.x-c.x)<z.x&&abs(u.y-c.y)<z.y)p.x+=(h1(f+5.6)-.5)*.34*k;}
+  float d=.0035*k*big;gl_FragColor=vec4(tex(mr(p+vec2(d,0.))).r,tex(mr(p)).g,tex(mr(p-vec2(d,0.))).b,1.);}`,
+ jblur:Z+`void main(){${N}float tt=lt()*(3.+.18*A.x),n=floor(tt+.001),g=1.-.45*fract(tt);float y=u.y*res.y/res.x*46.;float j=.75*(vnz(vec2(y*1.5,n*7.3))-.5)+.8*(vnz(vec2(y*.4,n*3.1+9.))-.5);
+  float l=.34*k*g*(.75+.9*j);vec2 p=u+vec2((h1(n*1.9+.7)-.5)*.2*k*g+.13*k*j,(h1(n*2.3+4.1)-.5)*.07*k*g);vec3 c=vec3(0.);float d=(rnd(gl_FragCoord.xy)-.5)/17.,w=0.;
+  for(int i=0;i<18;i++){float f=float(i)/17.-.5+d,q=1.-1.1*f*f;c+=q*tex(mr(p+vec2(l*f,0.))).rgb;w+=q;}c/=w;float e=k*k*g;gl_FragColor=vec4(c*(1.+.16*e)+.035*e,1.);}`,
+ omniv:Z+`void main(){${N}float w=.4*A.x,h=w*lt(),a=.46*k,o=a*cos(h),v=a*w*sin(h)*.0125;vec3 c=vec3(0.);float d=(rnd(gl_FragCoord.xy)-.5)/16.;for(int i=0;i<15;i++)c+=tex(mr(u+vec2(0.,o+v*(float(i)/14.-.5+d)))).rgb;gl_FragColor=vec4(c/15.,1.);}`,
+ tstrobe:Z+`vec2 rj(float n){return vec2(h1(n*1.31+.2),h1(n*1.77+5.5))-.5;}
+ void main(){${N}float tt=lt()*(3.+.22*A.x),n=floor(tt+.001),f=fract(tt),e=h1(n*2.17+.9),e2=h1(n*1.41+3.3);vec2 o=mix(rj(n),rj(n+1.),smoothstep(0.,.8,f))*vec2(.075,.055)*k;vec2 p=(u-.5)/(1.+.07*k*e2);p.y*=res.y/res.x;p=rot2(p,(h1(n*3.1+2.2)-.5)*.05*k);p.y*=res.x/res.y;p+=.5+o;
+  vec3 c=tex(mr(p)).rgb,b=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec2 q=vec2(cos(a),sin(a)*res.x/res.y)*(i<4?.018:.04);vec3 m=tex(mr(p+(i<4?q:-q))).rgb;b+=m*smoothstep(.35,.95,lum3(m));}b/=8.;
+  float hz=k*.3*e2;c=mix(c,c*.72+vec3(.2,.145,.105),hz);float on=mod(n,2.)<1.?1.:0.;c=sc(li(c,1.+k*(on>.5?.75+.75*e:-.34*e)),b*k*(on>.5?.62:.1));gl_FragColor=vec4(c,1.);}`,
+ cshake:Z+`void main(){${N}float s=.02*A.x,tt=lt(),h=tt*max(s,.0001)/.55,f=fract(h),q=exp(-5.*f)*step(.0005,A.x),m=tt*s;vec2 o=vec2(.6*sin(11.*m+.5)+.4*sin(23.*m+1.7)+.5*q*sin(60.*m),.6*sin(13.7*m+2.1)+.4*sin(27.*m+.4)+.5*q*cos(53.*m))*vec2(.036,.03)*k;
+  vec2 p=(u-.5)/(1.+.05*k+.11*k*q);p.y*=res.y/res.x;p=rot2(p,(.65*sin(8.3*m+1.)+.35*sin(19.*m))*.028*k);p.y*=res.x/res.y;p+=.5+o;
+  vec3 c=tex(mr(p)).rgb,b=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec2 z=vec2(cos(a),sin(a)*res.x/res.y)*(i<4?.02:.05);vec3 w=tex(mr(p+(i<4?z:-z))).rgb;b+=w*smoothstep(.3,.95,lum3(w));}b/=8.;
+  gl_FragColor=vec4(sc(li(c,1.+1.7*k*q),b*k*(.8*q+.05)),1.);}`})}
 /* v168: Intense focus, Turbulence (ChatGPT's Focus-Turbulence pack, Dec 22 2026): same rules, .6 s after each beat */
 FXL.push(['Intense focus',1,'ifocus',[0,0,0,0]],['Turbulence',1,'turb',[0,0,0,0]]);
 Object.assign(FXSH,{ifocus:`vec4 ty_(vec2 v){return tex(vec2(v.x,1.-v.y));}
@@ -4641,7 +4670,7 @@ function ovApply(P_){for(const a of ovNow()){const P=OVP[a.id];if(!P||!P.B){if(!
   const g=q.im?q:P.last&&P.last.im?P.last:null;if(!g)continue;if(q.im)P.last=q;c.save();c.setTransform(1,0,0,1,0,0);ovDraw(c,g.im,a.D,fxKAt(a.e,a.o),P_[0],P_[1],P_[2],P_[3]);c.restore()}}
 /* saving: the exact picture is ready before the frame is drawn */
 async function ovXFrame(){for(const a of ovNow()){const P=await ovLoad(a.id);if(P.B)await ovGet(P,ovIdx(a.D,a.e,a.o)).p}}
-const FXTR=['Wide angle','Ripple twist','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Wide angle','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
