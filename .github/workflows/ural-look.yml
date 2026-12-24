@@ -28,16 +28,23 @@ jobs:
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
           U='https://www.tiktok.com/@x/video/'
-          for n,u,a,z,st in [('st','7713595378792287510',0,40,.4),('xj','7711728720335162663',26,46,.25),('hb','7716951635007687937',96,132,.4),('ca','7695049746691509525',106,126,.3),('cb','7716241820992457987',93,108,.25),('sg','7719202319845330177',200,214,.25),('gz','7721070197997669653',94,116,.3),('ik','7719322498524876045',119,134,.25)]:
+          W=[('st','7713595378792287510',[(16.8,31.2,.2,(110,50,475,420),260,12)]),
+             ('xj','7711728720335162663',[(30.6,33.2,1/15,(100,50,480,430),200,16),(39.4,44.2,1/15,(100,50,480,430),200,16)]),
+             ('hb','7716951635007687937',[(99.6,101.0,1/30,(100,0,460,500),170,16),(122.8,126.2,1/20,(100,0,460,500),170,16)]),
+             ('ca','7695049746691509525',[(109.6,112.6,1/15,(0,40,576,460),260,12)]),
+             ('cb','7716241820992457987',[(96.2,98.2,1/15,(120,70,460,420),200,16),(100.5,106.5,1/10,(120,70,460,420),200,16)]),
+             ('sg','7719202319845330177',[(203.2,205.4,1/20,(110,40,470,500),180,16),(210.5,213,1/15,(110,40,470,500),180,16)]),
+             ('gz','7721070197997669653',[(98.6,101.2,1/20,(90,50,480,440),190,16),(108.6,112.6,1/20,(90,50,480,440),190,16)]),
+             ('ik','7719322498524876045',[(121.4,124.6,1/20,(110,110,470,480),190,16),(127.6,133.8,1/10,(110,110,470,480),190,16)])]
+          for n,u,Q in W:
               for k in range(5):
                   try:asyncio.run(get(n,U+u));break
                   except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
               if not os.path.exists(n+'.mp4'):print('NO',n);continue
-              os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-ss',str(a),'-i',n+'.mp4','-t',str(z-a),'-vf','fps=30','-q:v','2',n+'/%05d.jpg'],check=True)
-              F=sorted(glob.glob(n+'/*.jpg'));m=Image.open(F[0]);print(n,'frames',len(F),m.size)
-              L=F[::max(1,round(st*30))];c=14;w=130;h=int(w*m.height/m.width)
-              S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*h))
-              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
-              out(n+'_o',S,78)
+              for qi,(a,z,st,C,w,c) in enumerate(Q):
+                  d=n+str(qi);os.makedirs(d,exist_ok=True);subprocess.run([ff,'-v','error','-ss',str(a),'-i',n+'.mp4','-t',str(z-a+.1),'-vf','fps=30','-q:v','2',d+'/%05d.jpg'],check=True)
+                  F=sorted(glob.glob(d+'/*.jpg'));N=int((z-a)/st);h=int(w*(C[3]-C[1])/(C[2]-C[0]));S=Image.new('RGB',(c*w,((N+c-1)//c)*h))
+                  for i in range(N):S.paste(Image.open(F[min(len(F)-1,round(i*st*30))]).convert('RGB').crop(C).resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
+                  out(n+'_f'+str(qi),S,85)
           PY
           python a.py
