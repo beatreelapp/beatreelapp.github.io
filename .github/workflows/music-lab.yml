@@ -18,6 +18,19 @@ jobs:
       - run: python assets.py
       - run: |
           mkdir -p /tmp/o && cp -r out/* /tmp/o/ && cd /tmp/o && git init -q && git checkout -q -b music-lab-out && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Lab files" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" music-lab-out && ls -la /tmp/o
+  short:
+    if: contains(github.event.head_commit.message,'[short]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q beat-this onnx onnxruntime onnxscript soundfile soxr einops rotary-embedding-torch
+      - run: python short.py
+      - run: |
+          cd out && git init -q && git checkout -q -b music-lab-short && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Short windows" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" music-lab-short
   scan:
     if: contains(github.event.head_commit.message,'[scan]')
     runs-on: ubuntu-latest
