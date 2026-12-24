@@ -2636,6 +2636,7 @@ public class BeatReelPlugin extends Plugin {
         float[] fA = new float[4], bP, bQ, bB, bS, bSf;
         float fK = .8f;
         float[] fKs = null; // v171: strength for every frame (effect keyframes)
+        float[] fAs = null; // v199: the effect's four numbers for every frame (Adjust panel)
         boolean film;
         int uA, uRes, uP, uT, uS, uQ, uK, uB;
         // transitions
@@ -2674,6 +2675,8 @@ public class BeatReelPlugin extends Plugin {
                 fK = (float) o.optDouble("k", .8);
                 org.json.JSONArray ks = o.optJSONArray("ks");
                 if (ks != null && ks.length() > 0) fKs = brF(ks);
+                org.json.JSONArray as = o.optJSONArray("As");
+                if (as != null && as.length() >= 4) fAs = brF(as);
                 film = o.optInt("film", 0) == 1;
                 org.json.JSONObject b = all.getJSONObject("beat");
                 bP = brF(b.optJSONArray("P")); bQ = brF(b.optJSONArray("Q")); bB = brF(b.optJSONArray("B"));
@@ -2860,7 +2863,10 @@ public class BeatReelPlugin extends Plugin {
                     int fi = Math.max(0, Math.min(f, bP.length - 1));
                     GLES20.glUseProgram(mainP);
                     brTex(0, tex);
-                    if (uA >= 0) GLES20.glUniform4f(uA, fA[0], fA[1], fA[2], fA[3]);
+                    if (uA >= 0) {
+                        if (fAs != null) { int ai = Math.max(0, Math.min(f, fAs.length / 4 - 1)) * 4; GLES20.glUniform4f(uA, fAs[ai], fAs[ai + 1], fAs[ai + 2], fAs[ai + 3]); }
+                        else GLES20.glUniform4f(uA, fA[0], fA[1], fA[2], fA[3]);
+                    }
                     if (uRes >= 0) GLES20.glUniform2f(uRes, w, h);
                     if (uP >= 0) GLES20.glUniform1f(uP, bP.length > 0 ? bP[fi] : 0f);
                     if (uT >= 0) GLES20.glUniform1f(uT, t);
