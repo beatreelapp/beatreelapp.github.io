@@ -27,30 +27,17 @@ jobs:
           def out(name,im,q=70):
               b=io.BytesIO();im.save(b,'JPEG',quality=q);s=base64.b64encode(b.getvalue()).decode();print('IMG',name,len(s))
               for i in range(0,len(s),4000):print('B64',name,s[i:i+4000])
-          for n,u in {'ra':'https://www.tiktok.com/@trendingcapcuttemplates/video/7678381768751500566','rb':'https://www.tiktok.com/@nq_tutorials/video/7713257628394065174'}.items():
+          U='https://www.tiktok.com/@x/video/'
+          for n,u,a,z,st in [('st','7713595378792287510',0,40,.4),('xj','7711728720335162663',26,46,.25),('hb','7716951635007687937',96,132,.4),('ca','7695049746691509525',106,126,.3),('cb','7716241820992457987',93,108,.25),('sg','7719202319845330177',200,214,.25),('gz','7721070197997669653',94,116,.3),('ik','7719322498524876045',119,134,.25)]:
               for k in range(5):
-                  try:asyncio.run(get(n,u));break
+                  try:asyncio.run(get(n,U+u));break
                   except Exception as e:print('retry',n,str(e)[:160]);time.sleep(5)
-              if not os.path.exists(n+'.mp4'):continue
-              os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-i',n+'.mp4','-vf','fps=30','-q:v','1',n+'/%05d.jpg'],check=True)
-              F=sorted(glob.glob(n+'/*.jpg'));print(n,'frames',len(F))
-              def sheet(name,ts,C,w,c,q=88):
-                  h=int(w*(C[3]-C[1])/(C[2]-C[0]));S=Image.new('RGB',(c*w,((len(ts)+c-1)//c)*h))
-                  for i,t in enumerate(ts):S.paste(Image.open(F[min(len(F)-1,round(t*30))]).convert('RGB').crop(C).resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
-                  out(name,S,q)
-              import cv2,numpy as np
-              if n=='rb':
-                  def g(f):return cv2.GaussianBlur(cv2.cvtColor(cv2.imread(f),cv2.COLOR_BGR2GRAY)[70:398,123:453],(0,0),1).astype(np.float32)
-                  R=g(F[round(10.5*30)]);h,w=R.shape
-                  a=R[40:-40,40:-40]
-                  for i in range(int(15.0*30),int(31*30)):
-                      I=g(F[i]);m=cv2.matchTemplate(I,a,cv2.TM_CCOEFF_NORMED);_,v,_,l=cv2.minMaxLoc(m);x,y=l
-                      def sub(q,k):
-                          if 0<k<len(q)-1:
-                              A,B,C=q[k-1],q[k],q[k+1];D=A-2*B+C
-                              return k+(.5*(A-C)/D if abs(D)>1e-9 else 0)
-                          return k
-                      sx=sub(m[y,:],x);sy=sub(m[:,x],y);print('MEAS',i,'%.2f %.2f %.3f'%(sx-40,sy-40,v))
-                  sheet('rb_e',[1.9+i/30 for i in range(96)],(60,210,515,665),190,16,85)
+              if not os.path.exists(n+'.mp4'):print('NO',n);continue
+              os.makedirs(n,exist_ok=True);subprocess.run([ff,'-v','error','-ss',str(a),'-i',n+'.mp4','-t',str(z-a),'-vf','fps=30','-q:v','2',n+'/%05d.jpg'],check=True)
+              F=sorted(glob.glob(n+'/*.jpg'));m=Image.open(F[0]);print(n,'frames',len(F),m.size)
+              L=F[::max(1,round(st*30))];c=14;w=130;h=int(w*m.height/m.width)
+              S=Image.new('RGB',(c*w,((len(L)+c-1)//c)*h))
+              for i,f in enumerate(L):S.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
+              out(n+'_o',S,78)
           PY
           python a.py
