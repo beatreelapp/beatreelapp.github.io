@@ -1,0 +1,19 @@
+name: Music lab
+on:
+  push:
+    branches: [music-lab]
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q beat-this onnx onnxruntime onnxscript soundfile soxr einops rotary-embedding-torch
+      - run: python assets.py
+      - run: |
+          mkdir -p /tmp/o && cp -r out/* /tmp/o/ && cd /tmp/o && git init -q && git checkout -q -b music-lab-out && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Lab files" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" music-lab-out && ls -la /tmp/o
