@@ -101,15 +101,6 @@ public class HomeView extends FrameLayout {
             .show();
     }
 
-    void askTemplate() {
-        new android.app.AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(t("Start a template?", "Commencer un modèle ?", "تبدأ قالباً؟"))
-            .setMessage(t("The edit you have open will be closed.", "Le montage ouvert sera fermé.", "العمل المفتوح الآن سيُغلق."))
-            .setPositiveButton(t("Start", "Commencer", "ابدأ"), (d, w) -> host.web("try{tpHome('ural')}catch(e){}"))
-            .setNegativeButton(t("Continue my edit", "Continuer", "أكمل عملي"), (d, w) -> host.web("try{brEdit()}catch(e){}"))
-            .show();
-    }
-
     // ---------- helpers ----------
     int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
     String t(String en, String fr, String ar) { return "ar".equals(lang) ? ar : "fr".equals(lang) ? fr : en; }
@@ -219,10 +210,10 @@ public class HomeView extends FrameLayout {
         tt.setOrientation(LinearLayout.VERTICAL);
         tt.setPadding(dp(14), 0, dp(12), 0);
         tt.addView(text(t("Templates", "Modèles", "قوالب"), 15, TX, true));
-        tt.addView(text("Ural Mountains", 12, MUTED, false));
+        tt.addView(text("Choso, Lucia, Manga Flash…", 12, MUTED, false));
         tpl.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
         tpl.addView(new Icon(getContext(), "play", ACC), new LinearLayout.LayoutParams(dp(24), dp(24)));
-        tpl.setOnClickListener(v -> { if (busy) return; if (hasEdit) askTemplate(); else host.web("try{tpHome('ural')}catch(e){}"); });
+        tpl.setOnClickListener(v -> { if (!busy) host.web("try{stList()}catch(e){}"); });
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
         tlp.topMargin = dp(10);
         col.addView(tpl, tlp);
