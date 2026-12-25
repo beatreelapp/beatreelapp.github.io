@@ -998,6 +998,37 @@ public class BeatReelPlugin extends Plugin {
         }).start();
     }
 
+    // v200: small pictures of a video, for the film under the window of the strips. near = false: the closest key picture (quick);
+    // near = true: exactly this moment. One reader stays open for the video that is being looked at.
+    private MediaMetadataRetriever stR; private String stP = "";
+    private final java.util.concurrent.ExecutorService stX = java.util.concurrent.Executors.newSingleThreadExecutor();
+    @PluginMethod
+    public void stripAt(PluginCall call) {
+        final String path = call.getString("path", "");
+        final double t = call.getDouble("t", 0d);
+        final int h = Math.max(48, Math.min(400, call.getInt("h", 150)));
+        final boolean near = Boolean.TRUE.equals(call.getBoolean("near", false));
+        stX.execute(() -> {
+            try {
+                if (stR == null || !stP.equals(path)) {
+                    if (stR != null) try { stR.release(); } catch (Exception ignored) { }
+                    stR = new MediaMetadataRetriever(); stP = path;
+                    if (path.startsWith("content:")) stR.setDataSource(getContext(), Uri.parse(path)); else stR.setDataSource(path.startsWith("file:") ? Uri.parse(path).getPath() : path);
+                }
+                int op = near ? MediaMetadataRetriever.OPTION_CLOSEST : MediaMetadataRetriever.OPTION_CLOSEST_SYNC;
+                long us = Math.round(t * 1e6) + (near ? 0 : 1000);
+                Bitmap b = Build.VERSION.SDK_INT >= 27 ? stR.getScaledFrameAtTime(us, op, h * 4, h) : stR.getFrameAtTime(us, op);
+                if (b == null) { call.reject("no frame"); return; }
+                if (b.getHeight() > h * 2) b = Bitmap.createScaledBitmap(b, Math.max(1, Math.round((float) h * b.getWidth() / b.getHeight())), h, true);
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                b.compress(Bitmap.CompressFormat.JPEG, 82, bo);
+                JSObject o = new JSObject();
+                o.put("data", Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+                call.resolve(o);
+            } catch (Throwable e) { try { if (stR != null) stR.release(); } catch (Throwable x) { } stR = null; stP = ""; call.reject("strip " + e); }
+        });
+    }
+
     @PluginMethod
     public void shotThumbs(PluginCall call) {
         JSArray out = new JSArray();
@@ -1558,8 +1589,12 @@ public class BeatReelPlugin extends Plugin {
         try { for (int i = 0; i < T.length; i++) T[i] = Math.max(0, ta.getDouble(i)); } catch (Exception e) { call.reject("bad times"); return; }
         new Thread(() -> {
             String why = slow ? "asked" : "";
+            // v200: first through the graphics chip (any size becomes 1080, whatever the encoder can take)
+            if (!bakeNoG && !slow) {
+                try { call.resolve(bakeRunG(path, id, T)); return; } catch (Throwable e) { bakeNoG = true; why = "G " + revStage + " " + revErr(e); }
+            }
             if (!revSlow && !slow) {
-                try { call.resolve(bakeRun(path, id, T)); return; } catch (Throwable e) { revSlow = true; why = revStage + " " + revErr(e); }
+                try { JSObject r = bakeRun(path, id, T); r.put("why", why); call.resolve(r); return; } catch (Throwable e) { revSlow = true; why += " | " + revStage + " " + revErr(e); }
             }
             try { JSObject r = bakeRun2(path, id, T); r.put("why", why); call.resolve(r); }
             catch (Throwable e) { call.reject("bake " + revStage + " " + revErr(e) + (why.length() > 0 ? " | " + why : "")); }
@@ -1586,6 +1621,99 @@ public class BeatReelPlugin extends Plugin {
         File[] olds = root.listFiles();
         if (olds != null) for (File o : olds) if (o.lastModified() < System.currentTimeMillis() - 12L * 3600 * 1000) o.delete();
         return root;
+    }
+
+    private static boolean bakeNoG = false;
+    /** v200: decoder -> graphics chip (made smaller there) -> encoder, one pass in the order of the film. Every picture that is needed becomes one key
+     *  picture; then they are written in the order of the edit. */
+    private JSObject bakeRunG(String path, String id, double[] T) throws Exception {
+        revStage = "open";
+        final long t0 = System.currentTimeMillis();
+        File root = bakeRoot(), raw = new File(root, id + ".raw"), out = new File(root, id + ".mp4");
+        int rot = 0;
+        MediaMetadataRetriever mr = new MediaMetadataRetriever();
+        try {
+            if (path.startsWith("content:")) mr.setDataSource(getContext(), Uri.parse(path)); else mr.setDataSource(path);
+            String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            if (r != null) rot = ((Integer.parseInt(r) % 360) + 360) % 360;
+        } catch (Exception ignored) { } finally { try { mr.release(); } catch (Exception ignored) { } }
+        MediaFormat[] f = new MediaFormat[1];
+        MediaExtractor ex = BrFast.open(getContext(), path, f);
+        BrFast g = null; BrFast.Enc en = null;
+        android.media.MediaMuxer mm = null;
+        final java.io.RandomAccessFile rf = new java.io.RandomAccessFile(raw, "rw");
+        try {
+            rf.setLength(0);
+            revStage = "times";
+            java.util.ArrayList<double[]> R = new java.util.ArrayList<>();
+            for (double[] q : bakeRanges(T)) { double[] l = R.isEmpty() ? null : R.get(R.size() - 1); if (l != null && q[0] - l[1] < 2.5) l[1] = q[1]; else R.add(new double[]{ q[0], q[1] }); }
+            java.util.TreeSet<Long> all = new java.util.TreeSet<>();
+            for (double[] q : R) {
+                ex.seekTo(Math.max(0, Math.round(q[0] * 1e6)), MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+                long lim = Math.round(q[1] * 1e6) + 400000;
+                while (true) { long st = ex.getSampleTime(); if (st < 0 || st > lim) break; all.add(st); if (!ex.advance()) break; }
+            }
+            if (all.isEmpty()) throw new RuntimeException("no times");
+            final long[] want = new long[T.length];
+            final java.util.TreeSet<Long> need = new java.util.TreeSet<>();
+            for (int i = 0; i < T.length; i++) { Long p = all.floor(Math.round(T[i] * 1e6) + 3000); if (p == null) p = all.first(); want[i] = p; need.add(p); }
+            final int[] z = BrFast.size(f[0], 1920);
+            revStage = "encoder " + z[0] + "x" + z[1];
+            final BrFast.Enc e = en = new BrFast.Enc(z[0], z[1], (int) Math.max(8000000L, Math.min(50000000L, (long) z[0] * z[1] * 20)), 0);
+            revStage = "graphics";
+            final BrFast G = g = new BrFast(e.sf);
+            final java.util.TreeMap<Long, long[]> S = new java.util.TreeMap<>();
+            final long[] off = { 0 }; final int[] sent = { 0 }, pc = { -1 };
+            final int total = need.size();
+            final BrFast.Sink store = pt -> {
+                if (e.others > 0) throw new RuntimeException("not a key picture (" + e.name + ")");
+                for (int i = 0; i < e.data.size(); i++) { byte[] b = e.data.get(i); rf.write(b, 0, b.length); S.put(e.info.get(i)[0], new long[]{ off[0], b.length }); off[0] += b.length; }
+                e.data.clear(); e.info.clear();
+                int p = Math.min(94, S.size() * 94 / Math.max(1, total)); if (p >= pc[0] + 4) { pc[0] = p; bakeSay(id, p); }
+                return true; };
+            for (double[] q : R) {
+                Long a = need.ceiling(Math.round(q[0] * 1e6) - 60000), b = need.floor(Math.round(q[1] * 1e6) + 60000);
+                if (a == null || b == null || b < a) continue;
+                revStage = "run " + sent[0] + "/" + total;
+                g.decode(ex, f[0], a, b + 1, pt -> {
+                    if (!need.contains(pt)) return true;
+                    e.key(); G.draw(0, 0, z[0], z[1]); G.show(pt); sent[0]++; revStage = "run " + sent[0] + "/" + total;
+                    long w0 = System.currentTimeMillis();
+                    do { e.drain(sent[0] - e.got() > 3 ? 2000 : 0); if (System.currentTimeMillis() - w0 > 8000) throw new RuntimeException("encoder stuck"); } while (sent[0] - e.got() > 3);
+                    return store.frame(pt); });
+            }
+            revStage = "end"; e.finish(); store.frame(0);
+            revStage = "write";
+            if (S.isEmpty() || e.of == null) throw new RuntimeException("no pictures");
+            if (S.size() < total * .97) throw new RuntimeException("only " + S.size() + " of " + total);
+            mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            if (rot != 0) mm.setOrientationHint(rot);
+            int vt = mm.addTrack(e.of);
+            mm.start();
+            byte[] buf = new byte[1 << 20];
+            MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+            for (int i = 0; i < want.length; i++) {
+                java.util.Map.Entry<Long, long[]> m = S.floorEntry(want[i] + 20);
+                long[] s = m == null ? S.firstEntry().getValue() : m.getValue();
+                if (buf.length < s[1]) buf = new byte[(int) s[1]];
+                rf.seek(s[0]); rf.readFully(buf, 0, (int) s[1]);
+                bi.set(0, (int) s[1], i == 0 ? 0 : Math.round(i * 1e6 / 30) - 2000, MediaCodec.BUFFER_FLAG_KEY_FRAME);
+                mm.writeSampleData(vt, ByteBuffer.wrap(buf, 0, (int) s[1]), bi);
+            }
+            mm.stop();
+            JSObject r = new JSObject();
+            r.put("path", out.getAbsolutePath());
+            r.put("n", S.size()); r.put("need", total); r.put("w", z[0]); r.put("h", z[1]);
+            r.put("size", out.length()); r.put("enc", e.name + " G"); r.put("ms", System.currentTimeMillis() - t0);
+            return r;
+        } finally {
+            try { if (mm != null) mm.release(); } catch (Exception ignored) { }
+            if (g != null) g.release();
+            if (en != null) en.release();
+            try { rf.close(); } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+            raw.delete();
+        }
     }
 
     private JSObject bakeRun(String path, String id, double[] T) throws Exception {
