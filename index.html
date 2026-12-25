@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v200';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v201';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4576,7 +4576,7 @@ FXSH.wide=`void main(){float c=.92*clamp(k,0.,1.);if(c<.003){gl_FragColor=tex(u)
    sideways 3 + 14.5 rad/s, up and down 9 + 22 rad/s at Speed 60. A.x = Speed 0..100 (e.sp, its own button), Strength = how far. The edges mirror. */
 FXL.push(['Ripple twist',5,'rtwist',[60,0,0,0]]);const FXSP={rtwist:60,sglitch:50,jblur:50,tstrobe:50,cshake:50,omniv:50},FXLT={sglitch:1,jblur:1,tstrobe:1,cshake:1,omniv:1};
 /* A.x = Speed (e.sp, 0..100), A.w = where the effect starts on the timeline: these begin at full force exactly where the user puts them */
-function fxA(e){const D=FXL[e.f],h=D[2];return FXSP[h]?[e.sp==null?FXSP[h]:e.sp,D[3][1],D[3][2],FXLT[h]?e.o0:D[3][3]]:D[3]}
+function fxA(e){const D=FXL[e.f],h=D[2];return FXSP[h]||FXLT[h]?[FXSP[h]?(e.sp==null?FXSP[h]:e.sp):D[3][0],D[3][1],FXKZ[h]?(fxHasK(e)?1:0):D[3][2],FXLT[h]?e.o0:D[3][3]]:D[3]}
 FXSH.rtwist=`void main(){if(k<.002){gl_FragColor=tex(u);return;}float s=A.x/60.*T;vec2 p=u+.066*k*vec2(.43*sin(3.*s+.4)+.57*sin(14.5*s+1.2),.28*sin(9.*s+.6)+.72*sin(22.*s+.9));p=abs(p);p=1.-abs(1.-p);gl_FragColor=tex(p);}`;
 /* v194 the six effects still missing from the 88 tutorials, free like CapCut (no beat: Strength, Speed and keyframes), each looked at and measured on the tutorials:
    Stretch twist = Pixel stretch with Intensity 0, Twist 40, and a second copy turned round: both halves of the picture are pulled sideways, the middle stays
@@ -4758,7 +4758,7 @@ void main(){SZ=pow(2.,(floor((A.x+.5)/128.)-50.)/40.);NW=floor(mod(A.y+.5,8.));f
   col*=1.+li*(d>0.?1.25*d:max(-.52,1.35*d));
   col+=li*(vec3(.93,.98,1.)*max(0.,pow(max(0.,dot(n,V)),70.)-pow(V.z,70.))*1.15*smoothstep(.02,.35,length(g)*.05)+vec3(.075,.09,.1)*max(0.,w.x)*S);}
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
-const FXTR=['Water ripple','Wide angle','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Water ripple','Glow bounce','Blur in','Wide angle','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Shake','Flash','Strobe','RGB split','Beat RGB','Glitch','VHS','8mm film','Light leak','Soft glow','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Motion blur','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -4892,7 +4892,7 @@ var FXTHN=0;
 function fxThumbs(){const box=$('fxg');if(!box||!LKRAW)return;const g=lkGL();if(!g)return;const L=[...box.querySelectorAll('canvas[data-x]')],id=++FXTHN;let i=0;
  const step=()=>{if(id!==FXTHN||!$('fxg'))return;const t0=performance.now();while(i<L.length&&performance.now()-t0<22){const cn=L[i++],D=FXL[+cn.getAttribute('data-x')];if(!D)continue;
   if(D[2][0]==='@'){const od=OVD[D[2].slice(1)];ovLoad(D[2].slice(1)).then(P=>P.B?createImageBitmap(P.B[od.th]):null).then(im=>{if(!im)return;const x=cn.getContext('2d'),w=cn.width,h=cn.height;x.fillStyle='#000';x.fillRect(0,0,w,h);const R_=LKRAW;if(R_&&R_.width){const z=Math.max(w/R_.width,h/R_.height);x.drawImage(R_,(w-R_.width*z)/2,(h-R_.height*z)/2,R_.width*z,R_.height*z)}ovDraw(x,im,od,1,0,0,w,h);im.close()}).catch(()=>{});continue}
-  try{const pk=D[1]===1,out=fxDraw(g,LKRAW,0,0,1,1,90,160,{sh:D[2],A:D[3],k:1},pk?.95:.6,1.3,.37,pk?.01:.12,1);if(out)cn.getContext('2d').drawImage(out,0,45,90,69,0,0,cn.width,cn.height)}catch(_){}}if(i<L.length)requestAnimationFrame(step)};step()}
+  try{const pk=D[1]===1,out=fxDraw(g,LKRAW,0,0,1,1,90,160,{sh:D[2],A:D[3],k:FXTK[D[2]]||1},pk?.95:.6,1.3,.37,pk?.01:.12,1);if(out)cn.getContext('2d').drawImage(out,0,45,90,69,0,0,cn.width,cn.height)}catch(_){}}if(i<L.length)requestAnimationFrame(step)};step()}
 function fxPanel(H_){if(au.src&&BEAT.key!==au.src)try{beatScan()}catch(_){}
  H_('<div id="fxtb"></div><div id="fxg"></div><div class="sl" id="fxkr"><span>Strength</span><input type="range" id="fxk" min="0" max="100" step="1"><b class="pc" id="fxkp"></b></div><div class="lb" id="fxhint" style="text-transform:none;letter-spacing:0"></div>');
  $('fxtb').innerHTML=FXT.map((n,i)=>'<button type="button" data-t="'+i+'">'+n+'</button>').join('');
@@ -5489,6 +5489,42 @@ const RC={
  colordrop:{n:'Color drop',d:'black and white, colour on the drop',re:/colou?r ?drop|لون|الوان|ألوان/i,pre:{st:2,sp:.55,lk:'Mono'},post:{st:'a',sp:1,mv:'inout'},dt:['flash',.4],fx:[['Color burst',0,2,.7],['Intense focus',0,null,.8]]},
  glitch:{n:'Glitch',d:'broken screen, for phonk',re:/glitch|phonk|جليتش|غليتش|فونك/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['glitch',.2,2],dt:['glitch',.35],fx:[['Digital glitch',0,2,.7],['Turbulence',0,null,.8],['Beat RGB',2,null,.6],['VHS',0,null,.3]],lk:['Night blue',.5]},
  cube:{n:'3D cube',from:'3D cube flip transition',d:'every cut turns like a cube',re:/cube|3d|مكعب/i,pre:{st:4,sp:.7},post:{st:2,sp:1,mv:'drift'},tr:['cube',.4,1],fx:[['Zoom punch',0,null,.35]],lk:['Cinema',.6]}};
+/* ===== v201 four trends, measured picture by picture on their own tutorials (Dec 25 2026, 30 fps) =====
+   Free effects: Speed when they stand alone, or their strength comes from the keyframes (A.z = 1). */
+FXL.push(['Glow bounce',0,'gbounce',[50,0,0,0]],['White fade',0,'wfade',[50,0,0,0]],['Blur in',7,'blurin',[0,0,1,0]],['Fade to black',2,'fblack',[0,0,1,0]],['Light ring',0,'lring',[0,0,0,0]]);
+Object.assign(FXSP,{gbounce:50,wfade:50});Object.assign(FXLT,{gbounce:1,wfade:1,blurin:1,fblack:1,lring:1});const FXKZ={gbounce:1,wfade:1,blurin:1,fblack:1},FXTK={blurin:.6,fblack:.55};
+Object.assign(FXSH,{
+ /* light jumps on the hit (x1.6), with a short blur, and dies out in 0.6 s until the picture is a little dark */
+ gbounce:`void main(){float h=A.z>.5?k:k*exp(-3.4*fract((T-A.w)*(.1+A.x*.03)));float b=smoothstep(.70,1.,h);vec2 v=px(vec2(54.,16.)*b);vec3 c=vec3(0.),g=vec3(0.);for(int i=0;i<13;i++){vec2 p=u+v*(float(i)/12.-.5);c+=tex(1.-abs(1.-abs(p))).rgb;}c/=13.;
+  for(int i=0;i<12;i++){float a=float(i)*2.39996,q=sqrt((float(i)+.5)/12.);vec3 s=tex(1.-abs(1.-abs(u+px(vec2(cos(a),sin(a))*q*42.)))).rgb;g+=s*smoothstep(.32,.85,lum3(s));}g/=12.;
+  c=c*(.82+.70*h)+g*(.55*h);float m=max(max(c.r,c.g),c.b),n=m<.8?m:.8+.2*(1.-exp(-(m-.8)/.2));c*=n/max(m,1e-3);gl_FragColor=vec4(mix(c,vec3(n),clamp((m-1.)*.55,0.,.6)),1.);}`,
+ wfade:`void main(){float h=A.z>.5?k:k*max(0.,1.-fract((T-A.w)*(.1+A.x*.03))/.45);gl_FragColor=vec4(mix(tex(u).rgb,vec3(1.),clamp(h,0.,1.)),1.);}`,
+ /* the shot wakes up: black and smeared, then clear */
+ blurin:`void main(){float h=A.z>.5?k:k*exp(-7.*max(0.,T-A.w));vec2 v=px(vec2(210.,46.)*h*h);vec3 c=vec3(0.);float n=0.,d=rnd(gl_FragCoord.xy)-.5;for(int i=0;i<17;i++){float f=(float(i)+d)/16.-.5,w=1.-2.4*f*f;c+=tex(1.-abs(1.-abs(u+v*f))).rgb*w;n+=w;}gl_FragColor=vec4(c/n*(1.-.97*smoothstep(.35,1.,h)),1.);}`,
+ fblack:`void main(){float h=A.z>.5?k:k*smoothstep(0.,.5,T-A.w);gl_FragColor=vec4(tex(u).rgb*(1.-clamp(h,0.,1.)),1.);}`,
+ /* two arcs of light run outwards once a second */
+ lring:`void main(){float q=fract((T-A.w)/1.05),m=min(res.x,res.y);vec2 p=(u-.5)*res/m;float d=length(p),R=.10+.98*q*(1.25-.25*q),w=.022+.06*q,x=(d-R)/w,l=exp(-x*x)+.35*exp(-x*x*.12);l*=pow(abs(p.x)/max(d,1e-3),3.)*smoothstep(0.,.08,q)*(1.-smoothstep(.55,1.,q));vec3 c=tex(u).rgb;gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(vec3(.93,.97,1.)*l*k*1.05,0.,1.)),1.);}`});
+/* our own transition: the next clip grows as a square from the middle */
+const SQO=`uniform float amt;vec4 transition(vec2 uv){float p=1.-pow(1.-progress,3.),s=max(.002,p);vec2 q=(uv-.5)/s+.5,o=(uv-.5)/(1.+.22*p*amt)+.5;vec2 e=max(-q,q-1.)*s;float d=max(max(e.x*ratio,e.y),0.);if(q.x>=0.&&q.x<=1.&&q.y>=0.&&q.y<=1.)return getToColor(q);vec4 c=getFromColor(clamp(o,0.,1.));return vec4(c.rgb*(1.-.55*exp(-d*d*180.)*smoothstep(0.,.15,p)),1.);}`;
+function sqAdd(j){j.t.SquareOut={rp:1,g:SQO,td:.35,c:0,v:.5,l:'BeatReel',im:'/fx/square.jpg',k:'square out box grow scale center middle beatreel مربع صندوق'.split(' '),d:'the next clip grows as a square from the middle.',p:[]};j.tabs[0].items.splice(1,0,'SquareOut')}
+Object.assign(RC,{
+ darkfade:{n:'Dark fade',from:'Billie trend',d:'sad, slow, out of the dark',re:/dark ?fade|billie|بيلي|بيللي|ايليش|دارك فيد/i,u:1,nw:1,pre:{st:4,sp:.6,mv:'drift'},post:{st:'a',cv:[[0,1.35],[.5,.25],[1,1.35]],mv:'push'},pfx:[['Blur in','in',1,0,.34],['Fade to black','out',1,0,.17]],fx:[['Light ring',0,2.1,.9],['Ripple twist',0,null,.3]],lk:['Cinema',.55]},
+ glowvel:{n:'Glow velocity',from:'Yamal trend',d:'light and zoom on every beat',re:/glow ?velocity|yamal|يامال|جلو فيلوسيتي|غلو/i,u:1,nw:1,pre:{st:4,sp:.7,lk:'Mono',mv:'drift'},post:{st:4,cv:[[0,2],[.22,.7],[.78,.7],[1,2]],mv:'alt'},trs:[['whip pan',.4],['puzzle',.6],['whip pan',.4],['whip tilt',.35]],dt:['whip tilt',.35],pfx:[['Glow bounce','beat',1,.01,.62]],lk:['Clean',.6]},
+ genz:{n:'Gen Z',from:'Gen Z trend',d:'white light, wide lens, spins',re:/gen ?z|جين ?زد|جيل ?زد/i,u:1,nw:1,pre:{st:4,sp:.8},post:{st:3,sp:1},trs:[['whip spin',.3],['whip pan',.3],['whip spin',.3],['whip tilt',.3]],dt:['whip spin',.35],pfx:[['White fade','inner',1,0,.3],['Wide angle','arc',.85,0,0]],fx:[['Omniflexion',0,null,.5]],lk:['Clean',.7]},
+ deathwolf:{n:'Death Wolf',from:'Death Wolf trend',d:'a new entrance for every shot',re:/death ?wolf|ديث وولف|ذئب|دث ولف/i,u:1,nw:1,pre:{st:4,sp:.8,lk:'Mono'},post:{st:2,sp:1,mv:'alt'},trs:[['split slide in vertical',.45],['zoom',.3],['square out',.4],['whip pan',.3],['fade',.3],['whip spin',.35]],dt:['whip spin',.35],pfx:[['Camera shake','in',1,0,.75],['Wide angle','piece',1,0,0,[6,[0,5]]],['Shaky glitch','hold',.8,0,0,[6,[4]]],['Ripple twist','in',.7,0,.8,[6,[1,5]]]],lk:['Cinema',.5]}});
+/* effects that hang on every piece or every beat after the drop. [name, when, from, to, seconds, [every n pieces, [which]]]
+   in = at the start of a piece, out = before its end, beat = on every beat, inner = on the beats inside a piece, arc = up and down between two beats,
+   piece = up and down over the piece, hold = all along the piece */
+function rcPfx(r,F,ST,P,al){const Q=[],out=[];let o=0;F.forEach((p,i)=>{const w=cW(p);if(ST[i]===2)Q.push({a:o,e:o+w,i:Q.length});o+=w});if(!Q.length)return out;const t0=Q[0].a,end=o,BT=(P.bt||BEAT.t.map(t=>t-P.start)).filter(t=>t>=t0-.03&&t<end-.08);
+ for(const[n,md,v1,v0,len,sel]of r.pfx){const f=al(FXL,n);if(f<0)continue;const hi=Math.round(v1*100),lo=Math.round(v0*100),K=[],ok=z=>!sel||sel[1].includes(z.i%sel[0]),put=(t,v,e)=>{t=+Math.max(0,Math.min(end-t0,t-t0)).toFixed(4);const l=K[K.length-1];if(l&&t<=l.t){if(l.v[0]===v){l.e=e||0;return}t=+(l.t+.002).toFixed(4)}K.push({t:t,v:[v],e:e||0})};
+  const pulse=(t,to,z)=>{const e=Math.min(t+len,to-.006);if(e-t<.05)return;put(t-.002,lo);put(t,hi,md==='inner'?0:4);put(e,lo)};
+  if(md==='in')Q.filter(ok).forEach(z=>pulse(z.a,z.e));
+  else if(md==='out')Q.filter(ok).forEach(z=>{if(z.e-z.a<len*2)return;put(z.e-len,0);put(z.e-.02,hi);put(z.e-.002,hi);put(z.e,0)});
+  else if(md==='beat'||md==='inner')BT.forEach((t,i)=>{if(md==='inner'&&Q.some(z=>Math.abs(z.a-t)<.12))return;const x=Q.find(z=>t>=z.a-.03&&t<z.e);if(x&&!ok(x))return;pulse(t,BT[i+1]||end)});
+  else if(md==='arc')BT.forEach((t,i)=>{const e=BT[i+1]||end;if(e-t<.2)return;put(t,0,2);put((t+e)/2,hi,1);put(e-.004,0)});
+  else if(md==='piece')Q.filter(ok).forEach(z=>{put(z.a,0,2);put((z.a+z.e)/2,hi,1);put(z.e-.004,0)});
+  else if(md==='hold')Q.filter(ok).forEach(z=>{put(z.a-.002,0);put(z.a,hi);put(z.e-.004,hi);put(z.e-.002,0)});
+  if(!K.length)continue;if(K[0].t>0)K.unshift({t:0,v:[md==='beat'?lo:0],e:0});out.push({t:'fx',f:f,k:null,a:t0,e:end,kk:1,kf:K,l:'Effect: '+n})}return out}
 const RCW=/\b(edit|edits|style|trend|template)\b|[إأا]ي?د[يى]?ت|ترند|تريند|قالب|ستايل/i;
 /* the recipe a message asks for ('' = none). Common words (shake, flash, slow...) need the word edit / template too */
 function rcFind(t){t=String(t||'');const e=RCW.test(t);for(const k in RC)if(RC[k].re.test(t)&&(RC[k].u||e))return k;return ''}
@@ -5683,11 +5719,12 @@ function rcFlowFx(F,P,al){const Q=[];let o=0;F.forEach(p=>{Q.push({t:o,e:o+cW(p)
 /* the video before the last recipe (its shots): another recipe on the same video starts again from there, without a new Auto split */
 let RCB=null;const rcSig=L=>L.map(q=>(q.src||0)+':'+q.a.toFixed(3)+'-'+q.b.toFixed(3)).join('|');
 /* keyframes of a piece (source seconds): spin = the manga dots tutorial: zoom in and turn 5 degrees until three quarters, then back; the next piece the other way; in / out / inout = zoom 100 <-> 130 (Choso), beat = 118 on each beat, slide = comes in from a side, drift = slow zoom */
-function rcMove(kind,p,i,beats){const a=p.a,b=p.b,at=u=>+(a+(b-a)*u).toFixed(4),K=(u,z,x,y,e)=>({t:u>=1?+(b-.012).toFixed(4):at(u),v:[z,x||0,y||0,0,100],e:e||0});
+function rcMove(kind,p,i,beats,old){const a=p.a,b=p.b,at=u=>+(a+(b-a)*u).toFixed(4),K=(u,z,x,y,e)=>({t:u>=1?+(b-.012).toFixed(4):at(u),v:[z,x||0,y||0,0,100],e:e||0});
  if(kind==='spin'){const A=[K(0,i%2?130:100,0,0,1),K(.75,i%2?118:130,0,0,2),K(1,i%2?130:100)];A[1].v[3]=i%2?-5:5;return A}
- if(kind==='inout')kind=i%2?'out':'in';if(kind==='in')return[K(0,100,0,0,1),K(1,130,0,6)];if(kind==='out')return[K(0,130,0,6,2),K(1,100)];
- if(kind==='slide'){const d=i%2?1:-1;return[K(0,130,14*d,0,1),K(.7,104),K(1,104)]}if(kind==='drift')return i%2?[K(0,112,0,0,3),K(1,100)]:[K(0,100,0,0,3),K(1,112)];
- if(kind==='beat'){const o=[],n=Math.max(1,beats);for(let j=0;j<n;j++){o.push(K(j/n,118,0,0,1));if(j+.92/1<n)o.push(K((j+.9)/n,100))}return o}return null}
+ if(kind==='inout')kind=i%2?'out':'in';if(kind==='in'||kind==='out'){if(old)return kind==='in'?[K(0,100,0,0,1),K(1,130,0,6)]:[K(0,130,0,6,2),K(1,100)];return kind==='in'?[K(0,100,0,0,1),K(.42,156,0,5),K(1,168,0,6)]:[K(0,168,0,6,1),K(.42,109,0,1),K(1,100)]}
+ if(kind==='slide'){const d=i%2?1:-1;return[K(0,130,14*d,0,1),K(.7,104),K(1,104)]}if(kind==='drift')return i%2?[K(0,122,0,0,3),K(1,100)]:[K(0,100,0,0,3),K(1,122)];
+ if(kind==='push'||kind==='alt'){/* keyframes in the time of the edit: the speed curve is taken into account */const T=p.cv?cvTab(p.cv):null,E=T?T.G[T.G.length-1]:1,su=u=>T?cvGi(T,E*Math.min(1,u)):u,k_=(u,z,y,e)=>({t:u>=1?+(b-.012).toFixed(4):at(su(u)),v:[z,0,y,0,100],e:e||0});if(kind==='push')return[k_(0,100,0,1),k_(1,165,7)];/* every beat turns the zoom round: in, out, in, out */const n=Math.max(1,beats),o=[];for(let j=0;j<=n;j++){const z=(j+(n<3?i:0))%2;o.push(k_(j/n,z?168:100,z?6:0,1))};return o}
+ if(kind==='beat'){const o=[],n=Math.max(1,beats);for(let j=0;j<n;j++){o.push(K(j/n,138,0,0,1));if(j+.92/1<n)o.push(K((j+.9)/n,100))}return o}return null}
 /* the drop: where the sound gets much stronger after a quieter part (on a beat) */
 function songDrop(SU){SU=SU||au.src;const H=HOOK;if(!H||!H.en)return null;const dt=H.dt,N=H.N,E=H.en;let mx=1e-9;for(let i=0;i<N;i++)if(E[i]>mx)mx=E[i];
  const pre=Math.round(3/dt),post=Math.round(4/dt);let best=-1,bs=0;
@@ -5705,9 +5742,9 @@ async function rcVelPlan(r){r=r||RC.velocity;if(!au.src||curVid||!DUR)return{err
  const fast=per<.5?2:1,ps=r.pre.st,po=r.post.st==='a'?fast:r.post.st==='b'?(per<.65?2:1):r.post.st,cuts=[],bu=r.burst||0;/* a piece per beat, or per two beats when the song is fast (so the slow motion can be seen) *//* timeline seconds from the start */
  if(di>=0){const be=di-bu;for(let i=si+ps;i<be;i+=ps)cuts.push(B[i]-start);for(let i=be;i<di;i++){if(i>si)cuts.push(B[i]-start);cuts.push((B[i]+B[i+1])/2-start)}for(let i=di;i<ei;i+=po)if(B[i]>start+.2)cuts.push(B[i]-start)}
  else for(let i=si+po;i<ei;i+=po)cuts.push(B[i]-start);
- const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
- if(r.loop){const Z=[];let j=0;for(const g of segs){if(g.slow||g.burst){Z.push(g);continue}const k=r.loop[j++%r.loop.length];if(k==='v'){Z.push(Object.assign(g,{pair:true}));continue}for(let i=0;i<k;i++)Z.push(Object.assign({},g,{a:g.a+(g.e-g.a)*i/k,e:g.a+(g.e-g.a)*(i+1)/k,hit:true}))}return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:Z}}
- return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs}}
+ const bt=B.filter(t=>t>=start-.01&&t<=end+.01).map(t=>t-start);/* the beats of this edit, kept with the plan */const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
+ if(r.loop){const Z=[];let j=0;for(const g of segs){if(g.slow||g.burst){Z.push(g);continue}const k=r.loop[j++%r.loop.length];if(k==='v'){Z.push(Object.assign(g,{pair:true}));continue}for(let i=0;i<k;i++)Z.push(Object.assign({},g,{a:g.a+(g.e-g.a)*i/k,e:g.a+(g.e-g.a)*(i+1)/k,hit:true}))}return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:Z,bt:bt}}
+ return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs,bt:bt}}
 /* ---- v166: the choice of the moments (his rules, Dec 22 2026): no moment comes twice while the video has others. No AI on the phone: only the numbers
    Auto split already measured (light, change between pictures) and one small picture per shot (sharpness, colours). ---- */
 var PKM=null;
@@ -5755,11 +5792,11 @@ function rcVelBuild(W,P,r,run,seen,pk){r=r||RC.velocity;seen=seen||{};const HT=P
   /* the best second inside the moment: movement for the drop and the fast part, calm for the rest */
   const lo=u.a+.03,hi=Math.max(lo,u.b-.03-need);let a=(lo+hi)/2;if(PKM&&PKM.key===$('bgv').src&&!(u.p.src||0)&&hi-lo>.15){let bv=-1e9;for(let i=0;i<=12;i++){const t=lo+(hi-lo)*i/12,m=shmAvg(PKM.mv,t,t+need),y=shmAvg(PKM.y,t,t+need),v=(j===drop||(!x.g.slow&&j>0&&j<last)?m:-.5*m)-(y<22?60:0)-Math.abs(i-6)*.05;if(v>bv){bv=v;a=t}}}
   if(x.g.pair){/* the same moment forward, then backward */const D2=D/2,f=need/(D*spOf(x.g)),cv=c=>f>.985?c:c.map(z=>[z[0],+Math.max(.1,z[1]*f).toFixed(3)]);if(again)a=again%2?hi:lo;const p1={a:a,b:a+need,src:u.p.src||0,sp:1,cv:cv(r.lcv?r.lcv[0]:RCFI),_st:2,_k:'f',_t:x.g.a},p2=Object.assign({},p1,{cv:cv(r.lcv?r.lcv[1]:RCFO),_k:'r',_rv:1,_t:x.g.a+D2});
-   p1.motion=rcMove('in',p1,0,1);p2.motion=rcMove('out',p2,0,1);if(r.lz)[p1,p2].forEach(z=>z.motion.forEach(m=>{if(m.v[0]>100){m.v[0]=r.lz;m.v[2]=0}}));out.push(p1,p2);continue}
+   p1.motion=rcMove('in',p1,0,1,1);p2.motion=rcMove('out',p2,0,1,1);if(r.lz)[p1,p2].forEach(z=>z.motion.forEach(m=>{if(m.v[0]>100){m.v[0]=r.lz;m.v[2]=0}}));out.push(p1,p2);continue}
   if(again)a=again%2?hi:lo;let t=a;gs.forEach((g,gi)=>{const nd=g.burst?q0.sp*(g.e-g.a):need,p=Object.assign({a:t,b:Math.min(u.p.b,t+nd),src:u.p.src||0},q0);t+=nd;const mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;else if(again)p.motion=[{t:+p.a.toFixed(4),v:[124,0,0,0,100],e:0}];
    if(g.burst&&gi%2)p.fl=true;if(!g.burst&&o.lk){const lf=LKF.findIndex(z=>z[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p)})}
  if(HT.length){/* the very short pictures: the clearest moments, twelve different ones, never two alike side by side */let g0=0;out.forEach(p=>{if(p._t==null){p._t=g0}g0=p._t+cW(p)});const PK=[],kh=new Map();for(let i=0;i<Math.min(12,HT.length);i++){let b=null,bs=-1e9;for(const u of U){let v=1.3*u.q-.25*u.n-2.2*(kh.get(u)||0);for(const y of PK.slice(-3))v-=1.6*rcSame(u,y.u);if(v>bs){bs=v;b=u}}const c=kh.get(b)||0;kh.set(b,c+1);PK.push({u:b,c:c})}
-  HT.forEach((g,i)=>{const y=PK[i%PK.length],u=y.u,D=g.e-g.a,w=Math.min(D,Math.max(.06,u.b-u.a-.08)),f=[.5,.2,.8,.35,.65][y.c%5],a=u.a+.04+(u.b-u.a-.08-w)*f,p={a:a,b:a+w,src:u.p.src||0,sp:Math.max(.1,w/D),_st:2,_k:'h',_hit:1,_t:g.a};p.motion=rcMove(i%12<4?'in':'out',p,0,1);out.push(p)});out.sort((a,b)=>a._t-b._t)}
+  HT.forEach((g,i)=>{const y=PK[i%PK.length],u=y.u,D=g.e-g.a,w=Math.min(D,Math.max(.06,u.b-u.a-.08)),f=[.5,.2,.8,.35,.65][y.c%5],a=u.a+.04+(u.b-u.a-.08-w)*f,p={a:a,b:a+w,src:u.p.src||0,sp:Math.max(.1,w/D),_st:2,_k:'h',_hit:1,_t:g.a};p.motion=rcMove(i%12<4?'in':'out',p,0,1,1);out.push(p)});out.sort((a,b)=>a._t-b._t)}
  out.forEach(p=>{delete p._t});out.two=two;out.want=T.length;out.have=U.length;return out}
 /* the song strip: the eyes look for the drop, then that part lights up */
 async function rcMusic(P,step){const A=AGS;await agToTL();await agScrollW(0,420);const n0=EDUNDO.length;CUSER=1;HKA=0;
@@ -5811,8 +5848,10 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   if(r.lfx){/* one bar per effect over the whole part after the drop; keyframes turn it on for its beats only */let o=0;const Q=F.map((p,i)=>{const x={t:o,k:KD[i],st:ST[i]};o+=cW(p);return x}).filter(x=>x.st===2),t0=Q[0].t,r4=x=>+Math.max(0,x-t0).toFixed(4),hold=L=>{const K=[];L.forEach((x,i)=>{if(i&&L[i-1].v===x.v)return;if(i)K.push({t:r4(x.t-.002),v:[L[i-1].v],e:0});K.push({t:r4(x.t),v:[x.v],e:0})});return K};
    for(const f of r.lfx.v){const fi=al(FXL,f[0]);if(fi<0)continue;let K;if(f[3]===2){/* only at each cut */K=[];Q.forEach(x=>{if(x.k!=='f')return;K.push({t:r4(x.t),v:[Math.round(f[1]*100)],e:0},{t:r4(x.t+.3),v:[Math.round(f[1]*100)],e:0},{t:r4(x.t+.302),v:[0],e:0})});for(let z=K.length-1;z>0;z--)if(K[z].t<=K[z-1].t)K.splice(z,1);const L=[];K.forEach((m,z)=>{if(z&&m.v[0]>0&&K[z-1].v[0]===0)L.push({t:+(m.t-.002).toFixed(4),v:[0],e:0});L.push(m)});K=L}else if(f[3]){K=[];Q.forEach((x,i)=>{if(x.k!=='f')return;const n=Q.slice(i+1).find(y=>y.k!=='r'),e=n?n.t:o;K.push({t:r4(x.t),v:[Math.round(f[1]*100)],e:4},{t:r4(e-.004),v:[0],e:0})})}else K=hold(Q.map(x=>({t:x.t,v:x.k==='h'?0:Math.round(f[1]*100)})));fxs.push({t:'fx',f:fi,k:null,a:t0,e:o,kk:f[1],sp:f[2],kf:K,l:'Effect: '+f[0]})}
    let hn=0;const inv=r.lfx.h?al(FXL,r.lfx.h[0]):-1;if(inv>=0&&KD.includes('h'))fxs.push({t:'fx',f:inv,k:null,a:t0,e:o,kk:1,kf:hold(Q.map(x=>{if(x.k!=='h'){hn=0;return{t:x.t,v:0}}return{t:x.t,v:hn++%2?100:0}})),l:'Effect: '+r.lfx.h[0]})}
+  if(r.pfx)fxs.push(...rcPfx(r,F,ST,P,al));
   if(fxs.length)await agStep(Object.assign({},fxs[0],{more:fxs.slice(1)},fxs.length>1?{l:fxs.length+' effects'}:{}),R);
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
+  if(r.pre.lk&&dk>0){const mf=al(LKF,r.pre.lk);if(mf>=0){A.label='Look: '+r.pre.lk;ST.forEach((v,i)=>{if(v!==2&&R.W[i])R.W[i].lk=Object.assign(lkNew(),{f:mf,k:1})});edSet(R.W);agS('pop');await agWait(300)}}
   if(r.loop&&KD.includes('h')){A.label='Black and white pictures';const nf=al(LKF,'Noir');KD.forEach((v,i)=>{if(v==='h'&&R.W[i])R.W[i].lk=Object.assign(lkNew(),{f:nf,k:1,b:.12,c:.6})});edSet(R.W);agS('pop');await agWait(300)}
   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());
   if(edMuOn()&&Math.abs(EDCMP.len-edMuNeed())>.05){clearTimeout(EDMUT);try{await edMuCompose(0)}catch(_){}}/* the music track is as long as the new video before the robot says it is done */
@@ -6792,7 +6831,7 @@ function trDraw(R,ty,dt,D,k,vt){
    Drawn on their own small WebGL canvas, so a shader that fails never touches Look or Effects. The incoming clip plays live; the outgoing
    picture is the last frame before the cut (never two videos at once). q.tx = 'g:Name' or a basic id (drawn with its GL twin); q.td = seconds. ===== */
 var GLT=null,GLTP=null,GLTE=0,TRTAB=-1,TRGL=null,TRGBAD=false,TRGX={a:null,t:null,ak:''},TRPF={n:0,t:0,sent:false};
-function gltLoad(){if(GLT)return Promise.resolve(GLT);if(!GLTP&&GLTE&&performance.now()-GLTE<30000)return Promise.reject(new Error('later'));if(!GLTP)GLTP=fetch('/fx/tr.json?'+APPV).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(j=>{try{mfAdd(j)}catch(_){}try{rpAdd(j)}catch(_){}GLT=j;return j}).catch(e=>{GLTP=null;GLTE=performance.now();try{bug('tr_load',String((e&&e.message)||e).slice(0,80))}catch(_){}throw e});return GLTP}
+function gltLoad(){if(GLT)return Promise.resolve(GLT);if(!GLTP&&GLTE&&performance.now()-GLTE<30000)return Promise.reject(new Error('later'));if(!GLTP)GLTP=fetch('/fx/tr.json?'+APPV).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(j=>{try{mfAdd(j)}catch(_){}try{rpAdd(j)}catch(_){}try{sqAdd(j)}catch(_){}GLT=j;return j}).catch(e=>{GLTP=null;GLTE=performance.now();try{bug('tr_load',String((e&&e.message)||e).slice(0,80))}catch(_){}throw e});return GLTP}
 function trGN(ty){if(!ty||TRGBAD)return '';if(!GLT){if(ty!=='none')gltLoad().catch(()=>{});return ''}const n=ty.slice(0,2)==='g:'?ty.slice(2):(GLT.basic[ty]&&GLT.basic[ty][1]);return n&&GLT.t[n]&&!(TRGL&&TRGL.bad[n])?n:''}
 /* a transition named by the assistant (or the user): basic id, library name, or the best match by words in names, tags and descriptions */
 function trFind(nm){nm=String(nm||'').trim();if(!nm)return '';const lo=nm.toLowerCase().replace(/^g:/,''),sq=lo.replace(/[^a-z0-9]/g,'');
@@ -7416,7 +7455,7 @@ try{const s_=sessionStorage.getItem('br_tp');if(s_){sessionStorage.removeItem('b
 #stx #stok{background:#5ab4f0;color:#06233a;margin-right:6px}#stx #stbg{text-align:center;font-variant-numeric:tabular-nums;height:44px;line-height:44px;flex:none;color:#c9d1d9}#stx #stbg b{color:#fff;font-weight:600}
 #stx #stfs{position:relative;height:104px;flex:none;touch-action:none;overflow:hidden}#stx #stfs canvas,#stx #stmv canvas{position:absolute;left:0;top:0;width:100%;height:100%}#stx #stmv{position:relative;height:44px;margin:4px 16px 0;flex:none;touch-action:none}
 #stx #sttp{padding:8px 18px;color:#9aa3ad;font-size:14.5px;text-align:center;min-height:56px;flex:none}#stx #stvs{display:flex;gap:8px;padding:4px 14px 14px;overflow-x:auto;scrollbar-width:none;margin-top:auto;flex:none}#stx #stvs button{width:72px;height:72px;border-radius:12px;background:#1c1f24;position:relative;overflow:hidden;flex:none;display:grid;place-items:center;border:2px solid transparent}#stx #stvs button.on{border-color:#5ab4f0}#stx #stvs canvas{position:absolute;inset:0;width:100%;height:100%}#stx #stvs em{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:12px;background:#0d0f11cc;border-radius:5px;padding:0 4px}
-#stx .ls{flex:1;overflow-y:auto;padding:4px 12px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}#stx .ls button{background:#1c1f24;border-radius:16px;padding:12px 12px 13px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:132px}#stx .ls canvas{width:100%;height:46px;margin-bottom:6px}#stx .ls b{font-weight:600;font-size:15.5px;line-height:1.2}#stx .ls small{font-size:13px;line-height:1.3;color:#9aa3ad}
+#stx .ls{flex:1;overflow-y:auto;padding:4px 12px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}#stx .ls button{background:#1c1f24;border-radius:16px;padding:12px 12px 13px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:132px;height:auto;overflow:visible}#stx .ls canvas,#stx .ls b,#stx .ls small{flex:none}#stx .ls{grid-auto-rows:max-content}#stx .ls canvas{width:100%;height:46px;margin-bottom:6px}#stx .ls b{font-weight:600;font-size:15.5px;line-height:1.2}#stx .ls small{font-size:13px;line-height:1.3;color:#9aa3ad}
 </style>
 <script>
 /* ===== v200 STRIPS (his idea, Dec 24 2026): every edit of the assistant as a template =====
@@ -7452,8 +7491,8 @@ function stStrips(P,r){const S=[],end=P.end-P.start,D=P.drop;
  const z=S.length-1;S.forEach((s,i)=>{s.i=i;s.p=null;s.L=Math.max(.12,s.L);s.g=i===z?4:D==null?(s.a<end*.2?0:3):s.e<=D+.05?(s.a<D*.5-.01||i===0?0:1):s.a<=D+.05?2:3});return{P:P,S:S}}
 /* ---- the screen ---- */
 function stList(){if(STP)return;const D=document.createElement('div');D.id='stx';D.setAttribute('role','dialog');D.setAttribute('aria-label','Templates');D.innerHTML='<div class="hd"><button type="button" id="stb0" aria-label="Back">'+edIco('chevron-left')+'</button><b>Templates<small>Pick a trend, add your song, fill the strips</small></b></div><div class="ls"></div>';document.body.appendChild(D);
- $('stb0').onclick=()=>stBack();STP={list:1,D:D};const K=Object.keys(RC).filter(k=>RC[k].from).concat(Object.keys(RC).filter(k=>!RC[k].from));
- K.forEach(k=>{const r=RC[k],b=document.createElement('button');b.type='button';b.dataset.rc=k;b.innerHTML='<canvas width="300" height="92"></canvas><b></b><small></small>';b.children[1].textContent=r.n;b.children[2].textContent=r.d;b.onclick=()=>{stClose();stOpen(k)};D.querySelector('.ls').appendChild(b);stCard(b.firstChild,r)});try{if(NAT&&BRN)BRN.hideHome()}catch(_){}try{hit('st_list')}catch(_){}}
+ $('stb0').onclick=()=>stBack();STP={list:1,D:D};const K=Object.keys(RC).filter(k=>RC[k].from).concat(Object.keys(RC).filter(k=>!RC[k].from)).sort((a,b)=>(RC[b].nw||0)-(RC[a].nw||0));
+ K.forEach(k=>{const r=RC[k],b=document.createElement('button');b.type='button';b.dataset.rc=k;b.innerHTML='<canvas width="300" height="92"></canvas><b></b><small></small>';b.children[1].textContent=r.n;if(r.nw){const t=document.createElement('span');t.textContent='New';t.style.cssText='font-size:11px;font-weight:700;color:#06233a;background:#5ab4f0;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:2px';b.children[1].appendChild(t)}b.children[2].textContent=r.d;b.onclick=()=>{stClose();stOpen(k)};D.querySelector('.ls').appendChild(b);stCard(b.firstChild,r)});try{if(NAT&&BRN)BRN.hideHome()}catch(_){}try{hit('st_list')}catch(_){}}
 /* the card shows the rhythm of the trend: long calm strips, the red line of the drop, then what comes after it */
 function stCard(c,r){const x=c.getContext('2d'),B=.5,pre=r.pre&&r.pre.st*B||1,po=r.flow?.75:r.loop?1:r.post.st==='a'||r.post.st==='b'?.5:r.post.st*B,T=[];let t=0;while(t<2.9){T.push([t,Math.min(3,t+pre),0]);t+=pre}if(r.burst)T[T.length-1][2]=2;t=3;let i=0;while(t<8.4){const w=r.flow&&i%4===3?.12:po;T.push([t,t+w,1,i]);t+=w;i++}
  T.forEach(q=>{const a=q[0]*36,w=Math.max(3,(Math.min(8.4,q[1])-q[0])*36-3);if(q[2]===2){for(let j=0;j<5;j++){x.fillStyle=j%2?'#8f99a4':'#5b646e';x.fillRect(a+j*w/5,20,w/5-2,64)}return}x.fillStyle=q[2]?(r.flow&&w<6?'#fff':'#5ab4f0'):'#3b434c';x.globalAlpha=q[2]?1-.45*((q[3]%2)):1;x.beginPath();x.roundRect?x.roundRect(a,20,w,64,5):x.rect(a,20,w,64);x.fill();x.globalAlpha=1;if(r.flow&&q[2]&&w>12||r.loop&&q[2]){x.fillStyle='#0d0f1155';x.fillRect(a+w/2-1,20,2,64)}});x.fillStyle='#ff4438';x.fillRect(3*36-3,8,3,84)}
