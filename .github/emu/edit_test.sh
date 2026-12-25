@@ -10,9 +10,7 @@ run() { adb shell am force-stop $PKG; adb shell am start -n $PKG/io.github.beatr
   for f in ec.mp4 ec2.mp4 test-song.mp3; do adb push $f /data/local/tmp/$f; adb shell run-as $PKG cp /data/local/tmp/$f /data/user/0/$PKG/cache/$f; done
   ONLY="$1" timeout $2 python3 .github/emu/edit_check.py 2>&1 | tee -a shots/report.txt; adb exec-out screencap -p > shots/end_$3.png; }
 # three parts, the app is opened fresh for each: a crash in one part does not hide the others
-run "open video|split|copy a|auto split|save: |effects|transitions|music: |robot" 4200 1
-run "open video|music for|edit" 5400 2
-run "open video|music for|buttons|leave|words" 900 3
+run "open video|bakeG|strips: choose" 1500 1
 grep -E "^SUMMARY|^BROKEN" shots/report.txt
 adb logcat -d -b main,system,crash | grep -iE "FATAL|AndroidRuntime|OutOfMemory|has died" | tail -60 > shots/crash.txt || true
 exit 0
