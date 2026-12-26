@@ -136,6 +136,7 @@ public class BeatReelPlugin extends Plugin {
         java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
         final String fxName0 = call.getString("fx", "");
         if (fxName0 != null && !fxName0.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName0))).put("dir", dir.getPath()));
+        m3Fit = call.getBoolean("fit", false);
         java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, false, null);
         // text layer: PNG pictures, each one shown from its frame number until the next one
         JSArray ov = call.getArray("ovl");
@@ -1283,7 +1284,7 @@ public class BeatReelPlugin extends Plugin {
             if (!img.isEmpty()) { // v170 Freeze: a still picture (sent by the page into cache/m3) between two clips
                 long ms = Math.max(34, Math.round(c.getDouble("b") * 1000));
                 java.util.List<androidx.media3.common.Effect> ix = new ArrayList<>();
-                ix.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
+                ix.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, m3Fit ? androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT : androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP));
                 if (extraFx != null) ix.addAll(extraFx);
                 items.add(new androidx.media3.transformer.EditedMediaItem.Builder(new androidx.media3.common.MediaItem.Builder()
                         .setUri(Uri.fromFile(new File(m3Dir(), new File(img).getName()))).setMimeType("image/jpeg").setImageDurationMs(ms).build())
@@ -1323,7 +1324,7 @@ public class BeatReelPlugin extends Plugin {
             if (sp > 1.01f || (st != null && stMax(st) > 1.01f)) fx.add(androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(m3Fps));
             // v114: after the video, the song goes on over black: the page sends the same file with black=1, turned black here
             if (c.optInt("black", 0) == 1) fx.add(new androidx.media3.effect.Brightness(-1f));
-            m3Scale(fx, p, w, h, !forPlayer && c.optInt("black", 0) != 1);
+            m3ScaleClip(fx, p, w, h, !forPlayer && c.optInt("black", 0) != 1);
             if (extraFx != null) fx.addAll(extraFx);
             androidx.media3.transformer.EditedMediaItem.Builder eb = new androidx.media3.transformer.EditedMediaItem.Builder(mi).setRemoveAudio(true)
                 .setEffects(new androidx.media3.transformer.Effects(com.google.common.collect.ImmutableList.of(), com.google.common.collect.ImmutableList.copyOf(fx)));
@@ -2656,7 +2657,8 @@ public class BeatReelPlugin extends Plugin {
         final boolean two = lys != null && lys.length() > 0;
         java.util.List<androidx.media3.common.Effect> mainFx = new ArrayList<>();
         final String fxName = call.getString("fx", "");
-        if (fxName != null && !fxName.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName))));
+        if (fxName != null && !fxName.isEmpty()) brAddFx(mainFx, new org.json.JSONObject(brRead(new File(dir, fxName))).put("dir", dir.getPath()));
+        m3Fit = call.getBoolean("fit", false);
         java.util.List<androidx.media3.transformer.EditedMediaItem> items = m3Items(call.getArray("clips"), w, h, true, null);
         androidx.media3.transformer.Composition composition = m3Compose(items, lys, w, h, true, mainFx);
         final String layInfo = two ? String.valueOf(lys.length()) : "";
@@ -2843,7 +2845,9 @@ public class BeatReelPlugin extends Plugin {
     /** adds the effects of fx.json, in the page's order: look, then effects, then transitions (before the text layer) */
     static void brAddFx(java.util.List<androidx.media3.common.Effect> out, org.json.JSONObject F) throws org.json.JSONException {
         // v128: keyframes first (the page moves the picture, then look, effects and transitions are drawn on it)
-        if (F.has("kf")) out.add(new BrEffect(3, F.getJSONObject("kf"), F));
+        // v213: the background effect moves the clip itself, so the background stays still
+        if (F.has("bg")) out.add(new BrEffect(5, F.getJSONObject("bg"), F));
+        else if (F.has("kf")) out.add(new BrEffect(3, F.getJSONObject("kf"), F));
         if (F.has("look")) out.add(new BrEffect(0, F.getJSONObject("look"), F));
         org.json.JSONArray fx = F.optJSONArray("fx");
         if (fx != null) for (int i = 0; i < fx.length(); i++) out.add(new BrEffect(1, fx.getJSONObject(i), F));
@@ -2895,6 +2899,74 @@ public class BeatReelPlugin extends Plugin {
         int kS, kA, kZ, kR, kO, kM, kT;
         // blend
         float[] bOp = new float[0]; int[] bF = new int[0]; String[] bN = new String[0]; float bM; int bS0, bB0, bO, bMo;
+
+        // background (v213)
+        int gDn, gGs, gMd, gPic = 0; float gS, gDm; float[] gC = new float[3], gP = new float[0], gAr = new float[0]; int[][] gR = new int[0][]; String gN = "";
+        final int[] gT = { -1, -1, -1 }, gF = { -1, -1, -1 }, gW = { 1, 1, 1 }, gH = { 1, 1, 1 };
+
+        void gDrop() {
+            for (int i = 0; i < 3; i++) {
+                try { if (gF[i] >= 0) androidx.media3.common.util.GlUtil.deleteFbo(gF[i]); } catch (Exception ignored) { }
+                try { if (gT[i] >= 0) androidx.media3.common.util.GlUtil.deleteTexture(gT[i]); } catch (Exception ignored) { }
+                gF[i] = gT[i] = -1;
+            }
+        }
+
+        static void u1(int p, String n, float v) { int l = GLES20.glGetUniformLocation(p, n); if (l >= 0) GLES20.glUniform1f(l, v); }
+        static void u2(int p, String n, float x, float y) { int l = GLES20.glGetUniformLocation(p, n); if (l >= 0) GLES20.glUniform2f(l, x, y); }
+
+        /** one small pass into texture i of the blur chain */
+        void gPass(int p, int i, int tex, float px, float py, float k) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, gF[i]);
+            GLES20.glViewport(0, 0, gW[i], gH[i]);
+            GLES20.glUseProgram(p);
+            brTex(0, tex);
+            GLES20.glUniform1i(GLES20.glGetUniformLocation(p, "s"), 0);
+            u2(p, "px", px, py);
+            u1(p, "m", k);
+            u1(p, "sg", k);
+            brQuad();
+        }
+
+        void drawBg(int tex, int f) throws androidx.media3.common.util.GlUtil.GlException {
+            int run = -1;
+            for (int i = 0; i < gR.length; i++) if (f >= gR[i][0] && f < gR[i][1]) { run = i; break; }
+            if (run < 0) { copy(tex); return; } // after the last clip: black, like the page
+            float a = w / (float) h, r = gAr[run] / a, fw = Math.min(1f, r), fh = Math.min(1f, 1f / r);
+            if (fw > .996f) fw = 1f;
+            if (fh > .996f) fh = 1f;
+            if (gMd == 0) {
+                int[] fb = new int[1];
+                GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, fb, 0);
+                float m = Math.min(fw, fh);
+                gPass(gDn, 0, tex, m / gW[0] / 4f, m / gH[0] / 4f, m);
+                gPass(gDn, 1, gT[0], 1f / gW[1] / 4f, 1f / gH[1] / 4f, 1f);
+                float sg = Math.max(.5f, gS * Math.min(gW[1], gH[1]));
+                gPass(gGs, 2, gT[1], 1f / gW[1], 0, sg);
+                gPass(gGs, 1, gT[2], 0, 1f / gH[1], sg);
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fb[0]);
+                GLES20.glViewport(0, 0, w, h);
+            }
+            float z = 1, x = 0, y = 0, ro = 0, op = 1, mi = 1, P = gP.length > 0 ? gP[Math.max(0, Math.min(f, gP.length - 1))] : 0f;
+            int n = kz.length;
+            if (f >= 0 && f < n && kx.length >= n && ky.length >= n && kr.length >= n && ko.length >= n && km.length >= n) {
+                z = Math.max(.001f, kz[f] / 100f); x = kx[f]; y = ky[f]; ro = kr[f]; op = Math.max(0f, Math.min(1f, ko[f] / 100f)); mi = km[f] > .5f ? -1f : 1f;
+            }
+            GLES20.glUseProgram(mainP);
+            if (gMd != 1) brTex(1, gMd == 2 ? gPic : gT[1]);
+            brTex(0, tex);
+            GLES20.glUniform1i(GLES20.glGetUniformLocation(mainP, "s"), 0);
+            int l = GLES20.glGetUniformLocation(mainP, "b");
+            if (l >= 0) GLES20.glUniform1i(l, 1);
+            u1(mainP, "a", a); u1(mainP, "z", z); u1(mainP, "rr", (float) Math.toRadians(ro)); u1(mainP, "op", op); u1(mainP, "mi", mi);
+            u1(mainP, "md", gMd); u1(mainP, "bz", 1f + .09f * P); u1(mainP, "dm", 1f - gDm * (1f - P));
+            u2(mainP, "tt", x / 100f * a, -y / 100f); u2(mainP, "res", w, h);
+            // one pixel inside, so the black around the fitted clip never shows
+            u2(mainP, "fr", fw < 1f ? fw - 2f / w : 1f, fh < 1f ? fh - 2f / h : 1f);
+            l = GLES20.glGetUniformLocation(mainP, "col");
+            if (l >= 0) GLES20.glUniform3f(l, gC[0], gC[1], gC[2]);
+            brQuad();
+        }
 
         BrProg(int kind, org.json.JSONObject o, org.json.JSONObject all, BrEffect own) throws Exception {
             super(false, 1);
@@ -2954,6 +3026,33 @@ public class BeatReelPlugin extends Plugin {
                 for (int i = 0; i < bF.length; i++) { bF[i] = pc.getJSONArray(i).getInt(0); bN[i] = new File(all.getString("dir"), pc.getJSONArray(i).getString(1)).getPath(); }
                 bS0 = GLES20.glGetUniformLocation(mainP, "s"); bB0 = GLES20.glGetUniformLocation(mainP, "b");
                 bO = GLES20.glGetUniformLocation(mainP, "op"); bMo = GLES20.glGetUniformLocation(mainP, "m");
+            } else if (kind == 5) {
+                org.json.JSONObject fs = o.getJSONObject("fs");
+                mainP = brProgram(BR_VS_COPY, fs.getString("mix"));
+                gMd = o.getInt("m"); gS = (float) o.getDouble("s"); gDm = (float) o.getDouble("dm");
+                float[] cc = brF(o.getJSONArray("c"));
+                for (int i = 0; i < 3 && i < cc.length; i++) gC[i] = cc[i];
+                gP = brF(o.optJSONArray("P"));
+                org.json.JSONArray ru = o.getJSONArray("runs");
+                gR = new int[ru.length()][]; gAr = new float[gR.length];
+                for (int i = 0; i < gR.length; i++) { org.json.JSONArray q = ru.getJSONArray(i); gR[i] = new int[] { q.getInt(0), q.getInt(1) }; gAr[i] = (float) q.getDouble(2); }
+                org.json.JSONObject K = all.optJSONObject("kf");
+                if (K != null) {
+                    kz = brF(K.optJSONArray("z")); kx = brF(K.optJSONArray("x")); ky = brF(K.optJSONArray("y"));
+                    kr = brF(K.optJSONArray("r")); ko = brF(K.optJSONArray("o")); km = brF(K.optJSONArray("m"));
+                }
+                if (gMd == 0) { gDn = brProgram(BR_VS_COPY, fs.getString("dn")); gGs = brProgram(BR_VS_COPY, fs.getString("gs")); }
+                if (gMd == 2) {
+                    Bitmap bm = BitmapFactory.decodeFile(new File(all.getString("dir"), o.getString("pic")).getPath());
+                    if (bm == null) throw new androidx.media3.common.util.GlUtil.GlException("background picture");
+                    int[] id = new int[1];
+                    GLES20.glGenTextures(1, id, 0);
+                    gPic = id[0];
+                    brTex(1, gPic);
+                    GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bm, 0);
+                    bm.recycle();
+                    GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+                }
             } else {
                 org.json.JSONArray tr = o.getJSONArray("tr");
                 int n = tr.length();
@@ -3045,6 +3144,18 @@ public class BeatReelPlugin extends Plugin {
             }
             w = inputWidth;
             h = inputHeight;
+            if (kind == 5 && gMd == 0) {
+                gDrop();
+                float a = w / (float) h;
+                gW[0] = Math.max(8, w / 4); gH[0] = Math.max(8, h / 4);
+                gW[1] = gW[2] = a <= 1 ? 96 : Math.round(96 * a); gH[1] = gH[2] = a <= 1 ? Math.round(96 / a) : 96;
+                try {
+                    for (int i = 0; i < 3; i++) {
+                        gT[i] = androidx.media3.common.util.GlUtil.createTexture(gW[i], gH[i], false);
+                        gF[i] = androidx.media3.common.util.GlUtil.createFboForTexture(gT[i]);
+                    }
+                } catch (androidx.media3.common.util.GlUtil.GlException e) { throw new IllegalStateException("background " + e); }
+            }
             return new androidx.media3.common.util.Size(inputWidth, inputHeight);
         }
 
@@ -3053,7 +3164,8 @@ public class BeatReelPlugin extends Plugin {
             try {
                 float t = presentationTimeUs / 1e6f;
                 int f = Math.round(t * fps);
-                if (kind == 4) {
+                if (kind == 5) drawBg(tex, f);
+                else if (kind == 4) {
                     int k = -1;
                     for (int i = 0; i < bF.length && bF[i] <= f; i++) k = i;
                     if (f < 0 || f >= bOp.length || k < 0 || bOp[f] <= 0f) { copy(tex); return; }
@@ -3160,6 +3272,12 @@ public class BeatReelPlugin extends Plugin {
             super.release();
             GLES20.glDeleteProgram(copyP);
             if (mainP != 0) GLES20.glDeleteProgram(mainP);
+            if (kind == 5) {
+                gDrop();
+                if (gDn != 0) GLES20.glDeleteProgram(gDn);
+                if (gGs != 0) GLES20.glDeleteProgram(gGs);
+                if (gPic != 0) GLES20.glDeleteTextures(1, new int[] { gPic }, 0);
+            }
             java.util.HashSet<Integer> done = new java.util.HashSet<>();
             for (int p : tProg) if (done.add(p)) GLES20.glDeleteProgram(p);
             // the saved picture is kept for the next clip's program (see BrEffect)
@@ -3196,6 +3314,20 @@ public class BeatReelPlugin extends Plugin {
         } catch (Exception ignored) { } finally { try { r.release(); } catch (Exception ignored) { } }
         enhInfo.put(p, v);
         return v;
+    }
+
+    // v213 Format with a background: the whole clip fits inside the frame (centred on black), BrEffect kind 5 then draws the background around it
+    private boolean m3Fit = false;
+    private void m3ScaleClip(java.util.List<androidx.media3.common.Effect> fx, String path, int w, int h, boolean save) {
+        if (!m3Fit) { m3Scale(fx, path, w, h, save); return; }
+        if (save && m3Enh != null) {
+            float[] q = m3Info(path);
+            if (q[0] >= 16 && q[1] >= 16) {
+                float s = Math.min(w / q[0], h / q[1]);
+                m3Scale(fx, path, Math.max(16, Math.min(w, Math.round(q[0] * s))), Math.max(16, Math.min(h, Math.round(q[1] * s))), true);
+            }
+        }
+        fx.add(androidx.media3.effect.Presentation.createForWidthAndHeight(w, h, androidx.media3.effect.Presentation.LAYOUT_SCALE_TO_FIT));
     }
 
     private void m3Scale(java.util.List<androidx.media3.common.Effect> fx, String path, int w, int h, boolean save) {

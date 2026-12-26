@@ -32,7 +32,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));ZT.W=W;
 ZT.file=async(name,type)=>{const u=window.LOCALT?'/_t/'+name:Capacitor.convertFileSrc('%s'+name);const r=await fetch(u);if(!r.ok)throw new Error('no file '+name);const f=new File([await r.blob()],name,{type:type||'video/mp4'});if(!window.LOCALT)f._np='%s'+name;return f};
 ZT.video=async name=>{const f=await ZT.file(name);$('vf').onchange({target:{files:[f],value:''}});await W(800);for(let i=0;i<80&&!(clDur()>0&&$('bgv').readyState>=2);i++)await W(300);return clDur()};
 ZT.song=async name=>{const f=await ZT.file(name,'audio/mpeg');$('f').onchange({target:{files:[f],value:''}});for(let i=0;i<60&&!edMuOn();i++)await W(400);await W(1500);return edMuOn()};
-ZT.reset=()=>{au.pause();try{agClose()}catch(_){}EDSUB='';EDOSEL=-1;EDFSEL=-1;EDMSEL=false;CLSEL=-1;EDLY=false;OVL.forEach(lyFree);OVL=[];EFX=[];EDLK=lkNew();EDVV=null;const t=$('ttl');if(t.value){t.value='';t.dispatchEvent(new Event('input'))}edRSet('orig');CL=[{a:0,b:Math.min(8,clDur()),sp:1,src:0}];edSet(edCopyL());edTL();M3BAD=false;ZT.err.length=0};
+ZT.reset=()=>{au.pause();try{agClose()}catch(_){}EDSUB='';EDOSEL=-1;EDFSEL=-1;EDMSEL=false;CLSEL=-1;EDLY=false;OVL.forEach(lyFree);OVL=[];EFX=[];EDLK=lkNew();EDVV=null;EDBG={m:'blur',om:'crop',k:2,c:'#000000',p:0};const t=$('ttl');if(t.value){t.value='';t.dispatchEvent(new Event('input'))}edRSet('orig');CL=[{a:0,b:Math.min(8,clDur()),sp:1,src:0}];edSet(edCopyL());edTL();M3BAD=false;ZT.err.length=0};
 ZT.grab=async t=>{CLSEL=-1;EDOSEL=-1;EDSUB='';au.pause();edGo(t);await W(350);for(let i=0;i<20&&($('bgv').seeking||$('bgv').readyState<2);i++)await W(150);await W(350);frameBody();const R=EDR==='framed'?{x:0,y:0,w:720,h:1280}:OF,k=cv.width/720,c2=document.createElement('canvas');c2.width=96;c2.height=Math.round(96*R.h/R.w/2)*2;c2.getContext('2d').drawImage(cv,R.x*k,R.y*k,R.w*k,R.h*k,0,0,c2.width,c2.height);return c2.toDataURL('image/png')};
 ZT.save=async()=>{XQW=window.CKQ||360;au.pause();CS=0;CE=edEnd();const t0=performance.now(),o={why:m3Why(),len:+edEnd().toFixed(2)};o.r=await Promise.race([offlineExport(),W(600000).then(()=>'TIMEOUT')]);o.secs=Math.round((performance.now()-t0)/1000);o.m3=!!M3OUT;o.bad=!!M3BAD;o.enh=!!M3ENH;o.enhbad=ENHBAD;if(!M3OUT&&blob&&!window.LOCALT)await m3Put('chk.mp4',blob);return o};
 ZT.b64=async()=>{const a=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
@@ -123,6 +123,15 @@ saveck("save: look", setup="ZT.reset();EDLK=Object.assign(lkNew(),{f:3,k:.9,v:.4
 saveck("save: title", setup="ZT.reset();const t=$('ttl');t.value='BeatReel check';t.dispatchEvent(new Event('input'))")
 saveck("save: format 9:16 fill", setup="ZT.reset();edRSet('fill');await ZT.W(400)")
 saveck("save: format framed", setup="ZT.reset();edRSet('framed');await ZT.W(400)", lim=20)
+# v213: shapes with a background around the whole picture (blur, colour, moving clip, a tall second video, after the last clip)
+_B = "ZT.reset();EDBG={m:'%s',om:'crop',k:%d,c:'#5ab4f0',p:0};edRSet('%s');await ZT.W(400)"
+saveck("save: shape 9:16 blur", setup=_B % ("blur", 2, "r916"))
+saveck("save: shape 1:1 strong blur", setup=_B % ("blur", 3, "r11"))
+saveck("save: shape 4:5 colour", setup=_B % ("color", 2, "r45"))
+saveck("save: shape 2.35:1 light blur", setup=_B % ("blur", 1, "r235"))
+saveck("save: shape 9:16 crop", setup=_B % ("crop", 2, "r916"))
+saveck("save: shape blur + moved clip + look + effect", setup=_B % ("blur", 2, "r916") + ";CL[0].motion=[{t:0,v:[120,6,-8,12,100],e:0},{t:6,v:[70,-10,10,-20,80],e:0}];edSet(edCopyL());await ZT.W(300)")
+saveck("save: shape photo background", setup=_B % ("img", 2, "r34") + ";{const o=document.createElement('canvas');o.width=300;o.height=500;const x=o.getContext('2d'),g=x.createLinearGradient(0,0,300,500);g.addColorStop(0,'#e76f51');g.addColorStop(1,'#173149');x.fillStyle=g;x.fillRect(0,0,300,500);const i=new Image();i.src=o.toDataURL();await i.decode();EDBI=i}")
 for m in ("line", "mirror", "circle"):
     saveck("save: mask " + m, setup="ZT.reset();CL=[{a:0,b:6,sp:1,src:0,mk:Object.assign(mkNew('%s'),{a:20,f:.1})}];edSet(edCopyL())" % m)
 saveck("save: mask with keyframes", setup="ZT.reset();CL=[{a:0,b:6,sp:1,src:0,mk:mkNew('circle'),motion:[{t:0,v:[100,0,0,0,100],e:0,mk:[.3,.5,0,0,.3,.3]},{t:5,v:[100,0,0,0,100],e:0,mk:[.7,.5,0,0,.8,.8]}]}];edSet(edCopyL())")
