@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v203';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v204';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4758,7 +4758,7 @@ void main(){SZ=pow(2.,(floor((A.x+.5)/128.)-50.)/40.);NW=floor(mod(A.y+.5,8.));f
   col*=1.+li*(d>0.?1.25*d:max(-.52,1.35*d));
   col+=li*(vec3(.93,.98,1.)*max(0.,pow(max(0.,dot(n,V)),70.)-pow(V.z,70.))*1.15*smoothstep(.02,.35,length(g)*.05)+vec3(.075,.09,.1)*max(0.,w.x)*S);}
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
-const FXTR=['Shake','Motion blur','Omniflexion','Wide angle','Glow','White flash','Glitch','Ripple','Water ripple','Glow bounce','Blur in','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Strobe','RGB split','Beat RGB','VHS','8mm film','Light leak','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Shake','Blur shake','Motion blur','Omniflexion','Wide angle','Glow','White flash','Glitch','Ripple','Water ripple','Glow bounce','Blur in','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Strobe','RGB split','Beat RGB','VHS','8mm film','Light leak','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -5487,7 +5487,10 @@ const RC={
  flash:{n:'Flash',d:'a white flash on every cut',re:/flash|فلاش|وميض/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['flash',.2,1],fx:[['Zoom punch',0,null,.5]],lk:['Clean',.7]},
  smooth:{n:'Smooth',d:'slow, soft, for calm songs',re:/smooth|slow|سموث|ناعم|هادئ|بطيء/i,pre:{st:4,sp:.55,mv:'drift'},post:{st:4,sp:.55,mv:'drift'},tr:['fade',.5,1],fx:[['Soft glow',0,null,.4],['White smoke',-99,null,.8]],lk:['Warm film',.65]},
  colordrop:{n:'Color drop',d:'black and white, colour on the drop',re:/colou?r ?drop|لون|الوان|ألوان/i,pre:{st:2,sp:.55,lk:'Mono'},post:{st:'a',sp:1,mv:'inout'},dt:['flash',.4],fx:[['Color burst',0,2,.7],['Intense focus',0,null,.8]]},
- glitch:{n:'Glitch',d:'broken screen, for phonk',re:/glitch|phonk|جليتش|غليتش|فونك/i,pre:{st:2,sp:.6},post:{st:'a',sp:1},tr:['glitch',.2,2],dt:['glitch',.35],fx:[['Digital glitch',0,2,.7],['Turbulence',0,null,.8],['Beat RGB',2,null,.6],['VHS',0,null,.3]],lk:['Night blue',.5]},
+ /* v204: measured on two finished edits (7678381768751500566, 48.7k likes, and 7711728720335162663): a clean Shaky glitch over everything (strength 0 to 20, speed 100);
+    before the drop manga pictures (Manga ink) of one beat thrown to the left, then four different ones in one beat; on the drop a white light; after it every shot starts with
+    a hard shake that dies out in 0.6 s, runs into the camera at its end (x2.5 in 0.15 s), and jumps closer or back on the beat; Ripple twist 75 on every second one */
+ glitch:{n:'Glitch',from:'Shaky glitch trend',d:'hard shakes, zoom hits, clean glitch',re:/glitch|phonk|جليتش|غليتش|كليتش|فونك/i,nw:1,u:1,pre:{st:1,sp:.8},burst:1,bq:1,len:11,post:{st:'b',rh:[4,1,1,2],sp:.8,mv:'hits'},ptr:['slide left',.3],trs:[['zoom flash',.56],['slide left',.32],['slide up',.32],['zoom hit',.44]],dt:['zoom flash',.6],pfx:[['Blur shake','in',1,0,.62,null,1],['Ripple twist','in',.75,0,.5,[2,[1]]]],fx:[['Manga ink',-12,0,1]],afx:[['Glitch',.16,100]],lk:['Clean',.8]},
  cube:{n:'3D cube',from:'3D cube flip transition',d:'every cut turns like a cube',re:/cube|3d|مكعب/i,pre:{st:4,sp:.7},post:{st:2,sp:1,mv:'drift'},tr:['cube',.4,1],fx:[['Zoom punch',0,null,.35]],lk:['Cinema',.6]}};
 /* ===== v201 four trends, measured picture by picture on their own tutorials (Dec 25 2026, 30 fps) =====
    Free effects: Speed when they stand alone, or their strength comes from the keyframes (A.z = 1). */
@@ -5515,7 +5518,8 @@ Object.assign(RC,{
 /* effects that hang on every piece or every beat after the drop. [name, when, from, to, seconds, [every n pieces, [which]]]
    in = at the start of a piece, out = before its end, beat = on every beat, inner = on the beats inside a piece, arc = up and down between two beats,
    piece = up and down over the piece, hold = all along the piece */
-function rcPfx(r,F,ST,P,al){const Q=[],out=[];let o=0;F.forEach((p,i)=>{const w=cW(p);if(ST[i]===2)Q.push({a:o,e:o+w,i:Q.length});o+=w});if(!Q.length)return out;const t0=Q[0].a,end=o,BT=(P.bt||BEAT.t.map(t=>t-P.start)).filter(t=>t>=t0-.03&&t<end-.08);
+function rcPfx(r,F,ST,P,al){if(r.pfx.some(x=>x[6])){const A=r.pfx.filter(x=>x[6]).map(x=>x.slice(0,6)),B=r.pfx.filter(x=>!x[6]);return rcPfx(Object.assign({},r,{pfx:A}),F,ST.map(x=>x===1?1:2),P,al).concat(B.length?rcPfx(Object.assign({},r,{pfx:B}),F,ST,P,al):[])}
+ const Q=[],out=[];let o=0;F.forEach((p,i)=>{const w=cW(p);if(ST[i]===2)Q.push({a:o,e:o+w,i:Q.length});o+=w});if(!Q.length)return out;const t0=Q[0].a,end=o,BT=(P.bt||BEAT.t.map(t=>t-P.start)).filter(t=>t>=t0-.03&&t<end-.08);
  for(const[n,md,v1,v0,len,sel]of r.pfx){const f=al(FXL,n);if(f<0)continue;const hi=Math.round(v1*100),lo=Math.round(v0*100),K=[],ok=z=>!sel||sel[1].includes(z.i%sel[0]),put=(t,v,e)=>{t=+Math.max(0,Math.min(end-t0,t-t0)).toFixed(4);const l=K[K.length-1];if(l&&t<=l.t){if(l.v[0]===v){l.e=e||0;return}t=+(l.t+.002).toFixed(4)}K.push({t:t,v:[v],e:e||0})};
   const pulse=(t,to,z)=>{const e=Math.min(t+len,to-.006);if(e-t<.05)return;put(t-.002,lo);put(t,hi,md==='inner'?0:4);put(e,lo)};
   if(md==='in')Q.filter(ok).forEach(z=>pulse(z.a,z.e));
@@ -5531,8 +5535,8 @@ function rcPfx(r,F,ST,P,al){const Q=[],out=[];let o=0;F.forEach((p,i)=>{const w=
    Motion blur = the picture turned into a 27% wide sideways smear, a little of the sharp picture stays in it (least squares on the original: flat box, half width .135);
    Glow = the picture lit by its own wide blur (screen, blur radius 4.5% of the width);  White flash = up and down in a straight line (triangle);
    Lens ripple = a glass ring runs out from the middle. . ===== */
-FXL.push(['Shake',5,'xshake',[33,0,0,0]],['Motion blur',7,'xmblur',[0,0,0,0]],['Glow',0,'xglow',[0,0,0,0]],['White flash',0,'xflash',[20,0,0,0]],['Glitch',4,'xglitch',[60,0,0,0]],['Ripple',5,'xripple',[45,0,0,0]],['Omniflexion',5,'xomni',[50,0,0,0]]);
-Object.assign(FXSP,{xshake:33,xflash:20,xglitch:60,xripple:45,xomni:50});Object.assign(FXLT,{xshake:1,xflash:1,xglitch:1,xripple:1,xomni:1});
+FXL.push(['Shake',5,'xshake',[33,0,0,0]],['Motion blur',7,'xmblur',[0,0,0,0]],['Glow',0,'xglow',[0,0,0,0]],['White flash',0,'xflash',[20,0,0,0]],['Glitch',4,'xglitch',[60,0,0,0]],['Ripple',5,'xripple',[45,0,0,0]],['Omniflexion',5,'xomni',[50,0,0,0]],['Blur shake',5,'xbshake',[50,0,0,0]]);
+Object.assign(FXSP,{xshake:33,xflash:20,xglitch:60,xripple:45,xomni:50,xbshake:50});Object.assign(FXLT,{xshake:1,xflash:1,xglitch:1,xripple:1,xomni:1,xbshake:1});
 {const Z=`vec2 mr(vec2 p){p=mod(p,2.);return 1.-abs(1.-p);}
  float lt(){return max(0.,T-A.w);}
  `,N='if(k<.003){gl_FragColor=tex(u);return;}';Object.assign(FXSH,{
@@ -5543,11 +5547,14 @@ Object.assign(FXSP,{xshake:33,xflash:20,xglitch:60,xripple:45,xomni:50});Object.
  /* the glitch of the edits (11 of 12 tutorials use this one): clean, no colours. The picture wanders fast (up to 5% / 7%, its edge is dragged along), one thin line of the picture
     (2% high, 6% to the side) runs from top to bottom once a second at Speed 100, and small pieces of the picture jump to another place for a tenth of a second */
  xglitch:Z+`float sn(float x,float s){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i*1.37+s),h1(i*1.37+1.37+s),f)-.5;}
- void main(){float a=min(1.,k*7.);if(k<.003){gl_FragColor=tex(u);return;}float t=lt(),w=t*(1.6+.125*A.x);vec2 o=vec2(sn(w,3.1),sn(w*1.07+4.,9.7))*vec2(.115,.165)*k;
+ void main(){float a=min(1.,k*7.),g=smoothstep(.10,.45,k);if(k<.003){gl_FragColor=tex(u);return;}float t=lt(),w=t*(1.6+.125*A.x);vec2 o=vec2(sn(w,3.1),sn(w*1.07+4.,9.7))*vec2(.115,.165)*k;
   float c=t*.0102*A.x*(.8+.002*A.x)+.12,n=floor(c),y=fract(c)*1.05-.025;vec2 v=u;
-  if(u.y>y&&u.y<y+.022)v.x+=(h1(n+.7)>.5?1.:-1.)*(.055+.03*h1(n*2.3+1.))*a;
-  for(int i=0;i<2;i++){float f=float(i),m=floor(t*(4.+.075*A.x)+f*.5),r=h1(m*1.13+f*17.3);if(r>(i==0?.32:.66)){vec2 p=vec2(h1(m*2.71+f*5.1),h1(m*3.17+f*2.9))*vec2(.86,.9),z=vec2(.075+.16*h1(m*1.91+f),.028+.045*h1(m*4.3+f));if(u.x>p.x&&u.x<p.x+z.x&&u.y>p.y&&u.y<p.y+z.y)v+=vec2((h1(m*5.3+f)>.5?1.:-1.)*(.12+.25*h1(m*6.1+f)),(h1(m*7.7+f)-.5)*.34)*a;}}
+  if(h1(n*1.9+5.3)<.34+.70*g&&u.y>y&&u.y<y+.014+.008*g)v.x+=(h1(n+.7)>.5?1.:-1.)*(.055+.03*h1(n*2.3+1.))*a;
+  for(int i=0;i<2;i++){float f=float(i),m=floor(t*(4.+.075*A.x)+f*.5),r=h1(m*1.13+f*17.3);if(r>(i==0?.32:.66)){vec2 p=vec2(h1(m*2.71+f*5.1),h1(m*3.17+f*2.9))*vec2(.86,.9),z=(.55+.45*g)*(h1(m*8.3+f*3.)>.72?vec2(.10,.10*min(1.8,res.x/res.y)):vec2(.075+.16*h1(m*1.91+f),.028+.045*h1(m*4.3+f)));if(u.x>p.x&&u.x<p.x+z.x&&u.y>p.y&&u.y<p.y+z.y)v+=vec2((h1(m*5.3+f)>.5?1.:-1.)*(.12+.25*h1(m*6.1+f)),(h1(m*7.7+f)-.5)*.34)*a;}}
   v-=o;if(v.x!=u.x-o.x||v.y!=u.y-o.y)v=mr(v);gl_FragColor=tex(clamp(v,.001,.999));}`,
+ /* two Shakes on top of each other (8%), and each jump leaves its trail: two pictures smeared along the way, then a sharp one */
+ xbshake:Z+`vec2 cs(float n){float m=mod(n,10.);if(m>4.5)m=mod(8.-m+10.,10.);return m<.5?vec2(1.,-1.):m<1.5?vec2(1.,1.):m<2.5?vec2(-1.,1.):m<3.5?vec2(-1.,-1.):vec2(0.);}
+ void main(){${N}float n=floor(lt()*A.x*.606+.002);vec2 s=vec2(1.,min(1.35,res.x/res.y))*.070*k*(.75+.5*h1(n*3.7+.2)),o=cs(n)*s,q=cs(n+9.)*s,v=(o-q)*(mod(n,3.)<.5?.10:.95);float d=rnd(gl_FragCoord.xy)-.5;vec3 c=vec3(0.);for(int i=0;i<18;i++){float f=(float(i)+.5+d)/18.;c+=tex(mr(u-o+v*f)).rgb;}gl_FragColor=vec4(c/18.,1.);}`,
  xomni:Z+`void main(){${N}float w=.36*A.x,h=w*lt()+.5,a=.60*k,o=a*cos(h),v=a*w*sin(h)*.021;vec3 c=vec3(0.);float d=rnd(gl_FragCoord.xy)-.5;for(int i=0;i<26;i++)c+=tex(mr(u+vec2(o+v*((float(i)+.5+d)/26.-.5),0.))).rgb;c/=26.;float g=abs(sin(h))*k;gl_FragColor=vec4(1.-(1.-c)*(1.-c*c*.42*g),1.);}`,
  xripple:Z+`void main(){${N}float a_=res.y/res.x,q=lt()*(.12+A.x*.0225),t0=fract(q),e=smoothstep(0.,.06,t0)*(1.-smoothstep(.55,1.,t0));vec2 p=(u-.5)*vec2(1.,a_);float D=length(vec2(.5,.5*a_)),d=length(p)+1e-4,R=t0*(D+.42)*1.15,x=(d-R)/(.25+.10*t0);
   float g=exp(-x*x*1.6),w=sin(x*3.)*g*.062*e*k;float tw=.17*g*e*k;vec2 n=p/d;vec2 m=rot2(p-n*w,tw*(1.-.5*t0));m.y/=a_;float hi=max(0.,-cos(x*3.1))*g*e*k*.16;gl_FragColor=vec4(tex(mr(m+.5)).rgb*(1.+hi),1.);}`})}
@@ -5570,6 +5577,8 @@ const T2={
  spin:s=>T2H+`vec4 transition(vec2 uv){float a=progress<.5?2.*progress:2.-2.*progress,an=progress<.5?3.9*pow(a,1.9):-2.65*pow(a,2.9),v=progress<.5?14.8*pow(a,.9):15.4*pow(a,1.9),L=(.024*v*smoothstep(0.,.25,a)+.75*bp(.04))*amt,z=1.+.12*bp(.17),j=hs(uv*917.)-.5;vec2 p=(uv-.5)*vec2(ratio,1.)/z;vec3 c=vec3(0.);for(int i=0;i<30;i++){float f=(float(i)+.5+j)/30.-.5,q=${s}(an+L*f),s_=sin(q),c_=cos(q);vec2 r=vec2(c_*p.x-s_*p.y,s_*p.x+c_*p.y);r.x/=ratio;c+=sm(r+.5).rgb;}return vec4(ex(c/30.,1.+.25*amt*bp(.08)),1.);}`,
  /* the camera dives in: the first clip grows, the second one comes from small to its size */
  pull:io=>T2H+`vec4 transition(vec2 uv){float a=progress<.5?2.*progress:2.-2.*progress,z=progress<.5?${io?'1.+1.9*pow(a,2.4)':'1./(1.+.75*a*a)'}:${io?'1./(1.+.68*a*a)':'1.+1.9*pow(a,2.4)'},L=(progress<.5?${io?'.36':'.26'}:${io?'.26':'.36'})*a*a*amt,j=hs(uv*917.)-.5;vec2 p=uv-.5;vec3 c=vec3(0.);float n=0.;for(int i=0;i<28;i++){float f=(float(i)+.5+j)/28.-.5,w=1.-1.2*f*f;c+=sm(.5+p/z*(1.+L*f)).rgb*w;n+=w;}return vec4(ex(c/n,1.+.22*amt*bp(.09)),1.);}`,
+ /* the shot runs into the camera at the very end (x2.5 in a sixth of a second), the next one lands close and settles; with a white light that dies out, or without */
+ punch:w=>T2H+`vec4 transition(vec2 uv){float a=progress<.5?2.*progress:2.-2.*progress,z=progress<.5?1.+1.55*pow(a,3.1):1.+.42*a*a,L=(progress<.5?.40*pow(a,2.2):.24*a*a)*amt,j=hs(uv*917.)-.5;vec2 p=uv-.5;vec3 c=vec3(0.);float n=0.;for(int i=0;i<28;i++){float f=(float(i)+.5+j)/28.-.5,w=1.-1.2*f*f;c+=sm(.5+p/z*(1.+L*f)).rgb*w;n+=w;}c/=n;float l=${w}*(progress<.5?smoothstep(.80,1.,a):pow(a,1.5));return vec4(mix(ex(c,1.+.2*amt*bp(.08)),vec3(1.),clamp(l,0.,1.)),1.);}`,
  /* smeared in one direction, a little burnt by light in the middle, the two clips cross there */
  blur:(d,g)=>T2H+`vec4 transition(vec2 uv){float a=progress<.5?2.*progress:2.-2.*progress,x=smoothstep(.48,.72,progress),L=.33*pow(a,1.35)*amt,j=hs(uv*917.)-.5;vec2 D=vec2(${d});vec3 c=vec3(0.);float n=0.;for(int i=0;i<30;i++){float f=(float(i)+.5+j)/30.-.5,w=1.-1.4*f*f;c+=sx(uv+D*L*f,x).rgb*w;n+=w;}return vec4(ex(c/n,1.+${g}*amt*bp(.16)),1.);}`};
 function t2Add(j){const A=(n,g,td,im,k,d,v)=>{j.t[n]={rp:1,ts:1,g:g,td:td,c:0,v:v||.42,l:'BeatReel',im:'/fx/t2/'+im+'.jpg',k:(k+' beatreel').split(' '),d:d,p:[]}};
@@ -5581,11 +5590,13 @@ function t2Add(j){const A=(n,g,td,im,k,d,v)=>{j.t[n]={rp:1,ts:1,g:g,td:td,c:0,v:
  A('SpinBackPro',T2.spin('-'),.45,'spinb','spin rotate turn counter anticlockwise back دوران لف','the same turn, the other way.',.3);
  A('PullInPro',T2.pull(1),.35,'pullin','pull in zoom dive push سحب زوم دخول','the camera dives into the next clip.',.34);
  A('PullOutPro',T2.pull(0),.35,'pullout','pull out zoom back سحب زوم خروج','the camera flies back into the next clip.',.34);
+ A('ZoomHitPro',T2.punch('0.'),.44,'zhit','zoom hit punch in fast glitch زوم ضربة','the shot runs into the camera, the next one lands close.',.36);
+ A('ZoomFlashPro',T2.punch('.97'),.56,'zflash','zoom flash white light punch glitch زوم فلاش ضوء','the same hit with a white light that dies out.',.72);
  A('VerticalBlurPro',T2.blur('0.,1.','.16'),.3,'vblur','vertical blur smear light بلور عمودي','both clips melt up and down in light.');
  A('HorizontalBlurPro',T2.blur('1.,0.','.16'),.3,'hblur','horizontal blur smear light بلور افقي','both clips melt sideways in light.');
  A('ObliqueBlurPro',T2.blur('.42,.90','.36'),.3,'oblique','oblique blur slanted diagonal light burn بلور مائل','a slanted smear burnt by light.');
- const L=['SlideLeftPro','SpinPro','PullInPro','ObliqueBlurPro','VerticalBlurPro','SlideRightPro','SlideUpPro','SlideDownPro','SpinBackPro','PullOutPro','HorizontalBlurPro'];const I=j.tabs[0].items;L.forEach(n=>{const i=I.indexOf(n);if(i>=0)I.splice(i,1)});I.unshift(...L)}
-const T2N={SlideLeftPro:'Slide left',SlideRightPro:'Slide right',SlideUpPro:'Slide up',SlideDownPro:'Slide down',SpinPro:'Spin',SpinBackPro:'Spin back',PullInPro:'Pull in',PullOutPro:'Pull out',VerticalBlurPro:'Vertical blur',HorizontalBlurPro:'Horizontal blur',ObliqueBlurPro:'Oblique blur'};
+ const L=['SlideLeftPro','SpinPro','PullInPro','ZoomHitPro','ZoomFlashPro','ObliqueBlurPro','VerticalBlurPro','SlideRightPro','SlideUpPro','SlideDownPro','SpinBackPro','PullOutPro','HorizontalBlurPro'];const I=j.tabs[0].items;L.forEach(n=>{const i=I.indexOf(n);if(i>=0)I.splice(i,1)});I.unshift(...L)}
+const T2N={SlideLeftPro:'Slide left',SlideRightPro:'Slide right',SlideUpPro:'Slide up',SlideDownPro:'Slide down',SpinPro:'Spin',SpinBackPro:'Spin back',PullInPro:'Pull in',PullOutPro:'Pull out',ZoomHitPro:'Zoom hit',ZoomFlashPro:'Zoom flash',VerticalBlurPro:'Vertical blur',HorizontalBlurPro:'Horizontal blur',ObliqueBlurPro:'Oblique blur'};
 const RCW=/\b(edit|edits|style|trend|template)\b|[إأا]ي?د[يى]?ت|ترند|تريند|قالب|ستايل/i;
 /* the recipe a message asks for ('' = none). Common words (shake, flash, slow...) need the word edit / template too */
 function rcFind(t){t=String(t||'');const e=RCW.test(t);for(const k in RC)if(RC[k].re.test(t)&&(RC[k].u||e))return k;return ''}
@@ -5784,6 +5795,7 @@ function rcMove(kind,p,i,beats,old){const a=p.a,b=p.b,at=u=>+(a+(b-a)*u).toFixed
  if(kind==='spin'){const A=[K(0,i%2?130:100,0,0,1),K(.75,i%2?118:130,0,0,2),K(1,i%2?130:100)];A[1].v[3]=i%2?-5:5;return A}
  if(kind==='inout')kind=i%2?'out':'in';if(kind==='in'||kind==='out'){if(old)return kind==='in'?[K(0,100,0,0,1),K(1,130,0,6)]:[K(0,130,0,6,2),K(1,100)];return kind==='in'?[K(0,100,0,0,1),K(.42,156,0,5),K(1,168,0,6)]:[K(0,168,0,6,1),K(.42,109,0,1),K(1,100)]}
  if(kind==='slide'){const d=i%2?1:-1;return[K(0,130,14*d,0,1),K(.7,104),K(1,104)]}if(kind==='drift')return i%2?[K(0,122,0,0,3),K(1,100)]:[K(0,100,0,0,3),K(1,122)];
+ if(kind==='hits'){const L=(b-a)/(p.sp||1),j=Math.min(.45,.13/Math.max(.2,L)),n=Math.max(1,beats);if(n<2)return i%2?[K(0,118,0,0,0),K(1,100)]:[K(0,100,0,0,0),K(1,118)];if(n>=4)return[K(0,100,0,0,0),K(1/n,103,0,0,1),K(1/n+j,150,0,4,0),K(3/n,156,0,4,1),K(3/n+j,104,0,0,0),K(1,110)];const m=Math.floor(n/2)/n;return i%2?[K(0,165,0,5,0),K(m,158,0,5,1),K(m+j,100,0,0,0),K(1,106)]:[K(0,100,0,0,0),K(m,103,0,0,1),K(m+j,160,0,5,0),K(1,168,0,6)]}
  if(kind==='push'||kind==='alt'){/* keyframes in the time of the edit: the speed curve is taken into account */const T=p.cv?cvTab(p.cv):null,E=T?T.G[T.G.length-1]:1,su=u=>T?cvGi(T,E*Math.min(1,u)):u,k_=(u,z,y,e)=>({t:u>=1?+(b-.012).toFixed(4):at(su(u)),v:[z,0,y,0,100],e:e||0});if(kind==='push')return[k_(0,100,0,1),k_(1,165,7)];/* every beat turns the zoom round: in, out, in, out */const n=Math.max(1,beats),o=[];for(let j=0;j<=n;j++){const z=(j+(n<3?i:0))%2;o.push(k_(j/n,z?168:100,z?6:0,1))};return o}
  if(kind==='beat'){const o=[],n=Math.max(1,beats);for(let j=0;j<n;j++){o.push(K(j/n,138,0,0,1));if(j+.92/1<n)o.push(K((j+.9)/n,100))}return o}return null}
 /* the drop: where the sound gets much stronger after a quieter part (on a beat) */
@@ -5797,13 +5809,13 @@ function songDrop(SU){SU=SU||au.src;const H=HOOK;if(!H||!H.en)return null;const 
 async function rcVelPlan(r){r=r||RC.velocity;if(!au.src||curVid||!DUR)return{err:'song'};const SU=edMuOn()?EDSONG.url:au.src,SD=edMuOn()?EDSONG.dur:DUR;try{await beatScan(SU)}catch(_){}if(!(BEAT.key===SU&&BEAT.t.length>8))return{err:'beats'};
  if(!HOOK||HOOK.key!==CFK){try{await hookPrep(await decodeAny(au.src,11025),CFK)}catch(_){}}
  const B=BEAT.t.slice(),per=BEAT.per>0?BEAT.per:.6,d=songDrop(SU),near=t=>{let j=0;for(let i=0;i<B.length;i++)if(Math.abs(B[i]-t)<Math.abs(B[j]-t))j=i;return j};
- const PRE=Math.max(4,2*Math.ceil((r.intro||2.6)/per/2)),LEN=15;let di=d?near(d.t):-1,si;
+ const PRE=Math.max(4,2*Math.ceil((r.intro||2.6)/per/2)),LEN=r.len||15;let di=d?near(d.t):-1,si;
  if(di>=PRE)si=di-PRE;else{si=near(Math.max(0,(HOOK&&HOOK.key===CFK?(hookPick(LEN)||{s:0}).s:0)));di=-1}
  const start=B[si];let ei=si;while(ei+1<B.length&&B[ei+1]-start<=LEN+.01)ei++;const end=ei>si+4?B[ei]:Math.min(SD,start+LEN);
  const fast=per<.5?2:1,ps=r.pre.st,po=r.post.st==='a'?fast:r.post.st==='b'?(per<.65?2:1):r.post.st,cuts=[],bu=r.burst||0;/* a piece per beat, or per two beats when the song is fast (so the slow motion can be seen) *//* timeline seconds from the start */
- if(di>=0){const be=di-bu;for(let i=si+ps;i<be;i+=ps)cuts.push(B[i]-start);for(let i=be;i<di;i++){if(i>si)cuts.push(B[i]-start);cuts.push((B[i]+B[i+1])/2-start)}for(let i=di;i<ei;i+=po)if(B[i]>start+.2)cuts.push(B[i]-start)}
- else for(let i=si+po;i<ei;i+=po)cuts.push(B[i]-start);
- const bt=B.filter(t=>t>=start-.01&&t<=end+.01).map(t=>t-start);/* the beats of this edit, kept with the plan */const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
+ if(di>=0){const be=di-bu;for(let i=si+ps;i<be;i+=ps)cuts.push(B[i]-start);for(let i=be;i<di;i++){if(i>si)cuts.push(B[i]-start);if(r.bq)cuts.push(B[i]*.75+B[i+1]*.25-start);cuts.push((B[i]+B[i+1])/2-start);if(r.bq)cuts.push(B[i]*.25+B[i+1]*.75-start)}const rh=r.post.rh&&r.post.rh.map(x=>per<.65?x:Math.max(1,x/2)),st=j=>rh?rh[j%rh.length]:po;for(let i=di,j=0;i<ei;i+=st(j++))if(B[i]>start+.2)cuts.push(B[i]-start)}
+ else{const rh=r.post.rh&&r.post.rh.map(x=>per<.65?x:Math.max(1,x/2)),st=j=>rh?rh[j%rh.length]:po;for(let i=si+st(0),j=1;i<ei;i+=st(j++))cuts.push(B[i]-start)}
+ const bt=B.filter(t=>t>=start-.01&&t<=end+.01).map(t=>t-start);/* the beats of this edit, kept with the plan */const segs=[],dT=di>=0?B[di]-start:0,b0=di>=0&&bu?B[Math.max(si,di-bu)]-start:1e9;let a=0;cuts.concat([end-start]).forEach(c=>{const bs=a>=b0-.01&&c<=dT+.01;if(c-a>=(bs?r.bq?.07:.12:.25)){segs.push({a:a,e:c,slow:di>=0&&c<=dT+.01&&!bs,burst:bs,n:Math.max(1,Math.round((c-a)/per))});a=c}});
  if(r.loop){const Z=[];let j=0;for(const g of segs){if(g.slow||g.burst){Z.push(g);continue}const k=r.loop[j++%r.loop.length];if(k==='v'){Z.push(Object.assign(g,{pair:true}));continue}for(let i=0;i<k;i++)Z.push(Object.assign({},g,{a:g.a+(g.e-g.a)*i/k,e:g.a+(g.e-g.a)*(i+1)/k,hit:true}))}return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:Z,bt:bt}}
  return{start:start,end:end,drop:di>=0?B[di]-start:null,per:per,segs:segs,bt:bt}}
 /* ---- v166: the choice of the moments (his rules, Dec 22 2026): no moment comes twice while the video has others. No AI on the phone: only the numbers
@@ -5855,7 +5867,8 @@ function rcVelBuild(W,P,r,run,seen,pk){r=r||RC.velocity;seen=seen||{};const HT=P
   if(x.g.pair){/* the same moment forward, then backward */const D2=D/2,f=need/(D*spOf(x.g)),cv=c=>f>.985?c:c.map(z=>[z[0],+Math.max(.1,z[1]*f).toFixed(3)]);if(again)a=again%2?hi:lo;const p1={a:a,b:a+need,src:u.p.src||0,sp:1,cv:cv(r.lcv?r.lcv[0]:RCFI),_st:2,_k:'f',_t:x.g.a},p2=Object.assign({},p1,{cv:cv(r.lcv?r.lcv[1]:RCFO),_k:'r',_rv:1,_t:x.g.a+D2});
    p1.motion=rcMove('in',p1,0,1,1);p2.motion=rcMove('out',p2,0,1,1);if(r.lz)[p1,p2].forEach(z=>z.motion.forEach(m=>{if(m.v[0]>100){m.v[0]=r.lz;m.v[2]=0}}));out.push(p1,p2);continue}
   if(again)a=again%2?hi:lo;let t=a;gs.forEach((g,gi)=>{const nd=g.burst?q0.sp*(g.e-g.a):need,p=Object.assign({a:t,b:Math.min(u.p.b,t+nd),src:u.p.src||0},q0);t+=nd;const mv=g.burst?null:rcMove(o.mv,p,out.length,g.n);if(mv)p.motion=mv;else if(again)p.motion=[{t:+p.a.toFixed(4),v:[124,0,0,0,100],e:0}];
-   if(g.burst&&gi%2)p.fl=true;if(!g.burst&&o.lk){const lf=LKF.findIndex(z=>z[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p)})}
+   if(g.burst&&gi%2)p.fl=true;if(g.burst&&r.bq)p.motion=[{t:+p.a.toFixed(4),v:[[100,165,120,200][gi%4],0,gi%4===3?5:0,0,100],e:0}];if(!g.burst&&o.lk){const lf=LKF.findIndex(z=>z[0]===o.lk);if(lf>=0)p.lk=Object.assign(lkNew(),{f:lf,k:1})}p._st=g.slow?0:g.burst?1:2;out.push(p)})}
+ if(r.bq){const A=out.filter(p=>p._st===0),C=out.filter(p=>p._st===1);if(A.length>1)C.forEach((p,i)=>{if(i%2===0)return;const q=A[i%4===1?1:A.length-1],w=Math.min(p.b-p.a,q.b-q.a),a=+((q.a+q.b)/2-w/2).toFixed(4);p.a=a;p.b=a+w;p.src=q.src;p.motion.forEach(m=>{m.t=a})})}
  if(HT.length){/* the very short pictures: the clearest moments, twelve different ones, never two alike side by side */let g0=0;out.forEach(p=>{if(p._t==null){p._t=g0}g0=p._t+cW(p)});const PK=[],kh=new Map();for(let i=0;i<Math.min(12,HT.length);i++){let b=null,bs=-1e9;for(const u of U){let v=1.3*u.q-.25*u.n-2.2*(kh.get(u)||0);for(const y of PK.slice(-3))v-=1.6*rcSame(u,y.u);if(v>bs){bs=v;b=u}}const c=kh.get(b)||0;kh.set(b,c+1);PK.push({u:b,c:c})}
   HT.forEach((g,i)=>{const y=PK[i%PK.length],u=y.u,D=g.e-g.a,w=Math.min(D,Math.max(.06,u.b-u.a-.08)),f=[.5,.2,.8,.35,.65][y.c%5],a=u.a+.04+(u.b-u.a-.08-w)*f,p={a:a,b:a+w,src:u.p.src||0,sp:Math.max(.1,w/D),_st:2,_k:'h',_hit:1,_t:g.a};p.motion=rcMove(i%12<4?'in':'out',p,0,1,1);out.push(p)});out.sort((a,b)=>a._t-b._t)}
  out.forEach(p=>{delete p._t});out.two=two;out.want=T.length;out.have=U.length;return out}
@@ -5904,12 +5917,14 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   const one=dk>0&&tw&&tw===tf&&r.tr[1]===r.dt[1];if(one)Tn.unshift(dk);
   if(tw&&Tn.length)await agStep({t:'trans',k:'all',ids:Tn,v:tw,td:r.tr[1],mf:r.trp,l:'Transition: '+r.tr[0]},R);
   if(r.trs){const by={};Tn.forEach((id,i)=>{const x=r.trs[i%r.trs.length],k=x.join();(by[k]=by[k]||{x:x,ids:[]}).ids.push(id)});for(const k in by){const v=trFind(by[k].x[0]);if(v)await agStep({t:'trans',k:'all',ids:by[k].ids,v:v,td:by[k].x[1],l:'Transition: '+by[k].x[0]},R)}}
+  if(r.ptr&&dk>1){const v=trFind(r.ptr[0]),ids=ST.map((x,i)=>i).filter(i=>i>0&&i<dk&&ST[i]!==1);if(v&&ids.length)await agStep({t:'trans',k:'all',ids:ids,v:v,td:r.ptr[1],l:'Transition: '+r.ptr[0]},R)}
   if(dk>0&&tf&&!one)await agStep({t:'trans',k:'all',ids:[dk],v:tf,td:r.dt[1],mf:r.trp,l:'On the drop: '+r.dt[0]},R);
   const fxs=[];for(const f of r.fx||[]){const fi=al(FXL,f[0]),od=fi>=0?ovDef(fi):null,a=Math.max(0,D+f[1]*P.per-(od&&P.drop!=null?od.pk:0)),e=od&&od.once?Math.min(E,a+od.n/od.fps):f[2]==null?E:Math.min(E,D+f[2]*P.per);if(fi>=0&&e-a>.15)fxs.push({t:'fx',f:fi,k:null,a:a,e:e,kk:f[3],kf:f[4]?rcHits(e-a,f[4][0]*P.per,f[3],f[4][1]):null,l:'Effect: '+f[0]})}
   if(r.lfx){/* one bar per effect over the whole part after the drop; keyframes turn it on for its beats only */let o=0;const Q=F.map((p,i)=>{const x={t:o,k:KD[i],st:ST[i]};o+=cW(p);return x}).filter(x=>x.st===2),t0=Q[0].t,r4=x=>+Math.max(0,x-t0).toFixed(4),hold=L=>{const K=[];L.forEach((x,i)=>{if(i&&L[i-1].v===x.v)return;if(i)K.push({t:r4(x.t-.002),v:[L[i-1].v],e:0});K.push({t:r4(x.t),v:[x.v],e:0})});return K};
    for(const f of r.lfx.v){const fi=al(FXL,f[0]);if(fi<0)continue;let K;if(f[3]===2){/* only at each cut */K=[];Q.forEach(x=>{if(x.k!=='f')return;K.push({t:r4(x.t),v:[Math.round(f[1]*100)],e:0},{t:r4(x.t+.3),v:[Math.round(f[1]*100)],e:0},{t:r4(x.t+.302),v:[0],e:0})});for(let z=K.length-1;z>0;z--)if(K[z].t<=K[z-1].t)K.splice(z,1);const L=[];K.forEach((m,z)=>{if(z&&m.v[0]>0&&K[z-1].v[0]===0)L.push({t:+(m.t-.002).toFixed(4),v:[0],e:0});L.push(m)});K=L}else if(f[3]){K=[];Q.forEach((x,i)=>{if(x.k!=='f')return;const n=Q.slice(i+1).find(y=>y.k!=='r'),e=n?n.t:o;K.push({t:r4(x.t),v:[Math.round(f[1]*100)],e:4},{t:r4(e-.004),v:[0],e:0})})}else K=hold(Q.map(x=>({t:x.t,v:x.k==='h'?0:Math.round(f[1]*100)})));fxs.push({t:'fx',f:fi,k:null,a:t0,e:o,kk:f[1],sp:f[2],kf:K,l:'Effect: '+f[0]})}
    let hn=0;const inv=r.lfx.h?al(FXL,r.lfx.h[0]):-1;if(inv>=0&&KD.includes('h'))fxs.push({t:'fx',f:inv,k:null,a:t0,e:o,kk:1,kf:hold(Q.map(x=>{if(x.k!=='h'){hn=0;return{t:x.t,v:0}}return{t:x.t,v:hn++%2?100:0}})),l:'Effect: '+r.lfx.h[0]})}
   if(r.pfx)fxs.push(...rcPfx(r,F,ST,P,al));
+  for(const f of r.afx||[]){const fi=al(FXL,f[0]);if(fi>=0)fxs.push({t:'fx',f:fi,k:null,a:0,e:E,kk:f[1],sp:f[2],l:'Effect: '+f[0]})}
   if(fxs.length)await agStep(Object.assign({},fxs[0],{more:fxs.slice(1)},fxs.length>1?{l:fxs.length+' effects'}:{}),R);
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
   if(r.pre.lk&&dk>0){const mf=al(LKF,r.pre.lk);if(mf>=0){A.label='Look: '+r.pre.lk;ST.forEach((v,i)=>{if(v!==2&&R.W[i])R.W[i].lk=Object.assign(lkNew(),{f:mf,k:1})});edSet(R.W);agS('pop');await agWait(300)}}
@@ -7603,7 +7618,7 @@ function stNext(X){const at=X.cv,L=at?[at].concat(X.V.filter(v=>v!==at)):X.V;for
    if(q===at&&!X.drag&&!X.vel&&!(q.slow>1)){const s=X.S[X.cur],l=s?s.L:1,N=[];for(let t=Math.max(0,Math.floor((X.a-l*.5)*2)/2);t<Math.min(q.d-.05,X.a+l*1.5+.5);t+=.5)if(!has(t,.2))N.push(t);if(N.length)return[q,N[0],true]}}return null}
 async function stFeed(X){while(STP===X){const j=X.busy?null:stNext(X);if(!j){await tpW(120);continue}const[q,t,near]=j;let r=null;try{r=await Promise.race([stGet(q,t,near),tpW(near?12000:15000).then(()=>null)]);if(near&&!r)q.slow=(q.slow||0)+1}catch(e){if(near)q.slow=(q.slow||0)+1;if(!X.fe){X.fe=1;try{bug('ststrip',String(e&&e.message||e).slice(0,120))}catch(_){}}}if(STP!==X)return;if(!r){/* the phone may be busy with the video itself: once more, a little later */const y='f'+t.toFixed(2);q.no[y]=(q.no[y]||0)+1;if(near||q.no[y]>2)q.no[t.toFixed(2)]=1;else await tpW(400);continue}q.th.push(r);q.th.sort((a,b)=>a.t-b.t);if(q.th.length>260)q.th.splice(1,1);stDark(q,r);if($('stpk').classList.contains('on')&&(q!==X.cv||q.th.length<9))stVids();if(X.S.some(s=>s.p&&!s.p.F&&s.p.v===q))stRow();await nap()}}
 /* a scene that starts in the black (a fade): its real start is a little later */
-function stDark(q,r){if(!q.sc)return;const i=q.sc.findIndex(s=>Math.abs(s-r.t)<.02);if(i>=0&&r.y<9&&!(q.bk||{})[i]){q.bk=q.bk||{};q.bk[i]=1;q.sc[i]=Math.min(q.d-.3,q.sc[i]+.27);q.wx.push(q.sc[i]+.05)}}
+function stDark(q,r){if(!q.sc)return;const i=q.sc.findIndex(s=>Math.abs(s-r.t)<.02);if(i>=0&&r.y<9&&!(q.bk||{})[i]){q.bk=q.bk||{};q.bk[i]=1;const o=q.sc[i];q.sc[i]=Math.min(q.d-.3,o+.27);if(STP&&STP.S&&!STP.busy)STP.S.forEach(s=>{if(s.p&&s.p.auto&&s.p.v===q&&Math.abs(s.p.a-o-.04)<.02&&s.p.a+.27+s.L<q.d){s.p.a+=.27;s.p.F=null}});q.wx.push(q.sc[i]+.05)}}
 const stTh=(q,t)=>{let b=null;for(const z of q.th){if(z.t<=t+.12)b=z;else{if(!b)b=z;break}}return b};
 function stPic(x,q,t,X_,Y,w,h){const z=stTh(q,t);if(!z){x.fillStyle='#1c1f24';x.fillRect(X_,Y,w,h);return}stCov(x,z.c,X_,Y,w,h)}
 function stCov(x,c,X_,Y,w,h){const cw=c.width,ch=c.height,r=w/h,sw=Math.min(cw,ch*r),sh=sw/r;x.drawImage(c,(cw-sw)/2,(ch-sh)/2,sw,sh,X_,Y,w,h)}
