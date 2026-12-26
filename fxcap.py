@@ -1,23 +1,12 @@
 # short windows of the tutorials to look at and measure; the archive is encrypted, nothing of other people is readable on the repo
 import asyncio,shutil,subprocess,os
 from TikTokApi import TikTokApi
-V={'7720284445395143975':('slyde.tutorials',[('shakeA',11),('shakeB',34)]),
-'7691011083196173590':('crucian31_eng',[('shakeC',27)]),
-'7720697755894549783':('crucian31_eng',[('shakeD',0),('shakeE',11)]),
-'7718809969180593441':('slyde.tutorials',[('shakeF',9)]),
-'7715834874011094279':('wanzenn',[('shakeG',149)]),
-'7715362618487115047':('xj.edits_',[('shakeH',12)]),
-'7717362067660885270':('crucian31_eng',[('shakeI',10)]),
-'7720137630901456129':('dgtemplate_',[('shakeJ',62)]),
-'7718842833305652519':('xj.edits_',[('shakeK',8)]),
-'7719311116844715303':('slyde.tutorials',[('shakeL',27)]),
-'7711719823381761302':('trendingcapcuttemplates',[('shakeM',10)]),
-'7696610388678413601':('alexander_eng20',[('tremble',36)]),
-'7698316658712120594':('wanzenn',[('bglow',78)]),
-'7706566196514082070':('latesttrendingcapcuts',[('glowA',70)]),
-'7716644757971209493':('gen_z.capcut',[('glowB',68)]),
-'7713744477403352359':('alexander_eng20',[('glowC',52)]),
-'7707283937835388182':('xj.edits_',[('pullout',31)])}
+V={'7678381768751500566':('trendingcapcuttemplates',[('gA',0),('gA2',20),('gA3',40)]),
+'7711728720335162663':('xj.edits_',[('gB',0),('gB2',20),('gB3',40)]),
+'7712487365255826695':('wanzenn',[('gC',0),('gC2',60),('gC3',185)]),
+'7721070197997669653':('gen_z.capcut',[('gD',0),('gD2',100)]),
+'7697001056600870152':('amd_vfx',[('gE',0)]),
+'7720661589187104008':('wanzenn',[('gF',0),('gF2',195)])}
 os.makedirs('w',exist_ok=True);os.makedirs('out',exist_ok=True)
 async def dl(k,by,i):
     for n in range(2):
