@@ -1,0 +1,7 @@
+12-26 18:41:27.810   340   340 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-26 18:41:27.816   340   340 I AndroidRuntime: Using default boot image
+12-26 18:41:27.823   340   340 I AndroidRuntime: Leaving lock profiling enabled
+12-26 18:41:50.100   968   968 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 18:41:50.107   522   828 I ActivityManager: Process WebViewLoader-x86_64 (pid 968) has died: psvc PER 
+12-26 18:44:23.276   522  1816 I ActivityManager: Process com.google.android.gms.persistent (pid 1411) has died: fg  BTOP
+12-26 18:44:23.346   522  2440 I ActivityManager: Process com.google.android.gms (pid 1448) has died: fg  SVC 
