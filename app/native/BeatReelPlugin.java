@@ -1787,7 +1787,7 @@ public class BeatReelPlugin extends Plugin {
                     while (p[0] <= to && T[I[p[0]]] < t1 - .002) {
                         int i = I[p[0]++]; double u = (T[i] - a0) / (t1 - a0);
                         if (slow[i] && u > .04) {
-                            if (ok < 0) { long c0 = System.currentTimeMillis(); double d1 = S.flow(); best[0] += System.currentTimeMillis() - c0; pairs[0]++; ok = d1 > .055 || (d0 > .09 && d1 > .022) ? 0 : 1; }
+                            if (ok < 0) { long c0 = System.currentTimeMillis(); double d1 = S.flow(); best[0] += System.currentTimeMillis() - c0; pairs[0]++; if (pairs[0] == 6 && best[0] > 6 * 170) { S.lite = true; best[1] = 1; } ok = d1 > .055 || (d0 > .09 && d1 > .022) ? 0 : 1; }
                             if (ok == 1) { S.draw((float) Math.min(.97, u)); made[0]++; put.go(i); continue; }
                         }
                         S.plain(); put.go(i);
@@ -1820,7 +1820,7 @@ public class BeatReelPlugin extends Plugin {
             JSObject r = new JSObject();
             r.put("path", out.getAbsolutePath());
             r.put("n", N); r.put("need", N); r.put("w", z[0]); r.put("h", z[1]);
-            r.put("size", out.length()); r.put("enc", e.name + " S"); r.put("sm", made[0] + " new, " + pairs[0] + " pairs, " + best[0] + " ms"); r.put("ms", System.currentTimeMillis() - t0);
+            r.put("size", out.length()); r.put("enc", e.name + " S"); r.put("sm", made[0] + " new, " + pairs[0] + " pairs, " + best[0] + " ms" + (best[1] > 0 ? " lite" : "")); r.put("ms", System.currentTimeMillis() - t0);
             return r;
         } finally {
             try { if (mm != null) mm.release(); } catch (Exception ignored) { }

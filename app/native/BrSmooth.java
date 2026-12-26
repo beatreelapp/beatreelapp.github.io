@@ -31,6 +31,8 @@ final class BrSmooth {
     private final Tx er;
     private final ByteBuffer rb;
     private Tx f0, f1;
+    /** slow phones: the biggest of the four sizes is left out (a quarter of the work, 0.3 dB less) */
+    boolean lite = false;
 
     BrSmooth(BrFast g, int w, int h, String vs, String head, JSONObject src) throws Exception {
         this.g = g; W = w; H = h;
@@ -96,7 +98,7 @@ final class BrSmooth {
     double same() { run("diff", er, small[0][2], small[1][2], null, null, 0, 0, 0, 0, 0, 0, 0); return mean(); }
     private Tx way(Tx[] a, Tx[] b, Tx[][] f) {
         Tx c = null;
-        for (int i = 3; i >= 0; i--) {
+        for (int i = 3; i >= (lite ? 1 : 0); i--) {
             Tx[] q = f[i]; float px = 1f / lv[i][0], py = 1f / lv[i][1];
             run("match", q[0], a[i], b[i], c != null ? c : q[1], null, px, py, c != null ? 1f / c.w : px, c != null ? 1f / c.h : py, 0, c != null ? 1 : 0, i > 1 ? .0012f : .0016f);
             run("smooth", q[1], a[i], null, q[0], null, px, py, 0, 0, 0, 0, 0);
