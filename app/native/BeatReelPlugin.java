@@ -2769,6 +2769,7 @@ public class BeatReelPlugin extends Plugin {
         int uA, uRes, uP, uT, uS, uQ, uK, uB;
         // transitions
         float[] tc = new float[0], td = new float[0];
+        boolean[] ts = new boolean[0]; // v202: half before the cut, half after it
         int[] tProg = new int[0], tPr = new int[0], tRa = new int[0];
         final BrEffect own;
         // keyframes: one value per frame (page frame f = round(t * fps))
@@ -2838,12 +2839,13 @@ public class BeatReelPlugin extends Plugin {
             } else {
                 org.json.JSONArray tr = o.getJSONArray("tr");
                 int n = tr.length();
-                tc = new float[n]; td = new float[n]; tProg = new int[n]; tPr = new int[n]; tRa = new int[n];
+                tc = new float[n]; td = new float[n]; ts = new boolean[n]; tProg = new int[n]; tPr = new int[n]; tRa = new int[n];
                 java.util.HashMap<String, Integer> made = new java.util.HashMap<>();
                 for (int i = 0; i < n; i++) {
                     org.json.JSONObject q = tr.getJSONObject(i);
                     tc[i] = (float) q.getDouble("c");
                     td[i] = (float) Math.max(.05, q.getDouble("d"));
+                    ts[i] = q.optInt("ts") == 1;
                     String name = q.getString("name");
                     Integer have = made.get(name);
                     int p;
@@ -3005,7 +3007,7 @@ public class BeatReelPlugin extends Plugin {
                     brQuad();
                 } else {
                     int i = -1;
-                    for (int j = 0; j < tc.length; j++) if (t >= tc[j] - .17f && t < tc[j] + td[j]) { i = j; break; }
+                    for (int j = 0; j < tc.length; j++) if (t >= tc[j] - (ts[j] ? Math.max(.17f, td[j] / 2) : .17f) && t < tc[j] + (ts[j] ? td[j] / 2 : td[j])) { i = j; break; }
                     if (i < 0 || own.savedFbo < 0) { copy(tex); return; }
                     if (t < tc[i]) {
                         // keep the last picture before the cut (with its look and effects), like the page does
@@ -3017,13 +3019,12 @@ public class BeatReelPlugin extends Plugin {
                         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fb[0]);
                         GLES20.glViewport(0, 0, w, h);
                         own.savedFor = i;
-                        copy(tex);
-                        return;
+                        if (!ts[i] || t < tc[i] - td[i] / 2) { copy(tex); return; }
                     }
                     if (own.savedFor != i) { copy(tex); return; }
-                    float pr = Math.max(0f, Math.min(1f, (t - tc[i]) / td[i]));
+                    float pr = Math.max(0f, Math.min(1f, (ts[i] ? .5f : 0f) + (t - tc[i]) / td[i]));
                     GLES20.glUseProgram(tProg[i]);
-                    brTex(0, own.savedTex);
+                    brTex(0, t < tc[i] ? tex : own.savedTex);
                     brTex(1, tex);
                     if (tPr[i] >= 0) GLES20.glUniform1f(tPr[i], pr);
                     if (tRa[i] >= 0) GLES20.glUniform1f(tRa[i], w / (float) h);
