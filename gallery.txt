@@ -1,0 +1,2 @@
+total 7912
+-rwxrwx--- 1 u0_a175 media_rw 8096582 2026-12-26 17:55 beatreel_video_1798307742640.mp4
