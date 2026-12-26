@@ -4758,7 +4758,7 @@ void main(){SZ=pow(2.,(floor((A.x+.5)/128.)-50.)/40.);NW=floor(mod(A.y+.5,8.));f
   col*=1.+li*(d>0.?1.25*d:max(-.52,1.35*d));
   col+=li*(vec3(.93,.98,1.)*max(0.,pow(max(0.,dot(n,V)),70.)-pow(V.z,70.))*1.15*smoothstep(.02,.35,length(g)*.05)+vec3(.075,.09,.1)*max(0.,w.x)*S);}
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
-const FXTR=['Shake','Motion blur','Omniflexion','Wide angle','Glow','White flash','Glitch','Ripple','Broken signal','Water ripple','Glow bounce','Blur in','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Strobe','RGB split','Beat RGB','VHS','8mm film','Light leak','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Shake','Motion blur','Omniflexion','Wide angle','Glow','White flash','Glitch','Ripple','Water ripple','Glow bounce','Blur in','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Strobe','RGB split','Beat RGB','VHS','8mm film','Light leak','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -5511,7 +5511,7 @@ Object.assign(RC,{
  darkfade:{n:'Dark fade',from:'Billie trend',d:'sad, slow, out of the dark',re:/dark ?fade|billie|بيلي|بيللي|ايليش|دارك فيد/i,u:1,nw:1,pre:{st:4,sp:.6,mv:'drift'},post:{st:'a',cv:[[0,1.35],[.5,.25],[1,1.35]],mv:'push'},pfx:[['Blur in','in',1,0,.34],['Fade to black','out',1,0,.17]],fx:[['Light ring',0,2.1,.9],['Ripple twist',0,null,.3]],lk:['Cinema',.55]},
  glowvel:{n:'Glow velocity',from:'Yamal trend',d:'light and zoom on every beat',re:/glow ?velocity|yamal|يامال|جلو فيلوسيتي|غلو/i,u:1,nw:1,pre:{st:4,sp:.7,lk:'Mono',mv:'drift'},post:{st:4,cv:[[0,2],[.22,.7],[.78,.7],[1,2]],mv:'alt'},trs:[['whip pan',.4],['puzzle',.6],['whip pan',.4],['whip tilt',.35]],dt:['whip tilt',.35],pfx:[['Glow bounce','beat',1,.01,.62]],lk:['Clean',.6]},
  genz:{n:'Gen Z',from:'Gen Z trend',d:'white light, wide lens, spins',re:/gen ?z|جين ?زد|جيل ?زد/i,u:1,nw:1,pre:{st:4,sp:.8},post:{st:3,sp:1},trs:[['whip spin',.3],['whip pan',.3],['whip spin',.3],['whip tilt',.3]],dt:['whip spin',.35],pfx:[['White fade','inner',1,0,.3],['Wide angle','arc',.85,0,0]],fx:[['Beat omniflexion',0,null,.5]],lk:['Clean',.7]},
- deathwolf:{n:'Death Wolf',from:'Death Wolf trend',d:'a new entrance for every shot',re:/death ?wolf|ديث وولف|ذئب|دث ولف/i,u:1,nw:1,pre:{st:4,sp:.8,lk:'Mono'},post:{st:2,sp:1,mv:'alt'},trs:[['split slide in vertical',.45],['zoom',.3],['square out',.4],['whip pan',.3],['fade',.3],['whip spin',.35]],dt:['whip spin',.35],pfx:[['Camera shake','in',1,0,.75],['Wide angle','piece',1,0,0,[6,[0,5]]],['Shaky glitch','hold',.8,0,0,[6,[4]]],['Ripple twist','in',.7,0,.8,[6,[1,5]]]],lk:['Cinema',.5]}});
+ deathwolf:{n:'Death Wolf',from:'Death Wolf trend',d:'a new entrance for every shot',re:/death ?wolf|ديث وولف|ذئب|دث ولف/i,u:1,nw:1,pre:{st:4,sp:.8,lk:'Mono'},post:{st:2,sp:1,mv:'alt'},trs:[['split slide in vertical',.45],['zoom',.3],['square out',.4],['whip pan',.3],['fade',.3],['whip spin',.35]],dt:['whip spin',.35],pfx:[['Camera shake','in',1,0,.75],['Wide angle','piece',1,0,0,[6,[0,5]]],['Glitch','hold',.8,0,0,[6,[4]]],['Ripple twist','in',.7,0,.8,[6,[1,5]]]],lk:['Cinema',.5]}});
 /* effects that hang on every piece or every beat after the drop. [name, when, from, to, seconds, [every n pieces, [which]]]
    in = at the start of a piece, out = before its end, beat = on every beat, inner = on the beats inside a piece, arc = up and down between two beats,
    piece = up and down over the piece, hold = all along the piece */
@@ -5530,10 +5530,9 @@ function rcPfx(r,F,ST,P,al){const Q=[],out=[];let o=0;F.forEach((p,i)=>{const w=
    Shake = the picture jumps between 4 corners and the middle, always in the same order (c0 c1 c2 c3 0 c3 c2 c1 c0 0), 20 times a second at Speed 33, 4% of the picture at full strength;
    Motion blur = the picture turned into a 27% wide sideways smear, a little of the sharp picture stays in it (least squares on the original: flat box, half width .135);
    Glow = the picture lit by its own wide blur (screen, blur radius 4.5% of the width);  White flash = up and down in a straight line (triangle);
-   Analog glitch = every line slides sideways by its own amount (29 waves from top to bottom, up to 12%), it starts at nothing, grows and snaps back;
-   Lens ripple = a glass ring runs out from the middle. Digital glitch 2 is our own design. ===== */
-FXL.push(['Shake',5,'xshake',[33,0,0,0]],['Motion blur',7,'xmblur',[0,0,0,0]],['Glow',0,'xglow',[0,0,0,0]],['White flash',0,'xflash',[20,0,0,0]],['Glitch',4,'xanalog',[40,0,0,0]],['Broken signal',4,'xsignal',[50,0,0,0]],['Ripple',5,'xripple',[45,0,0,0]],['Omniflexion',5,'xomni',[50,0,0,0]]);
-Object.assign(FXSP,{xshake:33,xflash:20,xanalog:40,xsignal:50,xripple:45,xomni:50});Object.assign(FXLT,{xshake:1,xflash:1,xanalog:1,xsignal:1,xripple:1,xomni:1});
+   Lens ripple = a glass ring runs out from the middle. . ===== */
+FXL.push(['Shake',5,'xshake',[33,0,0,0]],['Motion blur',7,'xmblur',[0,0,0,0]],['Glow',0,'xglow',[0,0,0,0]],['White flash',0,'xflash',[20,0,0,0]],['Glitch',4,'xglitch',[60,0,0,0]],['Ripple',5,'xripple',[45,0,0,0]],['Omniflexion',5,'xomni',[50,0,0,0]]);
+Object.assign(FXSP,{xshake:33,xflash:20,xglitch:60,xripple:45,xomni:50});Object.assign(FXLT,{xshake:1,xflash:1,xglitch:1,xripple:1,xomni:1});
 {const Z=`vec2 mr(vec2 p){p=mod(p,2.);return 1.-abs(1.-p);}
  float lt(){return max(0.,T-A.w);}
  `,N='if(k<.003){gl_FragColor=tex(u);return;}';Object.assign(FXSH,{
@@ -5541,20 +5540,19 @@ Object.assign(FXSP,{xshake:33,xflash:20,xanalog:40,xsignal:50,xripple:45,xomni:5
  xmblur:Z+`void main(){${N}vec3 c=vec3(0.);float d=rnd(gl_FragCoord.xy)-.5;for(int i=0;i<36;i++){float f=(float(i)+.5+d)/36.-.5;c+=tex(mr(u+vec2(.285*f*(.35+.65*k),0.))).rgb;}gl_FragColor=vec4(mix(tex(u).rgb,c/36.,min(1.,k*1.25)*.88),1.);}`,
  xglow:Z+`void main(){${N}vec3 s=tex(u).rgb,g=vec3(0.);float w=0.,a0=rnd(gl_FragCoord.xy)*6.2832;for(int i=0;i<44;i++){float q=(float(i)+.5)/44.,l=sqrt(-log(1.-q*.97))*.066,a=float(i)*2.39996+a0;vec2 p=vec2(cos(a),sin(a))*l;p.y*=res.x/res.y;vec3 c=tex(mr(u+p)).rgb;g+=c*sqrt(c)+.03*c;}g/=44.;gl_FragColor=vec4(1.-(1.-s)*(1.-clamp(g*1.45*k,0.,1.)),1.);}`,
  xflash:Z+`void main(){float q=fract(lt()*A.x*.151);gl_FragColor=vec4(mix(tex(u).rgb,vec3(1.),(1.-abs(1.-2.*q))*k),1.);}`,
- xanalog:Z+`float ln(float y,float s){float i=floor(y),f=fract(y);f=f*f*(3.-2.*f);return mix(h1(i*1.31+s*7.7),h1(i*1.31+1.31+s*7.7),f);}
- void main(){${N}float q=lt()*A.x*.021+.34,n=floor(q);q-=n;float e=q<.80?pow(q/.80,2.6):pow(max(0.,1.-(q-.80)/.20),3.);e*=k;float y=u.y*res.y/res.x*88./max(1.,res.y/res.x)*1.,t=floor(T*30.)*.37;
-  float a=ln(y,n+1.),b=ln(y*2.3,n+5.)-.5,j=ln(y*.21+t,n+9.)-.5,o=(a*.140+b*.035+j*.03*e-.02)*e,c=.0035*e+.010*e*abs(b);
-  vec3 p=vec3(tex(mr(u-vec2(o+c,0.))).r,tex(mr(u-vec2(o,0.))).g,tex(mr(u-vec2(o-c,0.))).b);float l=step(.5,fract(gl_FragCoord.y*.25*720./res.x));gl_FragColor=vec4(p*(1.+.16*e*(l-.5)),1.);}`,
- xsignal:Z+`void main(){${N}float R=6.+.22*A.x,n=floor(lt()*R+.01),g=floor(n/5.),on=max(step(g,.5),step(.42,h1(g*3.1+.7))),s=h1(n*1.17+2.3),pw=on*(.45+.55*h1(n*2.9))*k;vec2 v=u;float w=0.;
-  for(int i=0;i<4;i++){float f=float(i),y0=h1(n*1.9+f*5.3),h=.02+.13*h1(n*2.3+f*3.7),m=step(y0,u.y)*step(u.y,y0+h);w=mix(w,(h1(n*4.1+f*1.7)-.5)*.62,m);}
-  float cx=res.x>res.y?18.:10.;vec2 bl=floor(u*vec2(cx,cx*res.y/res.x*1.8));float hb=h1(dot(bl,vec2(7.13,3.71))+n*1.3),bk=step(1.-.13*pw,hb);v.x+=w*pw;v+=bk*(vec2(h1(hb*91.),h1(hb*47.))-.5)*vec2(.34,.12);
-  v.x+=(h1(floor(u.y*res.y*.33)+n*9.)-.5)*.010*pw;float c=(.010+.022*s)*pw;vec3 p=vec3(tex(mr(v+vec2(c,0.))).r,tex(mr(v)).g,tex(mr(v-vec2(c,.0))).b);
-  p=mix(p,p.brg*vec3(.85,1.1,1.15),bk*step(.5,h1(hb*13.)));p+=pw*.45*smoothstep(.985,1.,1.-abs(u.y-fract(n*.137+.2)))*vec3(.8,.95,1.);p*=1.+pw*(.28*(s-.35))-.12*pw*step(.5,fract(gl_FragCoord.y*.25*720./res.x));gl_FragColor=vec4(p,1.);}`,
+ /* the glitch of the edits (11 of 12 tutorials use this one): clean, no colours. The picture wanders fast (up to 5% / 7%, its edge is dragged along), one thin line of the picture
+    (2% high, 6% to the side) runs from top to bottom once a second at Speed 100, and small pieces of the picture jump to another place for a tenth of a second */
+ xglitch:Z+`float sn(float x,float s){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i*1.37+s),h1(i*1.37+1.37+s),f)-.5;}
+ void main(){float a=min(1.,k*7.);if(k<.003){gl_FragColor=tex(u);return;}float t=lt(),w=t*(1.6+.125*A.x);vec2 o=vec2(sn(w,3.1),sn(w*1.07+4.,9.7))*vec2(.115,.165)*k;
+  float c=t*.0102*A.x*(.8+.002*A.x)+.12,n=floor(c),y=fract(c)*1.05-.025;vec2 v=u;
+  if(u.y>y&&u.y<y+.022)v.x+=(h1(n+.7)>.5?1.:-1.)*(.055+.03*h1(n*2.3+1.))*a;
+  for(int i=0;i<2;i++){float f=float(i),m=floor(t*(4.+.075*A.x)+f*.5),r=h1(m*1.13+f*17.3);if(r>(i==0?.32:.66)){vec2 p=vec2(h1(m*2.71+f*5.1),h1(m*3.17+f*2.9))*vec2(.86,.9),z=vec2(.075+.16*h1(m*1.91+f),.028+.045*h1(m*4.3+f));if(u.x>p.x&&u.x<p.x+z.x&&u.y>p.y&&u.y<p.y+z.y)v+=vec2((h1(m*5.3+f)>.5?1.:-1.)*(.12+.25*h1(m*6.1+f)),(h1(m*7.7+f)-.5)*.34)*a;}}
+  v-=o;if(v.x!=u.x-o.x||v.y!=u.y-o.y)v=mr(v);gl_FragColor=tex(clamp(v,.001,.999));}`,
  xomni:Z+`void main(){${N}float w=.36*A.x,h=w*lt()+.5,a=.60*k,o=a*cos(h),v=a*w*sin(h)*.021;vec3 c=vec3(0.);float d=rnd(gl_FragCoord.xy)-.5;for(int i=0;i<26;i++)c+=tex(mr(u+vec2(o+v*((float(i)+.5+d)/26.-.5),0.))).rgb;c/=26.;float g=abs(sin(h))*k;gl_FragColor=vec4(1.-(1.-c)*(1.-c*c*.42*g),1.);}`,
  xripple:Z+`void main(){${N}float a_=res.y/res.x,q=lt()*(.12+A.x*.0225),t0=fract(q),e=smoothstep(0.,.06,t0)*(1.-smoothstep(.55,1.,t0));vec2 p=(u-.5)*vec2(1.,a_);float D=length(vec2(.5,.5*a_)),d=length(p)+1e-4,R=t0*(D+.42)*1.15,x=(d-R)/(.25+.10*t0);
   float g=exp(-x*x*1.6),w=sin(x*3.)*g*.062*e*k;float tw=.17*g*e*k;vec2 n=p/d;vec2 m=rot2(p-n*w,tw*(1.-.5*t0));m.y/=a_;float hi=max(0.,-cos(x*3.1))*g*e*k*.16;gl_FragColor=vec4(tex(mr(m+.5)).rgb*(1.+hi),1.);}`})}
 /* the older, weaker ones stay for saved projects and for the assistant's older edits; they leave the list */
-const FXOLD=['Beat omniflexion','Beat shake','Soft motion blur','Beat flash','Old glitch','Strong glitch','Old ripple','Soft glow','Strong glow'];
+const FXOLD=['Shaky glitch','Beat omniflexion','Beat shake','Soft motion blur','Beat flash','Old glitch','Strong glitch','Old ripple','Soft glow','Strong glow'];
 /* ---- transitions made of two halves: the first half moves the clip that leaves (before the cut), the second half brings the new clip to rest (after the cut), so the hit
    lands exactly on the cut and both clips keep playing. ts = 1. They also work with the last picture of the first clip only (transitions between shots). ---- */
 const T2H=`uniform float amt;
@@ -7020,8 +7018,8 @@ function trPanel(H_){const k=ETRC>0?ETRC:ETRK;
  trUI(1);if(!GLT)TRTAB=-1;gltLoad().then(()=>{if(EDP==='tr'&&$('trg'))trUI(1)}).catch(()=>{if(EDP==='tr'&&$('trg'))trUI(1)})}
 /* tabs and the grid of thumbnails (one sprite per tab); without the catalog (offline) only the basic ones, drawn the simple way */
 function trUI(grid){if(!$('trtb'))return;const q=trQ(),cur=(q&&q.tx)||'none';const tabs=GLT?GLT.tabs:[{name:'Basic',items:TRS.map(x=>x[0]),rows:0}];
- if(TRTAB<0||TRTAB>=tabs.length){TRTAB=0;if(GLT){if(cur.slice(0,2)==='g:'){const n=cur.slice(2);TRTAB=GLT.tabs[0].items.indexOf(n)>=0?0:((GLT.t[n]&&GLT.t[n].c)||0)}else if(cur!=='none')TRTAB=1;else TRTAB=Math.max(0,tabs.findIndex(t=>t.mf))}}
- if(grid){$('trtb').innerHTML=tabs.map((t,i)=>[t,i]).sort((a,b)=>(b[0].mf||0)-(a[0].mf||0)).map(x=>'<button type="button" data-t="'+x[1]+'">'+x[0].name+'</button>').join('');const T=tabs[TRTAB],C=GLT?GLT.cols:8,rows=Math.max(1,T.rows||1);
+ if(TRTAB<0||TRTAB>=tabs.length){TRTAB=0;if(GLT){if(cur.slice(0,2)==='g:'){const n=cur.slice(2);TRTAB=GLT.tabs[0].items.indexOf(n)>=0?0:((GLT.t[n]&&GLT.t[n].c)||0)}else if(cur!=='none')TRTAB=1;else TRTAB=0}}
+ if(grid){$('trtb').innerHTML=tabs.map((t,i)=>[t,i]).sort((a,b)=>(a[1]?a[0].mf?1:2:0)-(b[1]?b[0].mf?1:2:0)).map(x=>'<button type="button" data-t="'+x[1]+'">'+x[0].name+'</button>').join('');const T=tabs[TRTAB],C=GLT?GLT.cols:8,rows=Math.max(1,T.rows||1);
   const own_=n=>GLT&&GLT.t[n]&&GLT.t[n].im;let oi=0;$('trg').innerHTML=T.items.map((n,i0)=>{const im=own_(n);if(im)oi++;const i=i0-oi,id=GLT&&TRTAB!==1?'g:'+n:n,col=i%C,row=Math.floor(i/C);
    const bg=im?'background-image:url('+im+'?'+APPV+');background-size:cover;background-position:center':GLT?'background-image:url(/fx/tr'+TRTAB+'.jpg?'+APPV+');background-size:'+(C*100)+'% '+(rows*100)+'%;background-position:'+(C>1?col/(C-1)*100:0)+'% '+(rows>1?row/(rows-1)*100:0)+'%':'';
    return '<button type="button" data-x="'+id+'"><i style="'+bg+'"></i><span>'+(T.mf?trPretty(n.slice(5)):GLT&&TRTAB!==1?trPretty(n):trName(n))+'</span></button>'}).join('')}
@@ -7030,7 +7028,7 @@ function trUI(grid){if(!$('trtb'))return;const q=trQ(),cur=(q&&q.tx)||'none';con
  const on=cur!=='none';$('trdr').style.display=on&&cur!=='auto'?'':'none';if(on){const d=trTD(q);$('trd').value=Math.round(d*10);$('trdp').textContent=d.toFixed(1)+' s'}
  {const n=on&&trGN(cur),m=!!(n&&GLT.t[n].mf),rp=!!(n&&GLT.t[n].rp);const K=trMF(q),pv=m?GLT.t[n].p:[],hf=m&&pv[2][2],hd=m&&pv[3][2];$('trbr').style.display=hf&&hd?'':'none';$('trbr').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.getAttribute('data-tb')===K[4]));
   ['k','z','s','n'].forEach((x,i)=>{$('tr'+x+'r').style.display=(m||rp&&x==='k')&&(x!=='s'||K[1]>0)&&(x!=='n'||hd)?'':'none';const v=Math.round(K[i]*100);$('tr'+x).value=v;$('tr'+x+'p').textContent=v+'%'})}
- let inf=on?trName(cur):'Tap a transition. It plays at the start of clip '+((ETRC>0?ETRC:ETRK)+1)+'.';if(on&&GLT){const n=trGN(cur),T=n&&GLT.t[n];if(T&&T.d)inf+=': '+T.d}if(!GLT&&GLTP)inf+=' · Loading 480 transitions…';$('trinf').textContent=inf}
+ let inf=on?trName(cur):'Tap a transition. It plays between the two clips.';if(on&&GLT){const n=trGN(cur),T=n&&GLT.t[n];if(T&&T.d)inf+=': '+T.d}if(!GLT&&GLTP)inf+=' · Loading 480 transitions…';$('trinf').textContent=inf}
 /* play the second around the cut once, so the user sees the transition */
 var TRPV=0;
 function trPreviewC(k){const q=clList()[k],D=trTD(q),t=Math.max(CS||0,(CS||0)+clStart(k)-.7);if(t>=CE)return;au.pause();au.currentTime=t;const id=++TRPV;setTimeout(()=>{if(id!==TRPV)return;au.play().catch(()=>{});setTimeout(()=>{if(id===TRPV)au.pause()},(1.3+D)*1000)},250)}
