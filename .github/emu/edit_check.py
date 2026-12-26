@@ -59,7 +59,7 @@ def media(fn):
 def saveck(name, times=(0.6, 2.2, 3.7, 5.3), lim=16, audio=None, setup="", limit=900):
     """save the project, then compare its pictures with the preview at some times"""
     if ONLY and not re.search(ONLY, name): return
-    t0 = time.time(); s0 = js("ZT.err.length=0;" + setup + ";return {end:edEnd(),cuts:clList().map((q,k)=>[clStart(k),k&&q.tx&&q.tx!=='none'?trTD(q):0])}")
+    t0 = time.time(); s0 = js("ZT.err.length=0;" + setup + ";return {end:edEnd(),cuts:clList().map((q,k)=>[clStart(k),k&&q.tx&&q.tx!=='none'&&!(GLT&&GLT.t[trGN(q.tx)]||{}).ts?trTD(q):0])}")
     if "ERR" in s0: res(name, False, s0); return
     ts = [t for t in times if t < s0["end"] - .15]
     # inside a transition the paused preview shows another outgoing picture than the saved file: move just after it
@@ -203,6 +203,10 @@ saveck("save: water ripple, effect and transition", setup=WA, times=(.8, 1.1, 1.
 saveck("save: effect strength keyframes", setup=FX([("Fisheye", 0, 4, .8), ("Gold sparks", 4, 7, 1)]) + ";EFX[0].kf=[{t:0,v:[0],e:3},{t:2,v:[100],e:0},{t:4,v:[0],e:0}];EFX[1].kf=[{t:0,v:[0],e:0},{t:2,v:[100],e:0}];edTL()", times=(0.1, 1.1, 2.1, 3.2, 5.1), lim=20)
 saveck("save: effect strength keyframes, fast way", setup=FX([("Fisheye", 0, 4, .8), ("RGB split", 4, 8, 1)]) + ";EFX[0].kf=[{t:0,v:[0],e:3},{t:2,v:[100],e:0},{t:4,v:[0],e:0}];EFX[1].kf=[{t:0,v:[0],e:0},{t:2,v:[100],e:0}];edTL()", times=(0.1, 1.1, 2.1, 3.2, 5.1), lim=20)
 saveck("save: light overlays", setup=FX([("Gold sparks", 0, 2, 1), ("White smoke", 2, 4, .9), ("Warm light leak", 4, 6, .9), ("Cinema flash", 6, 7.2, 1)]), times=(0.6, 2.6, 5.1, 6.3))
+saveck("save: measured effects A", setup=FX([("Shake", 0, 1.5, .9), ("Motion blur", 1.5, 3, .9), ("Glitch", 3, 4.5, .9), ("Ripple", 4.5, 6, .9), ("Glow", 6, 8, .8)]) + ";EFX[1].kf=[{t:0,v:[100],e:1},{t:1.4,v:[0],e:0}];edTL()", times=(0.7, 1.7, 3.5, 4.8, 6.8), lim=20)
+saveck("save: measured effects B", setup=FX([("White flash", 0, 2, .9), ("Broken signal", 2, 4, .9), ("Omniflexion", 4, 6, .8)]) + ";EFX[2].sp=8;edTL()", times=(0.5, 1.2, 2.6, 4.4, 5.2), lim=24)
+check("transitions: two halves around the cut", "ZT.reset();await gltLoad();const mk=tx=>{CL=[{a:0,b:2,sp:1,src:0},{a:5,b:7,sp:1,src:0,tx:tx,td:.4}];edSet(edCopyL())};const px=async t=>{edGo(t);await ZT.W(700);frameBody();await ZT.W(60);frameBody();const z=document.createElement('canvas');z.width=40;z.height=40;const q=z.getContext('2d');q.drawImage(cv,OF.x*cv.width/720,OF.y*cv.width/720,OF.w*cv.width/720,OF.h*cv.width/720,0,0,40,40);return q.getImageData(0,0,40,40).data},T=[1.6,1.92,2.06,2.35],R={};mk('none');const b=[];for(const t of T)b.push(await px(t));for(const n of ['SlideLeftPro','SpinPro','PullInPro','ObliqueBlurPro']){mk('g:'+n);const r=[];for(let i=0;i<4;i++){const a=await px(T[i]);let s=0;for(let j=0;j<a.length;j++)s+=Math.abs(a[j]-b[i][j]);r.push(+(s/a.length).toFixed(1))}R[n]=r}return R", lambda o: all(r[0] < 3 and r[1] > 3 and r[2] > 3 and r[3] < 3 for r in o.values()) and len(o) == 4)
+saveck("save: two halves transitions", setup="ZT.reset();await gltLoad();CL=[{a:0,b:2,sp:1,src:0},{a:5,b:7,sp:1,src:0,tx:'g:SlideLeftPro',td:.6},{a:10,b:12,sp:1,src:0,tx:'g:SpinPro',td:.6},{a:15,b:17,sp:1,src:0,tx:'g:VerticalBlurPro',td:.6}];edSet(edCopyL())", times=(1.4, 1.78, 2.17, 3.78, 4.2, 5.82, 6.2), lim=30)
 saveck("save: transitions", setup="ZT.reset();await gltLoad();CL=[{a:0,b:2,sp:1,src:0},{a:5,b:7,sp:1,src:0,tx:'g:PullIn',td:.4},{a:10,b:12,sp:1,src:0,tx:'whip',td:.4},{a:15,b:17,sp:1,src:0,tx:'g:Cube',td:.5}];edSet(edCopyL())", times=(0.6, 3.2, 5.2, 7.2))
 # ---- music and sound
 check("music: add, becomes a piece", "ZT.reset();return{on:await ZT.song('test-song.mp3'),mu:EDMU,cmp:EDCMP&&EDCMP.len}", lambda o: o["on"] and len(o["mu"]) == 1)
