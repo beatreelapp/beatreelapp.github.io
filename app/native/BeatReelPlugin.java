@@ -1587,8 +1587,13 @@ public class BeatReelPlugin extends Plugin {
         final boolean slow = Boolean.TRUE.equals(call.getBoolean("slow", false));
         final double[] T = new double[ta.length()];
         try { for (int i = 0; i < T.length; i++) T[i] = Math.max(0, ta.getDouble(i)); } catch (Exception e) { call.reject("bad times"); return; }
+        final JSObject sm = call.getObject("sm");
         new Thread(() -> {
             String why = slow ? "asked" : "";
+            // v206: slow parts with new pictures in between; if the phone cannot, the edit is made as before
+            if (sm != null) {
+                try { call.resolve(bakeSmooth(path, id, T, sm)); return; } catch (Throwable e) { why = "S " + revStage + " " + revErr(e); }
+            }
             // v200: first through the graphics chip (any size becomes 1080, whatever the encoder can take)
             if (!bakeNoG && !slow) {
                 try { call.resolve(bakeRunG(path, id, T)); return; } catch (Throwable e) { bakeNoG = true; why = "G " + revStage + " " + revErr(e); }
@@ -1715,6 +1720,119 @@ public class BeatReelPlugin extends Plugin {
             raw.delete();
         }
     }
+
+    /** v206: like bakeRunG, but every picture of the edit is made on its own: where the film runs slowly the picture is made new between two pictures of the film.
+     *  Pictures that are the same again (anime holds a drawing 2 or 3 times) are skipped, so the movement stays even; never across a cut. */
+    private JSObject bakeSmooth(String path, String id, final double[] T, JSObject sm) throws Exception {
+        revStage = "open";
+        final long t0 = System.currentTimeMillis();
+        File root = bakeRoot(), raw = new File(root, id + ".raw"), out = new File(root, id + ".mp4");
+        int rot = 0;
+        MediaMetadataRetriever mr = new MediaMetadataRetriever();
+        try {
+            if (path.startsWith("content:")) mr.setDataSource(getContext(), Uri.parse(path)); else mr.setDataSource(path);
+            String r = mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            if (r != null) rot = ((Integer.parseInt(r) % 360) + 360) % 360;
+        } catch (Exception ignored) { } finally { try { mr.release(); } catch (Exception ignored) { } }
+        MediaFormat[] f = new MediaFormat[1];
+        MediaExtractor ex = BrFast.open(getContext(), path, f);
+        BrFast g = null; BrFast.Enc en = null; BrSmooth so = null;
+        android.media.MediaMuxer mm = null;
+        final java.io.RandomAccessFile rf = new java.io.RandomAccessFile(raw, "rw");
+        try {
+            rf.setLength(0);
+            final int N = T.length;
+            final boolean[] slow = new boolean[N];
+            for (int i = 0; i < N; i++) { double d = Math.min(i > 0 ? Math.abs(T[i] - T[i - 1]) : 9, i + 1 < N ? Math.abs(T[i + 1] - T[i]) : 9); slow[i] = d < .8 / 30; }
+            Integer[] I = new Integer[N];
+            for (int i = 0; i < N; i++) I[i] = i;
+            java.util.Arrays.sort(I, (a, b) -> Double.compare(T[a], T[b]));
+            final int[] z = BrFast.size(f[0], 1920);
+            revStage = "encoder " + z[0] + "x" + z[1];
+            final BrFast.Enc e = en = new BrFast.Enc(z[0], z[1], (int) Math.max(8000000L, Math.min(50000000L, (long) z[0] * z[1] * 20)), 0);
+            revStage = "graphics";
+            final BrFast G = g = new BrFast(e.sf);
+            final BrSmooth S = so = new BrSmooth(g, z[0], z[1], sm.getString("v"), sm.getString("h"), sm.getJSONObject("s"));
+            final long[][] at = new long[N][];
+            final java.util.ArrayList<Integer> order = new java.util.ArrayList<>();
+            final long[] off = { 0 }, best = { 0, 0 }; final int[] pc = { -1 }, got = { 0 }, made = { 0 }, pairs = { 0 };
+            final java.util.concurrent.Callable<Void> keep = () -> {
+                if (e.others > 0) throw new RuntimeException("not a key picture (" + e.name + ")");
+                for (int i = 0; i < e.data.size(); i++) { byte[] b = e.data.get(i); rf.write(b, 0, b.length); at[order.get(got[0]++)] = new long[]{ off[0], b.length }; off[0] += b.length; }
+                e.data.clear(); e.info.clear();
+                int p = Math.min(94, got[0] * 94 / Math.max(1, N)); if (p >= pc[0] + 3) { pc[0] = p; bakeSay(id, p); }
+                return null; };
+            final Sent put = i -> {
+                order.add(i); G.show(order.size() * 33333L); revStage = "run " + order.size() + "/" + N;
+                long w0 = System.currentTimeMillis();
+                do { e.drain(order.size() - e.got() > 3 ? 2000 : 0); if (System.currentTimeMillis() - w0 > 8000) throw new RuntimeException("encoder stuck"); } while (order.size() - e.got() > 3);
+                keep.call(); };
+            int q = 0;
+            while (q < N) {
+                int w = q;
+                while (w + 1 < N && T[I[w + 1]] - T[I[w]] < .5) w++;
+                final int from = q, to = w; q = w + 1;
+                final int[] p = { from };
+                final double[] tt = { -1, -1 };              // when the present picture began, when it was last seen
+                final long a = Math.max(0, Math.round(T[I[from]] * 1e6) - 60000), b = Math.round(T[I[to]] * 1e6) + 450000;
+                revStage = "film " + a / 1000;
+                g.decode(ex, f[0], a, b, pt -> {
+                    double t1 = pt / 1e6;
+                    if (tt[0] < 0) { S.load(0); tt[0] = tt[1] = t1; return p[0] <= to; }
+                    // pictures before the first one that is needed only move on
+                    if (t1 < T[I[p[0]]] - .003) { S.load(0); tt[0] = tt[1] = t1; return true; }
+                    S.load(1); double d0 = S.same();
+                    if (d0 < .0009) { tt[1] = t1; return true; }
+                    double a0 = t1 - tt[0] > .2 ? tt[1] : tt[0]; int ok = -1;
+                    while (p[0] <= to && T[I[p[0]]] < t1 - .002) {
+                        int i = I[p[0]++]; double u = (T[i] - a0) / (t1 - a0);
+                        if (slow[i] && u > .04) {
+                            if (ok < 0) { long c0 = System.currentTimeMillis(); double d1 = S.flow(); best[0] += System.currentTimeMillis() - c0; pairs[0]++; ok = d1 > .055 || (d0 > .09 && d1 > .022) ? 0 : 1; }
+                            if (ok == 1) { S.draw((float) Math.min(.97, u)); made[0]++; put.go(i); continue; }
+                        }
+                        S.plain(); put.go(i);
+                    }
+                    S.swap(); tt[0] = tt[1] = t1;
+                    return p[0] <= to; });
+                if (tt[0] < 0) throw new RuntimeException("no picture at " + a / 1000);
+                while (p[0] <= to) { S.plain(); put.go(I[p[0]++]); }
+            }
+            revStage = "end"; e.finish(); keep.call();
+            revStage = "write";
+            if (e.of == null || got[0] < N * .97) throw new RuntimeException("only " + got[0] + " of " + N);
+            mm = new android.media.MediaMuxer(out.getPath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            if (rot != 0) mm.setOrientationHint(rot);
+            int vt = mm.addTrack(e.of);
+            mm.start();
+            byte[] buf = new byte[1 << 20];
+            MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+            long[] last = null;
+            for (int i = 0; i < N; i++) {
+                long[] s = at[i] == null ? last : at[i];
+                if (s == null) for (int j = i; j < N && s == null; j++) s = at[j];
+                last = s;
+                if (buf.length < s[1]) buf = new byte[(int) s[1]];
+                rf.seek(s[0]); rf.readFully(buf, 0, (int) s[1]);
+                bi.set(0, (int) s[1], i == 0 ? 0 : Math.round(i * 1e6 / 30) - 2000, MediaCodec.BUFFER_FLAG_KEY_FRAME);
+                mm.writeSampleData(vt, ByteBuffer.wrap(buf, 0, (int) s[1]), bi);
+            }
+            mm.stop();
+            JSObject r = new JSObject();
+            r.put("path", out.getAbsolutePath());
+            r.put("n", N); r.put("need", N); r.put("w", z[0]); r.put("h", z[1]);
+            r.put("size", out.length()); r.put("enc", e.name + " S"); r.put("sm", made[0] + " new, " + pairs[0] + " pairs, " + best[0] + " ms"); r.put("ms", System.currentTimeMillis() - t0);
+            return r;
+        } finally {
+            try { if (mm != null) mm.release(); } catch (Exception ignored) { }
+            try { if (so != null) so.release(); } catch (Exception ignored) { }
+            if (g != null) g.release();
+            if (en != null) en.release();
+            try { rf.close(); } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+            raw.delete();
+        }
+    }
+    private interface Sent { void go(int i) throws Exception; }
 
     private JSObject bakeRun(String path, String id, double[] T) throws Exception {
         revStage = "open";
