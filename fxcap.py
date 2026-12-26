@@ -1,25 +1,29 @@
 # short windows of the tutorials to look at and measure; the archive is encrypted, nothing of other people is readable on the repo
 import asyncio,shutil,subprocess,os
 from TikTokApi import TikTokApi
-V={'7698387876291071252':('hamproject016',[('cross1',126),('chosoend',-19)]),
-'7718061390367411508':('wanzenn',[('cold1',64),('doubles1',74),('yamalend',-19)]),
-'7716215573381713173':('hamproject016',[('smear1',25),('wolfend',-19)]),
-'7718803614801726727':('wanzenn',[('puzzle1',94),('wolf2end',-19)]),
-'7719949255217040670':('xisop.tfx',[('cube1',50),('whit1',82)]),
-'7722286724553985294':('swagtour',[('cube2',106)]),
-'7713244372304678145':('hamproject016',[('mansion1',98),('billieend',-19)]),
-'7720521782381301000':('popo_hrtz',[('echo1',9),('imit0',0),('imitend',-19)]),
-'7713911135296097544':('kyhfx',[('aripple1',18)]),
-'7720240413340093704':('kyhfx',[('aripple2',40),('luciaend',-19),('lucia0',0)]),
-'7718644468160679174':('anime_blur_official',[('square1',45)]),
-'7719700765077441793':('chocolateedt_',[('lucia2',0),('lucia2end',-19)]),
-'7720286345481948438':('demonslayereditz_1',[('ural0',0),('uralend',-19)]),
-'7716241820992457987':('demonslayereditz_1',[('imit2',0),('imit2end',-19)]),
-'7720661589187104008':('wanzenn',[('kaiser0',0),('strobe1',156),('kaiserend',-19)]),
-'7675757859308686600':('wanzenn',[('chill1',0),('chill1end',-19)]),
-'7715362618487115047':('xj.edits_',[('chill2',0),('chill2end',-19)]),
-'7718726136821239060':('gen_z.capcut',[('genz0',0),('genzend',-19)]),
-'7721051618757676310':('nq_tutorials',[('manga0',0),('mangaend',-19)])}
+V={'7716185848143760648':('popo_hrtz',[('astral1',30),('astralend',-19)]),
+'7712483753184087317':('hamproject016',[('astral2',204),('astral2end',-19)]),
+'7721734325540048146':('lorax_edits_345',[('glass1',10),('glassend',-19)]),
+'7714868162730282254':('inxky.cc',[('jag1',262),('jag0',0),('jagend',-19)]),
+'7704703239433882898':('wanzenn',[('snow1',158),('snowend',-19)]),
+'7690925794423573767':('wanzenn',[('rose1',100),('roseend',-19)]),
+'7670933813169573138':('wanzenn',[('fire1',58),('fireend',-19)]),
+'7667121398829108488':('capcut.ed1t5',[('car0',0),('carend',-19)]),
+'7709702635342826770':('ezraed1t',[('four0',0),('fourend',-19)]),
+'7683149265744481544':('rubynietut',[('str0',0),('str1',20),('str2',40),('str3',60),('str4',80),('strend',-19)]),
+'7722137476617276680':('rubynietut',[('stra0',0),('stra1',20),('stra2',40),('stra3',60),('stra4',80),('straend',-19)]),
+'7719543330580827444':('hamproject016',[('xm1',36),('xmend',-19)]),
+'7718053938058218758':('hamproject016',[('shine1',106),('shineend',-19)]),
+'7715047240364035336':('wanzenn',[('fback1',15),('fbackend',-19)]),
+'7716577040207695112':('wanzenn',[('sslide1',145),('sslideend',-19)]),
+'7719202319845330177':('hamproject016',[('comp1',132),('comp2',150),('compend',-19)]),
+'7717713759971675431':('trendingcapcuttemplates',[('face0',0),('face1',50),('face2',70),('faceend',-19)]),
+'7716951635007687937':('hamproject016',[('crash1',41),('crashend',-19)]),
+'7719275893947927830':('demonslayereditz_1',[('rot1',50),('rotend',-19)]),
+'7722332551104204038':('hamproject016',[('vib1',129),('vibend',-19)]),
+'7653421660300692744':('wanzenn',[('reb1',149),('rebend',-19)]),
+'7677616158140534036':('hamproject016',[('vortex1',100),('vortexend',-19)]),
+'7695049746691509525':('hamproject016',[('bop0',0),('bopend',-19)])}
 os.makedirs('w',exist_ok=True);os.makedirs('out',exist_ok=True)
 async def dl(k,by,i):
     for n in range(2):
