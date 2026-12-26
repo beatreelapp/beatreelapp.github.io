@@ -1,14 +1,12 @@
 # short windows of the tutorials to look at and measure; the archive is encrypted, nothing of other people is readable on the repo
 import asyncio,shutil,subprocess,os
 from TikTokApi import TikTokApi
-V={'7712444086858419495':('trendingcapcuttemplates',[('sA',0),('sA2',18),('sA3',40),('sA4',60)]),
-'7684307005254782215':('kyhfx',[('sB',0),('sB2',20),('sB3',42)]),
-'7696895808179948833':('lil.nzo.mp4',[('sC',0),('sC2',20),('sC3',38)]),
-'7716983797841022229':('kyvnme',[('sD',0),('sD2',30),('sD3',55),('sD4',105)]),
-'7723208724269042983':('yn_song8d',[('sE',0),('sE2',90)]),
-'7722492456599571751':('yn_song8d',[('sF',0),('sF2',75)]),
-'7722121594264472863':('xisop.tfx',[('sG',0),('sG2',52)]),
-'7712756829104704769':('anime_blur_official',[('sH',0),('sH2',36)])}
+V={'7716644757971209493':('gen_z.capcut',[('nA',12),('nA2',32)]),
+'7708794787066957076':('hamproject016',[('nB',106)]),
+'7720521782381301000':('popo_hrtz',[('nC',116)]),
+'7703217991370018056':('wanzenn',[('nD',76),('nD2',108)]),
+'7707671959680666898':('wanzenn',[('nE',142)]),
+'7718053938058218758':('hamproject016',[('nF',88)])}
 os.makedirs('w',exist_ok=True);os.makedirs('out',exist_ok=True)
 async def dl(k,by,i):
     for n in range(2):
