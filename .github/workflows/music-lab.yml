@@ -75,3 +75,16 @@ jobs:
       - run: python -u fxcap.py; ls w | wc -l; tar cf w.tar w; openssl cms -encrypt -aes256 -binary -stream -outform DER -in w.tar -out w.enc cert.pem; split -b 45m w.enc out/w.enc.; ls -la out
       - run: |
           cd out && git init -q && git checkout -q -b music-lab-short && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Measures" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" music-lab-short
+  acc:
+    if: contains(github.event.head_commit.message,'[acc]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q yt-dlp TikTokApi==7.3.6 faster-whisper
+      - run: python -u acc.py; ls w | wc -l; tar cf w.tar w; openssl cms -encrypt -aes256 -binary -stream -outform DER -in w.tar -out w.enc cert.pem; split -b 45m w.enc out/w.enc.; ls -la out
+      - run: |
+          cd out && git init -q && git checkout -q -b music-lab-short && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Measures" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" music-lab-short
