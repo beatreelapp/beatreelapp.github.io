@@ -2136,7 +2136,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v209';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v210';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4763,7 +4763,7 @@ void main(){SZ=pow(2.,(floor((A.x+.5)/128.)-50.)/40.);NW=floor(mod(A.y+.5,8.));f
   col*=1.+li*(d>0.?1.25*d:max(-.52,1.35*d));
   col+=li*(vec3(.93,.98,1.)*max(0.,pow(max(0.,dot(n,V)),70.)-pow(V.z,70.))*1.15*smoothstep(.02,.35,length(g)*.05)+vec3(.075,.09,.1)*max(0.,w.x)*S);}
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
-const FXTR=['Shake','Blur shake','Jitter beat','Pendulum','Rock up-down','Motion blur','Omniflexion','Wide angle','Glow','White flash','Glitch','Ripple','Water ripple','Glow bounce','Blur in','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Strobe','RGB split','Beat RGB','VHS','8mm film','Light leak','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
+const FXTR=['Shake','Light hearts','Canvas dots','Solar quake','Violet canvas','Halo blur','Shaky ripples','Misaligned glitch','Negative panels','Blur shake','Jitter beat','Pendulum','Rock up-down','Motion blur','Omniflexion','Wide angle','Glow','White flash','Glitch','Ripple','Water ripple','Glow bounce','Blur in','Ripple twist','Shaky glitch','Stretch twist','Jitter blur','Omniflexion vertical','Tremor strobe','Camera shake','Shake combo','Zoom shake','Beat motion blur','Turbulence','Intense focus','Pixel stretch','Oblique blur','Omniflexion','Gold sparks','Cinema flash','Zoom punch','Camera kick','Strobe','RGB split','Beat RGB','VHS','8mm film','Light leak','Anamorphic streak','Star glints','Black flash','Invert flash','Hard shake','Zoom blur','Mirror','Split 3','Halation','Dreamy','Chromatic'];
 Object.assign(FXSH,{
  zout:`void main(){float z=1.+A.x*k*(1.-P);gl_FragColor=tex(.5+(u-.5)/z);}`,
  kick:`void main(){float sg=mod(B,2.)<1.?1.:-1.;float as_=res.y/res.x;vec2 d=u-.5;d.y*=as_;d=rot2(d,sg*A.y*P*k);d.y/=as_;gl_FragColor=tex(.5+d/(1.+A.x*P*k));}`,
@@ -5507,7 +5507,7 @@ const RC={
 /* ===== v201 four trends, measured picture by picture on their own tutorials (Dec 25 2026, 30 fps) =====
    Free effects: Speed when they stand alone, or their strength comes from the keyframes (A.z = 1). */
 FXL.push(['Glow bounce',0,'gbounce',[50,0,0,0]],['White fade',0,'wfade',[50,0,0,0]],['Blur in',7,'blurin',[0,0,1,0]],['Fade to black',2,'fblack',[0,0,1,0]],['Light ring',0,'lring',[0,0,0,0]]);
-Object.assign(FXSP,{gbounce:50,wfade:50});Object.assign(FXLT,{gbounce:1,wfade:1,blurin:1,fblack:1,lring:1});const FXKZ={gbounce:1,wfade:1,blurin:1,fblack:1},FXTK={blurin:.6,fblack:.55,anfade:.45,anzoom:.25,anrockv:.05,anrockh:.05,answing:.22,anfall:.2,anturb:.3,anpaddle:.28,ansmoke:.3,anflip:.42,anpend:.25,anslowz:.9,anfloat:.3},FXTT={anfade:1,xjbeat:1.045,xrockv:1.025,xrockh:1.03};
+Object.assign(FXSP,{gbounce:50,wfade:50});Object.assign(FXLT,{gbounce:1,wfade:1,blurin:1,fblack:1,lring:1});const FXKZ={gbounce:1,wfade:1,blurin:1,fblack:1},FXTK={blurin:.6,fblack:.55,anfade:.45,anzoom:.25,anrockv:.05,anrockh:.05,answing:.22,anfall:.2,anturb:.3,anpaddle:.28,ansmoke:.3,anflip:.42,anpend:.25,anslowz:.9,anfloat:.3,anhblur:.3,anvblur:.3,anunfold:.35,ansleft:.35},FXTT={anfade:1,xjbeat:1.045,xrockv:1.025,xrockh:1.03};
 Object.assign(FXSH,{
  /* light jumps on the hit (x1.6), with a short blur, and dies out in 0.6 s until the picture is a little dark */
  gbounce:`void main(){float h=A.z>.5?k:k*exp(-3.4*fract((T-A.w)*(.1+A.x*.03)));float b=smoothstep(.70,1.,h);vec2 v=px(vec2(54.,16.)*b);vec3 c=vec3(0.),g=vec3(0.);for(int i=0;i<13;i++){vec2 p=u+v*(float(i)/12.-.5);c+=tex(1.-abs(1.-abs(p))).rgb;}c/=13.;
@@ -5587,12 +5587,18 @@ Object.assign(FXSP,{xshake:33,xflash:20,xglitch:60,xripple:45,xomni:50,xbshake:5
 /* ===== v208 animations of one clip, like CapCut's Animation: In (how it arrives), Out (how it leaves), Combo (the whole clip) =====
    Which ones: what the tutorials use (79 of 267 say 'animation'), measured picture by picture; the list grows with every edit. q.an = {i:[id, seconds], o:[id, seconds], c:[id, seconds]}.
    Each one is a shader of the effects engine: k = how far (0..1), A.y = its length in seconds, minus = leaving (the same movement backwards), A.x = seconds of one swing (combo). ===== */
-const AND=[['fade','Fade','io','anfade',.5],['zoom','Zoom','io','anzoom',.6],['rockv','Rock up-down','io','anrockv',.6],['rockh','Rock sideways','io','anrockh',.6],['swing','Swing bottom','io','answing',.4],['fall','Falling','io','anfall',.6],['turb','Turbulence','io','anturb',.7],['paddle','Paddle','io','anpaddle',.8],['smoke','Smoke','io','ansmoke',.9],['flip','Flip','io','anflip',.6],['pend','Pendulum','c','anpend',2.4],['slowz','Slow zoom','c','anslowz',1],['float','Float','c','anfloat',2]];
+const AND=[['fade','Fade','io','anfade',.5],['zoom','Zoom','io','anzoom',.6],['rockv','Rock up-down','io','anrockv',.6],['rockh','Rock sideways','io','anrockh',.6],['swing','Swing bottom','io','answing',.4],['fall','Falling','io','anfall',.6],['turb','Turbulence','io','anturb',.7],['paddle','Paddle','io','anpaddle',.8],['smoke','Smoke','io','ansmoke',.9],['flip','Flip','io','anflip',.6],['pend','Pendulum','c','anpend',2.4],['slowz','Slow zoom','c','anslowz',1],['float','Float','c','anfloat',2],['hblur','Horizontal blur','io','anhblur',.4],['vblur','Vertical blur','io','anvblur',.4],['unfold','Unfold','io','anunfold',.6],['sleft','Slide left','io','ansleft',.5]];
 {const Z=`vec2 mr(vec2 p){p=mod(p,2.);return 1.-abs(1.-p);}
  float jt(){return rnd(gl_FragCoord.xy)-.5;}
 `,PD='float p=A.y<0.?1.-k:k,D=abs(A.y),t=p*D;if(p>.996){gl_FragColor=tex(u);return;}',
  ROCK=ax=>Z+`void main(){${PD}float f=p*2.9,e=exp(-f*1.9)*(1.-smoothstep(.75,1.,p)),y=.34*e*cos(3.1416*f*1.45),v=.34*e*(4.55*abs(sin(3.1416*f*1.45))+1.9*abs(cos(3.1416*f*1.45)))*2.9*.033/max(.15,D);float d=jt();vec3 c=vec3(0.);for(int i=0;i<24;i++)c+=tex(mr(u+${ax}*(y+v*((float(i)+.5+d)/24.-.5)))).rgb;gl_FragColor=vec4(c/24.,1.);}`;
 Object.assign(FXSH,{
+ /* a very long smear (0.7 of the side) and too much light, sharp again in one smooth fall */
+ anhblur:Z+`void main(){${PD}float q=pow(1.-p,2.2);vec3 c=vec3(0.);float d=jt();for(int i=0;i<32;i++){float f=(float(i)+.5+d)/32.-.5;c+=tex(mr(u+vec2(f*.80*q,0.))).rgb;}c/=32.;gl_FragColor=vec4(min(c*(1.+.42*q),1.),1.);}`,
+ anvblur:Z+`void main(){${PD}float q=pow(1.-p,2.2);vec3 c=vec3(0.);float d=jt();for(int i=0;i<32;i++){float f=(float(i)+.5+d)/32.-.5;c+=tex(mr(u+vec2(0.,f*.80*q))).rgb;}c/=32.;gl_FragColor=vec4(min(c*(1.+.42*q),1.),1.);}`,
+ /* the picture opens like a folded sheet: it comes up from below, its mirror above it runs out at the top */
+ anunfold:Z+`void main(){${PD}float q=pow(1.-p,3.),y=q*.86,v=q*.16;vec3 c=vec3(0.);float d=jt();for(int i=0;i<12;i++){float f=(float(i)+.5+d)/12.-.5;c+=tex(mr(vec2(u.x,u.y-y+f*v))).rgb;}gl_FragColor=vec4(c/12.,1.);}`,
+ ansleft:Z+`void main(){${PD}float q=pow(1.-p,3.),y=(A.y<0.?-1.:1.)*q,v=min(.22,q*.35);vec3 c=vec3(0.);float d=jt();for(int i=0;i<16;i++){float f=(float(i)+.5+d)/16.-.5;vec2 z=vec2(u.x-y+f*v,u.y);c+=z.x<0.||z.x>1.?vec3(0.):tex(z).rgb;}gl_FragColor=vec4(c/16.,1.);}`,
  anfade:`void main(){float p=A.y<0.?1.-k:k;gl_FragColor=vec4(tex(u).rgb*smoothstep(0.,1.,p),1.);}`,
  anzoom:Z+`void main(){${PD}float q=1.-p,z=1.+.85*q*q*q,L=.34*q*q;vec3 c=vec3(0.);float d=jt();for(int i=0;i<18;i++)c+=tex(mr(.5+(u-.5)/z*(1.+L*((float(i)+.5+d)/18.-.5)))).rgb;gl_FragColor=vec4(c/18.,1.);}`,
  anrockv:ROCK('vec2(0.,1.)'),anrockh:ROCK('vec2(1.,0.)'),
@@ -5637,6 +5643,60 @@ const fxPrevStop=()=>{TRPV++;au.pause()};
 function anPlay(){const q=clList()[CLSEL];if(!q||!q.an)return;const s=clStart(CLSEL),w=cW(q),k=ANT[ANTAB][1],x=q.an[k];if(!x)return;const a=k==='o'?Math.max(s,s+w-x[1]-.35):s,b=k==='i'?Math.min(s+w,s+x[1]+.35):s+w;const id=++TRPV;try{setup();ac.resume()}catch(_){}au.pause();edGo(a+.001);
  setTimeout(()=>{if(id!==TRPV||!EDON)return;au.play().catch(()=>{});const t0=performance.now(),iv=setInterval(()=>{if(id!==TRPV||!EDON){clearInterval(iv);return}const p=edPos();if(p>=b-.04||p<a-.3||performance.now()-t0>9000){clearInterval(iv);au.pause();edGo(k==='o'?Math.max(a,s+w-x[1]*.5):Math.min(s+w-.05,s+x[1]))}},40)},220)}
 EDIC['anim']='<path d="M4 12a8 8 0 0 1 8-8"/><path d="M8 12a4 4 0 0 1 4-4"/><rect x="11" y="11" width="9" height="9" rx="2"/>';
+/* ===== v210 the effects most used by 237 tutorials that were still missing (Dec 26 2026), each looked at picture by picture on the tutorials' own screens and written again in our code. Free: Speed + Strength ===== */
+FXL.push(['Light hearts',0,'zhearts',[50,0,0,0]],['Violet canvas',9,'zcanvas',[0,0,0,0]],['Canvas dots',9,'zdots',[0,0,0,0]],['Solar quake',0,'zsolar',[50,0,0,0]],['Halo blur',7,'zhalo',[0,0,0,0]],['Shaky ripples',5,'zsrip',[50,0,0,0]],['Jelly',5,'zjelly',[50,0,0,0]],['Misaligned glitch',4,'zmisal',[50,0,0,0]],['Light stream',0,'zstream',[50,0,0,0]],['Negative panels',4,'znegp',[50,0,0,0]],['Chrome blur',7,'zchrome',[0,0,0,0]],['Spinning space',5,'zspace',[50,0,0,0]],['Color strobe',1,'zstrobe',[50,0,0,0]],['Music card',6,'zcard',[50,0,0,0]]);
+Object.assign(FXSP,{zhearts:50,zsolar:50,zsrip:50,zjelly:50,zmisal:50,zstream:50,znegp:50,zspace:50,zstrobe:50,zcard:50});Object.assign(FXLT,{zhearts:1,zsolar:1,zsrip:1,zjelly:1,zmisal:1,zstream:1,znegp:1,zspace:1,zstrobe:1,zcard:1});
+Object.assign(FXTT,{zhearts:1.0,zsolar:1.03,zsrip:1.03,zmisal:1.3,znegp:1.12,zstrobe:1.0,zspace:1.4,zstream:1.3,zcard:2.2,zjelly:1.35});
+{const Z=`vec2 mr(vec2 p){p=mod(p,2.);return 1.-abs(1.-p);}
+ float lt(){return max(0.,T-A.w);}
+ float jt(){return rnd(gl_FragCoord.xy)-.5;}
+ vec3 sc(vec3 c,vec3 b){return 1.-(1.-min(c,1.))*(1.-clamp(b,0.,1.));}
+ vec2 un(vec2 c){return vec2(c.x,c.y*res.y/res.x);}
+ `,N='if(k<.003){gl_FragColor=tex(u);return;}',
+ /* light of the bright parts, 28 points round the pixel */
+ BL=`vec3 bl(vec2 p,float R,float lo){vec3 g=vec3(0.);float a0=rnd(gl_FragCoord.xy)*6.2832;for(int i=0;i<28;i++){float q=(float(i)+.5)/28.,a=float(i)*2.39996+a0;vec2 v=vec2(cos(a),sin(a))*sqrt(q)*R;v.y*=res.x/res.y;vec3 c=tex(mr(p+v)).rgb;g+=c*smoothstep(lo,1.,lum3(c));}return g/28.;}
+ `;
+Object.assign(FXSH,{
+ /* one hit about every 0.8 s: the picture jumps smeared and far too bright, is itself again at the half, then sinks into the dark until the next hit */
+ zhearts:Z+BL+`void main(){${N}float x=lt()*(.25+A.x*.02),n=floor(x),f=x-n,h=exp(-7.*f),b=exp(-13.*f);float a=(h1(n+3.)-.5)*1.1+(mod(n,2.)<1.?0.:1.5708);vec2 d=vec2(cos(a),sin(a)*res.x/res.y),o=d*.030*k*b*sin(f*46.);vec3 c=vec3(0.);float j=jt();for(int i=0;i<20;i++)c+=tex(mr(u+o+d*((float(i)+.5+j)/20.-.5)*.15*k*b)).rgb;c/=20.;
+  vec3 g=bl(u+o,.075,.25);c=c*(1.+.85*h*k)+g*(1.15*h*k);float dk=smoothstep(.52,1.,f)*k;c*=mix(vec3(1.),vec3(.40,.39,.50),dk);gl_FragColor=vec4(min(c,1.),1.);}`,
+ /* dots of a printed canvas, 1.35 pct of the width apart, turned 30 degrees: light dots where the picture is dark, soft dark ones where it is light; Violet canvas prints it in blue */
+ zdots:Z+`float dt(vec2 p){p=rot2(un(p),.5236)*465.4;return .5+.25*(cos(p.x)+cos(p.y));}
+  void main(){${N}vec3 c=tex(u).rgb;float l=lum3(c),q=smoothstep(.22,.86,dt(u)),w=k*(1.-min(1.,l*1.02))*1.15+k*.10;c=mix(c*(1.-.42*w),1.-(1.-c)*(1.-vec3(.40,.38,.46)*w),q);gl_FragColor=vec4(c,1.);}`,
+ zcanvas:Z+`float dt(vec2 p){p=rot2(un(p),.5236)*465.4;return .5+.25*(cos(p.x)+cos(p.y));}
+  void main(){${N}vec3 c=tex(u).rgb;float l=lum3(c),q=smoothstep(.22,.86,dt(u)),w=.85*(1.-l*.7);float m=mix(l*(1.-.40*w),1.-(1.-l)*(1.-.44*w),q);m=smoothstep(-.02,1.02,m);vec3 b=m<.5?mix(vec3(.07,.13,.42),vec3(.36,.52,.86),m*2.):mix(vec3(.36,.52,.86),vec3(.88,.95,1.),m*2.-1.);gl_FragColor=vec4(mix(c,b,min(1.,k*1.35)),1.);}`,
+ /* the light bursts to white with warm edges in one picture, falls in 0.3 s to a strong shine that stays, the ground trembles with the burst */
+ zsolar:Z+BL+`void main(){${N}float x=lt()*(.35+A.x*.025),n=floor(x),f=x-n,h=exp(-6.5*f)*smoothstep(0.,.035,f+.012);vec2 o=vec2(sin(x*61.+n),cos(x*53.)*res.x/res.y)*.011*k*exp(-5.*f);vec2 p=.5+(u-.5)/(1.+.045*k*h)+o;vec3 c=tex(mr(p)).rgb,g=bl(p,.055+.06*h,.18);float e=(.15+.72*h)*k;c=c*(1.+1.1*e)+g*vec3(1.12,1.,.80)*(1.25*e);vec3 w=max(c-1.,0.);c=min(c,1.)+dot(w,vec3(.33))*vec3(.8,.75,.6);gl_FragColor=vec4(min(c,1.),1.);}`,
+ /* out of focus through a mirror lens: every bright spot becomes a ring */
+ zhalo:Z+`void main(){${N}float R=.005+.023*k;vec3 c=tex(u).rgb*.6;float W=.6;for(int i=0;i<60;i++){float I=float(i),r=i<30?1.:i<46?.78:i<55?.5:.25,m=i<30?30.:i<46?16.:i<55?9.:5.,a=I*6.28318/m+r*2.;vec2 v=vec2(cos(a),sin(a))*r*R;v.y*=res.x/res.y;vec3 s=tex(mr(u+v)).rgb;float l=max(s.r,max(s.g,s.b)),w=(i<30?.75:.95)*(1.+(i<30?16.:3.)*pow(l,5.));c+=s*w;W+=w;}c/=W;float l=lum3(c);c=mix(vec3(l),c,1.12);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
+ /* every hit: thrown in big and out of focus, then rings of water shake through it and calm down */
+ zsrip:Z+`void main(){${N}float x=lt()*(.4+A.x*.018),n=floor(x),f=x-n,b=exp(-11.*f),w=exp(-2.1*f)*(1.-exp(-30.*f));vec2 d=un(u-.5);float r=length(d);vec2 q=d/max(r,.001);float s=sin(r*30.-f*30.+n)*.034*k*w;vec2 p=u+vec2(q.x,q.y*res.x/res.y)*s+vec2(sin(x*39.+n*2.),cos(x*33.)*res.x/res.y)*.013*k*w;p=.5+(p-.5)/(1.+.62*k*b);vec3 c=vec3(0.);float j=jt();for(int i=0;i<18;i++){float I=(float(i)+.5+j)/18.,a=float(i)*2.39996+j*6.28;vec2 v=vec2(cos(a),sin(a)*res.x/res.y)*sqrt(I)*.055*k*b;c+=tex(mr(p+v+(p-.5)*(I-.5)*.02*k*w)).rgb;}c/=18.;c*=1.+.22*k*b;gl_FragColor=vec4(min(c,1.),1.);}`,
+ /* a soft body: it sways, stretches and sinks back like jelly */
+ zjelly:Z+`void main(){${N}float t=lt()*(1.6+A.x*.07);vec2 p=u;float y=1.-u.y;p.x+=k*(.068*sin(t)*sin(y*2.6)*y+.016*sin(t*1.7+y*7.));p.y+=k*(.052*sin(t*1.31+.6)*y*y+.011*sin(t*1.9+u.x*5.));p.x=.5+(p.x-.5)*(1.+k*.055*sin(t*1.31+.6)*y);gl_FragColor=tex(mr(p));}`,
+ /* broad bands of the picture slip sideways and stay there for an eighth of a second, red and blue edges, thin lines of a screen */
+ zmisal:Z+`float sh(float y,float n){float a=floor(y*6.+h1(n)*6.),b=floor(y*17.+h1(n+7.)*17.);return (h1(a*3.7+n)-.5)*step(.42,h1(a+n*1.7))*.075+(h1(b*2.3+n+5.)-.5)*step(.86,h1(b+n*2.9))*.06;}
+  void main(){${N}float n=floor(lt()*(3.+A.x*.10)),y=u.y,o=sh(y,n)*k,e=(.0035+abs(o)*.10)*k;vec2 p=.5+(u-.5)/(1.+.03*k);p.x+=o;vec3 c=vec3(tex(mr(p+vec2(e,0.))).r,tex(mr(p)).g,tex(mr(p-vec2(e,0.))).b);float li=.5+.5*cos(un(u).y*880.);c*=1.-.13*k*li;c*=1.+.10*k;gl_FragColor=vec4(min(c,1.),1.);}`,
+ /* the light runs out of the bright parts in long flat streaks that keep streaming */
+ zstream:Z+`void main(){${N}float t=lt()*(.6+A.x*.03),a=.16*sin(t*.55);vec2 d=vec2(cos(a),sin(a)*res.x/res.y);vec3 g=vec3(0.);float W=0.,j=jt();for(int i=0;i<36;i++){float f=(float(i)+.5+j)/36.*2.-1.,w=exp(-3.2*f*f)*(.30+1.0*pow(.5+.5*sin(f*8.-t*5.),2.));vec3 s=tex(mr(u+d*f*.36)).rgb;float l=lum3(s);g+=s*smoothstep(.38,.95,l)*w;W+=exp(-3.2*f*f);}g/=W;vec3 c=tex(u).rgb*(1.+.10*k);c=sc(c,g*vec3(.96,1.,1.08)*2.7*k);gl_FragColor=vec4(c,1.);}`,
+ /* a part of the picture turns into its negative through grey: left, top, right, bottom, and again */
+ znegp:Z+`void main(){${N}float x=lt()*(1.2+A.x*.07),n=mod(floor(x),4.),f=fract(x),v=smoothstep(0.,.34,f+.02);vec2 p=u;float m=n<.5?step(p.x,.5):n<1.5?step(p.y,.37):n<2.5?step(.5,p.x):step(.63,p.y);vec3 c=tex(u).rgb,g=clamp((1.-c-.5)*1.12+.55,0.,1.);gl_FragColor=vec4(mix(c,g,m*v*min(1.,k*1.6)),1.);}`,
+ /* a cheap lens: colours part to the sides, more towards the edges, everything a little soft */
+ zchrome:Z+`void main(){${N}vec2 d=vec2(1.,0.)*.020+(u-.5)*vec2(.070,.045);vec3 c=vec3(0.),W=vec3(0.);float j=jt();for(int i=0;i<22;i++){float f=(float(i)+.5+j)/22.,a=float(i)*2.39996;vec3 w=vec3(smoothstep(.62,0.,f),1.-abs(f-.5)*2.,smoothstep(.38,1.,f));vec2 v=vec2(cos(a),sin(a)*res.x/res.y)*.0065*k;c+=tex(mr(u+d*(f-.5)*1.7*k+v)).rgb*w;W+=w;}gl_FragColor=vec4(c/W,1.);}`,
+ /* the picture is wound round its middle and small waves run along the turns */
+ zspace:Z+`void main(){${N}float t=lt()*(.5+A.x*.035);vec2 d=un(u-.5);float r=length(d),H=.5*res.y/res.x;float a=k*(1.30+.45*sin(t*1.3))*exp(-r*r*3.4)*(1.-.0*H)+k*.10*sin(t*.9);a+=k*.085*sin(r*62.-t*7.)*exp(-r*r*7.);d=rot2(d,a)*(1.+.03*k*sin(r*40.-t*6.));vec2 p=.5+vec2(d.x,d.y*res.x/res.y);gl_FragColor=tex(mr(p));}`,
+ /* flash by flash: the smeared negative in one colour, then the dark picture in the same colour */
+ zstrobe:Z+`void main(){${N}float n=floor(lt()*(2.+A.x*.12)+.001),o=mod(n,2.);vec3 q=vec3(.50,.29,.86);if(o<.5){float a=h1(n)*3.14,j=jt();vec2 d=vec2(cos(a),sin(a)*res.x/res.y)*.11*k;float l=0.;for(int i=0;i<18;i++)l+=lum3(tex(mr(u+d*((float(i)+.5+j)/18.-.5))).rgb);l=1.-l/18.;vec3 g=mix(q*.22,mix(q,vec3(1.),.18),smoothstep(.05,.95,l));gl_FragColor=vec4(mix(tex(u).rgb,g,min(1.,k*1.5)),1.);return;}vec3 c=tex(u).rgb;float l=lum3(c);gl_FragColor=vec4(mix(c,mix(vec3(l),c,.45)*vec3(.62,.46,1.)*.82,min(1.,k*1.4)),1.);}`,
+ /* a small music player of dark glass slides in: turning disc, two lines, back / pause / next and a running bar. No words, so it fits every language */
+ zcard:Z+`float bx(vec2 p,vec2 b,float r){p=abs(p)-b+r;return length(max(p,0.))+min(max(p.x,p.y),0.)-r;}
+  float tr3(vec2 p,float s){return max(abs(p.y)*.866+p.x*.5,-p.x)-s*.5;}
+  void main(){${N}vec3 c=tex(u).rgb;float t=lt(),i=1.-pow(1.-min(1.,t*2.2),3.),S=min(1.,res.y/res.x*1.35),e=1.5/res.x/S;vec2 p=un(u)/S-vec2(mix(-.36,.295,i),.155);vec2 h=vec2(.245,.095);float d=bx(p,h,.030);
+   vec3 g=vec3(0.);if(d<.0){float a0=jt()*6.;for(int n=0;n<20;n++){float a=float(n)*2.39996+a0;vec2 v=vec2(cos(a),sin(a)*res.x/res.y)*sqrt((float(n)+.5)/20.)*.045;g+=tex(mr(u+v)).rgb;}g=g/20.*.42+vec3(.055,.06,.07);
+    vec2 q=p-vec2(-.160,0.);float r=length(q);vec2 w=rot2(q,-t*(.5+A.x*.02));vec3 s=vec3(.05)+.05*step(.5,fract(r*95.))*smoothstep(.040,.045,r);float gl=pow(abs(sin(atan(w.y,w.x))),14.);s+=.16*gl;vec3 cv=tex(mr(.5+vec2(w.x,w.y*res.x/res.y)*3.4)).rgb;s=mix(s,cv,smoothstep(.041+e,.041-e,r));s=mix(s,vec3(.04),smoothstep(.0085+e,.0085-e,r));g=mix(g,s,smoothstep(.068+e,.068-e,r));
+    float m=smoothstep(e,-e,bx(p-vec2(.040,-.052),vec2(.095,.0085),.0085));g=mix(g,vec3(.96),m);m=smoothstep(e,-e,bx(p-vec2(.005,-.026),vec2(.060,.0055),.0055));g=mix(g,vec3(.66),m);
+    vec2 b=p-vec2(.075,.018);m=smoothstep(e,-e,min(bx(b-vec2(-.0085,0.),vec2(.0045,.0155),.002),bx(b-vec2(.0085,0.),vec2(.0045,.0155),.002)));vec2 y=vec2(abs(b.x)-.070,b.y);m=max(m,smoothstep(e,-e,min(tr3(y-vec2(-.0075,0.),.0115),tr3(y-vec2(.0075,0.),.0115))));g=mix(g,vec3(.96),m);
+    vec2 z=p-vec2(.075,.062);m=smoothstep(e,-e,bx(z,vec2(.140,.0032),.0032));float at=-.14+.28*fract(t*.05+.25);g=mix(g,mix(vec3(.42),vec3(.96),step(z.x,at)),m);m=smoothstep(.0085+e,.0085-e,length(z-vec2(at,0.)));g=mix(g,vec3(1.),m);}
+   float sd=smoothstep(.05,-.01,bx(p-vec2(0.,.010),h,.030))*.32;c*=1.-sd*min(1.,k*1.5);gl_FragColor=vec4(mix(c,g,smoothstep(e,-e,d)*min(1.,k*1.5)),1.);}`
+})}
 /* the older, weaker ones stay for saved projects and for the assistant's older edits; they leave the list */
 const FXOLD=['Shaky glitch','Beat omniflexion','Beat shake','Soft motion blur','Beat flash','Old glitch','Strong glitch','Old ripple','Soft glow','Strong glow'];
 /* ---- transitions made of two halves: the first half moves the clip that leaves (before the cut), the second half brings the new clip to rest (after the cut), so the hit
@@ -5677,7 +5737,23 @@ const T2={
   float l=dot(c,vec3(.3,.59,.11));if(progress<.5){float k=smoothstep(.45,1.,a);return vec4(mix(c,vec3(l),k*.55)*(1.-.88*k),1.);}float q=1.-a,g=pow(q,1.35)*1.02+.26*sin(3.1416*smoothstep(.45,1.,q));vec3 d=mix(vec3(l)*vec3(.86,1.02,1.10),c,smoothstep(.25,.85,q));return vec4(ex(d,g),1.);}`,
  /* smeared in one direction, a little burnt by light in the middle, the two clips cross there */
  blur:(d,g)=>T2H+`vec4 transition(vec2 uv){float a=progress<.5?2.*progress:2.-2.*progress,x=smoothstep(.48,.72,progress),L=.33*pow(a,1.35)*amt,j=hs(uv*917.)-.5;vec2 D=vec2(${d});vec3 c=vec3(0.);float n=0.;for(int i=0;i<30;i++){float f=(float(i)+.5+j)/30.-.5,w=1.-1.4*f*f;c+=sx(uv+D*L*f,x).rgb*w;n+=w;}return vec4(ex(c/n,1.+${g}*amt*bp(.16)),1.);}`};
-function t2Add(j){const A=(n,g,td,im,k,d,v)=>{j.t[n]={rp:1,ts:1,g:g,td:td,c:0,v:v||.42,l:'BeatReel',im:'/fx/t2/'+im+'.jpg',k:(k+' beatreel').split(' '),d:d,p:[]}};
+/* v210 measured on the tutorials: hexagons a third of the width apart grow until they touch (0.2 s); a square grows out of the middle and pushes the old picture away in four pieces;
+   white torn paper, the new picture burnt out inside it, one white picture, done */
+const T1={
+ bee:`vec4 transition(vec2 uv){float p=clamp(progress*1.02,0.,1.);float Z=min(1.,1.25/ratio);vec2 S=vec2(.337,.2915)*Z,q=(uv-vec2(.5,.5))*vec2(1.,1./ratio);
+  vec2 a=mod(q+S*vec2(.5,1.),S*vec2(1.,2.))-S*vec2(.5,1.),b=mod(q+S*vec2(1.,2.),S*vec2(1.,2.))-S*vec2(.5,1.);vec2 h=dot(a,a)<dot(b,b)?a:b;h=abs(h);float d=max(h.x,h.x*.5+h.y*.866),r=p*.1725*Z,e=.0022;float m=smoothstep(r+e,r-e,d);if(p>.985)m=1.;if(p<.01)m=0.;return mix(getFromColor(uv),getToColor(uv),m);}`,
+ sqo:`vec4 transition(vec2 uv){float p=progress,z=p<.5?2.6*p*p*p+.35*p*p:1.-pow(1.-p,2.6)*1.85;z=clamp(z,0.,1.);vec2 d=uv-.5;float h=z*.5;if(abs(d.x)<=h&&abs(d.y)<=h&&z>0.)return getToColor(d/max(z,.001)+.5);
+  float s=h;vec2 o=uv;if(d.y>h&&d.x<h)o.y-=s;else if(d.x>h&&d.y>-h)o.x-=s;else if(d.y<-h&&d.x>-h)o.y+=s;else o.x+=s;return getFromColor(clamp(o,0.,1.));}`,
+ mat:`float h2(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}
+  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+  vec4 transition(vec2 uv){float p=progress;vec4 A=getFromColor(uv),B=getToColor(uv);if(p<.02)return A;if(p>=.80)return B;if(p>=.66)return vec4(mix(vec3(1.),B.rgb,smoothstep(.74,.80,p)),1.);
+   float st=floor(p*9.);vec2 q=vec2(uv.x,uv.y/ratio)+vec2(.013,.007)*st;float w=1./ratio;vec2 d=(uv-vec2(.56,.56));d.y*=w;float n=ns(q*5.)*.55+ns(q*11.)*.30+abs(ns(q*24.)-.5)*.34;float r=length(d*vec2(1.,min(1.,.62+.38/w)))-.30-.16*smoothstep(.0,.6,p);float m=smoothstep(.012,-.004,r+(n-.55)*.62);
+   vec3 b=B.rgb;float l=dot(b,vec3(.3,.6,.1));vec3 i=p<.28?vec3(1.):p<.42?mix(vec3(1.),b,.22):p<.55?clamp((b-.32)*2.1+.42,0.,1.):b;return vec4(mix(A.rgb,i,m),1.);}`};
+function t2Add(j){const U=(n,g,td,im,k,d,v)=>{j.t[n]={rp:1,g:g,td:td,c:0,v:v||.5,l:'BeatReel',im:'/fx/t2/'+im+'.jpg',k:(k+' beatreel').split(' '),d:d,p:[]}};
+ U('BeehivePro',T1.bee,.3,'bee','beehive morph hexagon honeycomb cells خلية نحل سداسي','hexagons grow until the new clip is whole.',.45);
+ U('SquareOutPro',T1.sqo,.3,'sqo','square out box window grow مربع خروج','a square opens in the middle and pushes the old picture away.',.5);
+ U('MattePro',T1.mat,.3,'mat','matte snapshots torn paper white flash snapshot ورق ممزق لقطات','white torn paper, a burnt picture, the new clip.',.48);
+ const A=(n,g,td,im,k,d,v)=>{j.t[n]={rp:1,ts:1,g:g,td:td,c:0,v:v||.42,l:'BeatReel',im:'/fx/t2/'+im+'.jpg',k:(k+' beatreel').split(' '),d:d,p:[]}};
  A('SlideLeftPro',T2.slide('1.,0.'),.4,'left','slide left whip push smooth motion يسار انزلاق سحب','the clip is thrown to the left and the next one lands.');
  A('SlideRightPro',T2.slide('-1.,0.'),.4,'right','slide right whip push smooth motion يمين انزلاق سحب','the clip is thrown to the right and the next one lands.');
  A('SlideUpPro',T2.slide('0.,-1.'),.4,'up','slide up whip push smooth motion فوق انزلاق سحب','the clip is thrown up and the next one lands.');
@@ -5696,8 +5772,8 @@ function t2Add(j){const A=(n,g,td,im,k,d,v)=>{j.t[n]={rp:1,ts:1,g:g,td:td,c:0,v:
  A('VerticalBlurPro',T2.blur('0.,1.','.16'),.3,'vblur','vertical blur smear light بلور عمودي','both clips melt up and down in light.');
  A('HorizontalBlurPro',T2.blur('1.,0.','.16'),.3,'hblur','horizontal blur smear light بلور افقي','both clips melt sideways in light.');
  A('ObliqueBlurPro',T2.blur('.42,.90','.36'),.3,'oblique','oblique blur slanted diagonal light burn بلور مائل','a slanted smear burnt by light.');
- const L=['SlideLeftPro','SpinPro','PullInPro','WindowZoomPro','SplitSlidePro','DarkDipPro','ZoomHitPro','ZoomFlashPro','StepDropPro','FlickerPro','ObliqueBlurPro','VerticalBlurPro','SlideRightPro','SlideUpPro','SlideDownPro','SpinBackPro','PullOutPro','HorizontalBlurPro'];const I=j.tabs[0].items;L.forEach(n=>{const i=I.indexOf(n);if(i>=0)I.splice(i,1)});I.unshift(...L)}
-const T2N={SlideLeftPro:'Slide left',SlideRightPro:'Slide right',SlideUpPro:'Slide up',SlideDownPro:'Slide down',SpinPro:'Spin',SpinBackPro:'Spin back',PullInPro:'Pull in',PullOutPro:'Pull out',ZoomHitPro:'Zoom hit',ZoomFlashPro:'Zoom flash',SplitSlidePro:'Split slide',WindowZoomPro:'Window zoom',StepDropPro:'Step drop',FlickerPro:'Flicker',DarkDipPro:'Dark dip',VerticalBlurPro:'Vertical blur',HorizontalBlurPro:'Horizontal blur',ObliqueBlurPro:'Oblique blur'};
+ const L=['SlideLeftPro','SpinPro','PullInPro','WindowZoomPro','SplitSlidePro','DarkDipPro','ZoomHitPro','ZoomFlashPro','StepDropPro','FlickerPro','ObliqueBlurPro','VerticalBlurPro','BeehivePro','SquareOutPro','MattePro','SlideRightPro','SlideUpPro','SlideDownPro','SpinBackPro','PullOutPro','HorizontalBlurPro'];const I=j.tabs[0].items;L.forEach(n=>{const i=I.indexOf(n);if(i>=0)I.splice(i,1)});I.unshift(...L)}
+const T2N={SlideLeftPro:'Slide left',SlideRightPro:'Slide right',SlideUpPro:'Slide up',SlideDownPro:'Slide down',SpinPro:'Spin',SpinBackPro:'Spin back',PullInPro:'Pull in',PullOutPro:'Pull out',ZoomHitPro:'Zoom hit',ZoomFlashPro:'Zoom flash',SplitSlidePro:'Split slide',WindowZoomPro:'Window zoom',StepDropPro:'Step drop',FlickerPro:'Flicker',DarkDipPro:'Dark dip',VerticalBlurPro:'Vertical blur',HorizontalBlurPro:'Horizontal blur',ObliqueBlurPro:'Oblique blur',BeehivePro:'Beehive morph',SquareOutPro:'Square out',MattePro:'Matte snapshots'};
 const RCW=/\b(edit|edits|style|trend|template)\b|[إأا]ي?د[يى]?ت|ترند|تريند|قالب|ستايل/i;
 /* the recipe a message asks for ('' = none). Common words (shake, flash, slow...) need the word edit / template too */
 function rcFind(t){t=String(t||'');const e=RCW.test(t);for(const k in RC)if(RC[k].re.test(t)&&(RC[k].u||e))return k;return ''}
