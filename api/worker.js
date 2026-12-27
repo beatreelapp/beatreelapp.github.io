@@ -94,6 +94,24 @@ export default {
       }
       return new Response(null, { status: 204, headers: cors });
     }
+    // one still picture in (JPEG, at most 3 MB), the same picture without its background out. Cloudflare Images "segment" (free plan: 5000 a month,
+    // never charged above). Nothing is kept. Shared fairly: 40 a day per network, 160 a day in all
+    if (route === "/cut" && req.method === "POST") {
+      if (!ALLOWED.includes(origin)) return new Response("Forbidden", { status: 403, headers: cors });
+      if (!env.IMAGES) return Response.json({ error: "off" }, { status: 503, headers: cors });
+      if (+(req.headers.get("Content-Length") || 0) > 3e6) return Response.json({ error: "big" }, { status: 413, headers: cors });
+      try {
+        const b = await req.arrayBuffer(), h = new Uint8Array(b, 0, Math.min(3, b.byteLength));
+        if (b.byteLength > 3e6 || b.byteLength < 500 || h[0] !== 255 || h[1] !== 216) return Response.json({ error: "picture" }, { status: 400, headers: cors });
+        if (!(await stub(env).cut(await ipKey(req)))) return Response.json({ error: "busy" }, { status: 429, headers: cors });
+        const o = await env.IMAGES.input(new Blob([b]).stream()).transform({ segment: "foreground" }).output({ format: "image/webp", quality: 85 });
+        ctx.waitUntil(count(env, "ai_cut", ""));
+        return new Response(o.response().body, { headers: { ...cors, "Content-Type": "image/webp", "Cache-Control": "no-store" } });
+      } catch (e) {
+        ctx.waitUntil(stub(env).err("cut-server", "cut", String((e && e.message) || e).slice(0, 300), "api", "server").catch(() => {}));
+        return Response.json({ error: "server" }, { status: 503, headers: cors });
+      }
+    }
     if (ACCT_ROUTES.includes(route) && req.method === "POST") {
       if (!ALLOWED.includes(origin)) return new Response("Forbidden", { status: 403, headers: cors });
       try {
@@ -592,6 +610,7 @@ export class Stats extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS errip (ip TEXT, day TEXT, n INTEGER, PRIMARY KEY (ip, day))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS perf (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, w TEXT, m TEXT, v TEXT, ua TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS perfip (ip TEXT, day TEXT, n INTEGER, PRIMARY KEY (ip, day))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS cutip (ip TEXT, day TEXT, n INTEGER, PRIMARY KEY (ip, day))");
   }
   // app problems: max 30 per network per day, only the last 60 are kept
   err(ip, w, m, v, ua) {
@@ -615,6 +634,14 @@ export class Stats extends DurableObject {
     this.sql.exec("DELETE FROM perf WHERE id <= (SELECT MAX(id) FROM perf) - 300");
   }
   perfs() { return this.sql.exec("SELECT ts, w, m, v, ua FROM perf ORDER BY id DESC LIMIT 120").toArray(); }
+  // automatic cutouts: true when this network and everybody together are still under the day's share
+  cut(ip) {
+    const day = new Date().toISOString().slice(0, 10), get = (k) => (this.sql.exec("SELECT n FROM cutip WHERE ip = ? AND day = ?", k, day).toArray()[0] || { n: 0 }).n;
+    if (get(ip) >= 40 || get("*") >= 160) return false;
+    for (const k of [ip, "*"]) this.sql.exec("INSERT INTO cutip (ip, day, n) VALUES (?, ?, 1) ON CONFLICT (ip, day) DO UPDATE SET n = n + 1", k, day);
+    this.sql.exec("DELETE FROM cutip WHERE day < ?", day);
+    return true;
+  }
   add(ev, cc) {
     const day = new Date().toISOString().slice(0, 10);
     const up = "INSERT INTO c (day, ev, n) VALUES (?, ?, 1) ON CONFLICT (day, ev) DO UPDATE SET n = n + 1 WHERE n < 1000000";
@@ -653,6 +680,7 @@ const LABELS = [
   ["ai_wall", "خلفيات حية AI"],
   ["ai_agent", "مساعد المونتاج (طلبات)"],
   ["ag_open", "  ↳ فتح المساعد"],
+  ["ai_cut", "قص الخلفية (Auto)"],
   ["pro_new", "اشتراكات Pro جديدة"],
 ];
 
