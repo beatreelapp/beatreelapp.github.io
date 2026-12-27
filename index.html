@@ -2167,7 +2167,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v217';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v218';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -2478,7 +2478,7 @@ if(NAT&&BRN){
  try{BRN.addListener('pickprep',d=>{try{msg.textContent=d.n>1?'Opening '+d.n+' files…':'Opening the file…'}catch(_){}})}catch(_){}
  try{BRN.addListener('picked',async d=>{try{if(d&&d.error)bug('picked',String(d.error).slice(0,200));if(d&&d.target==='edhome'){await edFromHome(d.files||[]);return}const el=$(d&&d.target);const L=(d&&d.files)||[];if(!el||!L.length){if(d&&d.error)msg.textContent='Could not open the file.';return}
   const fs=[];for(const x of L){const r=await fetch(Capacitor.convertFileSrc(x.path));const b=await r.blob();{const fo=new File([b],x.name||'file',{type:x.mime||b.type||''});fo._np=x.path;fs.push(fo)}}
-  if(d.target==='edaf'&&fs.length>1){let k=0;const nx=()=>{if(k>=fs.length){msg.textContent='Added ✓ '+fs.length+' clips.';return}const f=fs[k++];edAddMedia(f,false,undefined,()=>setTimeout(nx,50))};nx()}
+  if(d.target==='edaf'&&fs.length>1){let k=0;if(EDINS)EDINS.on=1;const nx=()=>{if(k>=fs.length){EDINS=null;msg.textContent='Added ✓ '+fs.length+' clips.';return}const f=fs[k++];edAddMedia(f,false,undefined,()=>setTimeout(nx,50))};nx()}
   else if(el.onchange)el.onchange({target:{files:fs,value:''}});
   hit('gal_'+d.target)}catch(e){bug('picked',String(e&&e.message||e));msg.textContent='Could not open the file.'}})}catch(e){bug('gallery',String(e))}}
 
@@ -3695,6 +3695,25 @@ function pkSync(){document.querySelectorAll('.pk').forEach(k=>{const v=k._src.va
 #edx #edtm{font:600 12px system-ui,sans-serif;color:#e8eaed}
 #edx #edtt2{font:500 10px system-ui,sans-serif;color:#7d8590;white-space:nowrap}
 #edru{flex:1 1 auto;width:0;height:22px;display:block;min-width:0}
+/* v218 the + on the head of the red line */
+#edx .erl{position:relative}
+#edx #edpb{position:absolute;left:calc(50% + 28px);top:-3px;width:48px!important;height:32px;margin-left:-24px;padding:0!important;border:0!important;background:none!important;display:flex;align-items:center;justify-content:center;z-index:7;touch-action:manipulation}
+#edx #edpb[hidden]{display:none}
+#edpb i{width:22px;height:22px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .16s,background-color .16s;box-shadow:0 0 0 2px #0d0f11}
+#edpb .eic{width:16px!important;height:16px!important;stroke-width:3!important;transition:transform .2s}
+#edpb.j i{background:#5ab4f0;color:#06233a;transform:scale(1.24)}
+#edpb.op .eic{transform:rotate(45deg)}
+#edtl.epg .ecl,#edtl.epg .trb,#edtl.epg .eadd{transition:transform .2s ease-out,opacity .2s}
+#edtl.epgl #edtk{transition:transform .2s ease-out}
+#edgp{position:absolute;top:5px;left:50%;height:48px;width:60px;margin-left:-30px;box-sizing:border-box;border:2px dashed #5ab4f0;border-radius:8px;background:#12202c;transform:scaleX(0);transition:transform .2s ease-out;z-index:5;pointer-events:none}
+#edtl.epgo #edgp{transform:none}
+#edpm{position:absolute;z-index:40;display:flex;gap:4px;background:#1c1f24;border:1px solid #30343b;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#edx #edpm button{position:relative;min-width:84px;min-height:56px;padding:6px 8px!important;border:0!important;border-radius:10px!important;background:#262a31!important;color:#e8eaed;font:600 12px system-ui,sans-serif!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#edx #edpm button .eic{width:22px;height:22px;color:#5ab4f0}
+#edx #edpm button.soon{color:#9aa3ad}#edx #edpm button.soon .eic{color:#7d8590}
+#edpm small{font:500 10px system-ui,sans-serif;color:#9aa3ad}
+#edtl .trb svg{display:block;margin:auto;width:14px;height:14px;fill:currentColor}
+@media (prefers-reduced-motion:reduce){#edtl.epg .ecl,#edtl.epg .trb,#edtl.epg .eadd,#edtl.epgl #edtk,#edgp,#edpb i,#edpb .eic{transition:none}}
 #edx .exp{gap:0;align-items:flex-start;padding:2px 0 4px}
 #edth{position:relative;flex:0 0 56px;width:56px}
 #edx .ethb{position:absolute;left:4px;width:48px!important;padding:0!important;border-radius:8px!important;background:#1c1f24!important;border:1px solid #2a2e35!important;display:flex;align-items:center;justify-content:center;color:#c9ced5}
@@ -3885,7 +3904,7 @@ function edBuild(){if($('edx'))return;const d=document.createElement('div');d.id
  d.innerHTML='<div class="ext"><button id="edb" class="ei" aria-label="Back">'+edIco('chevron-left')+'</button><svg class="ebr" viewBox="0 0 486 90" preserveAspectRatio="xMinYMid meet" role="img" aria-label="BeatReel"><path d="M77.2 64.6Q77.2 67 76.4 69.6Q75.6 72.3 73.8 74.6Q72 76.9 69 78.5Q66.1 80 61.9 80H13.7Q12.3 80 11.1 79.5Q10 79 9.1 78.2Q8.3 77.3 7.8 76.1Q7.3 75 7.3 73.6V16.4Q7.3 15.1 7.8 13.9Q8.3 12.7 9.1 11.8Q10 11 11.1 10.5Q12.3 10 13.7 10H56.2Q58.5 10 61.2 10.8Q63.9 11.6 66.2 13.5Q68.5 15.3 70 18.2Q71.6 21.2 71.6 25.4V27.8Q71.6 31.2 70.5 35.1Q69.3 38.9 66.8 42.4Q69 43.7 70.9 45.6Q72.8 47.4 74.2 49.9Q75.6 52.3 76.4 55.4Q77.2 58.5 77.2 62.2ZM64.6 62.2Q64.6 59.7 63.8 57.7Q63 55.7 61.6 54.3Q60.2 52.9 58.2 52.1Q56.2 51.4 53.7 51.4H25V38.6H47.9Q50.4 38.6 52.4 37.8Q54.4 37.1 55.9 35.7Q57.3 34.2 58 32.3Q58.8 30.3 58.8 27.8V25.4Q58.8 22.7 56.2 22.7H20V67.3H61.9Q62.2 67.3 62.7 67.3Q63.2 67.2 63.6 67Q64 66.7 64.3 66.1Q64.6 65.5 64.6 64.5ZM143.7 44.7Q143.7 47.3 142.7 50.4Q141.8 53.4 139.7 56Q137.6 58.7 134.3 60.4Q131 62.2 126.2 62.2H103.3V50.1H126.2Q128.8 50.1 130.2 48.5Q131.6 46.9 131.6 44.6Q131.6 42.1 130 40.7Q128.4 39.3 126.2 39.3H103.3Q100.7 39.3 99.3 40.9Q97.9 42.5 97.9 44.8V62.5Q97.9 65.1 99.4 66.5Q101 67.9 103.4 67.9H126.2V80H103.3Q100.6 80 97.6 79.1Q94.5 78.1 91.9 76.1Q89.3 74 87.5 70.6Q85.8 67.3 85.8 62.5V44.7Q85.8 42.1 86.7 39Q87.6 36 89.7 33.3Q91.8 30.7 95.1 29Q98.5 27.2 103.3 27.2H126.2Q128.8 27.2 131.9 28.1Q134.9 29.1 137.5 31.1Q140.1 33.2 141.9 36.6Q143.7 39.9 143.7 44.7ZM206.7 62.5Q206.7 65.2 205.8 68.2Q204.8 71.3 202.8 73.9Q200.7 76.5 197.3 78.2Q194 80 189.2 80H166.3Q163.7 80 160.6 79.1Q157.6 78.1 155 76.1Q152.3 74 150.6 70.6Q148.8 67.3 148.8 62.5Q148.8 59.9 149.8 56.8Q150.7 53.7 152.8 51.1Q154.8 48.5 158.2 46.7Q161.5 45 166.3 45H189.2V57.1H166.3Q163.7 57.1 162.3 58.7Q160.9 60.3 160.9 62.6Q160.9 65.1 162.5 66.5Q164.2 67.9 166.4 67.9H189.2Q191.8 67.9 193.2 66.3Q194.6 64.8 194.6 62.4V44.7Q194.6 42.2 193.1 40.7Q191.6 39.3 189.2 39.3H161.3V27.2H189.2Q191.8 27.2 194.9 28.1Q197.9 29.1 200.6 31.1Q203.2 33.2 204.9 36.6Q206.7 39.9 206.7 44.7ZM265.5 39.9H243.4V80H230.5V39.9H214V27.2H230.5V10H243.4V27.2H265.5ZM357.3 33.5Q357.3 37.9 356.2 41.3Q355.1 44.7 353.3 47.3Q351.5 49.9 349.1 51.8Q346.7 53.6 344.1 54.8Q341.4 56 338.8 56.6Q336.1 57.1 333.8 57.1L360.3 80H340.7L314.2 57.1H305.1V44.4H333.8Q336.2 44.2 338.1 43.4Q340.1 42.6 341.6 41.2Q343 39.9 343.8 37.9Q344.6 36 344.6 33.5V25.5Q344.6 24.4 344.3 23.9Q344 23.3 343.6 23Q343.2 22.8 342.7 22.7Q342.3 22.7 341.9 22.7H300V80H287.3V16.4Q287.3 15.1 287.8 13.9Q288.3 12.7 289.1 11.8Q290 11 291.2 10.5Q292.3 10 293.7 10H341.9Q346.1 10 349.1 11.5Q352 13.1 353.8 15.4Q355.7 17.7 356.5 20.4Q357.3 23.1 357.3 25.4ZM482.3 80H476.6Q473.9 80 470.8 79.1Q467.7 78.1 465 76Q462.3 73.9 460.6 70.5Q458.8 67.1 458.8 62.2V4.9H471.5V62.2Q471.5 64.5 473 65.9Q474.4 67.3 476.6 67.3H482.3Z"/><g><rect x="368.6" y="40.0" width="8.5" height="40" rx="2.5" style="animation-delay:-0.00s"/><rect x="382.6" y="18.0" width="8.5" height="62" rx="2.5" style="animation-delay:-0.37s"/><rect x="396.6" y="32.0" width="8.5" height="48" rx="2.5" style="animation-delay:-0.74s"/><rect x="410.6" y="10.0" width="8.5" height="70" rx="2.5" style="animation-delay:-1.11s"/><rect x="424.6" y="24.0" width="8.5" height="56" rx="2.5" style="animation-delay:-1.48s"/><rect x="438.6" y="14.0" width="8.5" height="66" rx="2.5" style="animation-delay:-1.85s"/></g></svg><div class="eur"><button id="edun" class="ei off" aria-label="Undo">'+edIco('arrow-back-up')+'</button><button id="edre" class="ei off" aria-label="Redo">'+edIco('arrow-forward-up')+'</button></div><button id="edd">'+edIco('download')+'<span>Download</span></button></div>'+
  '<div id="eds"><div id="edmsg" role="status"></div></div>'+
  '<div class="epr"><button id="edfs" class="ei" aria-label="Full screen">'+edIco('maximize')+'</button><div class="epc"><button id="edpv" class="ei" aria-label="Previous clip">'+edIco('player-skip-back')+'</button><button id="edpl" aria-label="Play">'+edIco('player-play')+'</button><button id="ednx" class="ei" aria-label="Next clip">'+edIco('player-skip-forward')+'</button></div><button id="edrt" aria-label="Video shape"><span>9:16</span>'+edIco('chevron-down')+'</button></div>'+
- '<div class="erl"><div class="etm"><b id="edtm">0:00.0</b><span id="edtt2"></span></div><canvas id="edru"></canvas></div>'+
+ '<div class="erl"><div class="etm"><b id="edtm">0:00.0</b><span id="edtt2"></span></div><canvas id="edru"></canvas><button type="button" id="edpb" aria-label="Add here" hidden></button></div>'+
  '<div class="exp"><div id="edth"></div><div id="edtl"><div id="edph"></div></div></div><div id="edsub" hidden></div><div id="edpn" hidden></div><div id="edct"></div><div id="edrm" hidden></div>';
  document.body.appendChild(d);
  $('edb').onclick=()=>{if(CVE){cvClose();return}if(SPX){spClose();return}/* in the Android app ‹ goes back to the start screen (shown first, so the Music page never flashes) */if(NAT&&BRN){try{BRN.showHome()}catch(_){}setTimeout(edExit,350)}else edExit()};$('edd').onclick=()=>{au.pause();$('rec').click()};
@@ -4384,8 +4403,8 @@ function edDel(){const L=edCopyL();if(CLSEL<0||CLSEL>=L.length){msg.textContent=
 function edUState(ag){const o={cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),ly:lySnapMk(),efx:EFX,fr:EDR,bg2:Object.assign({},EDBG)};if(ag)Object.assign(o,{ag:1,lk:EDLK,vv:EDVV,muv:EDMUV,ttl:($('ttl')||{}).value||'',fill:!!EDFILL,r:EDR});return JSON.stringify(o)}
 function edUApply(u){if(u.bg2){EDBG=Object.assign({},u.bg2);edBgKeep()}if(u.fr&&(u.fr!==EDR||u.bg2)&&u.fr===(u.r||u.fr))try{edRSet(u.fr,1)}catch(_){}CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;if(u.efx)EFX=u.efx;if(!u.ag&&'vv' in u&&u.vv!==EDVV){EDVV=u.vv;try{edMute($('bgv'));edTH()}catch(_){}}if(u.mu&&EDSONG&&JSON.stringify(u.mu)!==JSON.stringify(EDMU)){EDMU=u.mu;EDMSI=-1;setTimeout(()=>edMuCompose(),0)}if(u.au===au.src&&u.cs!=null){CS=u.cs;CE=u.ce;try{clipUI()}catch(_){}}
  if(u.ag){EDLK=u.lk||lkNew();EDVV=u.vv;EDMUV=u.muv==null?1:u.muv;try{const t=$('ttl');if(t&&t.value!==(u.ttl||'')){t.value=u.ttl||'';t.dispatchEvent(new Event('input'))}}catch(_){}if(u.r){if(u.r!==EDR)try{edRSet(u.r)}catch(_){}}else if(u.ag&&!!u.fill!==!!EDFILL)try{edFillSet(!!u.fill)}catch(_){}try{edMute($('bgv'));edTH()}catch(_){}}try{lyApplyMk(u.ly)}catch(_){}edSet(u.cl)}
-function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}au.pause();const u=JSON.parse(EDUNDO.pop());EDREDO.push(edUState(u.ag));edUApply(u);msg.textContent='Undone ✓'}
-function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();const u=JSON.parse(EDREDO.pop());EDUNDO.push(edUState(u.ag));edUApply(u);msg.textContent='Redone ✓'}
+function edUndo(){if(!EDUNDO.length){msg.textContent='Nothing to undo.';return}au.pause();const u=JSON.parse(EDUNDO.pop());LYT=(u.ly||[]).some(x=>'o0' in x)?1:0;EDREDO.push(edUState(u.ag));LYT=0;edUApply(u);msg.textContent='Undone ✓'}
+function edRedo(){if(!EDREDO.length){msg.textContent='Nothing to redo.';return}au.pause();const u=JSON.parse(EDREDO.pop());LYT=(u.ly||[]).some(x=>'o0' in x)?1:0;EDUNDO.push(edUState(u.ag));LYT=0;edUApply(u);msg.textContent='Redone ✓'}
 function edCopy(){const L=edCopyL();if(CLSEL<0)return;edSnap();const q=L[CLSEL];L.splice(CLSEL+1,0,Object.assign({},q));CLSEL++;edSet(L);edGo(clStart(CLSEL));msg.textContent='Copied ✓ The copy is clip '+(CLSEL+1)+'.';try{hit('ed_copy')}catch(_){}}
 function edMoveC(dir){const L=edCopyL(),k=CLSEL,j=k+dir;if(k<0||j<0||j>=L.length)return;edSnap();const q=L[k];L[k]=L[j];L[j]=q;CLSEL=j;edSet(L);edGo(clStart(j));msg.textContent='Clip '+(k+1)+' is now clip '+(j+1)+' ✓';try{hit('ed_move')}catch(_){}}
 /* ===== v144 speed curve editor, like CapCut's Curve > Edit (his screen recordings): Duration a -> b, play, + Add beat / - Delete beat
@@ -6701,14 +6720,14 @@ function edRemoveVideo(){if(!$('bgv').src){msg.textContent='There is no video to
  msg.textContent=prom?'Video removed ✓ Your video layer is now the main video.':'Video removed. Add another one to go on.';try{hit('ed_rm')}catch(_){}if(!prom&&NAT&&BRN)setTimeout(()=>{try{BRN.gallery({kind:'media',multi:true,target:'edhome'})}catch(_){}},350)}
 /* ---- extra videos and photos ---- */
 function edPickMedia(rep){let i=$('edaf');if(!i){i=document.createElement('input');i.type='file';i.id='edaf';i.accept='video/*,image/*';i.hidden=true;document.body.appendChild(i);
-  i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)edAddMedia(f,i._rep);i.value=''}}
- i._rep=rep;i.value='';i.click()}
+  i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f){const I=EDINS;if(I)I.on=1;edAddMedia(f,i._rep,undefined,()=>{if(EDINS===I)EDINS=null})}i.value=''}}
+ EDINS=null;i._rep=rep;i.value='';i.click()}
 function edThumbOf(el,w,h){const cn=document.createElement('canvas');cn.width=80;cn.height=80;const x=cn.getContext('2d'),s=Math.max(80/w,80/h);try{x.drawImage(el,(80-w*s)/2,(80-h*s)/2,w*s,h*s)}catch(_){}return cn}
 function edAddMedia(f,rep,asImg,cb){const unk=!/^(image|video)\//.test(f.type||'')&&!/\.(jpe?g|png|webp|gif|bmp|mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name||'');if(unk&&asImg==null){const t=new Image(),u=URL.createObjectURL(f);t.onload=()=>{URL.revokeObjectURL(u);edAddMedia(f,rep,true,cb)};t.onerror=()=>{URL.revokeObjectURL(u);edAddMedia(f,rep,false,cb)};t.src=u;return}
  const img=asImg!=null?asImg:/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'');const url=URL.createObjectURL(f);au.pause();msg.textContent='Adding '+(img?'photo':'video')+'…';
- const done=S=>{const k=SRCS.length;SRCS.push(S);const L=edCopyL(),ln=img?3:Math.min(S.d,60);edSnap();
-  const q={a:0,b:img?Math.max(.5,rep&&CLSEL>=0?cW(L[CLSEL]):ln):ln,sp:1,src:k};if(rep&&CLSEL>=0){const o=L[CLSEL],w=cW(o);if(w<.5){/* v195 a very short piece of an edit stays as short as it was, with its zoom and look: the beat is kept */q.b=Math.min(w,ln);if(o.lk)q.lk=Object.assign({},o.lk);if(o.motion)q.motion=o.motion.map(m=>Object.assign({},m,{v:m.v.slice(),t:+((m.t-o.a)/(o.b-o.a)*q.b).toFixed(4)}))}L[CLSEL]=q}else{const at=CLSEL>=0?CLSEL+1:L.length;L.splice(at,0,q);CLSEL=at}
-  EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);edGo(clStart(CLSEL));msg.textContent=(rep?'Replaced ✓ ':'Added ✓ ')+(img?'Photo':'Video')+' is clip '+(CLSEL+1)+'.';try{hit(img?'ed_photo':'ed_video')}catch(_){}if(cb)cb(true)};
+ const done=S=>{const k=SRCS.length,ins=!rep&&EDINS&&EDINS.on?EDINS:null;SRCS.push(S);const L=edCopyL();let ln=img?3:Math.min(S.d,60),fit='';if(ins){LYT=1;try{edSnap()}finally{LYT=0}try{const r=epRoom(L,Math.min(ins.at,L.length),ln,img);ln=r.ln;fit=r.say}catch(e){try{bug('ed_plus',String(e&&e.message||e).slice(0,120))}catch(_){}}}else edSnap();
+  const q={a:0,b:img?Math.max(.5,rep&&CLSEL>=0?cW(L[CLSEL]):ln):ln,sp:1,src:k};if(rep&&CLSEL>=0){const o=L[CLSEL],w=cW(o);if(w<.5){/* v195 a very short piece of an edit stays as short as it was, with its zoom and look: the beat is kept */q.b=Math.min(w,ln);if(o.lk)q.lk=Object.assign({},o.lk);if(o.motion)q.motion=o.motion.map(m=>Object.assign({},m,{v:m.v.slice(),t:+((m.t-o.a)/(o.b-o.a)*q.b).toFixed(4)}))}L[CLSEL]=q}else{const at=ins?Math.min(ins.at++,L.length):CLSEL>=0?CLSEL+1:L.length;L.splice(at,0,q);CLSEL=at}
+  EDMSEL=false;EDOSEL=-1;EDFSEL=-1;edSet(L);edGo(clStart(CLSEL));msg.textContent=(rep?'Replaced ✓ ':'Added ✓ ')+(img?'Photo':'Video')+' is clip '+(CLSEL+1)+'.'+fit;try{hit(img?'ed_photo':'ed_video')}catch(_){}if(cb)cb(true)};
  const fail=w=>{msg.textContent='This '+(img?'photo':'video')+' could not be opened on this phone. Try another file.';try{URL.revokeObjectURL(url)}catch(_){}try{bug('ed_add',w+' '+(f.type||'')+' '+(f.name||'').slice(-12))}catch(_){}if(cb)cb(false)};
  if(img){const im=new Image();im.onload=()=>{const S={t:'i',el:im,url:url,d:60,file:f,np:f._np||'',name:f.name||'photo',sh:Object.assign({s:0,e:1e9},shotDef(),{part:'straight'})};S.th=edThumbOf(im,im.naturalWidth,im.naturalHeight);done(S)};im.onerror=()=>fail('img');im.src=url;return}
  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0';document.body.appendChild(v);
@@ -6755,8 +6774,8 @@ function edMuSnap(){return EDSONG?EDMU.map(p=>Object.assign({},p)):null}
 function edSnapS(){return JSON.stringify({cl:clList(),cs:CS,ce:CE,au:au.src,mu:edMuSnap(),vv:EDVV,ly:lySnapMk(),efx:EFX,fr:EDR,bg2:EDBG})}
 /* v159: layers' masks and keyframes in Undo (found again by a fixed id) */
 /* v189: layers put by a template (v.tpl) come and go with Undo / Redo; LYREG keeps them */
-var LYID=0,LYREG={};function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);if(v.tpl)LYREG[v._id]=v;return{id:v._id,tp:v.tpl||0,src:v.src,a:v.a||0,ct:v.ct,mk:v.mk||null,mo:v.motion||null,bl:v.bl||null,op:v.op==null?1:v.op}})}
-function lyApplyMk(a){if(!a)return;{const ids=new Set(a.map(x=>x.id)),n=OVL.length;OVL=OVL.filter(v=>!v.tpl||ids.has(v._id));let ch=OVL.length!==n;a.forEach(x=>{if(x.tp&&LYREG[x.id]&&!OVL.some(v=>v._id===x.id)){OVL.push(LYREG[x.id]);ch=true}});if(ch)lyNorm()}a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;if(x.src!=null&&x.src!==v.src){lyFree(v);v.src=x.src;v.a=x.a}v.mk=x.mk;v.ct=x.ct;if('bl' in x){v.bl=x.bl;v.op=x.op}if(x.mo)v.motion=x.mo;else delete v.motion})}
+var LYID=0,LYREG={};function lySnapMk(){const seen=new Set();return OVL.map(v=>{if(!v._id||seen.has(v._id))v._id=++LYID;seen.add(v._id);if(v.tpl)LYREG[v._id]=v;const z={id:v._id,tp:v.tpl||0,src:v.src,a:v.a||0,ct:v.ct,mk:v.mk||null,mo:v.motion||null,bl:v.bl||null,op:v.op==null?1:v.op};if(LYT){z.o0=v.o0;z.o1=v.o1}return z})}
+function lyApplyMk(a){if(!a)return;{const ids=new Set(a.map(x=>x.id)),n=OVL.length;OVL=OVL.filter(v=>!v.tpl||ids.has(v._id));let ch=OVL.length!==n;a.forEach(x=>{if(x.tp&&LYREG[x.id]&&!OVL.some(v=>v._id===x.id)){OVL.push(LYREG[x.id]);ch=true}});if(ch)lyNorm()}a.forEach(x=>{const v=OVL.find(o=>o._id===x.id);if(!v)return;if(x.src!=null&&x.src!==v.src){lyFree(v);v.src=x.src;v.a=x.a}v.mk=x.mk;v.ct=x.ct;if('o0' in x){v.o0=x.o0;v.o1=x.o1}if('bl' in x){v.bl=x.bl;v.op=x.op}if(x.mo)v.motion=x.mo;else delete v.motion})}
 async function edMuBuf(){const S=EDSONG;if(!S)return null;if(!S.buf){S.buf=await decodeAny(S.url,44100);const b=S.buf,c=b.getChannelData(0),n=4000,pk=new Float32Array(n),st=Math.max(1,Math.floor(c.length/n));let mx=1e-6;
   for(let i=0;i<n;i++){let m=0;for(let j=i*st,e=Math.min(c.length,j+st);j<e;j+=4){const v=Math.abs(c[j]);if(v>m)m=v}pk[i]=m;if(m>mx)mx=m}for(let i=0;i<n;i++)pk[i]/=mx;S.pk=pk}return S.buf}
 /* build the music track from the pieces (16-bit WAV), then the song player plays it */
@@ -7206,16 +7225,56 @@ function edTL(){if(EDPR&&EDPR.el.isConnected&&performance.now()-EDPR.t<900){EDPR
   el.onclick=ev=>{if(ev.target.classList.contains('eh'))return;CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=EDFSEL===i?-1:i;EDSUB='';edTL()};tk.appendChild(el)});
  const se=document.createElement('div');se.id='edse';tk.appendChild(se);
  for(let k=1;k<SH.length;k++){const s=SH[k].s,ck=clKOf(s,0);if(ck<0||s-L[ck].a<.05)continue;const b=document.createElement('button');b.type='button';const on=SH[k].tx&&SH[k].tx!=='none';
-  b.className='trb'+(on?' on':'');b.textContent=on?'◆':'+';b.setAttribute('aria-label','Transition '+k);b.dataset.s=s;b.onclick=e=>{e.stopPropagation();ETRK=k;ETRC=0;au.pause();edShow('tr',1)};tk.appendChild(b)}
+  b.className='trb'+(on?' on':'');b.innerHTML=on?'◆':TRSG;b.setAttribute('aria-label','Transition '+k);b.dataset.s=s;b.onclick=e=>{e.stopPropagation();ETRK=k;ETRC=0;au.pause();edShow('tr',1)};tk.appendChild(b)}
  for(let k=1;k<L.length;k++){const b=document.createElement('button');b.type='button';const on=L[k].tx&&L[k].tx!=='none';
-  b.className='trb'+(on?' on':'');b.textContent=on?'◆':'+';b.setAttribute('aria-label','Transition between clip '+k+' and '+(k+1));b.dataset.o=clStart(k);b.onclick=e=>{e.stopPropagation();ETRC=k;au.pause();edShow('tr',1)};tk.appendChild(b)}
+  b.className='trb'+(on?' on':'');b.innerHTML=on?'◆':TRSG;b.setAttribute('aria-label','Transition between clip '+k+' and '+(k+1));b.dataset.o=clStart(k);b.onclick=e=>{e.stopPropagation();ETRC=k;au.pause();edShow('tr',1)};tk.appendChild(b)}
  /* v172: only a finger (or wheel) on this strip moves the red line; the strip's own scroll after a rebuild came late and threw the red line back */
  ['pointerdown','touchstart','wheel'].forEach(n_=>sc.addEventListener(n_,()=>{sc._u=1},{passive:true,capture:true}));
  sc.addEventListener('scroll',()=>{if(EDTRIM||EDPINCH||EDDRAG)return;if(!sc._u||!sc.isConnected)return;if(Math.abs(sc.scrollLeft-EDPROG)<1.5)return;EDPROG=sc.scrollLeft;if(!au.paused)au.pause();edGo(sc.scrollLeft/edPPS())},{passive:true});
+ epMagnet(sc);
  sc.addEventListener('touchstart',e=>{if(!au.paused)au.pause();if(e.touches.length===2){const a=e.touches[0],b=e.touches[1];EDPINCH={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,p:edPPS(),o:edPos()}}},{passive:true});
  sc.addEventListener('touchmove',e=>{if(!EDPINCH||e.touches.length<2)return;e.preventDefault();const a=e.touches[0],b=e.touches[1];EPPS=Math.max(6,Math.min(260,EDPINCH.p*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/EDPINCH.d));edLay(0,EDPINCH.o)},{passive:false});
  const pe=e=>{if(EDPINCH&&(!e.touches||e.touches.length<2)){const o=EDPINCH.o;EDPINCH=null;edLay(1,o)}};sc.addEventListener('touchend',pe);sc.addEventListener('touchcancel',pe);
- edLay(1);edBar();edUI();edTH();EDSIG=edSig()}
+ edLay(1);edBar();edUI();edTH();EDSIG=edSig();if(EDGAP)try{epGap(0)}catch(_){}}
+/* ===== v218 the + on the head of the red line (his idea, Dec 27 2026): 'add here, at the moment I see'.
+   Blue and big = the line stands between two clips. Red = inside a clip: the strip then slides to the nearest join, nothing is ever cut by a tap;
+   'Split here' is a choice of its own. A tap only opens a gap and a small menu; a tap anywhere else closes it and nothing changed.
+   What is added in the middle takes the effects and the layers after it along; on an edit cut on the beat it is a whole number of beats long,
+   and an intro starts the song earlier so the rest of the edit keeps its place in the song. ===== */
+var EDGAP=null,EDINS=null,LYT=0;const TRSG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5l7.5 6.5l-7.5 6.5z"/><path d="M20.5 5.5l-7.500 6.5l7.500 6.5z"/></svg>';
+function epNear(o){const L=clList();let acc=0,r={j:0,o:0,d:Math.abs(o)};L.forEach((q,i)=>{acc+=cW(q);const d=Math.abs(o-acc);if(d<r.d)r={j:i+1,o:acc,d:d}});return r}
+function epUI(){const b=$('edpb');if(!b)return;const on=!!$('bgv').src&&!!$('edsc')&&clList().length>0&&au.paused&&!EDTRIM&&!EDPINCH&&!(EDDRAG&&EDDRAG.free);if(EDGAP&&!on&&!EDPINCH)epShut(1);
+ const s=!on?'':EDGAP?'op j':epNear(edPos()).d*edPPS()<=4?'j':'m';if(b.dataset.s===s)return;b.dataset.s=s;b.hidden=!on;b.className=s;b.setAttribute('aria-label',EDGAP?'Close':'Add here');
+ if(!b.firstChild){b.innerHTML='<i>'+edIco('plus')+'</i>';b.onclick=e=>{e.stopPropagation();if(EDGAP)epShut();else epOpen()}}}
+/* a light magnet: the line stops exactly on a join when it was let go very near to it (zoom in for full precision) */
+function epMagnet(sc){let t=0;const go=()=>{clearTimeout(t);t=setTimeout(()=>{if(!sc.isConnected||sc._t||!sc._u||EDGAP||EDTRIM||EDPINCH||EDDRAG||!au.paused||EDOSEL>=0||EDFSEL>=0||EDMSEL)return;const n=epNear(edPos());if(n.d>.004&&n.d<=.12&&n.d*edPPS()<=9){edGo(n.o);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},170)};
+ sc.addEventListener('scroll',go,{passive:true});sc.addEventListener('touchstart',()=>{sc._t=1},{passive:true});['touchend','touchcancel'].forEach(n=>sc.addEventListener(n,e=>{if(!e.touches||!e.touches.length){sc._t=0;go()}},{passive:true}))}
+function epOpen(){if(FZBUSY||ASBUSY||RVBUSY){msg.textContent='One moment, still working…';return}const L=clList();if(!L.length)return;au.pause();const o=edPos(),n=epNear(o);let cut=null;
+ if(!edPastO(o)){const A=clAt(o),q=L[A.k],w=q?clO(q,A.s):0;if(q&&w>=.25&&cW(q)-w>=.25)cut=o}
+ CLSEL=-1;EDMSEL=false;EDOSEL=-1;EDFSEL=-1;EDSUB='';EDLY=false;const dx=(n.o-o)*edPPS();if(Math.abs(n.o-o)>.002)edGo(n.o);EDGAP={j:n.j,o:n.o,cut:cut};edTL();epGap(1,dx);epMenu();try{hit('ed_plus')}catch(_){}}
+/* the clips move apart around the line; the music, effects and layers stay where they are until something is really added */
+function epGap(anim,dx){const tl=$('edtl'),tk=$('edtk');if(!EDGAP||!tl||!tk)return;let bx=$('edgp');if(!bx){bx=document.createElement('div');bx.id='edgp';tl.appendChild(bx)}const j=EDGAP.j,w=33;
+ const put=()=>{tk.querySelectorAll('.ecl').forEach(e=>{e.style.transform='translateX('+(+e.dataset.k>=j?w:-w)+'px)'});tk.querySelectorAll('.trb').forEach(b=>{const x=(b.dataset.o!=null?+b.dataset.o:clOut(+b.dataset.s,0))-EDGAP.o;if(Math.abs(x)<.01)b.style.opacity='0';else b.style.transform='translateX('+(x>0?w:-w)+'px)'});const a=tk.querySelector('.eadd');if(a)a.style.transform='translateX('+w+'px)';tl.classList.add('epgo')};
+ if(!anim){put();return}if(dx&&Math.abs(dx)<4000){tk.style.transform='translateX('+dx+'px)'}void tl.offsetWidth;tl.classList.add('epg','epgl');tk.style.transform='';put()}
+function epMenu(){let m=$('edpm');if(m)m.remove();if(!EDGAP)return;const ex=$('edx'),b=$('edpb');if(!ex||!b)return;m=document.createElement('div');m.id='edpm';m.setAttribute('role','group');m.setAttribute('aria-label','Add here');
+ const B=(ic,t,f,soon)=>{const x=document.createElement('button');x.type='button';x.innerHTML=edIco(ic)+'<span>'+t+'</span>'+(soon?'<small>Soon</small>':'');if(soon)x.className='soon';x.onclick=e=>{e.stopPropagation();f()};m.appendChild(x)};
+ B('photo','Gallery',epGallery);B('tpgrid','Template',()=>edSoon('Template'),1);if(EDGAP.cut!=null)B('scissors','Split here',epSplit);
+ ex.appendChild(m);const r=ex.getBoundingClientRect(),q=b.getBoundingClientRect(),w=m.offsetWidth;m.style.left=Math.max(6,Math.min(r.width-w-6,q.left+q.width/2-r.left-w/2))+'px';m.style.top=Math.max(6,q.top-r.top-m.offsetHeight-6)+'px'}
+function epShut(now){const G=EDGAP;EDGAP=null;const m=$('edpm');if(m)m.remove();if(!G)return;const tl=$('edtl'),bx=$('edgp');if(!tl)return;tl.classList.remove('epgo');tl.querySelectorAll('.ecl,.trb,.eadd').forEach(e=>{e.style.transform='';e.style.opacity=''});
+ const end=()=>{if(EDGAP)return;if(bx)bx.remove();tl.classList.remove('epg','epgl')};if(now)end();else setTimeout(end,220)}
+document.addEventListener('pointerdown',e=>{if(EDGAP&&!(e.target.closest&&e.target.closest('#edpm,#edpb')))epShut()},true);
+function epGallery(){const j=EDGAP?EDGAP.j:clList().length;epShut(1);edPickMedia(false);EDINS={at:j}}
+function epSplit(){const c=EDGAP&&EDGAP.cut;if(c==null)return;epShut(1);const n=clList().length;edGo(c);edSplit();if(clList().length>n)epOpen()}
+/* is this edit cut on the beat after clip 'at'? then the length of one beat, else 0 */
+function epBeat(L,at){if(!au.src||curVid||BEAT.key!==au.src||!BEAT.t||BEAT.t.length<8||!(BEAT.per>.25&&BEAT.per<1.3))return 0;let acc=0,n=0,on=0;L.forEach((q,i)=>{acc+=cW(q);if(i<at||i>=L.length-1)return;n++;const t=acc+(CS||0);let d=9;for(const b of BEAT.t){const x=Math.abs(b-t);if(x<d)d=x;else if(b>t)break}if(d<.07)on++});return n>=3&&on/n>=.6?BEAT.per:0}
+/* make room: how long the new clip is, and what moves with the clips after it */
+function epRoom(L,at,ln,img){let t=0;for(let i=0;i<at;i++)t+=cW(L[i]);const tot=t+L.slice(at).reduce((a,q)=>a+cW(q),0),per=at<L.length?epBeat(L,at):0,mu=edMuOn()&&EDMU.length>0;let say='',intro=false;
+ if(per&&at===0&&mu){intro=true;const p=EDMU.reduce((a,q)=>q.t<a.t?q:a),bk=p.t<.05?Math.min(p.s,ln+p.t):0;EDMU.forEach(q=>{if(q!==p)q.t+=ln});p.t=p.t+ln-bk;p.s-=bk;say=' The rest keeps its place in the song.'}
+ else if(per){const k=img?2*Math.max(1,Math.round(3/per/2)):Math.floor(ln/per+.02);if(k>=1){ln=+(k*per).toFixed(4);say=' It ends on the beat.'}}
+ if(at<L.length){EFX.forEach(e=>{if(e.o0>=t-.02){e.o0+=ln;e.o1+=ln}else if(e.o1>t+.02&&e.o1-e.o0>=3){/* a long effect over the whole part goes on to its old last clip */(e.kf||[]).forEach(m=>{if(e.o0+m.t>t+.001)m.t+=ln});e.o1+=ln}});OVL.forEach(v=>{if(v.o0>=t-.02){v.o0+=ln;v.o1+=ln}})}
+ /* the music ended with the picture: it goes on to the new end when the song is long enough */
+ if(mu&&!intro){const p=EDMU.reduce((a,q)=>q.t+q.e-q.s>a.t+a.e-a.s?q:a);if(Math.abs(p.t+p.e-p.s-tot)<.35)p.e=Math.min(EDSONG.dur,p.e+ln)}
+ return{ln:ln,say:say}}
 /* place everything for the current zoom; draw=1 also redraws the pictures */
 function edLay(draw,o){const tl=$('edtl'),sc=$('edsc'),tk=$('edtk');if(!tl||!sc||!tk)return;const w=tl.clientWidth||300,pad=w/2,pps=edPPS(),L=clList(),n=clLen();EDW=w;
  const ml=curVid||!au.src?0:Math.max(.3,CE<1e6?CE-(CS||0):n);tk.style.width=Math.round(Math.max(edTotal(),ml)*pps+w+60)+'px';let acc=0;
@@ -7366,7 +7425,7 @@ function edLoop(){requestAnimationFrame(edLoop);if(!EDON)return;if(SJ==10&&au.sr
  const f=x=>{x=Math.max(0,x);return Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')};{const e_=Math.max(0,t-cs),tx_=Math.floor(e_/60)+':'+(e_%60).toFixed(1).padStart(4,'0'),tt_='/ '+f(edEnd());if($('edtm').textContent!==tx_)$('edtm').textContent=tx_;if($('edtt2').textContent!==tt_)$('edtt2').textContent=tt_}
  {const pb=$('edpl'),ps=au.paused&&!EDBUF?'p':'z';if(pb.dataset.s!==ps){pb.dataset.s=ps;pb.setAttribute('aria-label',ps==='p'?'Play':'Pause');pb.innerHTML=edIco(ps==='p'?'player-play':'player-pause')}}edToast();try{edRtLbl()}catch(_){}{const u=$('edun'),r_=$('edre');if(u){u.classList.toggle('off',!EDUNDO.length);r_.classList.toggle('off',!EDREDO.length)}}
  const sc=$('edsc');if(sc&&!EDTRIM&&!EDPINCH&&!(EDDRAG&&EDDRAG.free)&&bv.src&&d>0){const x=Math.round(edPos()*edPPS());if(Math.abs(sc.scrollLeft-x)>1.5){EDPROG=x;sc.scrollLeft=x;EDPROG=sc.scrollLeft}}
- try{edRuler()}catch(_){}
+ try{edRuler();epUI()}catch(_){}
  if(SH.length>1&&bv.src&&d>0&&!EDTRIM&&!EDSN){const vt=edVT(t);for(let k=0;k<SH.length;k++)if(vt>=SH[k].s&&vt<SH[k].e){if(k!==SHSEL){SHSEL=k;edUI()}break}}}
 /* ===== Edit: transitions between shots. None by default; chosen per cut with the + buttons on the timeline.
    Drawn on the phone from the live picture + a copy of the last picture before the cut (never two videos at once). ===== */

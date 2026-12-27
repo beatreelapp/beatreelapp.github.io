@@ -111,6 +111,9 @@ ev("(async()=>{try{if(window.BRN&&BRN.hideHome)await BRN.hideHome()}catch(_){}co
 check("open video", "return {d:await ZT.video('ec.mp4'),on:EDON}", lambda o: o["d"] > 20 and o["on"])
 # ---- cutting
 check("split / delete / undo / redo", "ZT.reset();await ZT.W(300);edGo(3);edSplit();const a=clList().length;CLSEL=0;edTL();edDel();const b=clLen();edUndo();const c=clList().length;edRedo();const d=clList().length;edUndo();return{a,b,c,d}", lambda o: o["a"] == 2 and abs(o["b"]-5) < .1 and o["c"] == 2 and o["d"] == 1)
+check("plus on the red line: gap, close, photo in the middle, effects follow, undo", """ZT.reset();edGo(3);edSplit();EFX=[{f:0,o0:.5,o1:1,k:50},{f:0,o0:4,o1:4.6,k:50}];CLSEL=-1;edGo(3.6);edTL();await ZT.W(400);const o={};$('edpb').click();await ZT.W(300);o.gap=!!$('edgp')&&!!$('edpm')&&$('edpm').children.length;o.at=+edPos().toFixed(2);
+$('edpb').click();await ZT.W(300);o.shut=!$('edgp')&&!$('edpm')&&clList().length;const c=document.createElement('canvas');c.width=400;c.height=600;c.getContext('2d').fillRect(0,0,400,600);const b=await new Promise(r=>c.toBlob(r,'image/jpeg'));
+EDINS={at:1,on:1};await new Promise(r=>edAddMedia(new File([b],'p.jpg',{type:'image/jpeg'}),false,true,r));EDINS=null;o.w=clList().map(q=>+cW(q).toFixed(1));o.fx=EFX.map(e=>+e.o0.toFixed(1));edUndo();await ZT.W(300);o.un=[clList().length,+EFX[1].o0.toFixed(1)];EFX=[];edTL();return o""", lambda o: o["gap"] == 3 and abs(o["at"]-3) < .05 and o["shut"] == 2 and len(o["w"]) == 3 and o["fx"][0] == .5 and abs(o["fx"][1]-4-o["w"][1]) < .15 and o["un"] == [2, 4.0])
 check("copy a clip", "ZT.reset();edGo(3);edSplit();CLSEL=0;edTL();edCopy();return{n:clList().length,len:clLen()}", lambda o: o["n"] == 3 and abs(o["len"]-11) < .1)
 check("auto split", "ZT.reset();CL=[{a:0,b:clDur(),sp:1,src:0}];edSet(edCopyL());await edAutoSplit();return{n:clList().length,l:window.ASLAST}", lambda o: 9 <= o["n"] <= 14, 400)
 # ---- each tool, then the saved file against the preview
