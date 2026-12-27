@@ -1,44 +1,27 @@
-# from a tutorial to the edit it copies: the account tagged in the caption, then that account's videos and the sound page. Output encrypted, nothing of other people is readable on the repo
-import asyncio,shutil,subprocess,os,json,re,time
-from TikTokApi import TikTokApi
-T=[('ketikajazan','7712458870865530133'),('demonslayereditz_1','7712174548598164758')];WORD='porsche|orvem'
-os.makedirs('w',exist_ok=True);os.makedirs('out',exist_ok=True);R={'les':[],'prof':{},'sound':{},'got':[]};t0=time.time()
-def slim(d):
-    s=d.get('statsV2') or d.get('stats') or {};m=d.get('music') or {};a=d.get('author') or {}
-    return dict(id=str(d.get('id')),by=a.get('uniqueId') if isinstance(a,dict) else a,nick=a.get('nickname') if isinstance(a,dict) else '',desc=d.get('desc'),likes=int(s.get('diggCount') or 0),views=int(s.get('playCount') or 0),dur=(d.get('video') or {}).get('duration'),mus=m.get('title'),musby=m.get('authorName'),musid=str(m.get('id')),tags=[(x.get('userUniqueId'),x.get('hashtagName')) for x in d.get('textExtra') or []])
-async def main():
-    async with TikTokApi() as api:
-        await api.create_sessions(num_sessions=1,sleep_after=3,executable_path=shutil.which('google-chrome'),override_browser_args=['--headless'])
-        for by,i in T:
-            for n in range(3):
-                try:R['les'].append(slim(await api.video(url='https://www.tiktok.com/@%s/video/%s'%(by,i)).info()));break
-                except Exception as e:print('les',n,str(e)[:80],flush=True);await asyncio.sleep(2)
-        us={u for l in R['les'] for u,_ in l['tags'] if u};print('tagged accounts',len(us),'lessons',len(R['les']),round(time.time()-t0),flush=True)
-        for u in us:
-            r=subprocess.run(['yt-dlp','--flat-playlist','-J','https://www.tiktok.com/@'+u],capture_output=True,text=True,timeout=240)
-            E=(json.loads(r.stdout).get('entries') or []) if r.returncode==0 else []
-            R['prof'][u]=[dict(id=str(e.get('id')),desc=e.get('title') or e.get('description'),likes=e.get('like_count'),views=e.get('view_count'),dur=e.get('duration'),mus=e.get('track'),art=e.get('artist')) for e in E];print('profile',len(E),r.stderr[-120:],round(time.time()-t0),flush=True)
-        for s in {l['musid'] for l in R['les']}:
-            v=[]
-            try:
-                async for x in api.sound(id=s).videos(count=60):v.append(slim(x.as_dict))
-            except Exception as e:print('sound',str(e)[:80],flush=True)
-            R['sound'][s]=v;print('sound page',len(v),round(time.time()-t0),flush=True)
-        try:
-            v=[]
-            async for x in api.hashtag(name='porscheedit').videos(count=5):v.append(slim(x.as_dict))
-            R['tag']=v
-        except Exception as e:print('tag',str(e)[:60])
-asyncio.run(main())
-def dl(by,i,k):
-    r=subprocess.run(['yt-dlp','-q','-f','mp4/best','--write-info-json','-o','w/%s_%s.%%(ext)s'%(k,i),'https://www.tiktok.com/@%s/video/%s'%(by,i)],capture_output=True,text=True);ok=os.path.exists('w/%s_%s.mp4'%(k,i));R['got'].append([k,by,i,ok]);print('dl',k,ok,r.stderr[-90:],flush=True)
-for by,i in T:dl(by,i,'les')
-lt=min(int(i)>>32 for _,i in T)
-for u,P in R['prof'].items():
-    # videos posted before the tutorials, up to 40 days, plus any that names it
-    C=[x for x in P if x['id'].isdigit() and (re.search(WORD,(x['desc'] or '')+(x['mus'] or ''),re.I) or 0<lt-(int(x['id'])>>32)<40*86400)];C.sort(key=lambda x:-(x['likes'] or 0))
-    for x in C[:8]:dl(u,x['id'],'org')
-for f in os.listdir('w'):
-    if f.endswith('.info.json'):
-        j=json.load(open('w/'+f));json.dump({k:j.get(k) for k in('id','uploader','description','like_count','view_count','duration','track','artist','upload_date','width','height')},open('w/'+f,'w'),ensure_ascii=False)
-json.dump(R,open('w/R.json','w'),ensure_ascii=False);print('done',round(time.time()-t0),flush=True)
+# which video of the account is the edit shown at the start of the tutorial: compare pictures. Output encrypted
+import subprocess,os,json,numpy as np,time
+from concurrent.futures import ThreadPoolExecutor
+os.makedirs('w',exist_ok=True);os.makedirs('out',exist_ok=True);t0=time.time()
+L=[('demonslayereditz_1','7712174548598164758','crop=400:400:88:184',12),('ketikajazan','7712458870865530133','crop=490:488:42:142',12)];U='orvem'
+def dl(by,i):
+    f=i+'.mp4';r=subprocess.run(['yt-dlp','-q','-f','mp4/best','-o',f,'https://www.tiktok.com/@%s/video/%s'%(by,i)],capture_output=True,text=True);return f if os.path.exists(f) else None
+def fr(f,vf,T=None):
+    r=subprocess.run(['ffmpeg','-v','error','-i',f]+(['-t',str(T)] if T else [])+['-vf',vf+'fps=10,scale=24:24','-f','rawvideo','-pix_fmt','gray','-'],capture_output=True).stdout
+    a=np.frombuffer(r,np.uint8).reshape(-1,576).astype(np.float32);a=a[a.std(1)>8];a=a-a.mean(1,keepdims=True);return a/(np.linalg.norm(a,axis=1,keepdims=True)+1e-3)
+S=[fr(dl(b,i),c+',',T) for b,i,c,T in L]
+r=subprocess.run(['yt-dlp','--flat-playlist','-J','https://www.tiktok.com/@'+U],capture_output=True,text=True);E=json.loads(r.stdout)['entries'];lt=int(L[0][1])>>32
+C=[str(e['id']) for e in E if 0<lt-(int(e['id'])>>32)<40*86400];print('candidates',len(C),round(time.time()-t0),flush=True)
+def one(i):
+    f=dl(U,i)
+    if not f:return None
+    a=np.maximum.reduce([0]) if 0 else None;B=[]
+    w,h=map(int,subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',f],capture_output=True,text=True).stdout.strip().rstrip(',').split(',')[:2])
+    for vf in ('',"crop='min(iw,ih)':'min(iw,ih)',"):
+        a=fr(f,vf);B.append([round(float((s@a.T).max(1).mean()),3) for s in S])
+    return i,w,h,[max(x) for x in zip(*B)]
+with ThreadPoolExecutor(6) as p:Q=[q for q in p.map(one,C) if q]
+Q.sort(key=lambda q:-max(q[3]))
+for q in Q[:6]:print('match',q,round(time.time()-t0),flush=True)
+for n in range(len(L)):
+    b=max(Q,key=lambda q:q[3][n]);print('best',n,b,flush=True);os.system('cp %s.mp4 w/best%d_%s.mp4'%(b[0],n,b[0]))
+json.dump(Q,open('w/Q.json','w'));print('done',round(time.time()-t0))
