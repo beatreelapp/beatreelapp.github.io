@@ -2167,7 +2167,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v216';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v217';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4194,6 +4194,8 @@ async function clFrame(q,t){const S=q.src?SRCS[q.src]:null;if(S&&S.t==='i')retur
  if(!b)throw new Error('no picture');const url=URL.createObjectURL(b),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(new Error('picture'));im.src=url});im._b=b;im._u=url;return im}
 /* the trick of 43 lessons: the person of the next clip, cut out of its first picture, comes in over the end of the clip before and lands exactly where the
    next clip starts. r.cin = {w: which clips after the drop (0 = the first), d: seconds at most, x / y: where it comes from (100 = one picture away)} */
+/* v217: the Ural Mountains edit itself is gone (Othmane did not like it: too short and hectic); its pieces stay here for the next edits: ent, real motion blur, 'swing', and the slot
+   screen (TPS), which no card opens now */
 /* the entrances of the Ural Mountains lesson, read picture by picture: grow = twice as big every picture (1/30 s) until it fills the frame; up = two pictures only.
    z = the size it must have at the end; gives keyframes for a layer of l seconds */
 const ENT={grow:(z,l)=>{const M=[],n=Math.min(6,Math.floor(l*30+.01));for(let i=n;i>=0;i--)M.push({t:+(l-i/30).toFixed(4),v:[Math.max(3,z*Math.pow(2,-i)),0,0,0,100],e:0});if(M[0].t>.002)M.unshift({t:0,v:[3,0,0,0,100],e:0});return M},
@@ -5588,9 +5590,6 @@ const RC={
  hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every cut that calms down',re:/hard ?shake|شيك قوي|هارد شيك/i,nw:1,pre:{st:2,sp:.55},post:{st:'a',sp:1},pfx:[['Shake','in',.75,0,-1,null,0,70,1],['Shake','in',.5,0,-.5,null,0,33,3]],lk:['Clean',.5]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'every picture sways softly and calms down',re:/chill|comfort|شيك هادئ|شيك ناعم/i,nw:1,pre:{st:4,sp:.6,mv:'drift'},post:{st:2,sp:.75},tr:['horizontal blur',.3,2],dt:['horizontal blur',.32],pfx:[['Omniflexion','in',.13,0,.85],['Omniflexion vertical','in',.11,0,.85],['Shake','in',.25,0,.5,null,0,70],['Ripple twist','in',.30,0,.6]],lk:['Faded',.45]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'smooth waves: zoom in, zoom out, smear of light',re:/lucia|لوسيا|gta/i,u:1,nw:1,smooth:1,len:15,pre:{st:4,sp:.5,mv:'drift'},post:{st:4,sp:.7,vel:[1.45,.25],mv:'vel:142'},trs:[['horizontal blur',.42]],dt:['horizontal blur',.42],pcs:[[4,[1],{an:{i:['ripple',.5]}}]],lk:['Cinema',.4]},
- /* v216 = its lesson (7720286345481948438, 64.1k likes) read picture by picture: one picture turned over every 0.2 s, then a clip on every beat with hard cuts; a clip comes in growing out of a
-    point, one from below, one as the person alone blinking white; white light after the last two; every clip runs 100 145 100 or 145 100 145; blur in the zooms and in the entrances */
- ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, clips that grow and jump in, zooms',re:/ural|أورال|اورال/i,u:1,nw:1,pre:{st:2,sp:.6},burst:4,post:{st:1,sp:1,mv:'swing'},ent:['grow',0,'up',0,0,'cut',0],pfx:[['White fade','in',1,0,.14,[7,[2,5]]],['Zoom blur','in',.7,0,.12],['Zoom blur','out',.7,0,.12]],lk:['Clean',.5]},
  imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity, then mirrored and grey',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,nw:1,smooth:1,pre:{st:2,sp:.5,mv:'drift'},post:{st:4,sp:.6,vel:[1.35,.28],mv:'vel:138'},trs:[['slide left',.44]],dt:['slide left',.44],pfx:[['White fade','beat',.40,0,.42],['Chrome blur','hold',.55,0,0,[2,[1]]],['Soul echo','in',.6,0,.8,[4,[0]],0,35]],afx:[['Camera shake',.18,50]],pcs:[[2,[1],{fl:1,lk:'Mono',k:.5}],[99,[0],{an:{i:['hblur',.3]}}]],lk:['Night blue',.45]},
  jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['pull in',.35],fx:[['Pixel stretch',0,null,1,[2,.25]]],lk:['Clean',.6]},
  friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['pull in',.34,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Warm light leak',0,null,.8]],lk:['Warm film',.7]},
