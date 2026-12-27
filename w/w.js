@@ -1,0 +1,4 @@
+export default{async fetch(req,env){const u=new URL(req.url);if(u.searchParams.get("k")!=="__K__")return new Response("no",{status:404});try{
+ if(u.pathname==="/gen"){const r=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt:u.searchParams.get("p"),steps:8});return new Response(Uint8Array.from(atob(r.image),c=>c.charCodeAt(0)),{headers:{"content-type":"image/jpeg"}})}
+ if(u.pathname==="/cut"){const t=Date.now(),b=await req.arrayBuffer();const o=await env.IMAGES.input(new Blob([b]).stream()).transform({segment:"foreground"}).output({format:"image/png"});const r=o.response(),d=await r.arrayBuffer();return new Response(d,{headers:{"content-type":"image/png","x-ms":String(Date.now()-t)}})}
+ return new Response("ok")}catch(e){return new Response("ERR "+(e&&e.stack||e),{status:500})}}}
