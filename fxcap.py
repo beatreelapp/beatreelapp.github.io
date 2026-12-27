@@ -1,9 +1,7 @@
 # short windows of the tutorials to look at and measure; the archive is encrypted, nothing of other people is readable on the repo
 import subprocess,os
-V={'7721446252394728734':('xisop.tfx',[('jelly0',0),('jelly1',20),('jelly2',40),('jellyend',-20)]),
-'7719949255217040670':('xisop.tfx',[('cube0',0),('cube1',20),('cube2',40),('cube3',60),('cubeend',-20)]),
-'7720291876737289493':('jnkrbyjne',[('friend0',0),('friend1',20),('friend2',40),('friendend',-20)]),
-'7720284445395143975':('slyde.tutorials',[('hard0',0),('hardend',-20)])}
+V={'7720286345481948438':('demonslayereditz_1',[('ural0',0),('ural1',20),('ural2',40),('ural3',60),('uralend',-20)]),
+'7720661589187104008':('wanzenn',[('kai0',0),('kaiend',-20)])}
 os.makedirs('w',exist_ok=True);os.makedirs('out',exist_ok=True)
 for k,(by,W) in V.items():
     r=subprocess.run(['yt-dlp','-q','-f','mp4/best','-o',k+'.mp4','https://www.tiktok.com/@%s/video/%s'%(by,k)],capture_output=True,text=True)
