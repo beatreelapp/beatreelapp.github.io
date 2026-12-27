@@ -2167,7 +2167,7 @@ const hit=e=>{if(!LIVE)return;try{fetch(API_URL+'/hit',{method:'POST',body:e,kee
 /* ===== AI coins + Pro (server keeps the count; Stripe handles payment) =====
    PAY_LIVE=false: the Subscribe button only shows for testers who opened the site once with ?paytest=1 */
 const PAY_LIVE=true,PRICE_TXT='€4.99/month';
-const APPV='v215';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
+const APPV='v216';let AIMAX=600,CAPLONG=false,CAPR=null,CLIPS=null,AIJOB='',COINS=null,COINMAX=3,CRESET=0,CPRO=false,CCODE='';
 const PAYON=(()=>{try{if(/[?&]paytest=1/.test(location.search))localStorage.setItem('br_paytest','1');if(/[?&]paytest=0/.test(location.search))localStorage.removeItem('br_paytest');return PAY_LIVE||localStorage.getItem('br_paytest')==='1'}catch(_){return PAY_LIVE}})();
 const DID=(()=>{let d='';try{d=localStorage.getItem('br_did')||''}catch(_){}if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('br_did',d)}catch(_){}}return d})();
 async function acct(path,body,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
@@ -4194,6 +4194,24 @@ async function clFrame(q,t){const S=q.src?SRCS[q.src]:null;if(S&&S.t==='i')retur
  if(!b)throw new Error('no picture');const url=URL.createObjectURL(b),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(new Error('picture'));im.src=url});im._b=b;im._u=url;return im}
 /* the trick of 43 lessons: the person of the next clip, cut out of its first picture, comes in over the end of the clip before and lands exactly where the
    next clip starts. r.cin = {w: which clips after the drop (0 = the first), d: seconds at most, x / y: where it comes from (100 = one picture away)} */
+/* the entrances of the Ural Mountains lesson, read picture by picture: grow = twice as big every picture (1/30 s) until it fills the frame; up = two pictures only.
+   z = the size it must have at the end; gives keyframes for a layer of l seconds */
+const ENT={grow:(z,l)=>{const M=[],n=Math.min(6,Math.floor(l*30+.01));for(let i=n;i>=0;i--)M.push({t:+(l-i/30).toFixed(4),v:[Math.max(3,z*Math.pow(2,-i)),0,0,0,100],e:0});if(M[0].t>.002)M.unshift({t:0,v:[3,0,0,0,100],e:0});return M},
+ up:(z,l)=>{const h=Math.max(1,z/100)*50+50,M=[[.1,h],[.0667,h*.62],[.0333,h*.09],[0,0]].map(x=>({t:+Math.max(0,l-x[0]).toFixed(4),v:[z,0,x[1],0,100],e:0}));if(M[0].t>.002)M.unshift({t:0,v:[z,0,h,0,100],e:0});return M}};
+/* r.ent = what brings in the 1st, 2nd... clip after the drop, again and again: 'grow', 'up', 'cut' (the person alone, blinking white, 0.27 s before the clip) or 0.
+   No internet, or nobody in the picture: 'up' takes the place of 'cut' */
+async function rcEnt(r,R,Z){let nc=0;const J=[];Z.forEach((i,j)=>{let k=r.ent[j%r.ent.length];if(!k||i<1||!R.W[i]||!R.W[i-1])return;if(k==='cut'&&(nc>=3||navigator.onLine===false))k='up';if(k==='cut')nc++;J.push({i:i,k:k})});
+ const G=[];for(let a=0;a<J.length;a+=3)G.push(...await Promise.all(J.slice(a,a+3).map(async j=>{try{const q=R.W[j.i],im=await clFrame(q,q.a),w=im.videoWidth||im.naturalWidth||im.width,h=im.videoHeight||im.naturalHeight||im.height,o=Object.assign({im:im,w:w,h:h},j);if(j.k==='cut')try{o.m=await ctAuto(im,w,h)}catch(e){o.k='up';try{bug('cutin',String(e&&e.message||e).slice(0,90))}catch(_){}}return o}catch(e){try{bug('ent',String(e&&e.message||e).slice(0,90))}catch(_){}return null}})));
+ let n=0;for(const g of G.filter(Boolean)){const q=R.W[g.i],t1=clStart(g.i),pw=cW(R.W[g.i-1]),l=Math.min(g.k==='cut'?.2667:.2334,pw*.6),lk=q.lk||EDLK,fit=edFit();let el=g.im,w=g.w,h=g.h;
+  /* the picture as the clip shows it: cut to the frame's shape (or whole, when the format keeps it whole), with the clip's look */
+  const fa=OF.w/OF.h,cw=fit?w:Math.min(w,h*fa),ch=fit?h:Math.min(h,w/fa),k=Math.min(1,1600/Math.max(cw,ch)),W_=Math.round(cw*k),H_=Math.round(ch*k),crop=(x,y)=>{const o=document.createElement('canvas');o.width=W_;o.height=H_;const c_=o.getContext('2d'),sx=x.videoWidth||x.naturalWidth||x.width,sy=x.videoHeight||x.naturalHeight||x.height,f=sx/w;c_.imageSmoothingQuality='high';c_.drawImage(x,(w-cw)/2*f,(h-ch)/2*f,cw*f,ch*f,0,0,W_,H_);return o};
+  let pic=crop(g.im);const raw=pic;try{if(lkOn(lk)){const L_=lkGL();if(L_){const o=lkDraw(L_,pic,0,0,1,1,W_,H_,lk),y=document.createElement('canvas');y.width=W_;y.height=H_;y.getContext('2d').drawImage(o,0,0);pic=y}}}catch(_){}
+  const ar=W_/H_,K=q.motion&&q.motion.length?kValue(q.motion,q.a):[100,0,0,0,100],cov=fit?Math.min(OF.w,OF.h*ar):OF.w,f=cov/(lyFit(ar).w||1),z=K[0]*f,add=(img,name,mo,x)=>{SRCS.push({t:'i',ly:1,fz:2,el:img,url:'',th:edThumbOf(img,W_,H_),file:null,ar:ar,d:1e9,name:name});const v=Object.assign({tpl:1,cin:1,src:SRCS.length-1,a:0,o0:+(t1-l).toFixed(4),o1:t1,tr:0,x:OF.x+OF.w/2,y:OF.y+OF.h/2,w:cov,r:0,op:1,fl:q.fl,motion:mo},x||{});OVL.push(v);lyPlace(v)};
+  if(g.k==='cut'){const m=crop(g.m),M=[],one=[{t:0,v:[z,K[1],K[2],K[3],100],e:0}];add(raw,'Cutout',one,{ct:ctMake(pic,m,1)});const wh=document.createElement('canvas');wh.width=W_;wh.height=H_;const y=wh.getContext('2d');y.drawImage(m,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,W_,H_);
+   for(let t=0;t<l-.005;t+=.1){M.push({t:+t.toFixed(4),v:[z,K[1],K[2],K[3],60],e:0},{t:+Math.min(l,t+.0665).toFixed(4),v:[z,K[1],K[2],K[3],60],e:0});if(t+.067<l)M.push({t:+(t+.067).toFixed(4),v:[z,K[1],K[2],K[3],0],e:0},{t:+Math.min(l,t+.0995).toFixed(4),v:[z,K[1],K[2],K[3],0],e:0})}const wm=wh;CUTS.push({im:Object.assign(wm,{videoWidth:W_,videoHeight:H_}),m:m,th:edThumbOf(wm,W_,H_)});add(raw,'White',M,{ct:CUTS.length-1})}
+  else add(pic,'Freeze',ENT[g.k](z,l),{mb:1});
+  q.tx='none';n++}
+ if(n){edSet(R.W);lyChanged()}return n}
 async function rcCin(r,R,Z){const J=r.cin.w.map(j=>Z[j]).filter(i=>i>0&&R.W[i]&&R.W[i-1]);let n=0;
  const G=await Promise.all(J.map(async i=>{try{const q=R.W[i],im=await clFrame(q,q.a),w=im.videoWidth||im.naturalWidth||im.width,h=im.videoHeight||im.naturalHeight||im.height;return{i:i,im:im,w:w,h:h,m:await ctAuto(im,w,h)}}catch(e){try{bug('cutin',String(e&&e.message||e).slice(0,90))}catch(_){}return null}}));
  G.filter(Boolean).forEach((g,z)=>{const q=R.W[g.i],t1=clStart(g.i),d=Math.min(r.cin.d||.5,cW(R.W[g.i-1])),lk=q.lk||EDLK;let el=g.im;
@@ -5570,7 +5588,9 @@ const RC={
  hardshake:{n:'Hard shake',from:'Hard shake trend',d:'a strong shake on every cut that calms down',re:/hard ?shake|شيك قوي|هارد شيك/i,nw:1,pre:{st:2,sp:.55},post:{st:'a',sp:1},pfx:[['Shake','in',.75,0,-1,null,0,70,1],['Shake','in',.5,0,-.5,null,0,33,3]],lk:['Clean',.5]},
  chillshake:{n:'Chill shake',from:'Comfort Funk style',d:'every picture sways softly and calms down',re:/chill|comfort|شيك هادئ|شيك ناعم/i,nw:1,pre:{st:4,sp:.6,mv:'drift'},post:{st:2,sp:.75},tr:['horizontal blur',.3,2],dt:['horizontal blur',.32],pfx:[['Omniflexion','in',.13,0,.85],['Omniflexion vertical','in',.11,0,.85],['Shake','in',.25,0,.5,null,0,70],['Ripple twist','in',.30,0,.6]],lk:['Faded',.45]},
  lucia:{n:'Lucia',from:'GTA 6 trend',d:'smooth waves: zoom in, zoom out, smear of light',re:/lucia|لوسيا|gta/i,u:1,nw:1,smooth:1,len:15,pre:{st:4,sp:.5,mv:'drift'},post:{st:4,sp:.7,vel:[1.45,.25],mv:'vel:142'},trs:[['horizontal blur',.42]],dt:['horizontal blur',.42],pcs:[[4,[1],{an:{i:['ripple',.5]}}]],lk:['Cinema',.4]},
- ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, small windows, zooms',re:/ural|أورال|اورال/i,u:1,nw:1,pre:{st:2,sp:.6},burst:4,post:{st:'a',sp:1,mv:'inout'},trs:[['window zoom',.42],['slide up',.34],['matte snapshots',.3],['square out',.3]],dt:['matte snapshots',.3],pfx:[['White fade','in',.8,0,.16,[4,[1,3]]],['Motion blur','out',.35,0,.12]],lk:['Clean',.6]},
+ /* v216 = its lesson (7720286345481948438, 64.1k likes) read picture by picture: one picture turned over every 0.2 s, then a clip on every beat with hard cuts; a clip comes in growing out of a
+    point, one from below, one as the person alone blinking white; white light after the last two; every clip runs 100 145 100 or 145 100 145; blur in the zooms and in the entrances */
+ ural:{n:'Ural Mountains',from:'Ural Mountains trend',d:'fast mirrored cuts, clips that grow and jump in, zooms',re:/ural|أورال|اورال/i,u:1,nw:1,pre:{st:2,sp:.6},burst:4,post:{st:1,sp:1,mv:'swing'},ent:['grow',0,'up',0,0,'cut',0],pfx:[['White fade','in',1,0,.14,[7,[2,5]]],['Zoom blur','in',.7,0,.12],['Zoom blur','out',.7,0,.12]],lk:['Clean',.5]},
  imitadora:{n:'Imitadora Funk',from:'Imitadora Funk trend',d:'smooth velocity, then mirrored and grey',re:/imitadora|ايميتادورا|اميتادورا/i,u:1,nw:1,smooth:1,pre:{st:2,sp:.5,mv:'drift'},post:{st:4,sp:.6,vel:[1.35,.28],mv:'vel:138'},trs:[['slide left',.44]],dt:['slide left',.44],pfx:[['White fade','beat',.40,0,.42],['Chrome blur','hold',.55,0,0,[2,[1]]],['Soul echo','in',.6,0,.8,[4,[0]],0,35]],afx:[['Camera shake',.18,50]],pcs:[[2,[1],{fl:1,lk:'Mono',k:.5}],[99,[0],{an:{i:['hblur',.3]}}]],lk:['Night blue',.45]},
  jelly:{n:'Jelly shake',from:'Jelly shake effect',d:'the picture wobbles like jelly',re:/jelly|جيلي/i,u:1,pre:{st:2,sp:.6},post:{st:2,sp:.9},dt:['pull in',.35],fx:[['Pixel stretch',0,null,1,[2,.25]]],lk:['Clean',.6]},
  friend:{n:'Ruin Our Friendship',from:'Ruin Our Friendship trend',d:'pieces slide in, warm look',re:/friendship|ruin our|jenny/i,u:1,pre:{st:4,sp:.7,mv:'slide'},post:{st:2,sp:.85,mv:'slide'},tr:['pull in',.34,4],dt:['flash',.3],fx:[['Zoom blur',0,1,.7],['Warm light leak',0,null,.8]],lk:['Warm film',.7]},
@@ -6235,6 +6255,7 @@ let RCB=null;const rcSig=L=>L.map(q=>(q.src||0)+':'+q.a.toFixed(3)+'-'+q.b.toFix
 function rcMove(kind,p,i,beats,old){let ZM=145;if(kind&&kind.slice(0,4)==='vel:'){ZM=+kind.slice(4);kind='vel'}const a=p.a,b=p.b,at=u=>+(a+(b-a)*u).toFixed(4),K=(u,z,x,y,e)=>({t:u>=1?+(b-.012).toFixed(4):at(u),v:[z,x||0,y||0,0,100],e:e||0});
  if(kind==='spin'){const A=[K(0,i%2?130:100,0,0,1),K(.75,i%2?118:130,0,0,2),K(1,i%2?130:100)];A[1].v[3]=i%2?-5:5;return A}
  if(kind==='inout')kind=i%2?'out':'in';if(kind==='in'||kind==='out'){if(old)return kind==='in'?[K(0,100,0,0,1),K(1,130,0,6)]:[K(0,130,0,6,2),K(1,100)];return kind==='in'?[K(0,100,0,0,1),K(.42,156,0,5),K(1,168,0,6)]:[K(0,168,0,6,1),K(.42,109,0,1),K(1,100)]}
+ if(kind==='swing'){const A=i%2?145:100,B=i%2?100:145;return[K(0,A,0,0,1),K(.5,B,0,0,2),K(1,A)]}
  if(kind==='slide'){const d=i%2?1:-1;return[K(0,130,14*d,0,1),K(.7,104),K(1,104)]}if(kind==='drift')return i%2?[K(0,122,0,0,3),K(1,100)]:[K(0,100,0,0,3),K(1,122)];
  if(kind==='glide'){return i%2?[K(0,134,0,4,4),K(1,102)]:[K(0,100,0,0,4),K(1,134,0,4)]}
  if(kind==='vel'){const n=Math.min(6,velN(beats,(b-a)/(p.cv?spM({a:0,b:1,sp:1,cv:p.cv}):p.sp||1)/Math.max(1,beats))),T=p.cv?cvTab(p.cv):null,E=T?T.G[T.G.length-1]:1,X=f=>T?cvGi(T,E*f):f,o=i%2?1:0,O=[K(0,o?118:100,0,0,1)];for(let j=0;j<n;j++){const z=(j+o)%2?100:ZM;O.push(K(X((j+.5)/n),z,0,z>100?4:0,j===n-1?2:3))}O.push(K(1,100+(ZM-100)*.58,0,3));return O}
@@ -6372,6 +6393,7 @@ async function agStep(s,R){let W=R.W,O=R.O;const set=()=>{edSet(W)};const A=AGS;
   if(r.lk){const lf=al(LKF,r.lk[0]);if(lf>=0)await agStep({t:'look',f:lf,kk:r.lk[1],k:'all',l:'Look: '+r.lk[0]},R)}
   if(r.pre.lk&&dk>0){const mf=al(LKF,r.pre.lk);if(mf>=0){A.label='Look: '+r.pre.lk;ST.forEach((v,i)=>{if(v!==2&&R.W[i])R.W[i].lk=Object.assign(lkNew(),{f:mf,k:1})});edSet(R.W);agS('pop');await agWait(300)}}
   if(r.pcs){const Z=[];ST.forEach((v,i)=>{if(v===2&&R.W[i]&&(!r.loop&&!r.flow||KD[i]==='f'||KD[i]==='v'))Z.push(i)});for(const[n,w,o]of r.pcs)Z.forEach((i,j)=>{if(!w.includes(j%n))return;const p=R.W[i],L=cW(p);if(o.fl)p.fl=!p.fl;if(o.lk){const f=al(LKF,o.lk);if(f>=0)p.lk=Object.assign(lkNew(),{f:f,k:o.k||1})}if(o.an){const q={};for(const s in o.an)q[s]=[o.an[s][0],+Math.max(.1,Math.min(o.an[s][1],L*.55)).toFixed(3)];p.an=Object.assign({},p.an,q)}});edSet(R.W);agS('pop');await agWait(250)}
+  if(r.ent){const Z=[];ST.forEach((v,i)=>{if(v===2)Z.push(i)});A.label='The next clips come in';A.dots=true;A.eye='t';agS('reveal');try{if(await rcEnt(r,R,Z))agS('whoosh')}catch(e){try{bug('ent',String(e&&e.message||e).slice(0,120))}catch(_){}}A.dots=false;A.eye='n';await agWait(350)}
   if(r.cin&&navigator.onLine!==false){const Z=[];ST.forEach((v,i)=>{if(v===2)Z.push(i)});A.label='Cutting the person out';A.dots=true;A.eye='t';agS('reveal');try{const n=await rcCin(r,R,Z);if(n){A.label='The next person comes in';agS('whoosh')}}catch(e){try{bug('cutin',String(e&&e.message||e).slice(0,120))}catch(_){}}A.dots=false;A.eye='n';await agWait(350)}
   if(r.loop&&KD.includes('h')){A.label='Black and white pictures';const nf=al(LKF,'Noir');KD.forEach((v,i)=>{if(v==='h'&&R.W[i])R.W[i].lk=Object.assign(lkNew(),{f:nf,k:1,b:.12,c:.6})});edSet(R.W);agS('pop');await agWait(300)}
   await agStep({t:'vsnd',on:false,l:'Video sound off'},R);RCB.sig=rcSig(clList());
@@ -6962,13 +6984,21 @@ async function m3BlGrab(f,N){for(const q of M3BLQ){const P=q.P;let B=M3BL.get(q.
 function edOvl(){lyLay(false);try{mkMainCtl()}catch(_){}}
 /* video layers: under the look/effects (Media3 does the same) */
 function lyDrawV(){lyLay(true)}
+/* v216 real Motion blur of a moving picture layer (v.mb): the picture is drawn at 8 or 16 places it passes while the shutter is open, and these are averaged. The direction is
+   the direction it moves in: sideways, up, or outwards while it grows. Measured on the Ural Mountains lesson (Motion blur 50): open for about a quarter of a picture (1/30 s) */
+var MBC=null;const MBS=.0042;
+function lyBlur(v,st,src,P){const L=v.o1-v.o0,cl=t=>Math.max(0,Math.min(L,t)),A=lyAt(v,cl(st-MBS)),B=lyAt(v,cl(st+MBS)),T=c.getTransform(),k=Math.hypot(T.a,T.b),D=(Math.hypot(B.x-A.x,B.y-A.y)+Math.abs(B.w-A.w)*.6)*k;if(D<1.2)return false;
+ const C=c.canvas;if(!MBC)MBC=document.createElement('canvas');if(MBC.width!==C.width||MBC.height!==C.height){MBC.width=C.width;MBC.height=C.height}const g=MBC.getContext('2d'),n=D>22?16:8,ar=lyS(v).ar||1;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.fillStyle='rgba(0,0,0,0)';g.fillRect(0,0,MBC.width,MBC.height);g.globalCompositeOperation='lighter';g.globalAlpha=1/n;
+ for(let i=0;i<n;i++){const Q=lyAt(v,cl(st+MBS*(2*(i+.5)/n-1))),h=Q.w/ar;g.setTransform(T);g.translate(Q.x,Q.y);if(Q.r)g.rotate(Q.r*Math.PI/180);if(v.fl)g.scale(-1,1);g.drawImage(src,-Q.w/2,-h/2,Q.w,h)}
+ g.globalAlpha=1;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=Math.max(0,Math.min(1,P.op));c.drawImage(MBC,0,0);c.restore();return true}
 function lyLay(vids){if(SJ!=10||!OVL.length)return;const t=OFFX?XT:edT(),o=t-(CS||0);
  OVL.forEach((v,i)=>{const S=lyS(v),top=S.t==='v'&&!!ctMov(v),isV=S.t==='v'&&!(top&&!vids);if(isV!==vids&&!(isV&&!vids&&!OFFX&&EDON&&i===EDOSEL))return;const on=o>=v.o0&&o<v.o1,P=lyAt(v,lySt(v,o)),MK=v.mk&&v.mk.t?mkAt(v,lySt(v,o)):null;let src=null,w=P.w,h=P.w/(S.ar||1);
   if(isV){if(vids){v._rt=lyR(v,o);lyAud(v,on,lySt(v,o))}if(!on){if(vids&&v.vd&&!v.vd.paused)try{v.vd.pause()}catch(_){}return}if(vids){if(M3OV||top)return;src=lyImg(v,lySt(v,o))}}
   else{if(!on||!(S.el||top))return;src=top?ctLayPic(v,lySt(v,o),o):ctIm(v)||(S.gen?genCv(S,w*Math.hypot(c.getTransform().a,c.getTransform().b)):S.el);
    if(M3OV&&v.bl){M3BLQ.push({v:v,P:P,src:src,w:w,h:h,tr:c.getTransform()});return}}
+  const mb_=v.mb&&src&&!isV&&!MK&&!v.bl&&lyBlur(v,lySt(v,o),src,P);
   c.save();c.translate(P.x,P.y);if(P.r)c.rotate(P.r*Math.PI/180);if(v.fl)c.scale(-1,1);c.globalAlpha=Math.max(0,Math.min(1,P.op));if(v.bl&&src)c.globalCompositeOperation=v.bl;
-  if(isV&&!vids){}else if(src){if(MK){try{mkDraw(v,src,w,h,MK)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV&&!v.ct&&!v.bl&&!S.gen){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
+  if(isV&&!vids||mb_){}else if(src){if(MK){try{mkDraw(v,src,w,h,MK)}catch(_){c.drawImage(src,-w/2,-h/2,w,h)}}else{if(!isV&&!v.ct&&!v.bl&&!S.gen){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4}c.drawImage(src,-w/2,-h/2,w,h)}}
   else if(!OFFX){c.globalAlpha=1;c.fillStyle='rgba(17,19,21,.82)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#5ab4f0';c.font='600 26px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(S.err?'⚠':('Preparing… '+(S.pp||0)+'%'),0,0)}
   if(!vids&&!OFFX&&EDON&&i===EDOSEL){c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowColor='transparent';if(mkOn()){c.setLineDash([]);mkCtl(MK,w,h,mkPx(),v.fl)}else{c.strokeStyle='#5ab4f0';c.lineWidth=3;c.setLineDash([12,8]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12)}}
   c.restore()})}
@@ -7914,7 +7944,8 @@ async function tpFiles(L){if(!TP||TP.busy||!L.length)return;const n=TP.F.length,
 function tpLeft(){const n=TP.F.filter(q=>!q).length;return n?n+(n>1?' slots left':' slot left'):!TP.song?'Now add your song.':''}
 function tpTap(i){if(TP.busy)return;if(!TP.F[i]){TP.sel=-1;tpUI();tpPick(i,false);return}TP.sel=TP.sel===i?-1:i;if(TP.sel>=0&&!TP.A){TP.t0=performance.now()-(tpTimes().cut[i]+.02)*1000}tpUI()}
 /* ---- the character, painted by hand (the Remove background screen, with Skip) ---- */
-function tpCut(i,then){const q=TP.F[i];if(!q)return;tpStop();ctOpen({tp:1,im:Math.max(q.w,q.h)>2560?tpSmall(q.im,2560):q.im,ct:q.ct||0,done:n=>{q.ct=n;q.skip=false;q.cs=tpSmall(CUTS[n].im);const o=document.createElement('canvas');o.width=q.cs.width;o.height=q.cs.height;const x=o.getContext('2d');x.drawImage(q.cs,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);q.cw=o;tpUI();if(then)then(1)},
+function tpCutSet(q,n){q.ct=n;q.skip=false;q.cs=tpSmall(CUTS[n].im);const o=document.createElement('canvas');o.width=q.cs.width;o.height=q.cs.height;const x=o.getContext('2d');x.drawImage(q.cs,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);q.cw=o}
+function tpCut(i,then){const q=TP.F[i];if(!q)return;tpStop();ctOpen({tp:1,im:Math.max(q.w,q.h)>2560?tpSmall(q.im,2560):q.im,ct:q.ct||0,done:n=>{tpCutSet(q,n);tpUI();if(then)then(1)},
   skip:()=>{q.ct=0;q.cs=q.cw=null;q.skip=true;tpUI();if(then)then(0)}})}
 /* ---- drawing ---- */
 function tpPut(c,q,i,W,H,x,y,z,fl,src){c.save();c.translate(W/2+x*W,H/2+y*H);c.scale((fl?-1:1)*z/100,z/100);const m=src||(q&&q.sm);if(m){const s=Math.max(W/q.w,H/q.h),w=q.w*s,h=q.h*s;if(!src){c.beginPath();c.rect(-W/2,-H/2,W,H);c.clip()}c.drawImage(m,-w/2,-h/2,w,h)}
@@ -7940,7 +7971,7 @@ function tpUI(){if(!TP)return;const S=TP.song,F=TP.F;$('tpcn').textContent=F.fil
 /* ---- make it ---- */
 async function tpGo(){if(TP.busy)return;TP.sel=-1;tpUI();const e=TP.F.filter(q=>!q).length;if(e){tpSay(e+(e>1?' slots are':' slot is')+' still empty.');const i=TP.F.findIndex(q=>!q);agPulse($('tpg').children[i]);return}
  if(!TP.song){tpSay('Add your song first: the edit is cut on its beats.');agPulse($('tpsg'));return}if(!TP.song.B){tpSay('Still listening to the song…');return}
- const c=TP.T.slots.findIndex(q=>q.en==='cut'),q=c>=0?TP.F[c]:null;if(q&&!q.ct&&!q.skip){tpCut(c,()=>tpMake());return}tpMake()}
+ const c=TP.T.slots.findIndex(q=>q.en==='cut'),q=c>=0?TP.F[c]:null;if(q&&!q.ct&&!q.skip){if(navigator.onLine!==false&&!TP.auto){TP.auto=1;TP.busy=true;TP.D.classList.add('busy');tpSay('Cutting the person out… (this picture goes to our server)');let ok=0;const X=TP;try{const im=Math.max(q.w,q.h)>2560?tpSmall(q.im,2560):q.im,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,m=await ctAuto(im,w,h);tpCutSet(q,ctMake(im,m,1));ok=1}catch(e){try{bug('cuttp',String(e&&e.message||e).slice(0,90))}catch(_){}}if(TP!==X)return;TP.busy=false;TP.D.classList.remove('busy');if(ok){tpUI();tpMake();return}}tpCut(c,()=>tpMake());return}tpMake()}
 async function tpMake(){if(TP.busy)return;tpStop();TP.busy=true;TP.D.classList.add('busy');AG.user=true;const X=TP,T=X.T,F=X.F,P=tpTimes(),n=F.length,ar=tpAR(),t0=performance.now();
  try{tpSay('Opening your pictures…');const b=await(await fetch('/fx/blank.mp4')).blob(),base=new File([b],'blank.mp4',{type:'video/mp4'});if(NAT&&BRN)try{base._np=(await BRN.assetFile({name:'fx/blank.mp4'})).path}catch(e){bug('blank',String(e&&e.message||e))}
   EDR='orig';EDFILL=true;EDSHAPE={k:'',w:ar>=1?1080:Math.round(1080*ar),h:ar>=1?Math.round(1080/ar):1080};const v=$('bgv');$('vf').onchange({target:{files:[base],value:''}});EDSHAPE.k=v.src;for(let i=0;i<100&&!(VOK&&clDur()>0)&&!v.error;i++)await tpW(100);if(v.error)throw new Error('blank');
@@ -7962,7 +7993,7 @@ async function tpPlan(T,F,at,P){const S=T.slots,R=OF,Fr=[],LY=[],K=(t,v,e)=>({t:
   if(s.en){const cut=s.en==='cut'&&q.ct&&CUTS[q.ct],E=Math.min(cut?TPC:TPE,len*.6),o0=t1-E;
    if(cut){await add(q.b,q.im,'Cutout',o0,t1,null,{ct:q.ct});const m=CUTS[q.ct].im,o=document.createElement('canvas');o.width=m.width;o.height=m.height;const x=o.getContext('2d');x.drawImage(m,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);const b=await png(o);
     await add(b,await tpImg(b),'White',o0,t1,(f,l)=>{const M=[];for(let t=0;t<l-.005;t+=.1){M.push(K(t,[f,0,0,0,60]),K(Math.min(l,t+.0665),[f,0,0,0,60]));if(t+.067<l)M.push(K(t+.067,[f,0,0,0,0]),K(Math.min(l,t+.0995),[f,0,0,0,0]))}return M})}
-   else{const o=tpCrop(q.im,R.w/R.h),b=await new Promise(r=>o.toBlob(r,'image/jpeg',.95));await add(b,await tpImg(b),'Freeze',o0,t1,(f,l)=>s.en==='grow'?[K(0,[f*.08,0,0,0,100],2),K(l,[f,0,0,0,100])]:s.en==='up'?[K(0,[f,0,100,0,100],2),K(l,[f,0,0,0,100])]:[K(0,[f,100,0,0,100],2),K(l,[f,0,0,0,100])])}}
+   else{const o=tpCrop(q.im,R.w/R.h),b=await new Promise(r=>o.toBlob(r,'image/jpeg',.95));await add(b,await tpImg(b),'Freeze',o0,t1,(f,l)=>ENT[s.en]?ENT[s.en](f*100/100,l):[K(0,[f,100,0,0,100],2),K(l,[f,0,0,0,100])],{mb:1})}}
   if(s.w){if(!wh){const o=document.createElement('canvas');o.width=270;o.height=Math.max(2,Math.round(270*R.h/R.w));const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);const b=await png(o);wh={b:b,im:await tpImg(b)}}
    await add(wh.b,wh.im,'White',t1,t1+Math.min(TPW,(P.cut[i+1]-t1)*.5),(f,l)=>[K(0,[f*1.01,0,0,0,100]),K(l,[f*1.01,0,0,0,0])])}}
  /* blur in the direction of the zoom, only around the cuts (the tutorials add Motion blur to the finished video) */
