@@ -11,7 +11,7 @@ run() { adb shell am force-stop $PKG; adb shell am start -n $PKG/io.github.beatr
   ONLY="$1" timeout $2 python3 .github/emu/edit_check.py 2>&1 | tee -a shots/report.txt; adb exec-out screencap -p > shots/end_$3.png; }
 # three parts, the app is opened fresh for each: a crash in one part does not hide the others
 sleep 150
-run "open video|music: add|music for|save: hit shake|super funk|peek zoom|hero reverse" 3000 1
+run "open video|music: add|music for|edit parts|edit: (hunter|negbeat|matchcut|moonwalk|lightrush|goal|blackout|neonwake|cinecut|mangalife)" 4800 1
 grep -E "^SUMMARY|^BROKEN" shots/report.txt
 adb logcat -d -b main,system,crash | grep -iE "FATAL|OutOfMemory|has died|Fatal signal|lowmemorykiller|surfaceflinger|GL error|gpu|tombstone|backtrace|Abort" | tail -160 > shots/crash.txt || true
 exit 0
