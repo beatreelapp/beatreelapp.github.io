@@ -46,6 +46,13 @@ jobs:
           P
           ffmpeg -loglevel error -y -i t.wav -b:a 128k -metadata title="Test Song" -metadata artist="BeatReel Bot" test-song.mp3
           ls -la BeatReel-test.apk test-song.mp3
+          # private check: the pages of this branch go into the test app, signed again with a throwaway key
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); D=$(unzip -l BeatReel-test.apk | awk '{print $4}' | grep -E '^assets/.*index.html$' | head -1 | xargs dirname); echo "$D"
+          mkdir -p "z/$D/fx/t2"; cp index.html sw.js "z/$D/"; cp fx/t2/*.jpg "z/$D/fx/t2/"
+          (cd z && zip -q -r ../BeatReel-test.apk assets); zip -q -d BeatReel-test.apk 'META-INF/*' || true
+          "$BT/zipalign" -f -p 4 BeatReel-test.apk a.apk
+          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 30 -dname CN=t
+          "$BT/apksigner" sign --ks k.jks --ks-pass pass:android a.apk && mv a.apk BeatReel-test.apk && ls -la BeatReel-test.apk
       - name: Run the app on a virtual Android phone
         uses: reactivecircus/android-emulator-runner@v2
         with:
