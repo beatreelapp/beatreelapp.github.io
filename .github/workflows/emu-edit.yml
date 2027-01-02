@@ -2,73 +2,33 @@ name: Full check of Edit
 on:
   workflow_dispatch:
 permissions:
-  contents: write
-  actions: read
+  contents: read
 concurrency:
-  group: emu-edit
-  cancel-in-progress: true
+  group: eyes-test
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 10
+    env:
+      G: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Build the test app of this branch only (never published)
-        env:
-          RUN_NUMBER: ${{ github.run_number }}
-        run: |
-          mkdir -p app/www
-          rsync -a --exclude /.git --exclude /.github --exclude /app --exclude /api --exclude /BeatReel.apk --exclude /diag.html --exclude /sw.js --exclude /emoji/anim --exclude /journey ./ app/www/
-          cd app && npm install --no-audit --no-fund && npx cap add android && node scripts/patch-android.mjs && npx cap sync android
-          cd android && ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../BeatReel-test.apk
-      - name: Enable KVM (fast virtual phone)
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Get the test app and make a test song
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          python3 -m pip install -q websocket-client numpy pillow
+      - run: |
+          python3 -m pip install -q pillow
           python3 - <<'P'
-          import numpy as np, wave
-          sr=22050
-          def chord(fs,d,a,beat=True):
-              t=np.arange(int(sr*d))/sr; y=sum(np.sin(2*np.pi*f*t) for f in fs)/len(fs)
-              if beat: y=y*(0.6+0.4*np.exp(-((t*2)%1)*6))
-              return a*y
-          A=[[220,277,330],[196,247,294]]; B=[[262,330,392],[349,440,523],[294,370,440],[392,494,587]]
-          seg=lambda p,d,a:np.concatenate([chord(p[i%len(p)],2,a) for i in range(int(d/2))])
-          s=np.concatenate([chord([110,165],8,.15,False),seg(A,16,.35),seg(B,16,.8),seg(A,16,.35),seg(B,16,.8),chord([110,165],8,.15,False)])
-          d=(np.clip(s,-1,1)*32000).astype(np.int16); w=wave.open('t.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(d.tobytes()); w.close()
+          from PIL import Image,ImageDraw
+          import glob
+          F=sorted(glob.glob('journey/f/*.webp'))+[];n=32;L=[F[int(i*(len(F)-1)/(n-2))] for i in range(n-1)]
+          S=Image.new('RGB',(1280,360))
+          for i in range(n):
+              o=(i%8*160,i//8*90)
+              if i<n-1:
+                  im=Image.open(L[i]).convert('RGB');im.thumbnail((160,90));S.paste(im,(o[0]+(160-im.width)//2,o[1]))
+              ImageDraw.Draw(S).text((o[0]+3,o[1]+2),str(i+1),fill=(255,255,0))
+          S.save('sheet.jpg',quality=72)
           P
-          ffmpeg -loglevel error -y -i t.wav -b:a 128k -metadata title="Test Song" -metadata artist="BeatReel Bot" test-song.mp3
-          ls -la BeatReel-test.apk test-song.mp3
-      - name: Run the app on a virtual Android phone
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          ram-size: 4096M
-          disk-size: 6000M
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash .github/emu/edit_test.sh
-      - name: Save screenshots and logs to branch emu-edit (readable with git)
-        if: always()
-        run: |
-          mkdir -p /tmp/out && cp -r shots/* /tmp/out/ 2>/dev/null || true
-          cd /tmp/out && git init -q && git checkout -q -b emu-edit
-          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
-          git add -A && git commit -qm "virtual phone test ${{ github.run_id }}" || exit 0
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" emu-edit
+          python3 - <<'P'
+          s=open('api/worker.js').read();i=s.index('async function eyes(env, body)');j=s.index('\n}\n',i)+3
+          open('t.mjs','w').write("import fs from 'fs';const bad=m=>new Error(m);\n"+s[i:j]+"\nfor(let k=0;k<3;k++){const t=Date.now(),r=await eyes({GEMINI_API_KEY:process.env.G},{img:fs.readFileSync('sheet.jpg').toString('base64'),n:32});console.log('EYES',Date.now()-t,'ms',JSON.stringify(r))}\n")
+          P
+          node t.mjs

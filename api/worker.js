@@ -122,7 +122,7 @@ export default {
         return Response.json({ error: String((e && e.message) || e) }, { status: (e && e.status) || 500, headers: cors });
       }
     }
-    if (req.method !== "POST" || (route !== "/transcribe" && route !== "/style" && route !== "/clips" && route !== "/mood" && route !== "/story" && route !== "/fx"))
+    if (req.method !== "POST" || (route !== "/transcribe" && route !== "/style" && route !== "/clips" && route !== "/mood" && route !== "/story" && route !== "/fx" && route !== "/eyes"))
       return new Response("BeatReel API OK", { headers: cors });
     if (!ALLOWED.includes(origin))
       return new Response("Forbidden", { status: 403, headers: cors });
@@ -131,11 +131,18 @@ export default {
       // /transcribe needs a paid-for job (one coin). /style is cheap: allowed with a job, or a few times a day per network without one.
       const gate = await bank(env).gate(route, typeof body.job === "string" ? body.job : "", await ipKey(req));
       if (!gate.ok) return Response.json({ error: gate.error }, { status: 402, headers: cors });
-      ctx.waitUntil(count(env, route === "/transcribe" ? "ai_tr" : route === "/clips" ? "ai_clip" : route === "/mood" ? "ai_mood" : route === "/story" ? "ai_story" : route === "/fx" ? "ai_fx" : "ai_style", ""));
+      ctx.waitUntil(count(env, route === "/transcribe" ? "ai_tr" : route === "/clips" ? "ai_clip" : route === "/mood" ? "ai_mood" : route === "/story" ? "ai_story" : route === "/fx" ? "ai_fx" : route === "/eyes" ? "ai_eyes" : "ai_style", ""));
       if (route === "/fx") {
         const out = await fxPlan(env, body);
         ctx.waitUntil(count(env, "fx_" + (out.via || "fail"), ""));
         if (out._err) ctx.waitUntil(stub(env).err("fx-server", "fx", out._err, "api", "server").catch(() => {}));
+        delete out._err;
+        return Response.json(out, { status: out.error ? 503 : 200, headers: cors });
+      }
+      if (route === "/eyes") {
+        const out = await eyes(env, body);
+        ctx.waitUntil(count(env, out.c ? "eyes_gem" : "eyes_fail", ""));
+        if (out._err) ctx.waitUntil(stub(env).err("eyes-server", "eyes", out._err, "api", "server").catch(() => {}));
         delete out._err;
         return Response.json(out, { status: out.error ? 503 : 200, headers: cors });
       }
@@ -293,6 +300,41 @@ async function mood(env, body) {
 }
 
 // Cloudflare FLUX draws the pictures (free neurons). Pictures come back as base64 JPEG.
+// Smart edit (v226): one small sheet of numbered pictures of the user's video; Gemini says what each one is good for. Nothing is kept. The app works without this answer.
+async function eyes(env, body) {
+  const img = typeof body.img === "string" ? body.img : "", n = Math.max(1, Math.min(48, Math.round(+body.n || 0)));
+  if (!/^\/9j\//.test(img) || img.length > 900_000) throw bad("img required (small JPEG)");
+  if (!env.GEMINI_API_KEY) return { error: "no_key" };
+  const ask =
+    "This sheet shows " + n + " numbered pictures (yellow number, top left of each) from one or several videos, in the order of the film. You are an experienced editor of short fan edits for TikTok. " +
+    "For EVERY number give: p = power 0..1 (a blow landing, an explosion, a jump, a kick, a strong gesture = 1; nothing happens = 0), c = calm 0..1 (a quiet picture to open the story), " +
+    "f = 0..1 (a clear face or eyes as the main thing), b = 1 if it must not be used (black, only text, credits, a logo, a screen of an app, unreadable blur), else 0, w = what is seen in 2-4 words. " +
+    "Also: open = the 3 best numbers to begin a story, end = the 3 best numbers for a last look, act = 0..1 how much action the whole film has, about = the film in 3-6 words (kind of scene, no names of real people). " +
+    'Answer JSON only: {"c":[{"i":1,"p":0.0,"c":0.0,"f":0.0,"b":0,"w":""}],"open":[1],"end":[1],"act":0.0,"about":""}';
+  const U = (v) => Math.max(0, Math.min(1, +v || 0));
+  let last = "";
+  for (const [m, ms] of [["gemini-3.1-flash-lite", 11000], ["gemini-3.5-flash", 13000]]) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
+        method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "image/jpeg", data: img } }, { text: ask }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: "low" } } }),
+      });
+      if (!r.ok) { last = m + " " + r.status + " " + (await r.text()).slice(0, 120); continue; }
+      const j = await r.json().catch(() => null);
+      const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
+      const mm = /\{[\s\S]*\}/.exec(txt || "");
+      if (!mm) { last = m + " no json"; continue; }
+      const o = JSON.parse(mm[0]), ok = (v) => Number.isInteger(+v) && +v >= 1 && +v <= n, L = (a) => (Array.isArray(a) ? a.map(Number).filter(ok).slice(0, 3) : []);
+      const c = (Array.isArray(o.c) ? o.c : []).filter((x) => x && ok(x.i)).slice(0, 48).map((x) => ({ i: +x.i, p: U(x.p), c: U(x.c), f: U(x.f), b: +x.b ? 1 : 0, w: String(x.w || "").slice(0, 40) }));
+      if (c.length < n * 0.5) { last = m + " few"; continue; }
+      return { c, open: L(o.open), end: L(o.end), act: U(o.act), about: String(o.about || "").slice(0, 60), model: m };
+    } catch (e) { last = m + " " + String((e && e.message) || e).slice(0, 80); } finally { clearTimeout(to); }
+  }
+  return { error: "eyes_failed", _err: last };
+}
+
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 async function gemText(env, prompt, models, temp) {
   if (!env.GEMINI_API_KEY) return null;
