@@ -1,0 +1,14 @@
+APP v226
+T|PASS|open video|{"d": 24, "on": true} 14s
+T|PASS|music for the edits|{"on": true} 11s
+T|PASS|edit: mangalife|{"msg": "Manga to life edit ✓ This video has few shots: 4 came back a 2nd time. Add 4 more for a better edit.", "n": 16, "len": 16, "end": 16, "mu": 16, "tx": 10, "fx": 12, "want": {"tx": true, "fx": 2}} 39s
+T|PASS|save edit: mangalife|fast why= 157s file ['640', '360', '15.994344', '358'] diff [20.0, 28.7, 5.1, 11.7]  enh=True/False [] []
+T|PASS|edit: funk|{"msg": "Super funk edit ✓ Tap any clip to change it: the beat stays.", "n": 19, "len": 14, "end": 14, "mu": 14, "tx": 11, "fx": 16, "want": {"tx": true, "fx": 0}} 22s
+T|PASS|save edit: funk|fast why= 128s file ['640', '360', '14.023144', '302'] diff [7.3, 8.0, 19.6, 2.4]  enh=True/False [] []
+T|PASS|edit: deathwolf|{"msg": "Death Wolf edit ✓ This video has few shots: 2 came back a 2nd time. Add 2 more for a better edit.", "n": 14, "len": 14.51, "end": 14.51, "mu": 14.51, "tx": 12, "fx": 4, "want": {"tx": true, "fx": 0}} 7s
+T|PASS|save edit: deathwolf|fast why= 140s file ['640', '360', '14.487333', '410'] diff [3.2, 9.3, 6.8, 5.7]  enh=True/False [] []
+T|PASS|smart edit: opens the film with the blows|{"d": 23.8} 2s
+T|PASS|smart edit: finds the blows, writes a story with a silence, styles and other moments|{"s": 14, "ok": 1, "fail": false, "nat": true, "idea": 0, "I": ["Calm, then the storm*"], "act": 0.17, "shots": 14, "hit": 9, "pt": "ooottdtdrrrrrpe", "full": true, "grid": true, "k2": true, "beat": 12, "full2": true, "back": true, "oth": 5, "sw": true, "made": true, "sx": "rise,heart,suck,boom,boom,air", "wd": 2, "c": 21, "keep": true, "quiet": 1, "tx": 10, "fx": 6, "les": 0, "black": 3, "m": "Calm, then the storm ✓ Play it. Everything can be ", "len": 16.5, "mu": 16.5, "err": []} 21s
+T|PASS|save: smart edit|fast why= 151s file ['640', '360', '16.493200', '394'] diff [4.8, 7.5, 5.1, 7.8]  enh=True/False [] []
+T|PASS|smart edit: the old film again|{"d": 24} 2s
+SUMMARY 12 / 12 passed
