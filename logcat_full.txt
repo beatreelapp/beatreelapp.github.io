@@ -1,0 +1,400 @@
+01-02 18:04:06.849  5064  8039 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:06.910  5064  8039 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:06.954  5064  8039 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:06.964  5064  8040 D MediaCodec: flushMediametrics
+01-02 18:04:06.965  5064  8040 D MediaCodec: flushMediametrics
+01-02 18:04:06.965  5064  8040 W MediaCodec: no metrics handle found
+01-02 18:04:07.059  5064  5064 D Capacitor/Console: File:  - Line 194 - Msg: Removing listener BeatReel shotprog
+01-02 18:04:07.060  5064  5064 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 33670779, pluginId: BeatReel, methodName: removeListener
+01-02 18:04:07.060  5064  5064 V Capacitor: callback: 33670779, pluginId: BeatReel, methodName: removeListener, methodData: {"callbackId":"33670777","eventName":"shotprog"}
+01-02 18:04:07.061  5064  5064 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 33670780, pluginId: BeatReel, methodName: shotThumbs
+01-02 18:04:07.061  5064  5064 V Capacitor: callback: 33670780, pluginId: BeatReel, methodName: shotThumbs, methodData: {"times":[1,3.25,5.25,7]}
+01-02 18:04:07.156  5064  5064 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 33670781, pluginId: BeatReel, methodName: shotScan
+01-02 18:04:07.156  5064  5064 V Capacitor: callback: 33670781, pluginId: BeatReel, methodName: shotScan, methodData: {"path":"\/data\/user\/0\/io.github.beatreelapp.twa.test\/cache\/as_hevc.mp4"}
+01-02 18:04:07.186  5064  8044 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-02 18:04:07.186  5064  8044 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-02 18:04:07.194  5064  8045 D MediaCodec: flushMediametrics
+01-02 18:04:07.425  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:07.429  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:07.600  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:07.603  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:07.671  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:07.672  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:07.789  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:07.791  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:07.880   516   608 D ActivityManager: freezing 3815 com.google.android.projection.gearhead:shared
+01-02 18:04:07.958  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:07.958  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.163  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.165  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.284  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.284  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.366  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.368  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.496  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.497  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.621  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.621  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.734  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.735  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.843  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.843  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:08.994  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:08.994  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.100  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.101  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.248  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.251  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.386  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.386  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.526  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.529  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.644  8013  8013 D AndroidRuntime: Shutting down VM
+01-02 18:04:09.667  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.669  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.690   516  2612 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:09.712  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:09.773  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.773  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.833  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.833  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:09.863  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:09.939  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:09.941  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:10.061  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:10.062  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:10.287  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:10.288  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:10.376  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:10.376  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:10.423  5064  8044 V Capacitor/BeatReelPlugin: Notifying listeners for event shotprog
+01-02 18:04:10.424  5064  8044 D Capacitor/BeatReelPlugin: No listeners found for event shotprog
+01-02 18:04:10.425  5064  8045 D CCodecBufferChannel: [c2.goldfish.hevc.decoder#172] MediaCodec discarded an unknown buffer
+01-02 18:04:10.446  5064  8045 D MediaCodec: flushMediametrics
+01-02 18:04:10.446  5064  8045 D MediaCodec: flushMediametrics
+01-02 18:04:10.446  5064  8045 W MediaCodec: no metrics handle found
+01-02 18:04:10.543  5064  5064 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 33670782, pluginId: BeatReel, methodName: shotThumbs
+01-02 18:04:10.543  5064  5064 V Capacitor: callback: 33670782, pluginId: BeatReel, methodName: shotThumbs, methodData: {"times":[1,3.2,5,7]}
+01-02 18:04:12.970  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:13.706  8063  8063 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:13.756  8063  8063 I AndroidRuntime: Using default boot image
+01-02 18:04:13.759  8063  8063 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:13.859  8063  8063 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:13.915  8063  8063 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:13.915  8063  8063 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:13.915  8063  8063 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:13.917  8063  8063 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:14.265   516   608 D ActivityManager: freezing 2453 com.google.android.contacts
+01-02 18:04:14.518  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:17.268  5064  5107 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-02 18:04:17.268  5064  7976 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 5185549
+01-02 18:04:17.272  5064  7976 D CCodecBufferChannel: [c2.goldfish.h264.decoder#887] MediaCodec discarded an unknown buffer
+01-02 18:04:17.272  5064  7976 D CCodecBufferChannel: [c2.goldfish.h264.decoder#887] MediaCodec discarded an unknown buffer
+01-02 18:04:17.273  5064  7976 D CCodecBufferChannel: [c2.goldfish.h264.decoder#887] MediaCodec discarded an unknown buffer
+01-02 18:04:17.273  5064  7976 D CCodecBufferChannel: [c2.goldfish.h264.decoder#887] MediaCodec discarded an unknown buffer
+01-02 18:04:17.273  5064  5107 W cr_MediaCodecBridge: Codec released
+01-02 18:04:17.278  5064  7976 D MediaCodec: flushMediametrics
+01-02 18:04:17.278  5064  7976 D MediaCodec: flushMediametrics
+01-02 18:04:17.278  5064  7976 W MediaCodec: no metrics handle found
+01-02 18:04:17.826  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:17.844   516   608 D ActivityManager: freezing 855 com.google.android.permissioncontroller
+01-02 18:04:18.194  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:19.270  8063  8063 I AccessibilityNodeInfoDumper: Null child 12/13, parent: android.view.accessibility.AccessibilityNodeInfo@19c80; boundsInParent: Rect(0, 0 - 320, 616); boundsInScreen: Rect(0, 24 - 320, 640); boundsInWindow: Rect(0, 24 - 320, 640); packageName: io.github.beatreelapp.twa.test; className: android.view.View; text: ; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: edx; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_CONTEXT_CLICK - null, AccessibilityAction: ACTION_NEXT_HTML_ELEMENT - null, AccessibilityAction: ACTION_PREVIOUS_HTML_ELEMENT - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+01-02 18:04:19.434  8063  8063 D AndroidRuntime: Shutting down VM
+01-02 18:04:19.471   516   535 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:19.928  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/tr.json?v226
+01-02 18:04:23.458  8091  8091 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:23.464  8091  8091 I AndroidRuntime: Using default boot image
+01-02 18:04:23.469  8091  8091 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:23.579  8091  8091 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:23.619  8091  8091 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:23.627  8091  8091 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:23.627  8091  8091 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:23.628  8091  8091 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:25.707  8091  8091 D AndroidRuntime: Shutting down VM
+01-02 18:04:25.719   516  2898 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:29.683  8112  8112 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:29.688  8112  8112 I AndroidRuntime: Using default boot image
+01-02 18:04:29.688  8112  8112 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:29.770  8112  8112 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:29.817  8112  8112 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:29.817  8112  8112 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:29.817  8112  8112 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:29.818  8112  8112 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:31.709  8112  8112 D AndroidRuntime: Shutting down VM
+01-02 18:04:31.710   516   535 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:35.675  8130  8130 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:35.679  8130  8130 I AndroidRuntime: Using default boot image
+01-02 18:04:35.679  8130  8130 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:35.760  8130  8130 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:35.803  8130  8130 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:35.809  8130  8130 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:35.809  8130  8130 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:35.810  8130  8130 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:37.485  8130  8130 D AndroidRuntime: Shutting down VM
+01-02 18:04:37.515   516   895 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:41.006  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:41.009  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:41.118  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/sfoc.jpg?v226
+01-02 18:04:41.120  5064  5111 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/rot.jpg?v226
+01-02 18:04:41.121  5064  5108 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/circ.jpg?v226
+01-02 18:04:41.128  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/swin.jpg?v226
+01-02 18:04:41.128  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/hblk.jpg?v226
+01-02 18:04:41.128  5064  5111 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/doors.jpg?v226
+01-02 18:04:41.129  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/dropw.jpg?v226
+01-02 18:04:41.134  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/ball.jpg?v226
+01-02 18:04:41.135  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/eye.jpg?v226
+01-02 18:04:41.136  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/spot.jpg?v226
+01-02 18:04:41.139  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/left.jpg?v226
+01-02 18:04:41.139  5064  5108 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/spin.jpg?v226
+01-02 18:04:41.141  5064  5111 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/pullin.jpg?v226
+01-02 18:04:41.142  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/split.jpg?v226
+01-02 18:04:41.143  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/dark.jpg?v226
+01-02 18:04:41.143  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/zflash.jpg?v226
+01-02 18:04:41.143  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/wind.jpg?v226
+01-02 18:04:41.144  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/step.jpg?v226
+01-02 18:04:41.145  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/oblique.jpg?v226
+01-02 18:04:41.145  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/vblur.jpg?v226
+01-02 18:04:41.146  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/bee.jpg?v226
+01-02 18:04:41.147  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/sqo.jpg?v226
+01-02 18:04:41.147  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/mat.jpg?v226
+01-02 18:04:41.148  5064  5111 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/zhit.jpg?v226
+01-02 18:04:41.149  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/strl.jpg?v226
+01-02 18:04:41.150  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/flick.jpg?v226
+01-02 18:04:41.151  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/shin.jpg?v226
+01-02 18:04:41.151  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/dyn.jpg?v226
+01-02 18:04:41.153  5064  5108 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/xmer.jpg?v226
+01-02 18:04:41.156  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/comp.jpg?v226
+01-02 18:04:41.165  5064  5108 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/dzoo.jpg?v226
+01-02 18:04:41.166  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/strs.jpg?v226
+01-02 18:04:41.167  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/right.jpg?v226
+01-02 18:04:41.167  5064  5107 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/unfo.jpg?v226
+01-02 18:04:41.167  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/fbak.jpg?v226
+01-02 18:04:41.168  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/up.jpg?v226
+01-02 18:04:41.169  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/down.jpg?v226
+01-02 18:04:41.169  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/pullout.jpg?v226
+01-02 18:04:41.169  5064  5116 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/spinb.jpg?v226
+01-02 18:04:41.170  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/t2/hblur.jpg?v226
+01-02 18:04:41.173  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/water.jpg?v226
+01-02 18:04:41.180  5064  5115 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/tr0.jpg?v226
+01-02 18:04:41.180  5064  5109 D Capacitor: Handling local request: https://beatreelapp.github.io/fx/square.jpg?v226
+01-02 18:04:41.517  8147  8147 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:41.523  8147  8147 I AndroidRuntime: Using default boot image
+01-02 18:04:41.523  8147  8147 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:41.671  8147  8147 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:41.714  8147  8147 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:41.714  8147  8147 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:41.714  8147  8147 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:41.715  8147  8147 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:44.266  8147  8147 D AndroidRuntime: Shutting down VM
+01-02 18:04:44.299   516  2612 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:48.286  8170  8170 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:48.297  8170  8170 I AndroidRuntime: Using default boot image
+01-02 18:04:48.297  8170  8170 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:48.419  8170  8170 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:48.482  8170  8170 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:48.483  8170  8170 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:48.483  8170  8170 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:48.484  8170  8170 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:50.350  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:50.351  5064  5122 D MediaCodec: keep callback message for reclaim
+01-02 18:04:50.664  8170  8170 I AccessibilityNodeInfoDumper: Null child 8/11, parent: android.view.accessibility.AccessibilityNodeInfo@333ac; boundsInParent: Rect(10, 191 - 310, 228); boundsInScreen: Rect(10, 524 - 310, 561); boundsInWindow: Rect(10, 524 - 310, 561); packageName: io.github.beatreelapp.twa.test; className: android.view.View; text: ; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: trtb; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null, AccessibilityAction: ACTION_SCROLL_RIGHT - null, AccessibilityAction: ACTION_PAGE_DOWN - null, AccessibilityAction: ACTION_PAGE_RIGHT - null, AccessibilityAction: ACTION_CONTEXT_CLICK - null, AccessibilityAction: ACTION_NEXT_HTML_ELEMENT - null, AccessibilityAction: ACTION_PREVIOUS_HTML_ELEMENT - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+01-02 18:04:50.674  8170  8170 I AccessibilityNodeInfoDumper: Null child 9/11, parent: android.view.accessibility.AccessibilityNodeInfo@333ac; boundsInParent: Rect(10, 191 - 310, 228); boundsInScreen: Rect(10, 524 - 310, 561); boundsInWindow: Rect(10, 524 - 310, 561); packageName: io.github.beatreelapp.twa.test; className: android.view.View; text: ; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: trtb; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null, AccessibilityAction: ACTION_SCROLL_RIGHT - null, AccessibilityAction: ACTION_PAGE_DOWN - null, AccessibilityAction: ACTION_PAGE_RIGHT - null, AccessibilityAction: ACTION_CONTEXT_CLICK - null, AccessibilityAction: ACTION_NEXT_HTML_ELEMENT - null, AccessibilityAction: ACTION_PREVIOUS_HTML_ELEMENT - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+01-02 18:04:50.728  8170  8170 I AccessibilityNodeInfoDumper: Null child 10/11, parent: android.view.accessibility.AccessibilityNodeInfo@333ac; boundsInParent: Rect(10, 191 - 310, 228); boundsInScreen: Rect(10, 524 - 310, 561); boundsInWindow: Rect(10, 524 - 310, 561); packageName: io.github.beatreelapp.twa.test; className: android.view.View; text: ; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: trtb; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null, AccessibilityAction: ACTION_SCROLL_RIGHT - null, AccessibilityAction: ACTION_PAGE_DOWN - null, AccessibilityAction: ACTION_PAGE_RIGHT - null, AccessibilityAction: ACTION_CONTEXT_CLICK - null, AccessibilityAction: ACTION_NEXT_HTML_ELEMENT - null, AccessibilityAction: ACTION_PREVIOUS_HTML_ELEMENT - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+01-02 18:04:50.771  8170  8170 I AccessibilityNodeInfoDumper: Null child 8/9, parent: android.view.accessibility.AccessibilityNodeInfo@32af4; boundsInParent: Rect(0, 309 - 320, 612); boundsInScreen: Rect(0, 333 - 320, 636); boundsInWindow: Rect(0, 333 - 320, 636); packageName: io.github.beatreelapp.twa.test; className: android.view.View; text: ; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: edpn; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null, AccessibilityAction: ACTION_PAGE_DOWN - null, AccessibilityAction: ACTION_CONTEXT_CLICK - null, AccessibilityAction: ACTION_NEXT_HTML_ELEMENT - null, AccessibilityAction: ACTION_PREVIOUS_HTML_ELEMENT - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+01-02 18:04:51.038  8170  8170 D AndroidRuntime: Shutting down VM
+01-02 18:04:51.060   516  1709 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:04:55.467  8191  8191 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 18:04:55.486  8191  8191 I AndroidRuntime: Using default boot image
+01-02 18:04:55.486  8191  8191 I AndroidRuntime: Leaving lock profiling enabled
+01-02 18:04:55.629  8191  8191 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 18:04:55.683  8191  8191 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 18:04:55.684  8191  8191 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 18:04:55.684  8191  8191 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 18:04:55.685  8191  8191 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 18:04:56.812  8191  8191 D AndroidRuntime: Shutting down VM
+01-02 18:04:56.916   516   592 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:05:55.050   516   544 I ActivityManager: dumpStackTraces pids={}
+01-02 18:05:55.383   516   544 I ActivityManager: Skipping next CPU consuming process, not a java proc: 389
+01-02 18:05:55.388   516   544 I ActivityManager: Skipping next CPU consuming process, not a java proc: 840
+01-02 18:05:55.388   516   544 I ActivityManager: Skipping next CPU consuming process, not a java proc: 5064
+01-02 18:05:55.388   516   544 I ActivityManager: Skipping next CPU consuming process, not a java proc: 5121
+01-02 18:05:55.564   516   544 I ActivityManager: Dumping to /data/anr/anr_2027-01-02-18-05-55-388
+01-02 18:05:55.564   516   544 I ActivityManager: Collecting stacks for pid 516
+01-02 18:05:55.567   516   544 I system_server: libdebuggerd_client: started dumping process 516
+01-02 18:05:55.632   196   196 I tombstoned: registered intercept for pid 516 and type kDebuggerdJavaBacktrace
+01-02 18:06:05.640   196   196 I tombstoned: intercept for pid 516 and type kDebuggerdJavaBacktrace terminated: due to timeout
+01-02 18:06:05.648   516   544 E system_server: libdebuggerd_client: failed to read status response from tombstoned: timeout reached?
+01-02 18:07:11.917  1735  2375 E Morris.ExceptionHandler: 	at android.app.IActivityManager$Stub$Proxy.unregisterReceiver(IActivityManager.java:5700)
+01-02 18:19:22.653   516   544 W ActivityManager: Dumping Java threads failed, initiating native stack dump.
+01-02 18:19:22.655   516   544 I system_server: libdebuggerd_client: started dumping process 516
+01-02 18:19:22.664   196   196 I tombstoned: registered intercept for pid 516 and type kDebuggerdNativeBacktrace
+01-02 18:19:22.664   516   516 I libc    : Requested dump for pid 516 (system_server)
+01-02 18:19:23.674   516  2898 D ActivityManager: sync unfroze 2681 com.google.android.gms.unstable for 6
+01-02 18:19:23.700   516   591 W system_server: Long monitor contention with owner binder:516_1E (2898) at boolean com.android.server.am.OomAdjuster.updateOomAdjLocked(com.android.server.am.ProcessRecord, int)(OomAdjuster.java:609) waiters=0 in void com.android.server.am.ActivityManagerService.getMyMemoryState(android.app.ActivityManager$RunningAppProcessInfo) for 1.064s
+01-02 18:19:23.700   516   755 W system_server: Long monitor contention with owner binder:516_1E (2898) at boolean com.android.server.am.OomAdjuster.updateOomAdjLocked(com.android.server.am.ProcessRecord, int)(OomAdjuster.java:609) waiters=1 in void com.android.server.am.ActivityManagerService.getMyMemoryState(android.app.ActivityManager$RunningAppProcessInfo) for 859ms
+01-02 18:19:23.700   516  1177 W system_server: Long monitor contention with owner binder:516_1E (2898) at boolean com.android.server.am.OomAdjuster.updateOomAdjLocked(com.android.server.am.ProcessRecord, int)(OomAdjuster.java:609) waiters=2 in void com.android.server.am.ActivityManagerService.getMyMemoryState(android.app.ActivityManager$RunningAppProcessInfo) for 117ms
+01-02 18:19:23.705   516   761 W LastMileLogger: Failed to read event trace: /sys/kernel/debug/tracing/instances/wifi/trace
+01-02 18:19:23.758   516  2898 I ActivityManager: Killing 2154:android.process.media/u0a86 (adj 995): empty #17
+01-02 18:19:23.771   516  2898 I ActivityManager: Killing 1878:com.google.process.gapps/u0a131 (adj 999): empty #18
+01-02 18:19:23.772   516  2898 I ActivityManager: Killing 5931:com.google.android.webview/u0a135 (adj 999): empty #19
+01-02 18:19:23.773   516  2898 I ActivityManager: Killing 2906:com.android.chrome/u0a149 (adj 999): empty #20
+01-02 18:19:23.773   516  2898 I ActivityManager: Killing 2715:com.google.android.webview:webview_service/u0a135 (adj 999): empty #21
+01-02 18:19:23.774   516  2898 I ActivityManager: Killing 5139:com.google.android.webview:webview_apk/u0a135 (adj 999): empty #22
+01-02 18:19:23.785   516  2898 I ActivityManager: Killing 3744:com.google.android.configupdater/u0a129 (adj 999): empty #23
+01-02 18:19:23.785   516  2898 I ActivityManager: Killing 1815:com.google.android.partnersetup/u0a124 (adj 955): empty #24
+01-02 18:19:23.785   516  2898 I ActivityManager: Killing 3464:com.google.android.rkpdapp/u0a172 (adj 999): empty #25
+01-02 18:19:23.785   516  2898 I ActivityManager: Killing 2828:com.google.android.documentsui/u0a99 (adj 999): empty #26
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 4335:com.google.android.healthconnect.controller/u0a189 (adj 999): empty #27
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 4297:com.android.emergency/u0a163 (adj 999): empty #28
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 2175:com.android.providers.calendar/u0a89 (adj 999): empty #29
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 2673:com.android.externalstorage/u0a84 (adj 999): empty #30
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 3189:com.google.android.packageinstaller/u0a94 (adj 999): empty #31
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 1268:com.google.android.cellbroadcastreceiver/u0a180 (adj 999): empty #32
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 1931:com.android.imsserviceentitlement/u0a117 (adj 999): empty #33
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 3682:com.android.shell/2000 (adj 999): empty #34
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 2064:com.google.android.devicelockcontroller/u0a181 (adj 999): empty #35
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 3603:com.android.dynsystem:dynsystem/1000 (adj 999): empty #36
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 3544:com.android.dynsystem/1000 (adj 999): empty #37
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 1732:com.android.managedprovisioning/u0a98 (adj 999): empty #38
+01-02 18:19:23.786   516  2898 I ActivityManager: Killing 3502:com.android.camera2/u0a145 (adj 999): empty #39
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 3413:com.google.android.onetimeinitializer/u0a126 (adj 999): empty #40
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 3299:com.android.traceur/u0a116 (adj 999): empty #41
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 1755:com.android.printspooler/u0a104 (adj 999): empty #42
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 2483:com.android.carrierdefaultapp/u0a106 (adj 999): empty #43
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 2381:com.android.localtransport/1000 (adj 999): empty #44
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 1315:com.android.cellbroadcastreceiver/u0a91 (adj 999): empty #45
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 1457:com.android.carrierconfig/u0a164 (adj 999): empty #46
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 1749:com.google.android.googlesdksetup/u0a157 (adj 999): empty #47
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 1780:com.android.keychain/1000 (adj 999): empty #48
+01-02 18:19:23.787   516  2898 I ActivityManager: Killing 1116:com.android.bluetooth/1002 (adj 999): empty #49
+01-02 18:19:23.792   516   548 W system_server: Long monitor contention with owner binder:516_1E (2898) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=0 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 857.247s
+01-02 18:19:23.802   516  1709 W system_server: Long monitor contention with owner binder:516_1E (2898) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=1 in void com.android.server.am.ActivityManagerService.unregisterReceiver(android.content.IIntentReceiver) for 856.825s
+01-02 18:19:23.812   516   592 W system_server: Long monitor contention with owner binder:516_1E (2898) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=2 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 853.726s
+01-02 18:19:23.814   516   612 W system_server: Long monitor contention with owner binder:516_1E (2898) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=3 in int com.android.server.am.ActivityManagerService$LocalService.broadcastIntentInPackage(java.lang.String, java.lang.String, int, int, int, android.content.Intent, java.lang.String, android.app.IApplicationThread, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String, android.os.Bundle, boolean, boolean, int, android.app.BackgroundStartPrivileges, int[]) for 852.703s
+01-02 18:19:23.817   516  2041 W system_server: Long monitor contention with owner binder:516_1E (2898) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=8 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 177ms
+01-02 18:19:23.817   516  2339 W system_server: Long monitor contention with owner binder:516_1E (2898) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=9 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 177ms
+01-02 18:19:23.889  1735  2375 E A       : 	at android.app.IActivityManager$Stub$Proxy.unregisterReceiver(IActivityManager.java:5700)
+01-02 18:19:24.197   516   612 W system_server: Long monitor contention with owner binder:516_1C (2896) at boolean com.android.server.am.OomAdjuster.updateOomAdjLocked(com.android.server.am.ProcessRecord, int)(OomAdjuster.java:609) waiters=0 in boolean com.android.server.am.ActivityManagerService.isAppStartModeDisabled(int, java.lang.String) for 366ms
+01-02 18:19:24.198   516  2040 W system_server: Long monitor contention with owner binder:516_1C (2896) at boolean com.android.server.am.OomAdjuster.updateOomAdjLocked(com.android.server.am.ProcessRecord, int)(OomAdjuster.java:609) waiters=2 in java.util.List com.android.server.am.ActivityManagerService.getRunningAppProcesses() for 309ms
+01-02 18:19:24.212   516  1724 I ActivityManager: Process com.google.android.apps.messaging (pid 4301) has died: prcp BFGS
+01-02 18:19:24.212   516  1724 I ActivityManager: Killing 4730:com.google.android.apps.messaging:rcs/u0a130 (adj 200): depends on provider com.google.android.apps.messaging/.shared.datamodel.provider.sharedstorage.SharedStorageProvider in dying proc com.google.android.apps.messaging (adj -10000)
+01-02 18:19:24.358   516  1724 I ActivityManager: Killing 1050:com.android.settings/1000 (adj 985): empty #17
+01-02 18:19:24.358   516  1724 I ActivityManager: Killing 2117:com.google.android.as.oss/u0a121 (adj 985): empty #18
+01-02 18:19:24.358   516  1724 I ActivityManager: Killing 2240:com.google.android.apps.wallpaper/u0a159 (adj 995): empty #19
+01-02 18:19:24.360   516   548 D ActivityManager: sync unfroze 5627 com.google.android.gms.ui for 3
+01-02 18:19:24.507   516  2895 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService in 1000ms for connection
+01-02 18:19:24.507   516  2895 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.messaging/com.google.android.ims.service.JibeService in 11000ms for start-requested
+01-02 18:19:24.522   516   549 I ActivityManager: Start proc 8276:com.google.android.googlequicksearchbox:primes_lifeboat/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.performance.primes.transmitter.LifeboatReceiver}
+01-02 18:19:24.657   516  2900 W system_server: Long monitor contention with owner binder:516_1B (2895) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15446) waiters=1 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 109ms
+01-02 18:19:24.657   516  2900 W ActivityManager: Scheduling restart of crashed service com.google.android.webview/org.chromium.android_webview.services.MetricsBridgeService in 20850ms for connection
+01-02 18:19:24.662   516  2224 I ActivityManager: Process com.google.android.apps.wellbeing (pid 1536) has died: cch+55 CEM 
+01-02 18:19:24.676   516   544 E system_server: libdebuggerd_client: failed to read status response from tombstoned: Try again
+01-02 18:19:24.676   196   196 I tombstoned: intercept for pid 516 and type kDebuggerdNativeBacktrace terminated: due to input
+01-02 18:19:24.684   516  1707 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 30823ms for connection
+01-02 18:19:24.716   516   541 W ActivityManager: setHasOverlayUi called on unknown pid: 1050
+01-02 18:19:24.834  8276  8276 E primes_lifeboat: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:24.898   516   549 I ActivityManager: Start proc 8303:com.google.android.googlequicksearchbox:crash_report/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.apps.gsa.silentfeedback.CrashloopReceiver}
+01-02 18:19:24.957  8303  8303 E ox:crash_report: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:25.024   516   549 I ActivityManager: Start proc 8318:com.google.android.configupdater/u0a129 for broadcast {com.google.android.configupdater/com.google.android.configupdater.PhenotypeBroadcastReceiver}
+01-02 18:19:25.078  8318  8318 E d.configupdater: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: FATAL EXCEPTION: TimerThread0
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:search, PID: 1735
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: com.google.android.apps.gsa.shared.r.e: Task [ar[SearchServiceCore [disposeEventBus]]] on thread (EventBus0 - RUNNABLE) running for 124.950000 seconds
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.unregisterReceiver(IActivityManager.java:5700)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at android.app.ContextImpl.unregisterReceiver(ContextImpl.java:1875)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at android.content.ContextWrapper.unregisterReceiver(ContextWrapper.java:820)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.search.core.service.ar.run(PG:3)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.ae.run(PG:2)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.an.c(PG:1)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.ak.run(Unknown Source:2)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 18:19:25.552  1735  2375 E AndroidRuntime: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+01-02 18:19:25.561  8318  8318 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-02 18:19:25.561  8318  8318 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-02 18:19:25.567   516   549 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+01-02 18:19:25.568   516   544 W ActivityManager: Native stack dump failed!
+01-02 18:19:25.568   516   544 E ActivityManager: Aborting stack trace dump (current firstPid=516); deadline exceeded.
+01-02 18:19:25.622   516   549 W ActivityManager: Slow operation: 106ms so far, now at startProcess: done updating battery stats
+01-02 18:19:25.622   516   549 W ActivityManager: Slow operation: 107ms so far, now at startProcess: building log message
+01-02 18:19:25.622   516   549 I ActivityManager: Start proc 8334:com.google.android.apps.messaging:rcs/u0a130 for service {com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService}
+01-02 18:19:25.622   516   549 W ActivityManager: Slow operation: 107ms so far, now at startProcess: starting to update pids map
+01-02 18:19:25.623   516   549 W ActivityManager: Slow operation: 107ms so far, now at startProcess: done updating pids map
+01-02 18:19:25.732  8334  8334 E s.messaging:rcs: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:25.741   516   548 W ActivityManager: Rescheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 0ms for other
+01-02 18:19:25.782   516  2863 I ActivityManager: Process com.google.android.googlequicksearchbox:search (pid 1735) has died: cch CACC
+01-02 18:19:25.793   516  2863 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.nowoverlayservice.DrawerOverlayService in 1000ms for connection
+01-02 18:19:25.796   516   549 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating battery stats
+01-02 18:19:25.796   516   549 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+01-02 18:19:25.796   516   549 I ActivityManager: Start proc 8351:com.android.chrome/u0a149 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+01-02 18:19:25.796   516   549 W ActivityManager: Slow operation: 55ms so far, now at startProcess: starting to update pids map
+01-02 18:19:25.796   516   549 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+01-02 18:19:25.800   516   541 W ActivityManager: setHasOverlayUi called on unknown pid: 1735
+01-02 18:19:25.856  8351  8351 E .android.chrome: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:26.569   516   539 W Looper  : Slow dispatch took 832ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@33ebe07 m=0
+01-02 18:19:26.570   516   539 W Looper  : Slow delivery took 774ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@33ebe07 m=0
+01-02 18:19:26.699  8303  8303 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-02 18:19:26.700  8303  8303 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-02 18:19:26.702   516   592 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 8318
+01-02 18:19:26.725  8276  8276 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-02 18:19:26.725  8276  8276 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-02 18:19:26.737  2681  7143 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 18:19:26.744  2681  7143 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 18:19:26.806   516   601 D ActivityManager: sync unfroze 2753 com.google.android.dialer for 6
+01-02 18:19:27.661   516  2040 W ActivityManager: Receiver with filter android.content.IntentFilter@c9bf632 already registered for pid 8303, callerPackage is com.google.android.googlequicksearchbox
+01-02 18:19:27.662   516  2899 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 8276
+01-02 18:19:28.006   516   548 D ActivityManager: sync unfroze 4867 com.google.android.settings.intelligence for 3
+01-02 18:19:28.660  8334  8334 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-02 18:19:28.661  8334  8334 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-02 18:19:28.788  2681  5390 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 18:19:28.788  2681  5390 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 18:19:29.030  8366  8366 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-02 18:19:29.040   196   196 E tombstoned: failed to get crash output for type kDebuggerdNativeBacktrace
+01-02 18:19:29.040  8366  8366 E libc    : failed to read response to DumpRequest packet: No message of desired type
+01-02 18:19:29.069   516   549 I ActivityManager: Start proc 8422:com.google.android.googlequicksearchbox:search/u0a132 for service {com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService}
+01-02 18:19:29.149  8422  8422 E earchbox:search: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:29.359  8422  8422 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-02 18:19:29.360  8422  8422 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-02 18:19:29.631  5439  8298 I GmsDebugLogger: [73] 1801
+01-02 18:19:29.632   516  1177 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10149. pid: 8351
+01-02 18:19:29.641   516   539 W Looper  : Slow delivery took 1371ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@33ebe07 m=0
+01-02 18:19:29.641   516   539 W Looper  : Slow dispatch took 620ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@33ebe07 m=0
+01-02 18:19:29.642  5439  8298 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+01-02 18:19:30.053   516   534 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 8334
+01-02 18:19:30.155   516   549 I ActivityManager: Start proc 8469:com.google.android.apps.messaging/u0a130 for broadcast {com.google.android.apps.messaging/com.google.android.apps.messaging.rcsprovisioning.RcsProvisioningBroadcastReceiver}
+01-02 18:19:30.230  8469  8469 E .apps.messaging: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:30.284  8469  8469 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-02 18:19:30.284  8469  8469 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-02 18:19:30.407   516   592 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 8469
+01-02 18:19:30.676   516   535 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 8422
+01-02 18:19:30.754   516   534 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 8303
+01-02 18:19:31.643  5439  8298 I GmsDebugLogger: [83] 1 [vision.ocr]
+01-02 18:19:34.386   516   608 D ActivityManager: freezing 5627 com.google.android.gms.ui
+01-02 18:19:37.185   516   549 I ActivityManager: Start proc 8627:com.google.process.gapps/u0a131 for content provider {com.google.android.gsf/com.google.android.gsf.settings.GoogleSettingsProvider}
+01-02 18:19:37.283  8627  8627 E e.process.gapps: Not starting debugger since process cannot load the jdwp agent.
+01-02 18:19:37.672   516  2894 I ActivityManager: Killing 7199:com.android.intentresolver/u0a92 (adj 975): empty #17
+01-02 18:19:37.753   516  1177 I ActivityManager: Killing 3015:com.google.android.tts/u0a150 (adj 975): empty #17
+01-02 18:19:37.952   516   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7199
+01-02 18:19:38.371  8422  8532 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+01-02 18:19:38.371  8422  8532 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 18:19:38.371  8422  8532 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 18:19:38.380  8422  8532 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+01-02 18:19:38.380  8422  8532 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+01-02 18:19:38.380  8422  8532 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+01-02 18:19:38.380  8422  8532 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+01-02 18:19:38.380  8422  8532 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:613)
+01-02 18:19:38.380  8422  8532 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+01-02 18:19:38.469   516  1706 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 18:19:39.704   516   608 D ActivityManager: freezing 8351 com.android.chrome
+01-02 18:19:40.940   516   608 D ActivityManager: freezing 8303 com.google.android.googlequicksearchbox:crash_report

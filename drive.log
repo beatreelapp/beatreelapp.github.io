@@ -1,0 +1,113 @@
+APP v226 NAT=true
+STILL {"auPaused":true,"bgv":false,"curFile":false,"home":"none","mcs":"none"}
+WELCOME NEXT Next
+WELCOME SKIP Skip
+CLIP SOON Clipping
+EDIT OPENS GALLERY Edit
+PERMISSION DIALOG: tapped Allow all
+GALLERY OPEN Music
+PERMISSION DIALOG: tapped Allow
+GALLERY SHOWN True song listed: True
+GALLERY PICK Test Song
+GALLERY USE Use this song
+GALLERY RESULT {"song":"test-song.mp3","mode":"music","edit":false}
+GRID Videos tiles 0
+GRID Photos tiles 5
+GRID Photos tap tile 1 (134, 8, 106, 286) -> Tap to pick, in order
+GRID Photos tap tile 2 (134, 110, 208, 286) -> Tap to pick, in order
+GRID ADD None
+HIDE HOME hidden
+SHARE INTENT Starting: Intent { act=android.intent.action.SEND typ=audio/mpeg flg=0x1 cmp=io.github.beatreelapp.twa.test/io.github.beatreelapp.twa.MainActivity (has extras) }
+
+SHARE RECEIVED {"path":"/data/user/0/io.github.beatreelapp.twa.test/cache/shared/1798912816468_test-song.mp3","name":"test-song.mp3","mime":"audio/mpeg"} | curFile: test-song.mp3 1281550
+[0s] MSG: ✨ Making your video: listening to the song…
+[24s] MSG: Listening to the song (online AI)... part 2 of 3. Keep this page open.
+[27s] MSG: ✨ Your video is ready: warm song → scene "Car", lyrics ✓, style picked by AI, chorus lines bigger. Press Play, then Download.
+STATE {"SJ":0,"CS":0,"CE":80.1,"lines":8,"lyrics":[".",".","Thank you.","."],"gemini":null,"look":"Chrome 80s","player":true,"title":"Test Song","artist":"BeatReel Bot"}
+XQCAPS {"ok":{"360":true,"720":true,"1080":true,"1440":false,"2160":false},"nat":{"360":true,"1440":false,"2160":false}}
+DOWNLOAD clicked
+[0s] MSG: ✨ Your video is ready: warm song → scene "Car", lyrics ✓, style picked by AI, chorus lines bigger. Press Play, then Download.
+[4s] MSG: Analysing the rhythm...
+[24s] MSG: Making your video: 0s / 6s. Keep this page open.
+[28s] MSG: Making your video: 1s / 6s (about 3 min left). Keep this page open.
+[33s] MSG: Making your video: 1s / 6s (about 2 min left). Keep this page open.
+[37s] MSG: Making your video: 2s / 6s (about 88 s left). Keep this page open.
+[41s] MSG: Making your video: 2s / 6s (about 67 s left). Keep this page open.
+[45s] MSG: Making your video: 3s / 6s (about 53 s left). Keep this page open.
+[49s] MSG: Making your video: 3s / 6s (about 41 s left). Keep this page open.
+[54s] MSG: Making your video: 4s / 6s (about 32 s left). Keep this page open.
+[58s] MSG: Making your video: 4s / 6s (about 24 s left). Keep this page open.
+[62s] MSG: Making your video: 5s / 6s (about 16 s left). Keep this page open.
+[66s] MSG: Making your video: 5s / 6s (about 10 s left). Keep this page open.
+[70s] MSG: Making your video: 6s / 6s (about 4 s left). Keep this page open.
+[74s] MSG: Saving to your gallery...
+[78s] MSG: Saved in your gallery (Movies/BeatReel) (1080p, made in 72 s, phone video chip).
+ERRORS []
+NATENC {"enc":"phone video chip","secs":72,"ext":"mp4","size":8732010,"natbad":false,"w":1080,"h":1920,"dur":6.02,"avg":44,"min":9,"max":255}
+SHARE ROW {"uri":"content://media/external_primary/video/media/1000000026","row":true,"btns":["YouTube","More"],"save":false,"pv":false}
+SHARE APPS ["youtube:5994"]
+SHARE MORE opened
+HOME AFTER SAVE shown
+HIDE HOME hidden
+STORY skipped
+FX status 200 7030ms list 175 {"via":"gemini","fx":[{"l":0,"w":0,"k":"pin","p":"Viral Hook"},{"l":0,"w":4,"k":"count"},{"l":1,"w":0,"k":"zoom"},{"l":2,"w":1,"k":"under"},{"l":3,"w":0,"k":"cross"},{"l":4,"w":4,"k":"count"},{"l":4,"w":5,"k":"emoji","e":"1f911"},{"l":5,"w":4,"k":"shake"}]} emoji 1f911 30 frames
+HIDE HOME hidden
+VISIBLE visible
+EDIT {"dur":6.02,"shots":1,"edon":true,"split":2,"del":1,"undo":2,"clips":["0:2.0","0:4.0","1:3.0"],"ovl":1,"len":9.02,"ce":9}
+EDIT EXPORT {"r":"ok","secs":59,"enc":"phone video chip","size":5846661,"dur":9,"photoPx":[219,97,194],"at":7.02}
+AUTOSPLIT as_h264.mp4 {"np":true,"dur":8,"last":{"how":"app","why":"","secs":2.6,"n":4,"frames":240,"ms":2388,"dec":"c2.goldfish.h264.decoder"},"msg":"✂️ 4 shots ✓ found in 2.6 s. Undo to go back.","cl":["0-2","2-4.5","4.5-6","6-8"],"th":[80,80,80,80],"nat":{"ms":1638,"dec":"c2.goldfish.h264.decoder","frames":240,"w":640,"h":360,"fps":30,"rot":0,"cuts":[2,4.5,6],"flashes":[3]},"thumbs":[2448,2272,2860,1064]}
+AUTOSPLIT as_hevc.mp4 {"np":true,"dur":8,"last":{"how":"app","why":"","secs":3.4,"n":4,"frames":240,"ms":3101,"dec":"c2.goldfish.hevc.decoder"},"msg":"✂️ 4 shots ✓ found in 3.4 s. Undo to go back.","cl":["0-2","2-4.5","4.5-6","6-8"],"th":[80,80,80,80],"nat":{"ms":3266,"dec":"c2.goldfish.hevc.decoder","frames":240,"w":720,"h":1280,"fps":60,"rot":0,"cuts":[2,4.5,6],"flashes":[3]},"thumbs":[3168,2068,2968,1064]}
+AGENT START sent, clips 1
+AGENT {"ms":8922,"clips":["0-2","2-8"],"look":"Cinema","chat":["a: Tell me what to change, in any language.","u: قسم الفيديو في الثانية 2 وزيد لون سينمائي","a: تم تقسيم الفيديو عند الثانية 2 وإضافة اللمسة السينمائية."],"left":14,"kind":"free","undo":2}
+AGENT UNDO {"clips":1,"look":"None"}
+TRANS {"n":546,"ok":546,"bad":[],"ms":20760}
+TRANS PANEL 79 tiles, tabs 11
+FX {"effects":222,"shaders":206,"bad":[],"ms":5878}
+FX PANEL 11 tabs, 81 in Trending
+Traceback (most recent call last):
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py", line 127, in recv
+    bytes_ = _recv()
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py", line 99, in _recv
+    return sock.recv(bufsize)
+           ~~~~~~~~~^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/beatreelapp.github.io/beatreelapp.github.io/.github/emu/drive.py", line 221, in <module>
+    log("M3 EXPORT", ev("""(async()=>{try{const P='%s';const r=await fetch(Capacitor.convertFileSrc(P));const b=await r.blob();const f=new File([b],'as_h264.mp4',{type:'video/mp4'});f._np=P;
+                     ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     EDIT=true;setMode('music');SJ=10;sceneUI();$('vf').onchange({target:{files:[f],value:''}});
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+     const o={why:m3Why(),len:clLen(),clips:m3Clips(clLen())};const t0=performance.now();o.r=await offlineExport();o.secs=Math.round((performance.now()-t0)/1000);
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     o.enc=LASTENC;o.m3out=M3OUT;o.m3bad=M3BAD;o.ovl=M3OVL.length;o.msg=msg.textContent;return JSON.stringify(o)}catch(e){return 'ERR '+(e&&e.stack||e)}})()""" % p, 300))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/beatreelapp.github.io/beatreelapp.github.io/.github/emu/drive.py", line 25, in ev
+    m = json.loads(ws.recv())
+                   ~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 429, in recv
+    opcode, data = self.recv_data()
+                   ~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 457, in recv_data
+    opcode, frame = self.recv_data_frame(control_frame)
+                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 478, in recv_data_frame
+    frame = self.recv_frame()
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 515, in recv_frame
+    return self.frame_buffer.recv_frame()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 377, in recv_frame
+    self.recv_header()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 331, in recv_header
+    header = self.recv_strict(2)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 420, in recv_strict
+    bytes_ = self.recv(min(16384, shortage))
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 645, in _recv
+    return recv(self.sock, bufsize)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py", line 129, in recv
+    raise WebSocketTimeoutException("Connection timed out")
+websocket._exceptions.WebSocketTimeoutException: Connection timed out
