@@ -122,7 +122,7 @@ export default {
         return Response.json({ error: String((e && e.message) || e) }, { status: (e && e.status) || 500, headers: cors });
       }
     }
-    if (req.method !== "POST" || (route !== "/transcribe" && route !== "/style" && route !== "/clips" && route !== "/mood" && route !== "/story" && route !== "/fx" && route !== "/eyes"))
+    if (req.method !== "POST" || (route !== "/transcribe" && route !== "/style" && route !== "/clips" && route !== "/mood" && route !== "/story" && route !== "/fx" && route !== "/direct"))
       return new Response("BeatReel API OK", { headers: cors });
     if (!ALLOWED.includes(origin))
       return new Response("Forbidden", { status: 403, headers: cors });
@@ -131,7 +131,7 @@ export default {
       // /transcribe needs a paid-for job (one coin). /style is cheap: allowed with a job, or a few times a day per network without one.
       const gate = await bank(env).gate(route, typeof body.job === "string" ? body.job : "", await ipKey(req));
       if (!gate.ok) return Response.json({ error: gate.error }, { status: 402, headers: cors });
-      ctx.waitUntil(count(env, route === "/transcribe" ? "ai_tr" : route === "/clips" ? "ai_clip" : route === "/mood" ? "ai_mood" : route === "/story" ? "ai_story" : route === "/fx" ? "ai_fx" : route === "/eyes" ? "ai_eyes" : "ai_style", ""));
+      ctx.waitUntil(count(env, route === "/transcribe" ? "ai_tr" : route === "/clips" ? "ai_clip" : route === "/mood" ? "ai_mood" : route === "/story" ? "ai_story" : route === "/fx" ? "ai_fx" : route === "/direct" ? "ai_direct" : "ai_style", ""));
       if (route === "/fx") {
         const out = await fxPlan(env, body);
         ctx.waitUntil(count(env, "fx_" + (out.via || "fail"), ""));
@@ -139,10 +139,10 @@ export default {
         delete out._err;
         return Response.json(out, { status: out.error ? 503 : 200, headers: cors });
       }
-      if (route === "/eyes") {
-        const out = await eyes(env, body);
-        ctx.waitUntil(count(env, out.c ? "eyes_gem" : "eyes_fail", ""));
-        if (out._err) ctx.waitUntil(stub(env).err("eyes-server", "eyes", out._err, "api", "server").catch(() => {}));
+      if (route === "/direct") {
+        const out = await direct(env, body);
+        ctx.waitUntil(count(env, out.ideas ? "direct_ok" : "direct_fail", ""));
+        if (out._err) ctx.waitUntil(stub(env).err("direct-server", "direct", out._err, "api", "server").catch(() => {}));
         delete out._err;
         return Response.json(out, { status: out.error ? 503 : 200, headers: cors });
       }
@@ -300,39 +300,70 @@ async function mood(env, body) {
 }
 
 // Cloudflare FLUX draws the pictures (free neurons). Pictures come back as base64 JPEG.
-// Smart edit (v226): one small sheet of numbered pictures of the user's video; Gemini says what each one is good for. Nothing is kept. The app works without this answer.
-async function eyes(env, body) {
-  const img = typeof body.img === "string" ? body.img : "", n = Math.max(1, Math.min(48, Math.round(+body.n || 0)));
-  if (!/^\/9j\//.test(img) || img.length > 900_000) throw bad("img required (small JPEG)");
+// Smart edit (v226), the director: small sheets with one numbered picture of every scene of the user's video; Gemini finds the story and writes three ideas.
+// One request for the whole film. Nothing is kept. The app works without this answer.
+const PARTS = ["open", "trouble", "dark", "turn", "drop", "rise", "peak", "end"];
+const MIX = { open: ["none", "faded", "cold", "warm", "film"], trouble: ["ink", "noir", "cold", "faded", "glitch", "none"], rise: ["shake", "flash", "ink", "none"], end: ["none", "warm", "faded", "noir", "glow"] };
+async function direct(env, body) {
+  const imgs = (Array.isArray(body.imgs) ? body.imgs : []).slice(0, 8).filter((s) => typeof s === "string" && /^\/9j\//.test(s)), n = Math.max(1, Math.min(120, Math.round(+body.n || 0)));
+  if (!imgs.length || imgs.reduce((a, s) => a + s.length, 0) > 3_500_000) throw bad("imgs required (small JPEG sheets)");
   if (!env.GEMINI_API_KEY) return { error: "no_key" };
+  const lang = /^ar/i.test(body.lang || "") ? "simple Arabic" : /^fr/i.test(body.lang || "") ? "simple French" : "simple English";
   const ask =
-    "This sheet shows " + n + " numbered pictures (yellow number, top left of each) from one or several videos, in the order of the film. You are an experienced editor of short fan edits for TikTok. " +
-    "For EVERY number give: p = power 0..1 (a blow landing, an explosion, a jump, a kick, a strong gesture = 1; nothing happens = 0), c = calm 0..1 (a quiet picture to open the story), " +
-    "f = 0..1 (a clear face or eyes as the main thing), b = 1 if it must not be used (black, only text, credits, a logo, a screen of an app, unreadable blur), else 0, w = what is seen in 2-4 words. " +
-    "Also: open = the 3 best numbers to begin a story, end = the 3 best numbers for a last look, act = 0..1 how much action the whole film has, about = the film in 3-6 words (kind of scene, no names of real people). " +
-    'Answer JSON only: {"c":[{"i":1,"p":0.0,"c":0.0,"f":0.0,"b":0,"w":""}],"open":[1],"end":[1],"act":0.0,"about":""}';
-  const U = (v) => Math.max(0, Math.min(1, +v || 0));
+    "You are a great director of short edits (15 to 18 seconds, music only, no dialogue). The sheets show " + n + " numbered scenes (yellow number, top left) of a user's video, in the order of the film. The list gives second, length and whether a blow lands in it.\n\n" +
+    "STEP 1, UNDERSTAND. Look at all of it. Who is who (by look: hair, clothes), who is against whom, what happens from start to end, who falls, who gets up, who wins, what each face feels. Write it down first: people (each one by look, with the numbers where the face is clear), happens (the film in 5 to 7 steps, each with numbers), heart (the one human wound or wish under all of it: who lost whom, who wants to be seen, who is sorry, who refuses to stay down). Say only what you see. Machines, weapons and explosions are never the heart; the people are.\n\n" +
+    "STEP 2, THREE IDEAS, truly different in feeling. An idea is a person who wants something, something against it, and a change; you can say it with the word BUT or UNTIL. 'Fast blows', 'cool powers', 'the best moments', 'man against machine' are NOT ideas. Each idea has one hero, a person from people, and grows from the heart. Lines that are ideas: 'I was alone at the top, until I met someone like me.' 'She hunted a monster, but it was the friend she had lost.' 'He falls, and everyone has gone home; then he opens his eyes.' Lines that are NOT: 'Every blow shakes the earth.' 'The final battle begins.' Take the three strongest stories THIS video can tell (falling and getting up, one against all, two sides of one fight, revenge, a goodbye, a friendship, pride before the fall, a search...). If the video shows no fight, the blow is a feeling: a look, a loss, a meeting. The first idea is the one you would publish.\n\n" +
+    "STEP 3, THE CUT of each idea, with these parts in this order:\n" +
+    "open: 2 or 3 scenes. We meet the hero, close, a face or eyes; then the one or the thing they want, or what stands against them. Quiet.\n" +
+    "trouble: 1 to 3 scenes. It goes wrong for the hero: down, hurt, alone, surrounded, leaving.\n" +
+    "dark: exactly one, s = 0. Black and silence, one beat.\n" +
+    "turn: exactly 1 scene. The instant BEFORE everything breaks loose: eyes open, a look up, a hand closes, a breath. The hero again, the face clear.\n" +
+    "drop: exactly 1 scene. The strongest picture of the whole video, and the answer to the turn. Prefer one with a blow.\n" +
+    "rise: 6 to 8 scenes. Cause and effect: an action, then the face of the one it hits; each step stronger than the one before; in the middle one slower look at a face.\n" +
+    "peak: 1 scene. The last and biggest moment.\n" +
+    "end: 1 or 2 scenes. After the storm: what is left. A still picture of the one who stands, or the one who is gone; the last one answers the first picture: the hero, or the one they lost.\n\n" +
+    "RULES. Use only numbers from the sheets. Never a scene with a title, text, credits or a logo, never black or unreadable. Never the same number twice in one idea. Two scenes side by side should not look alike. Leave most of the video out. Every scene has a reason: because of it the next one means more. " +
+    "b = beats it stays (1 = half a second, for blows; 2 = a look; 3 or 4 = a picture to feel, only for scenes longer than 1 second). Do not put the order of the film above the story, but never make a dead one fight again.\n" +
+    "mix = how each part looks; colour follows the feeling: open " + MIX.open.join("|") + "; trouble " + MIX.trouble.join("|") + " (ink = black and white manga page, good for drawn films; noir = black and white, good for real people); rise " + MIX.rise.join("|") + "; end " + MIX.end.join("|") + ". At most three of them are not none. The colour comes back with the turn.\n" +
+    "name = 2 to 4 words, line = one sentence a friend would say, with the change in it, at most 12 words: both in " + lang + ". why = at most 8 words, English.\n" +
+    "bad = all numbers that show titles, text pages, credits, logos or nothing. act = 0..1 how much action the film has. about = who and what in one sentence, English.\n\n" +
+    'Always exactly three ideas, each one with its own full cut of 12 to 16 scenes, every part present. Answer JSON only: {"about":"","people":[{"look":"","role":"","s":[1]}],"happens":["1-5: ..."],"heart":"","act":0.5,"bad":[],"ideas":[{"hero":"","name":"","line":"","feel":"","mix":{"open":"","trouble":"","rise":"","end":""},"cut":[{"s":1,"part":"open","b":2,"why":""}]}]}\n\nTHE SCENES\n' + String(body.list || "").slice(0, 7000);
+  const parts = [...imgs.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } })), { text: ask }];
   let last = "";
-  for (const [m, ms] of [["gemini-3.1-flash-lite", 11000], ["gemini-3.5-flash", 13000]]) {
+  const TRY = (env.TRY && JSON.parse(env.TRY)) || [["gemini-3.1-flash-lite", 32000, "high"], ["gemini-3.1-flash-lite", 24000, "medium"], ["gemini-3.5-flash", 40000, "low"]]; /* measured on two open films (Jan 2 2027): the small one thinking hard gives three real stories in 10 s and is nearly always free */
+  for (const [m, ms, th] of TRY) {
+    if (/ 503/.test(last)) await new Promise((z) => setTimeout(z, 1500));
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
     try {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
         method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "image/jpeg", data: img } }, { text: ask }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: "low" } } }),
+        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 14000, thinkingConfig: { thinkingLevel: th || "medium" } } }),
       });
       if (!r.ok) { last = m + " " + r.status + " " + (await r.text()).slice(0, 120); continue; }
-      const j = await r.json().catch(() => null);
-      const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
+      const j = await r.json().catch(() => null), c0 = j && j.candidates && j.candidates[0];
+      const txt = c0 && c0.content && c0.content.parts && c0.content.parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
       const mm = /\{[\s\S]*\}/.exec(txt || "");
-      if (!mm) { last = m + " no json"; continue; }
-      const o = JSON.parse(mm[0]), ok = (v) => Number.isInteger(+v) && +v >= 1 && +v <= n, L = (a) => (Array.isArray(a) ? a.map(Number).filter(ok).slice(0, 3) : []);
-      const c = (Array.isArray(o.c) ? o.c : []).filter((x) => x && ok(x.i)).slice(0, 48).map((x) => ({ i: +x.i, p: U(x.p), c: U(x.c), f: U(x.f), b: +x.b ? 1 : 0, w: String(x.w || "").slice(0, 40) }));
-      if (c.length < n * 0.5) { last = m + " few"; continue; }
-      return { c, open: L(o.open), end: L(o.end), act: U(o.act), about: String(o.about || "").slice(0, 60), model: m };
+      if (!mm) { last = m + " no json " + ((c0 && c0.finishReason) || ""); continue; }
+      const o = JSON.parse(mm[0]), bd = new Set((Array.isArray(o.bad) ? o.bad : []).map(Number).filter((v) => v >= 1 && v <= n)), ideas = [], few = bd.size < n * 0.25;
+      for (const I of (Array.isArray(o.ideas) ? o.ideas : []).slice(0, 3)) {
+        const seen = new Set(), cut = [];
+        for (const c of Array.isArray(I && I.cut) ? I.cut.slice(0, 24) : []) {
+          const s = Math.round(+(c && c.s) || 0), part = String((c && c.part) || "");
+          if (!PARTS.includes(part)) continue;
+          if (part === "dark") { if (!seen.has("dark")) { seen.add("dark"); cut.push({ s: 0, part, b: 1 }); } continue; }
+          if (s < 1 || s > n || seen.has(s) || (few && bd.has(s))) continue;
+          seen.add(s); cut.push({ s, part, b: Math.max(1, Math.min(4, Math.round(+c.b || 1))), why: String(c.why || "").slice(0, 80) });
+        }
+        const has = (p) => cut.some((c) => c.part === p);
+        if (cut.length < 8 || !has("open") || !(has("drop") || has("peak"))) { last += " short:" + cut.length + "/" + ((I && I.cut && I.cut.length) || 0); continue; }
+        const mix = {}; for (const k in MIX) { const v = String((I.mix && I.mix[k]) || "none"); mix[k] = MIX[k].includes(v) ? v : "none"; }
+        ideas.push({ name: String(I.name || "Story").slice(0, 40), line: String(I.line || "").slice(0, 110), feel: String(I.feel || "").slice(0, 40), mix, cut });
+      }
+      if (!ideas.length) { last = m + " no idea"; continue; }
+      return { about: String(o.about || "").slice(0, 200), heart: String(o.heart || "").slice(0, 200), act: Math.max(0, Math.min(1, +o.act || 0)), bad: few ? [...bd] : [], ideas, model: m, _err: last || undefined };
     } catch (e) { last = m + " " + String((e && e.message) || e).slice(0, 80); } finally { clearTimeout(to); }
   }
-  return { error: "eyes_failed", _err: last };
+  return { error: "direct_failed", _err: last };
 }
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
