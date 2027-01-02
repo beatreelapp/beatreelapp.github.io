@@ -69,7 +69,7 @@ Eye.prototype.done=function(A){const n=this.t.length,T=this.t,R=this.rect(),G=th
 function cut(S,E,o){o=o||{};const sd=o.seed||0,rnd=(a,b)=>{const x=Math.sin(a*127.1+b*311.7+sd*74.7)*43758.5453;return x-Math.floor(x)},SH=[];
  E.forEach((e,v)=>{if(!e||!e.shots)return;e.shots.forEach((q,k)=>SH.push(Object.assign({v,k,x:(e.ex&&e.ex[k])||{},d:q.b-q.a},q)))});if(!SH.length)return null;
  const rank=(f,n)=>{const A=[...SH].sort((a,b)=>f(a)-f(b));A.forEach((q,i)=>{q[n]=A.length>1?i/(A.length-1):.5})};rank(q=>q.act,'rA');rank(q=>q.sh,'rS');rank(q=>q.sd,'rD');rank(q=>q.sat,'rC');
- const mxP=Math.max(1e-3,...SH.map(q=>q.pow));SH.forEach(q=>{q.q=.3*q.rS+.35*q.rD+.15*q.rC+.45*(q.x.f||0)-(q.y<20?1:q.y<32?.4:0)-(q.y>222?.8:0)-(q.sd<12?.8:0)-3*(q.x.bad||0)});
+ const mxP=Math.max(1e-3,...SH.map(q=>q.pow));SH.forEach(q=>{q.q=.3*q.rS+.35*q.rD+.15*q.rC+.45*(q.x.f||0)-(q.y<20?1:q.y<32?.55:q.y<46?.25:0)-(q.y>222?.8:0)-(q.sd<12?.8:0)-3*(q.x.bad||0)});
  const of=v=>SH.filter(q=>q.v===v),by=E.map((_,v)=>of(v)),shotAt=(v,t)=>{const A=by[v];let k=0;while(k+1<A.length&&A[k+1].a<=t+1e-3)k++;return A[k]};
  const HT=[];SH.forEach(q=>q.h.forEach((h,j)=>{if(q.x.bad)return;HT.push({v:q.v,t:h.t,s:Math.min(1,h.s/Math.min(mxP,3.6))*(1+.5*(q.x.pw||0)),q:q,w:h.w,j:j})}));
  const like=(a,b)=>{let d=0;for(let i=0;i<a.c.length;i++)d+=Math.abs(a.c[i]-b.c[i]);d/=a.c.length;return Math.max(a===b?1:a.v===b.v&&Math.abs(a.k-b.k)<=1?.45:0,Math.max(0,Math.min(1,(30-d)/24)))};
@@ -80,7 +80,7 @@ function cut(S,E,o){o=o||{};const sd=o.seed||0,rnd=(a,b)=>{const x=Math.sin(a*12
  const free=S.filter(s=>s.rp==null&&!P[s.i]),D=S.find(s=>s.g===2&&s.rp==null)||null,di=D?D.i:-1,PRE=S.filter(s=>s.rp==null&&(D?s.i<di:s.g<=1)),POST=S.filter(s=>s.rp==null&&s.i>=(D?di:PRE.length)),END=POST.length>3?POST[POST.length-1]:null;
  /* how good is the piece that starts at a for the strip i? every blow that falls on a beat counts */
  const onbeat=(i,v,a)=>{const s=S[i];let z=0,b=null;for(const h of HT){if(h.v!==v||h.t<a-.05||h.t>a+s.L)continue;for(const[u,w]of s.A){const e=Math.abs(h.t-(a+u*s.L));if(e<.055){const g=w*h.s*(1-e/.11);z+=g;if(!b||g>b.g)b={g,h}}}}return{z:Math.min(1.9,z),b}};
- const val=(i,v,a)=>{const L=S[i].L,q=shotAt(v,a+Math.min(.12,L*.3)),o=onbeat(i,v,a),c=cuts(v,a,a+L),per=Math.max(0,c-Math.floor(L/.55));let z=1.25*o.z+.5*q.q+.25*q.rA-.35*per-3*clash(v,a,a+L)/L-mean(v,a,a+L,q=>q.x.bad?4:0);
+ const val=(i,v,a)=>{const L=S[i].L,q=shotAt(v,a+Math.min(.12,L*.3)),o=onbeat(i,v,a),c=cuts(v,a,a+L),per=Math.max(0,c-Math.floor(L/.55));let z=1.25*o.z+.75*q.q+.25*q.rA-.35*per-3*clash(v,a,a+L)/L-mean(v,a,a+L,q=>q.x.bad?4:0);
   /* a tail of the next scene at the very end looks like a mistake */const A=by[v];for(const s of A){const r=a+L-s.a;if(r>.03&&r<Math.min(.16,L*.3))z-=.45}return{z,o,q}};
  S.forEach(s=>{if(s.lk&&s.rp==null&&E[s.lk.v])put(s.i,s.lk.v,s.lk.a,'own',null)});
  if(o.list!=null){const i=o.list,s=S[i],L=s.L,own=o.P[i],C=[];o.P.forEach((p,j)=>{if(p&&j!==i)busy.push([p.v,p.a,p.a+S[j].L])});
