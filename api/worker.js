@@ -330,9 +330,11 @@ async function direct(env, body) {
     "mix = how each part looks; colour follows the feeling: open " + MIX.open.join("|") + "; trouble " + MIX.trouble.join("|") + " (ink = black and white manga page, good for drawn films; noir = black and white, good for real people); end " + MIX.end.join("|") + ". The colour comes back with the turn.\n" +
     "les = the lesson that gives the storm (drop, rise, peak) its power, by the feeling; each of the three ideas takes another one: " + Object.entries(LES).map(([k, v]) => k + " (" + v + ")").join("; ") + ".\n" +
     "quiet = the way between the calm pictures: melt (soft focus), window (the next one opens in the middle), shade (through the dark), slide.\n" +
+    "at = [x, y], tenths of that scene's own picture, 0 to 10 from its left and from its top: where the eyes are, or where the blow lands. The camera goes there.\n" +
+    "say = two short pieces of one sentence, words of the hero or about the hero, each at most 4 words, plain and true, no names, no dots at the end: the first is read at the start, the second is its turn and is read in the silence. Like ['I was the strongest', 'until you came'] or ['They all left', 'I stayed']. In " + lang + ".\n" +
     "name = 2 to 4 words, line = one sentence a friend would say, with the change in it, at most 12 words: both in " + lang + ". why = at most 8 words, English.\n" +
     "bad = all numbers that show titles, text pages, credits, logos or nothing. act = 0..1 how much action the film has. about = who and what in one sentence, English.\n\n" +
-    'Always exactly three ideas, each one with its own full cut of 12 to 16 scenes, every part present. Answer JSON only: {"about":"","people":[{"look":"","role":"","s":[1]}],"happens":["1-5: ..."],"heart":"","act":0.5,"bad":[],"ideas":[{"hero":"","name":"","line":"","feel":"","mix":{"open":"","trouble":"","end":""},"les":"","quiet":"","cut":[{"s":1,"part":"open","b":2,"why":""}]}]}\n\nTHE SCENES\n' + String(body.list || "").slice(0, 7000);
+    'Always exactly three ideas, each one with its own full cut of 12 to 16 scenes, every part present. Answer JSON only: {"about":"","people":[{"look":"","role":"","s":[1]}],"happens":["1-5: ..."],"heart":"","act":0.5,"bad":[],"ideas":[{"hero":"","name":"","line":"","feel":"","mix":{"open":"","trouble":"","end":""},"les":"","quiet":"","say":["",""],"cut":[{"s":1,"part":"open","b":2,"at":[5,4],"why":""}]}]}\n\nTHE SCENES\n' + String(body.list || "").slice(0, 7000);
   const parts = [...imgs.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } })), { text: ask }];
   let last = "";
   const TRY = (env.TRY && JSON.parse(env.TRY)) || [["gemini-3.1-flash-lite", 32000, "high"], ["gemini-3.1-flash-lite", 24000, "medium"], ["gemini-3.5-flash", 40000, "low"]]; /* measured on two open films (Jan 2 2027): the small one thinking hard gives three real stories in 10 s and is nearly always free */
@@ -357,12 +359,12 @@ async function direct(env, body) {
           if (!PARTS.includes(part)) continue;
           if (part === "dark") { if (!seen.has("dark")) { seen.add("dark"); cut.push({ s: 0, part, b: 1 }); } continue; }
           if (s < 1 || s > n || seen.has(s) || (few && bd.has(s))) continue;
-          seen.add(s); cut.push({ s, part, b: Math.max(1, Math.min(4, Math.round(+c.b || 1))), why: String(c.why || "").slice(0, 80) });
+          seen.add(s); cut.push({ s, part, b: Math.max(1, Math.min(4, Math.round(+c.b || 1))), at: Array.isArray(c.at) && c.at.length === 2 && c.at.every((v) => +v >= 0 && +v <= 10) ? [+c.at[0] / 10, +c.at[1] / 10] : null, why: String(c.why || "").slice(0, 80) });
         }
         const has = (p) => cut.some((c) => c.part === p);
         if (cut.length < 8 || !has("open") || !(has("drop") || has("peak"))) { last += " short:" + cut.length + "/" + ((I && I.cut && I.cut.length) || 0); continue; }
         const mix = {}; for (const k in MIX) { const v = String((I.mix && I.mix[k]) || "none"); mix[k] = MIX[k].includes(v) ? v : "none"; }
-        ideas.push({ name: String(I.name || "Story").slice(0, 40), line: String(I.line || "").slice(0, 110), feel: String(I.feel || "").slice(0, 40), mix, les: pickLes(I.les), quiet: QUI.includes(I.quiet) ? I.quiet : "melt", cut });
+        ideas.push({ name: String(I.name || "Story").slice(0, 40), line: String(I.line || "").slice(0, 110), feel: String(I.feel || "").slice(0, 40), mix, les: pickLes(I.les), say: (Array.isArray(I.say) ? I.say : []).slice(0, 2).map((t) => String(t || "").replace(/[.\u2026\u3002]+$/, "").slice(0, 46)), quiet: QUI.includes(I.quiet) ? I.quiet : "melt", cut });
       }
       if (!ideas.length) { last = m + " no idea"; continue; }
       return { about: String(o.about || "").slice(0, 200), heart: String(o.heart || "").slice(0, 200), act: Math.max(0, Math.min(1, +o.act || 0)), bad: few ? [...bd] : [], ideas, model: m, _err: last || undefined };
