@@ -303,7 +303,10 @@ async function mood(env, body) {
 // Smart edit (v226), the director: small sheets with one numbered picture of every scene of the user's video; Gemini finds the story and writes three ideas.
 // One request for the whole film. Nothing is kept. The app works without this answer.
 const PARTS = ["open", "trouble", "dark", "turn", "drop", "rise", "peak", "end"];
-const MIX = { open: ["none", "faded", "cold", "warm", "film"], trouble: ["ink", "noir", "cold", "faded", "glitch", "none"], rise: ["shake", "flash", "ink", "none"], end: ["none", "warm", "faded", "noir", "glow"] };
+const MIX = { open: ["none", "faded", "cold", "warm", "film"], trouble: ["ink", "noir", "cold", "faded", "glitch", "none"], end: ["none", "warm", "faded", "noir", "glow"] };
+// how the storm hits: each one is a whole lesson the app knows (its ways between the pictures, its animations, its effects)
+const LES = { storm: "a new entrance and a hit on every beat, hard and wild", pages: "slides, turns and hits, good after ink", dark: "dark, white light and dots on every cut, revenge, evil", light: "clean white light and twisting whips, victory, sport", rush: "every picture flies in full of light, joy, hope", neon: "blue neon light, a power wakes up", wild: "spins, smears, puzzles, madness, chaos", glitch: "hard shakes and zoom hits, broken, rage", spin: "wide lens and spins, young, playful, fast", power: "colour strobes and pulls, pride, two rivals", swing: "swinging in with shine, movement, heroes", blink: "the light goes out before each cut, fear, threat", soft: "soft zooms and sliding halves, love, memory, goodbye" };
+const QUI = ["melt", "window", "shade", "slide"];
 async function direct(env, body) {
   const imgs = (Array.isArray(body.imgs) ? body.imgs : []).slice(0, 8).filter((s) => typeof s === "string" && /^\/9j\//.test(s)), n = Math.max(1, Math.min(120, Math.round(+body.n || 0)));
   if (!imgs.length || imgs.reduce((a, s) => a + s.length, 0) > 3_500_000) throw bad("imgs required (small JPEG sheets)");
@@ -319,15 +322,17 @@ async function direct(env, body) {
     "dark: exactly one, s = 0. Black and silence, one beat.\n" +
     "turn: exactly 1 scene. The instant BEFORE everything breaks loose: eyes open, a look up, a hand closes, a breath. The hero again, the face clear.\n" +
     "drop: exactly 1 scene. The strongest picture of the whole video, and the answer to the turn. Prefer one with a blow.\n" +
-    "rise: 6 to 8 scenes. Cause and effect: an action, then the face of the one it hits; each step stronger than the one before; in the middle one slower look at a face.\n" +
+    "rise: 7 to 10 scenes, most of them with a blow. Cause and effect: an action, then the face of the one it hits; each step stronger than the one before; in the middle one slower look at a face.\n" +
     "peak: 1 scene. The last and biggest moment.\n" +
     "end: 1 or 2 scenes. After the storm: what is left. A still picture of the one who stands, or the one who is gone; the last one answers the first picture: the hero, or the one they lost.\n\n" +
     "RULES. Use only numbers from the sheets. Never a scene with a title, text, credits or a logo, never black or unreadable. Never the same number twice in one idea. Two scenes side by side should not look alike. Leave most of the video out. Every scene has a reason: because of it the next one means more. " +
     "b = beats it stays (1 = half a second, for blows; 2 = a look; 3 or 4 = a picture to feel, only for scenes longer than 1 second). Do not put the order of the film above the story, but never make a dead one fight again.\n" +
-    "mix = how each part looks; colour follows the feeling: open " + MIX.open.join("|") + "; trouble " + MIX.trouble.join("|") + " (ink = black and white manga page, good for drawn films; noir = black and white, good for real people); rise " + MIX.rise.join("|") + "; end " + MIX.end.join("|") + ". At most three of them are not none. The colour comes back with the turn.\n" +
+    "mix = how each part looks; colour follows the feeling: open " + MIX.open.join("|") + "; trouble " + MIX.trouble.join("|") + " (ink = black and white manga page, good for drawn films; noir = black and white, good for real people); end " + MIX.end.join("|") + ". The colour comes back with the turn.\n" +
+    "les = the lesson that gives the storm (drop, rise, peak) its power, by the feeling; each of the three ideas takes another one: " + Object.entries(LES).map(([k, v]) => k + " (" + v + ")").join("; ") + ".\n" +
+    "quiet = the way between the calm pictures: melt (soft focus), window (the next one opens in the middle), shade (through the dark), slide.\n" +
     "name = 2 to 4 words, line = one sentence a friend would say, with the change in it, at most 12 words: both in " + lang + ". why = at most 8 words, English.\n" +
     "bad = all numbers that show titles, text pages, credits, logos or nothing. act = 0..1 how much action the film has. about = who and what in one sentence, English.\n\n" +
-    'Always exactly three ideas, each one with its own full cut of 12 to 16 scenes, every part present. Answer JSON only: {"about":"","people":[{"look":"","role":"","s":[1]}],"happens":["1-5: ..."],"heart":"","act":0.5,"bad":[],"ideas":[{"hero":"","name":"","line":"","feel":"","mix":{"open":"","trouble":"","rise":"","end":""},"cut":[{"s":1,"part":"open","b":2,"why":""}]}]}\n\nTHE SCENES\n' + String(body.list || "").slice(0, 7000);
+    'Always exactly three ideas, each one with its own full cut of 12 to 16 scenes, every part present. Answer JSON only: {"about":"","people":[{"look":"","role":"","s":[1]}],"happens":["1-5: ..."],"heart":"","act":0.5,"bad":[],"ideas":[{"hero":"","name":"","line":"","feel":"","mix":{"open":"","trouble":"","end":""},"les":"","quiet":"","cut":[{"s":1,"part":"open","b":2,"why":""}]}]}\n\nTHE SCENES\n' + String(body.list || "").slice(0, 7000);
   const parts = [...imgs.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } })), { text: ask }];
   let last = "";
   const TRY = (env.TRY && JSON.parse(env.TRY)) || [["gemini-3.1-flash-lite", 32000, "high"], ["gemini-3.1-flash-lite", 24000, "medium"], ["gemini-3.5-flash", 40000, "low"]]; /* measured on two open films (Jan 2 2027): the small one thinking hard gives three real stories in 10 s and is nearly always free */
@@ -344,7 +349,7 @@ async function direct(env, body) {
       const txt = c0 && c0.content && c0.content.parts && c0.content.parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
       const mm = /\{[\s\S]*\}/.exec(txt || "");
       if (!mm) { last = m + " no json " + ((c0 && c0.finishReason) || ""); continue; }
-      const o = JSON.parse(mm[0]), bd = new Set((Array.isArray(o.bad) ? o.bad : []).map(Number).filter((v) => v >= 1 && v <= n)), ideas = [], few = bd.size < n * 0.25;
+      const o = JSON.parse(mm[0]), bd = new Set((Array.isArray(o.bad) ? o.bad : []).map(Number).filter((v) => v >= 1 && v <= n)), ideas = [], pickLes = (k) => { const free = Object.keys(LES).filter((x) => !ideas.some((i) => i.les === x)); return free.includes(k) ? k : free[0]; }, few = bd.size < n * 0.25;
       for (const I of (Array.isArray(o.ideas) ? o.ideas : []).slice(0, 3)) {
         const seen = new Set(), cut = [];
         for (const c of Array.isArray(I && I.cut) ? I.cut.slice(0, 24) : []) {
@@ -357,7 +362,7 @@ async function direct(env, body) {
         const has = (p) => cut.some((c) => c.part === p);
         if (cut.length < 8 || !has("open") || !(has("drop") || has("peak"))) { last += " short:" + cut.length + "/" + ((I && I.cut && I.cut.length) || 0); continue; }
         const mix = {}; for (const k in MIX) { const v = String((I.mix && I.mix[k]) || "none"); mix[k] = MIX[k].includes(v) ? v : "none"; }
-        ideas.push({ name: String(I.name || "Story").slice(0, 40), line: String(I.line || "").slice(0, 110), feel: String(I.feel || "").slice(0, 40), mix, cut });
+        ideas.push({ name: String(I.name || "Story").slice(0, 40), line: String(I.line || "").slice(0, 110), feel: String(I.feel || "").slice(0, 40), mix, les: pickLes(I.les), quiet: QUI.includes(I.quiet) ? I.quiet : "melt", cut });
       }
       if (!ideas.length) { last = m + " no idea"; continue; }
       return { about: String(o.about || "").slice(0, 200), heart: String(o.heart || "").slice(0, 200), act: Math.max(0, Math.min(1, +o.act || 0)), bad: few ? [...bd] : [], ideas, model: m, _err: last || undefined };
