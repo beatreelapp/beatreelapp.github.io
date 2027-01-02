@@ -13,14 +13,22 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
-      - name: Wait for the test app of this version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build the test app of this branch only (never published)
         env:
-          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          for i in $(seq 1 60); do
-            S=$(gh api "repos/${{ github.repository }}/actions/workflows/build-apk.yml/runs?per_page=1" -q '.workflow_runs[0]|.status+" "+(.conclusion//"")')
-            echo "$S"; [ "${S%% *}" = completed ] && break; sleep 20
-          done
+          mkdir -p app/www
+          rsync -a --exclude /.git --exclude /.github --exclude /app --exclude /api --exclude /BeatReel.apk --exclude /diag.html --exclude /sw.js --exclude /emoji/anim --exclude /journey ./ app/www/
+          cd app && npm install --no-audit --no-fund && npx cap add android && node scripts/patch-android.mjs && npx cap sync android
+          cd android && ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../BeatReel-test.apk
       - name: Enable KVM (fast virtual phone)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -29,7 +37,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download apk-test -p BeatReel-test.apk -R ${{ github.repository }}
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           python3 -m pip install -q websocket-client numpy pillow
           python3 - <<'P'
@@ -46,13 +53,6 @@ jobs:
           P
           ffmpeg -loglevel error -y -i t.wav -b:a 128k -metadata title="Test Song" -metadata artist="BeatReel Bot" test-song.mp3
           ls -la BeatReel-test.apk test-song.mp3
-          # private check: the pages of this branch go into the test app, signed again with a throwaway key
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); D=assets/public
-          mkdir -p "z/$D/fx/t2"; cp index.html "z/$D/"; cp fx/t2/*.jpg "z/$D/fx/t2/"
-          (cd z && zip -q -r ../BeatReel-test.apk assets); zip -q -d BeatReel-test.apk 'META-INF/*' || true
-          "$BT/zipalign" -f -p 4 BeatReel-test.apk a.apk
-          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 30 -dname CN=t
-          "$BT/apksigner" sign --ks k.jks --ks-pass pass:android a.apk && mv a.apk BeatReel-test.apk && ls -la BeatReel-test.apk
       - name: Run the app on a virtual Android phone
         uses: reactivecircus/android-emulator-runner@v2
         with:
