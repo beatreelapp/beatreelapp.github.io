@@ -1240,6 +1240,121 @@ public class BeatReelPlugin extends Plugin {
         return out;
     }
 
+    // ---- v226 smart edit: the small pictures of a video for the eye (ear/eye.js): 64x36 grey, 30 a second, and 8x5 colours of each; 60 at a time ----
+    private final AtomicBoolean eyeStop = new AtomicBoolean(false);
+
+    @PluginMethod
+    public void eyeScan(PluginCall call) {
+        final String path = call.getString("path", "");
+        final double a = call.getDouble("a", 0d), b = call.getDouble("b", 1e9);
+        final int id = call.getInt("id", 0);
+        eyeStop.set(false);
+        new Thread(() -> {
+            try { call.resolve(eyeRun(path, a, b, id)); }
+            catch (Throwable e) { call.reject("eye " + e); }
+        }).start();
+    }
+
+    @PluginMethod
+    public void eyeCancel(PluginCall call) { eyeStop.set(true); call.resolve(); }
+
+    private JSObject eyeRun(String path, double a, double b, int id) throws Exception {
+        long t0 = System.currentTimeMillis();
+        final boolean cu = path != null && path.startsWith("content:");
+        if (path != null && path.startsWith("file:")) path = Uri.parse(path).getPath();
+        if (path == null || path.length() == 0 || (!cu && !new File(path).exists())) throw new RuntimeException("no file");
+        final int B = 60;
+        byte[] g = new byte[GW * GH * B], c = new byte[120 * B];
+        JSArray ts = new JSArray();
+        int k = 0, n = 0, rot = 0;
+        int[] rgb = new int[GW * GH * 3], cs = new int[120], cn = new int[40];
+        MediaExtractor ex = new MediaExtractor();
+        MediaCodec dec = null;
+        try {
+            if (cu) ex.setDataSource(getContext(), Uri.parse(path), null); else ex.setDataSource(path);
+            int tr = -1; String mime = "";
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                String m = ex.getTrackFormat(i).getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("video/")) { tr = i; mime = m; break; }
+            }
+            if (tr < 0) throw new RuntimeException("no video track");
+            ex.selectTrack(tr);
+            try { rot = ex.getTrackFormat(tr).getInteger(MediaFormat.KEY_ROTATION); } catch (Exception ignored) { }
+            if (a > 0.01) ex.seekTo((long) (a * 1e6), MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            dec = MediaCodec.createDecoderByType(mime);
+            try {
+                MediaFormat f1 = ex.getTrackFormat(tr);
+                f1.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
+                f1.setInteger(MediaFormat.KEY_PRIORITY, 1);
+                f1.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE);
+                dec.configure(f1, null, null, 0);
+            } catch (Exception e) {
+                try { dec.release(); } catch (Exception ignored) { }
+                dec = MediaCodec.createDecoderByType(mime);
+                MediaFormat f2 = ex.getTrackFormat(tr);
+                f2.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
+                dec.configure(f2, null, null, 0);
+            }
+            dec.start();
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            boolean inEnd = false, outEnd = false;
+            long next = (long) (a * 1e6) - 1000, last = (long) Math.min(9e15, b * 1e6);
+            while (!outEnd) {
+                if (eyeStop.get()) throw new RuntimeException("cancelled");
+                while (!inEnd) {
+                    int ii = dec.dequeueInputBuffer(0);
+                    if (ii < 0) break;
+                    ByteBuffer ib = dec.getInputBuffer(ii);
+                    int sz = ib == null ? -1 : ex.readSampleData(ib, 0);
+                    if (sz < 0 || ex.getSampleTime() > last + 500000) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+                    else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
+                }
+                int oi = dec.dequeueOutputBuffer(info, 3000);
+                if (oi < 0) continue;
+                boolean eos = (info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                long pt = info.presentationTimeUs;
+                if (info.size > 0 && pt >= next && pt <= last) {
+                    Image im = null;
+                    try { im = dec.getOutputImage(oi); } catch (Exception ignored) { }
+                    if (im == null) throw new RuntimeException("no picture access");
+                    sampleImage(im, rgb, false);
+                    im.close();
+                    java.util.Arrays.fill(cs, 0); java.util.Arrays.fill(cn, 0);
+                    int o = k * GW * GH;
+                    for (int p = 0; p < GW * GH; p++) {
+                        int r = rgb[p * 3], gg = rgb[p * 3 + 1], bb = rgb[p * 3 + 2];
+                        g[o + p] = (byte) ((299 * r + 587 * gg + 114 * bb) / 1000);
+                        int q = (p / GW) * 5 / GH * 8 + (p % GW) / 8;
+                        cs[q * 3] += r; cs[q * 3 + 1] += gg; cs[q * 3 + 2] += bb; cn[q]++;
+                    }
+                    for (int q = 0; q < 40; q++) for (int z = 0; z < 3; z++) c[k * 120 + q * 3 + z] = (byte) (cs[q * 3 + z] / Math.max(1, cn[q]));
+                    ts.put(Math.round(pt / 100.0) / 10000.0);
+                    k++; n++;
+                    next = pt + 30000;
+                    if (k == B) { eyeSend(id, ts, g, c, k); ts = new JSArray(); k = 0; }
+                }
+                if (pt > last) eos = true;
+                dec.releaseOutputBuffer(oi, false);
+                if (eos) outEnd = true;
+            }
+            if (k > 0) eyeSend(id, ts, g, c, k);
+        } finally {
+            try { if (dec != null) { try { dec.stop(); } catch (Exception ignored) { } dec.release(); } } catch (Exception ignored) { }
+            try { ex.release(); } catch (Exception ignored) { }
+        }
+        JSObject r = new JSObject();
+        r.put("rot", rot); r.put("n", n); r.put("ms", System.currentTimeMillis() - t0);
+        return r;
+    }
+
+    private void eyeSend(int id, JSArray ts, byte[] g, byte[] c, int k) {
+        JSObject o = new JSObject();
+        o.put("id", id); o.put("t", ts);
+        o.put("g", Base64.encodeToString(java.util.Arrays.copyOf(g, k * GW * GH), Base64.NO_WRAP));
+        o.put("c", Base64.encodeToString(java.util.Arrays.copyOf(c, k * 120), Base64.NO_WRAP));
+        notifyListeners("eyepics", o, false);
+    }
+
     // ---- notification ----
 
     @PluginMethod
